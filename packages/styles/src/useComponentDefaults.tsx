@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
  * Extensible map of components -> curated defaultable props.
  * @salt-ds/core augments this interface with component keys and allowed props.
  */
+// biome-ignore lint/suspicious/noEmptyInterface: intentionally empty so downstream packages can augment via declaration merging.
 export interface ComponentDefaultablePropsMap {}
 
 type SupportedDefaultComponent =
@@ -39,11 +40,66 @@ export type ComponentDefaultsProviderProps = {
   value?: ComponentDefaultsRegistry;
 };
 
+type AnyDefaultsPayload = ComponentDefaultsPayload<Record<string, unknown>>;
+type LooseDefaultsRegistry = Record<string, AnyDefaultsPayload | undefined>;
+
+const mergePayload = (
+  outer?: AnyDefaultsPayload,
+  inner?: AnyDefaultsPayload,
+): AnyDefaultsPayload | undefined => {
+  if (!outer) return inner;
+  if (!inner) return outer;
+
+  const props =
+    outer.props || inner.props ? { ...outer.props, ...inner.props } : undefined;
+  const rootDataAttributes =
+    outer.rootDataAttributes || inner.rootDataAttributes
+      ? { ...outer.rootDataAttributes, ...inner.rootDataAttributes }
+      : undefined;
+
+  if (!props && !rootDataAttributes) {
+    return undefined;
+  }
+
+  return { props, rootDataAttributes };
+};
+
+const mergeRegistries = (
+  outer: ComponentDefaultsRegistry,
+  inner?: ComponentDefaultsRegistry,
+): ComponentDefaultsRegistry => {
+  if (!inner) return outer;
+
+  const outerLoose = outer as LooseDefaultsRegistry;
+  const innerLoose = inner as LooseDefaultsRegistry;
+  let mergedLoose = outerLoose;
+
+  for (const [component, innerPayload] of Object.entries(innerLoose)) {
+    if (!innerPayload) continue;
+
+    const outerPayload = outerLoose[component];
+    const nextPayload = mergePayload(outerPayload, innerPayload);
+
+    if (nextPayload !== outerPayload) {
+      if (mergedLoose === outerLoose) {
+        mergedLoose = { ...outerLoose };
+      }
+      mergedLoose[component] = nextPayload;
+    }
+  }
+
+  return mergedLoose as ComponentDefaultsRegistry;
+};
+
 export function ComponentDefaultsProvider({
   children,
   value,
 }: ComponentDefaultsProviderProps) {
-  const registry = useMemo(() => value ?? EMPTY_REGISTRY, [value]);
+  const outerRegistry = useContext(ComponentDefaultsContext);
+  const registry = useMemo(
+    () => mergeRegistries(outerRegistry, value),
+    [outerRegistry, value],
+  );
 
   return (
     <ComponentDefaultsContext.Provider value={registry}>
@@ -53,7 +109,7 @@ export function ComponentDefaultsProvider({
 }
 
 const getRootDataAttributes = (
-  props: Record<string, any>,
+  props: Record<string, unknown>,
   defaults: RootDataAttributes | undefined,
 ): RootDataAttributes | undefined => {
   if (!defaults) return undefined;
@@ -78,7 +134,7 @@ const getRootDataAttributes = (
  */
 export function useComponentDefaults<
   ComponentName extends SupportedDefaultComponent,
-  Props extends Record<string, any> & Partial<PropsOf<ComponentName>>,
+  Props extends object & Partial<PropsOf<ComponentName>>,
 >(
   component: ComponentName,
   props: Props,
@@ -99,23 +155,22 @@ export function useComponentDefaults<
       for (const [key, value] of Object.entries(defaults.props)) {
         if (
           value === undefined ||
-          (mergedProps as Record<string, any>)[key] !== undefined
+          (mergedProps as Record<string, unknown>)[key] !== undefined
         ) {
           continue;
         }
         if (mergedProps === props) {
           mergedProps = { ...props };
         }
-        (mergedProps as Record<string, any>)[key] = value;
+        (mergedProps as Record<string, unknown>)[key] = value;
       }
     }
 
     const rootDataAttributes = getRootDataAttributes(
-      mergedProps as Record<string, any>,
+      mergedProps as Record<string, unknown>,
       defaults.rootDataAttributes,
     );
 
     return { props: mergedProps, rootDataAttributes };
   }, [defaults, props]);
 }
-
