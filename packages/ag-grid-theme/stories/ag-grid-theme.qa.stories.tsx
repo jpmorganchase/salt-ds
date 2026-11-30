@@ -859,6 +859,10 @@ async function expectRightAlignedValidation(
         getComputedStyle(cell, "::after").left,
       );
       await expect(adornmentLeft < cell.clientWidth / 2).toBe(!valueOnLeft);
+      // The status background leaves the gap after the cell clear, as other cells do in a left-to-right grid
+      if (cell.closest(".ag-ltr")) {
+        await expect(getComputedStyle(cell).backgroundClip).toBe("padding-box");
+      }
 
       const input = await waitFor(() => {
         const element = grid.querySelector<HTMLInputElement>(
