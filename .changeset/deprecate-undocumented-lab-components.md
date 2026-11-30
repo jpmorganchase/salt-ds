@@ -8,7 +8,7 @@ Deprecated components and hooks log a warning in development the first time they
 
 Replace the deprecated exports as follows:
 
-- `ComboBox`, `ComboBoxDeprecated`, `Dropdown`, `FormField`, `Input`, `Tabs`, `Tabstrip` and `Toolbar`: use the equivalent components from `@salt-ds/core`. Use `FormFieldLabel` from `@salt-ds/core` instead of `FormLabel`, and the `startAdornment` and `endAdornment` props of `Input` instead of `StaticInputAdornment`.
+- `ComboBox`, `ComboBoxDeprecated`, `Dropdown`, `FormField`, `Input`, `Tabs`, `Tabstrip` and `Toolbar`: use the equivalent components from `@salt-ds/core`. Use `FormFieldLabel` from `@salt-ds/core` instead of `FormLabel`, `useFormFieldProps` from `@salt-ds/core` instead of `useFormFieldLegacyProps`, and the `startAdornment` and `endAdornment` props of `Input` instead of `StaticInputAdornment`.
 - `List`, `ListNext` and the deprecated list hooks: use `ListBox` from `@salt-ds/core`.
 - `TokenizedInput`: consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
 - `CascadingMenu`: use `Menu` from `@salt-ds/core`.
@@ -24,4 +24,6 @@ Replace the deprecated exports as follows:
 - `MenuButton`: follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button).
 - `Metric`: follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric).
 - `SearchInput` and `QueryInput`: follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search).
-- `ColorChooser`, `EditableLabel`, `Logo` and `Window`, and the responsive, collection and overflow hooks and utilities that support these components, such as `useOverflow`, `useResizeObserver`, `useEventCallback` and `useClickOutside`, have no replacement.
+- `useResizeObserver`: use `useResizeObserver` from `@salt-ds/core`. It takes `{ ref, onResize }` and calls `onResize` without measurements, so read the element's size in the callback.
+- `escapeRegExp`: use [`RegExp.escape()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape), with a polyfill if you support browsers that don't have it yet.
+- `ColorChooser`, `EditableLabel`, `Logo` and `Window`, and the responsive, collection and overflow hooks and utilities that support these components, such as `useOverflow`, `useEventCallback` and `useClickOutside`, have no replacement.
