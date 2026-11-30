@@ -10,21 +10,11 @@ data:
 
 ## Using the components
 
-`ToggleButton` and `ToggleButtonGroup` look similar but behave differently:
-
-- **`ToggleButton`** on its own turns one feature or state on or off. Each press switches it between pressed and not pressed, and the change takes effect immediately.
-- **`ToggleButtonGroup`** lets users select one option from a set of two or more mutually exclusive options. Selecting an option replaces the previously selected one, and the change takes effect immediately. Users can't clear the selection, so once an option is selected, the group always has a value.
-
-### When to use `ToggleButton`
+### When to use 
 
 - To turn a single feature, format or display state on or off within the current view, such as bold text, showing filters or marking an item as a favorite.
-- When users can reverse the change by pressing the same button again.
 - When several features can be turned on independently, such as bold, italic and underline. Use a separate toggle button for each feature.
-
-### When to use `ToggleButtonGroup`
-
 - To switch between views or modes of the same content, such as grid and list view, or chart time ranges.
-- To select one value from a small set of related options that applies immediately, such as text alignment (left, center, right) or priority (high, medium, low).
 - When one option should always be selected and all options need to be visible at once.
 
 ### When not to use
