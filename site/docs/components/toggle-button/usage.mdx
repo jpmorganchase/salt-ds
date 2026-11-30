@@ -10,17 +10,31 @@ data:
 
 ## Using the components
 
-### When to use
+`ToggleButton` and `ToggleButtonGroup` look similar but behave differently:
 
-- To make a single selection when switching between views or states of information.
-- To visually prioritize options higher than [`RadioButton`](../radio-button) or [`Switch`](../switch).
+- **`ToggleButton`** on its own turns one feature or state on or off. Each press switches it between pressed and not pressed, and the change takes effect immediately.
+- **`ToggleButtonGroup`** lets users select one option from a set of two or more mutually exclusive options. Selecting an option replaces the previously selected one, and the change takes effect immediately. Users can't clear the selection, so once an option is selected, the group always has a value.
+
+### When to use `ToggleButton`
+
+- To turn a single feature, format or display state on or off within the current view, such as bold text, showing filters or marking an item as a favorite.
+- When users can reverse the change by pressing the same button again.
+- When several features can be turned on independently, such as bold, italic and underline. Use a separate toggle button for each feature.
+
+### When to use `ToggleButtonGroup`
+
+- To switch between views or modes of the same content, such as grid and list view, or chart time ranges.
+- To select one value from a small set of related options that applies immediately, such as text alignment (left, center, right) or priority (high, medium, low).
+- When one option should always be selected and all options need to be visible at once.
 
 ### When not to use
 
-- To present an instantaneous change of state between two options. Instead, use [`Switch`](../switch).
-- When the options in the group are not high priority and high affordance is not necessary. Instead, use [`RadioButtonGroup`](../radio-button).
-- When all options in the group don’t need to be visible at once. Consider using [`Dropdown`](../dropdown).
-- When toggle behavior is needed to collect feedback or make a decision, such as Like/Dislike, rather than to change a view or state. Consider using [`Decision button group`](/salt/patterns/decision-button-group), which also lets users deselect their choice.
+- To trigger an action, such as Save or Export. Instead, use [`Button`](../button). To display a set of related actions together, use [`SegmentedButtonGroup`](../segmented-button-group).
+- To turn a setting on or off, such as a form or a settings panel. Instead, use [`Switch`](../switch).
+- When there are too many options to display at once and the options don't need high visual priority. Instead, use [`Dropdown`](../dropdown).
+- To select one option that users submit later. Instead, use [`RadioButtonGroup`](../radio-button).
+- To rate something on a scale of three or more steps. Instead, use [`Rating`](../rating).
+- To capture a decision or feedback between two choices, such as Approve/Reject or Like/Dislike, especially when users may need to clear their choice. Consider using [`Decision button group`](/salt/patterns/decision-button-group).
 
 ## Content
 
