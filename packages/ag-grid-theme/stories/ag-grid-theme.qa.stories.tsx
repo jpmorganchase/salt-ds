@@ -9,7 +9,10 @@ import dataGridExampleColumns from "../src/dependencies/dataGridExampleColumns";
 import dataGridExampleData from "../src/dependencies/dataGridExampleData";
 import { shortColorData } from "../src/dependencies/dataGridExampleDataCellEditors";
 import { useAgGridHelpers } from "../src/dependencies/useAgGridHelpers";
-import { validationCellExampleColumns } from "../src/dependencies/validationExampleColumns";
+import {
+  validationCellClassRules,
+  validationCellExampleColumns,
+} from "../src/dependencies/validationExampleColumns";
 import { validationExampleData } from "../src/dependencies/validationExampleData";
 import {
   ColumnGroup,
@@ -750,6 +753,151 @@ CellValidationInRangeSelection.play = async ({ canvasElement }) => {
       grid.querySelector('[row-index="6"] [col-id="color"]'),
     ).toHaveClass("error-cell", "ag-cell-range-top", "ag-cell-range-right");
   }
+};
+
+const rightAlignedColumnIds = [
+  "columnType",
+  "typeAndClass",
+  "numericCell",
+  "editableNumericCell",
+];
+
+// Each way of right-aligning a cell, with validation classes added by cellClassRules.
+const rightAlignedValidationColumns: ColDef[] = [
+  {
+    headerName: "Status",
+    field: "status",
+    editable: true,
+    cellClass: "editable-cell",
+    cellClassRules: validationCellClassRules,
+  },
+  {
+    headerName: "Column type",
+    colId: "columnType",
+    field: "value",
+    editable: true,
+    type: "numericColumn",
+    cellClassRules: validationCellClassRules,
+  },
+  {
+    headerName: "Type and class",
+    colId: "typeAndClass",
+    field: "value",
+    editable: true,
+    type: "rightAligned",
+    // A cellClass replaces the class the column type adds, so it's added back here
+    cellClass: ["ag-right-aligned-cell", "editable-cell"],
+    cellClassRules: validationCellClassRules,
+  },
+  {
+    headerName: "Numeric cell",
+    colId: "numericCell",
+    field: "value",
+    editable: true,
+    type: "numericColumn",
+    cellClass: ["numeric-cell", "editable-cell"],
+    cellClassRules: validationCellClassRules,
+  },
+  {
+    headerName: "Editable numeric",
+    colId: "editableNumericCell",
+    field: "value",
+    editable: true,
+    type: "numericColumn",
+    cellClass: "editable-numeric-cell",
+    cellClassRules: validationCellClassRules,
+  },
+];
+
+const RightAlignedValidationGrid = ({
+  enableRtl = false,
+}: {
+  enableRtl?: boolean;
+}) => {
+  const { agGridProps, containerProps } = useAgGridHelpers();
+
+  return (
+    <div {...containerProps}>
+      <AgGridReact
+        {...agGridProps}
+        rowData={validationExampleData}
+        columnDefs={rightAlignedValidationColumns}
+        editType="fullRow"
+        enableRtl={enableRtl}
+        onFirstDataRendered={({ api }) => {
+          // Editing the first row from its Status cell leaves the editors of the numeric columns unfocused
+          api.startEditingCell({ rowIndex: 0, colKey: "status" });
+        }}
+      />
+    </div>
+  );
+};
+
+// The status adornment sits on the opposite side from the value, and an unfocused editor keeps the value's alignment.
+async function expectRightAlignedValidation(
+  canvasElement: HTMLElement,
+  columnsWithValueOnLeft: string[],
+) {
+  const canvas = within(canvasElement);
+
+  // Do findAll here so this will also work in `side-by-side` mode
+  const grids = await canvas.findAllByRole("grid");
+
+  for (const grid of grids) {
+    for (const colId of rightAlignedColumnIds) {
+      const valueOnLeft = columnsWithValueOnLeft.includes(colId);
+
+      // Row 1 is a success row that isn't being edited
+      const cell = await waitFor(() => {
+        const element = grid.querySelector<HTMLElement>(
+          `[row-index="1"] [col-id="${colId}"]`,
+        );
+        expect(element).toHaveClass("success-cell");
+        return element!;
+      });
+      const adornmentLeft = Number.parseFloat(
+        getComputedStyle(cell, "::after").left,
+      );
+      await expect(adornmentLeft < cell.clientWidth / 2).toBe(!valueOnLeft);
+
+      const input = await waitFor(() => {
+        const element = grid.querySelector<HTMLInputElement>(
+          `[row-index="0"] [col-id="${colId}"] .ag-cell-editor input`,
+        );
+        expect(element).toBeInTheDocument();
+        return element!;
+      });
+      await expect(input).not.toHaveFocus();
+      await expect(getComputedStyle(input).textAlign).toBe(
+        valueOnLeft ? "left" : "right",
+      );
+    }
+  }
+}
+
+export const CellValidationInRightAlignedColumns: StoryObj<
+  typeof AgGridReact
+> = () => {
+  return <RightAlignedValidationGrid />;
+};
+CellValidationInRightAlignedColumns.play = async ({ canvasElement }) => {
+  await expectRightAlignedValidation(canvasElement, []);
+};
+
+// AG Grid aligns its column types to the end, which is the left in a right-to-left grid.
+// numeric-cell and editable-numeric-cell keep the value on the right.
+export const CellValidationInRightAlignedColumnsRightToLeft: StoryObj<
+  typeof AgGridReact
+> = () => {
+  return <RightAlignedValidationGrid enableRtl />;
+};
+CellValidationInRightAlignedColumnsRightToLeft.play = async ({
+  canvasElement,
+}) => {
+  await expectRightAlignedValidation(canvasElement, [
+    "columnType",
+    "typeAndClass",
+  ]);
 };
 
 // Pinned, editable, validation and custom colored cells side by side, so every kind of cell shows its gap.
