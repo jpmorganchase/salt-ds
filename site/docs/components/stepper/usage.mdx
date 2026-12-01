@@ -16,8 +16,8 @@ data:
 
 ## When to use
 
-- Horizontal stepper: for wide layouts and desktop applications where you want to show all steps simultaneously and let users scan progress at a glance; best with 3–6 steps, relatively basic flows and no nested substeps.
-- Vertical stepper: for step-by-step guided experiences that need detailed, multi-line descriptions per step, or expandable (accordion-style) step content; works well with longer label text. Use it for longer, more complex linear flows, where steps benefit from being broken down into more digestible groups.
+- Horizontal stepper: for wide layouts and desktop applications where you want to show all steps simultaneously and let users scan progress at a glance; best with 3–6 steps and no nested substeps.
+- Vertical stepper: for step-by-step guided experiences that need detailed, multi-line descriptions per step, or expandable (accordion-style) step content; works well with longer label text.
 - Compact stepper: Use Compact Stepper exclusively in dedicated, constrained viewports or linear forms where a simplified progress indicator is required from the start across all supported screen sizes
 
 ## When not to use
@@ -25,7 +25,6 @@ data:
 - Horizontal stepper
   - Avoid in sidebars/panels or narrow containers; it should only be placed above form/page content, not within constrained-width regions.
   - Do not swap Horizontal Stepper with Compact Stepper at smaller viewports/media queries. Dropping step names, descriptions, and statuses upon screen resize or browser zoom (320px / 400% zoom) constitutes an accessibility failure under WCAG 1.4.10 Reflow (Loss of Information).
-  - Avoid for longer or more complex flows, or flows with substeps. Instead, use a vertical stepper.
 - Vertical stepper
   - Avoid when horizontal space is abundant and steps have minimal content; the extra vertical real estate isn't justified for short, simple step sequences. It should ideally be used in a 2 column page layout
 - Compact stepper
