@@ -1,6 +1,6 @@
 {
   "name": "@salt-ds/core",
-  "version": "1.75.0",
+  "version": "1.76.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -19,6 +19,7 @@
   ],
   "devDependencies": {
     "@types/react-window": "^1.8.2",
+    "@types/use-sync-external-store": "^1.0.0",
     "react-window": "^1.8.11"
   },
   "dependencies": {
