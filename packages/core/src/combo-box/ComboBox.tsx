@@ -393,7 +393,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   );
 
   const getAutoSelectOption = useEventCallback(() => {
-    if (matchingSelectedItem === undefined) {
+    if (multiselect || matchingSelectedItem === undefined) {
       return getFirstOption();
     }
 
@@ -402,7 +402,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     )[0];
     // While the input shows the single selection, wait for it to load so
     // committing the highlight cannot replace it with a cached option.
-    return selectedOption ?? (multiselect ? getFirstOption() : undefined);
+    return selectedOption;
   });
 
   useEffect(() => {

@@ -486,6 +486,51 @@ describe("ComboBox with changing options", () => {
     await expect.element(page.getByRole("listbox")).toBeInTheDocument();
   });
 
+  it.each(["before", "after"])(
+    "keeps the first multiselect result when the query matches a selection and options arrive %s typing",
+    async (timing) => {
+      const onSelectionChange = vi.fn();
+      const results = ["New York", "York"];
+      const renderComboBox = (options: string[]) => (
+        <SearchComboBox
+          multiselect
+          defaultSelected={["York"]}
+          onSelectionChange={onSelectionChange}
+        >
+          {options.map((value) => (
+            <Option key={value} value={value} />
+          ))}
+        </SearchComboBox>
+      );
+      const { rerender } = await renderWithSalt(
+        renderComboBox(timing === "before" ? results : []),
+      );
+      await input().click();
+      await userEvent.keyboard("York");
+
+      if (timing === "after") {
+        await expect
+          .element(input())
+          .not.toHaveAttribute("aria-activedescendant");
+        await rerender(renderComboBox(results));
+      }
+
+      await expect
+        .element(input())
+        .toHaveAttribute(
+          "aria-activedescendant",
+          option("New York").element().id,
+        );
+      await userEvent.keyboard("{Enter}");
+
+      expect(onSelectionChange).toHaveBeenCalledOnce();
+      expect(onSelectionChange.mock.lastCall?.[1]).toEqual([
+        "York",
+        "New York",
+      ]);
+    },
+  );
+
   it("highlights the selected option when options load after opening with its text in the input", async () => {
     const { rerender } = await renderWithSalt(
       <SearchComboBox initialValue="Alaska" defaultSelected={["Alaska"]} />,
