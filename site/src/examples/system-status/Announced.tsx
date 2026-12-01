@@ -27,8 +27,8 @@ export const Announced = (): ReactElement => {
           <SystemStatus status="warning">
             <SystemStatusContent>
               <Text color="inherit">
-                Scheduled maintenance is planned for Saturday from 08:00 to
-                10:00 UTC. Some services may be unavailable.
+                Some services are running slower than usual. We're working to
+                restore full performance.
               </Text>
             </SystemStatusContent>
             <SystemStatusActions>
