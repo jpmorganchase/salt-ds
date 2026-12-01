@@ -75,7 +75,7 @@
     "react-dom": "^18.3.1",
     "react-hotkeys-hook": "^5.1.0",
     "react-resizable-panels": "^4.12.3",
-    "react-router": "^7.10.1",
+    "react-router": "^7.18.5",
     "storybook": "10.6.6",
     "stylelint": "^18.0.0",
     "typescript": "^6.0.0",
