@@ -31,12 +31,12 @@ To add actions, such as dismiss, use [`OnSolidButton`](/salt/components/button/e
 
 - For inline messaging, or a notification that applies to the user’s current task or workflow. Instead, use [`Banner`](/salt/components/banner).
 - For low-priority notifications, such as an event in a peripheral application or workflow. Instead, use [`Toast`](/salt/components/toast).
-- To communicate when content is loading. Instead, use the [content status pattern](/salt/patterns/content-status).
+- To show the status of content in a container, such as when it's loading or has failed to load. Instead, use the [content status pattern](/salt/patterns/content-status).
 - When the notification requires immediate action and relates to the user’s current task. Instead, use [`Dialog`](/salt/components/dialog) to interrupt the user's workflow.
 
 ### Stacking
 
-Aim to display one system status at a time. If several system statuses are related, combine them into a single message with concise links to more detail. If unrelated system statuses need to appear at the same time, stack them vertically in order of severity, from top to bottom: error, then warning, then info and success. Keep the stack as short as possible, so critical issues, such as an outage, aren't lost among less important ones.
+Aim to display one system status at a time. If several system statuses are about the same event, such as an outage affecting several services, combine them into a single message with concise links to more detail. If system statuses about different events need to appear at the same time, stack them vertically in order of severity, from top to bottom: error, then warning, then info and success. Keep the stack as short as possible, so critical issues, such as an outage, aren't lost among less important ones. See the [responsive behavior guidance](/salt/components/system-status/accessibility#responsive-behavior) for stacks on small screens.
 
 ## Content
 

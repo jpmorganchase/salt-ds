@@ -28,6 +28,10 @@ Give every action in a system status an accessible name that describes what it d
 
 A system status doesn't manage focus, so focus is lost when a user dismisses it unless you move it. Move focus back to the element that had focus before the user moved into the system status. If there isn't one, move it to a logical place on the page, such as the first interactive element after the system status. See the [announced example](/salt/components/system-status/examples#announced).
 
+### Responsive behavior
+
+At high zoom levels or on small screens, system statuses that stay visible while users scroll can cover most of the page, especially when several are stacked. At small viewport sizes, let system statuses scroll with the page, or show only the highest-severity one and link to the rest. Let the text wrap rather than truncating it or giving the system status a fixed height.
+
 ## Keyboard interactions
 
 <KeyboardControls>
