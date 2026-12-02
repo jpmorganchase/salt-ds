@@ -147,8 +147,10 @@ describe("GIVEN a CompactStepper", () => {
     try {
       await renderWithSalt(
         <CompactStepper>
+          {/* biome-ignore lint/complexity/noUselessFragments: Verify CompactStepper flattens fragments. */}
           <>
             <CompactStep label="One" stage="completed" />
+            {/* biome-ignore lint/complexity/noUselessFragments: Verify CompactStepper flattens nested fragments. */}
             <>
               <CompactStep label="Two" stage="active" />
             </>
