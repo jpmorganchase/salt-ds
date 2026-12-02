@@ -1,5 +1,6 @@
 .salt-theme {
   --salt-overlayable-shadow-scroll: var(--salt-shadow-lowest);
+  --salt-overlayable-shadow-scroll-reverse: var(--salt-shadow-lowest-reverse);
   --salt-overlayable-shadow-region: var(--salt-shadow-lower);
   --salt-overlayable-shadow: var(--salt-shadow-lower);
   --salt-overlayable-shadow-hover: var(--salt-shadow-low);
