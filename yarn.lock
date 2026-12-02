@@ -7067,13 +7067,13 @@ __metadata:
   linkType: hard
 
 "glob@npm:^14.0.0":
-  version: 14.0.3
-  resolution: "glob@npm:14.0.3"
+  version: 14.0.7
+  resolution: "glob@npm:14.0.7"
   dependencies:
-    minimatch: "npm:^11.0.2"
+    minimatch: "npm:^11.0.5"
     minipass: "npm:^7.1.3"
     path-scurry: "npm:^3.0.0"
-  checksum: 10/d993e6e40db60fe7963f3a097dcae17d48465c521eec1f984f13bad94e8648db0ebc9006f8a2f7a97796f71e7be4c637da22c224a7a9eb53458f76278de0fa53
+  checksum: 10/2cd2405519c1968bd7a623304ca94f5b64983ac2516fdede2613f1faa0dc9ff0472a5000863c73e77cf301dc316f5cc6b7abc65c0d2405a0ea287f3033598300
   languageName: node
   linkType: hard
 
