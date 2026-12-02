@@ -9,6 +9,9 @@ name: Release
 # can also start one from the Actions tab. Pull request code only runs in the
 # credential-free snapshot-build job; the publish job checks every tarball
 # before publishing it (see scripts/snapshot/).
+#
+# A `storybook_tag` dispatch only redeploys production Storybook from that
+# release tag's commit, for when a release's own deploy didn't run.
 
 on:
   push:
@@ -37,6 +40,10 @@ on:
         required: false
         type: boolean
         default: false
+      storybook_tag:
+        description: "Existing @salt-ds/<library>@<version> tag to deploy production Storybook from, without publishing packages (leave other inputs empty)"
+        required: false
+        type: string
 
 permissions: {}
 
@@ -66,7 +73,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Install dependencies
@@ -90,7 +97,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Install dependencies
@@ -115,7 +122,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
           registry-url: "https://registry.npmjs.org"
@@ -177,12 +184,69 @@ jobs:
               core.setFailed(`Unexpected Changesets mode: ${mode || '<empty>'}`);
             }
 
+  # Redeploys production Storybook from a release tag when the release's own
+  # deploy didn't run, e.g. because one package failed to publish.
+  resolve-storybook-source:
+    name: Resolve Storybook Source
+    if: |
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'jpmorganchase/salt-ds' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.storybook_tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # Needed to read release tags.
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate Storybook tag
+        id: source
+        env:
+          STORYBOOK_TAG: ${{ inputs.storybook_tag }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+        run: |
+          if [[ -n "$RELEASE_TAG" || -n "$PULL_REQUEST" ]]; then
+            echo "::error::Set storybook_tag on its own, without release_tag or pull_request."
+            exit 1
+          fi
+
+          if [[ ! "$STORYBOOK_TAG" =~ ^@salt-ds/[a-z0-9-]+@[0-9][0-9A-Za-z.+-]*$ ]]; then
+            echo "::error::Storybook tag must match @salt-ds/<library>@<version>."
+            exit 1
+          fi
+
+          if ! git show-ref --verify --quiet "refs/tags/$STORYBOOK_TAG"; then
+            echo "::error::Storybook tag '$STORYBOOK_TAG' does not exist."
+            exit 1
+          fi
+
+          commit=$(git rev-list -n 1 "refs/tags/$STORYBOOK_TAG")
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::Storybook tag '$STORYBOOK_TAG' is not part of main."
+            exit 1
+          fi
+
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Deploying production Storybook for $STORYBOOK_TAG from $commit."
+
   # Production Storybook only updates when packages are published. These jobs
   # need `publish` directly: depending on `release` would skip them, because
   # the skipped `version` job propagates through its `always()` condition.
   build-release-storybook:
     name: Build Release Storybook
-    needs: publish
+    needs:
+      - publish
+      - resolve-storybook-source
+    if: |
+      !cancelled() &&
+      (needs.publish.result == 'success' || needs.resolve-storybook-source.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -191,9 +255,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Empty for releases, which build the pushed commit.
+          ref: ${{ needs.resolve-storybook-source.outputs.commit }}
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Install dependencies
@@ -212,6 +278,8 @@ jobs:
   publish-storybook:
     name: Publish Storybook
     needs: build-release-storybook
+    # A skipped `publish` or `resolve-storybook-source` would otherwise skip this job.
+    if: ${{ !cancelled() && needs.build-release-storybook.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Downloading an artifact from the same run needs no token permissions.
@@ -242,7 +310,8 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'jpmorganchase/salt-ds' &&
       github.ref == 'refs/heads/main' &&
-      inputs.pull_request == ''
+      inputs.pull_request == '' &&
+      inputs.storybook_tag == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -298,7 +367,7 @@ jobs:
           path: release-source
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ steps.release.outputs.node_version }}
       - name: Enable Corepack
@@ -348,7 +417,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
           registry-url: "https://registry.npmjs.org"
@@ -440,7 +509,7 @@ jobs:
           ref: ${{ needs.snapshot-check.outputs.sha }}
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Install dependencies
@@ -498,7 +567,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Install npm with trusted publishing support
