@@ -1,4 +1,4 @@
-import { makePrefixer, Text } from "@salt-ds/core";
+import { makePrefixer, Text, useIcon } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
@@ -38,8 +38,10 @@ export const CompactStepper = forwardRef<HTMLDivElement, CompactStepperProps>(
       progress,
       currentCount,
       hasNonStepChild,
+      isCompleted,
     } = getCompactStepperState(children);
     const totalSteps = steps.length;
+    const { CompletedIcon } = useIcon();
 
     useEffect(() => {
       if (process.env.NODE_ENV !== "production") {
@@ -78,7 +80,19 @@ export const CompactStepper = forwardRef<HTMLDivElement, CompactStepperProps>(
             )}
             <div className={withBaseName("track")} />
           </div>
-          {current && (
+          {isCompleted && (
+            <Text className={withBaseName("text")}>
+              <CompletedIcon
+                className={withBaseName("completedIcon")}
+                size={1}
+                aria-hidden
+              />
+              <Text as="span" styleAs="inherit" fontWeight="bolder">
+                All steps completed
+              </Text>
+            </Text>
+          )}
+          {current && !isCompleted && (
             <Text className={withBaseName("text")}>
               <span className={withBaseName("count")}>
                 {`Step ${currentIndex + 1} of ${totalSteps}:`}
