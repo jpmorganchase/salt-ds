@@ -5,6 +5,7 @@ import {
   PrintIcon,
   SendIcon,
   ShareIcon,
+  TearOutIcon,
   UploadIcon,
 } from "@salt-ds/icons";
 import type { ReactElement } from "react";
@@ -24,13 +25,13 @@ export const IconAndText = (): ReactElement => (
     </FlowLayout>
     <FlowLayout>
       <Button appearance="solid" sentiment="accented">
-        Open <ChevronRightIcon aria-hidden />
+        Next <ChevronRightIcon aria-hidden />
       </Button>
       <Button appearance="bordered" sentiment="accented">
         Expand All <ExpandAllIcon aria-hidden />
       </Button>
       <Button appearance="transparent" sentiment="accented">
-        Send <SendIcon aria-hidden />
+        Open <TearOutIcon aria-hidden />
       </Button>
     </FlowLayout>
   </StackLayout>
