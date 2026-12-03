@@ -3,7 +3,6 @@ import {
   ChevronRightIcon,
   ExpandAllIcon,
   PrintIcon,
-  SendIcon,
   ShareIcon,
   TearOutIcon,
   UploadIcon,
