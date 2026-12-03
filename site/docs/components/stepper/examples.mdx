@@ -114,27 +114,32 @@ At any given point only the current step is shown. Other steps are not listed, l
 
 ### Stage
 
-`CompactStep` has the same `stage` and `status` props as `Step`, except that `stage` doesn't accept `"inprogress"`. Because a compact stepper only shows the current step, `stage` controls which step is shown and how the track fills, not a row of step icons.
+`CompactStep` has the same `stage` and `status` props as `Step`, except that `stage` doesn't accept `"inprogress"`. Because a compact stepper only shows the current step, `stage` controls the icon states, if there are any.
 
 A step is `"pending"` by default.
 
-- `"completed"`: the user has finished the step. It's part of the accented track.
-- `"active"`: the step the user is on. Its label and title are shown, with no icon.
-- `"pending"`: the user hasn't reached the step yet. It is not shown, and it is part of the dotted track.
-- `"locked"`: the step displays a lock icon before the title. The user can't work on the step, but they can skip it.
+- `"completed"`: the user has finished the step.
+- `"active"`: the step the user is on. The current step number and title are shown, with no icon.
+- `"pending"`: a step the user hasn't started and isn't on. It isn't shown, and it's part of the dotted track.
+- `"locked"`: the step displays a lock icon before the title. The user can reach the step, but can't work on it until it's unlocked.
 
-Set `stage="active"` or `stage="locked"` on one step. If more than one step has either stage, the first one is shown. If no step has either stage, the first pending step is shown, and the track fills up to the step before it. When every step is `"completed"`, the last step is shown and the track is full.
+Set `stage="active"` or `stage="locked"` on one step. If more than one step has either stage, the first one is shown. If no step has either stage, the first pending step is shown, and the track fills up to the step before it. The filled track doesn't depend on the `"completed"` stage of each step. It fills up to the step the user is on, regardless of completion.
 
 ### Status
 
-Status appears before the step title. It replaces the lock icon on a locked step, and doesn't change which step is shown or how the track fills. Use it only when a step needs the user's attention, so the icon stays a clear signal.
+The status icon appears before the step title, and replaces the lock icon on a locked step. Use it only when a step needs the user's attention, so the icon stays a clear signal.
 
-**Blocker states**
+**Blocker and warning states**
 
 - An “error” status (`status="error"`) shows an error icon. The step has a problem that must be fixed before the user can proceed. `CompactStepper` doesn't prevent users from moving to the next step, so your application must handle this.
 - A “warning” status (`status="warning"`) shows a warning icon. The step needs attention, but the user can continue.
-- A “locked” step shows a lock icon. The user can't work on the step, but it's not blocking the flow.
+- A “locked” step shows a lock icon. The user can reach the step, but can't work on it until it's unlocked.
 
-Active and pending steps show no icon.
+**Completed state**
+
+- When the user finishes the last step, the accented track is filled from start to end. Set `stage="completed"` on every step. If any step has `status="error"`, the last step is shown instead.
+- The step label and title are replaced by “All steps completed”.
+- A success icon appears before the text.
+- This is the only state in which a success icon is shown.
 
 <LivePreview componentName="stepper" exampleName="CompactStageAndStatus" />

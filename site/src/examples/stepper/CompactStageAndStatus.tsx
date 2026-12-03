@@ -6,12 +6,6 @@ export const CompactStageAndStatus = () => {
     <StackLayout gap={3} style={{ width: "375px" }}>
       <CompactStepper aria-label="Account opening">
         <CompactStep label="Personal details" stage="completed" />
-        <CompactStep label="Payment details" stage="locked" />
-        <CompactStep label="Review" />
-        <CompactStep label="Confirmation" />
-      </CompactStepper>
-      <CompactStepper aria-label="Account opening">
-        <CompactStep label="Personal details" stage="completed" />
         <CompactStep label="Payment details" stage="active" status="warning" />
         <CompactStep label="Review" />
         <CompactStep label="Confirmation" />
@@ -19,6 +13,12 @@ export const CompactStageAndStatus = () => {
       <CompactStepper aria-label="Account opening">
         <CompactStep label="Personal details" stage="completed" />
         <CompactStep label="Payment details" stage="active" status="error" />
+        <CompactStep label="Review" />
+        <CompactStep label="Confirmation" />
+      </CompactStepper>
+      <CompactStepper aria-label="Account opening">
+        <CompactStep label="Personal details" stage="completed" />
+        <CompactStep label="Payment details" stage="locked" />
         <CompactStep label="Review" />
         <CompactStep label="Confirmation" />
       </CompactStepper>
