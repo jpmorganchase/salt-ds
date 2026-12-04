@@ -32,6 +32,10 @@ export interface CompactStepperState {
    */
   currentCount: number;
   hasNonStepChild: boolean;
+  /**
+   * Whether every step is completed and none has an error, so the stepper shows "All steps completed" instead of a step.
+   */
+  isCompleted: boolean;
 }
 
 function isCurrentStep(step: CompactStepperStep) {
@@ -103,5 +107,11 @@ export function getCompactStepperState(
     progress: current ? (filledSteps / steps.length) * 100 : 0,
     currentCount: steps.filter(isCurrentStep).length,
     hasNonStepChild: flattened.length > elements.length,
+    isCompleted:
+      steps.length > 0 &&
+      steps.every(
+        (step) =>
+          step.stage === "completed" && step.element.props.status !== "error",
+      ),
   };
 }
