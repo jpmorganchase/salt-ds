@@ -10,7 +10,7 @@ data:
 
 ## Toggle button group
 
-A `ToggleButtonGroup` lets users select one option from a set of two or more related, mutually exclusive options. Selecting an option deselects the previously selected one, and the change applies immediately. Users can't deselect the selected option, so once an option is selected, the group always has a value.
+A `ToggleButtonGroup` lets users select one option from a set of two or more related, mutually exclusive options. Selecting an option deselects the previously selected one, and the change applies immediately. Users can't deselect a selected option.
 
 ### Best practices
 
@@ -26,7 +26,7 @@ A `ToggleButtonGroup` lets users select one option from a set of two or more rel
 
 By default, the toggle buttons in a group are arranged horizontally. To stack them vertically, set `orientation="vertical"`.
 
-In a vertical group, every toggle button is the same width as the widest one.
+In a vertical group, every toggle button is the same width as the widest button.
 
 <LivePreview
   componentName="toggle-button"
@@ -60,9 +60,7 @@ Set `disabled` to turn off every toggle button in the group.
 
 ## Group sentiments
 
-Sentiment can be set on a toggle button group or individual buttons within a group. Note that this enables individual toggle buttons to use different sentiments in the same group.
-
-Set sentiment by using the `sentiment` prop, either on the group or on individual toggle buttons within the group.
+Sentiment can be set on a toggle button group or individual buttons within a group by using the `sentiment` prop. Note that this enables individual toggle buttons to use different sentiments in the same group.
 
 <LivePreview
   componentName="toggle-button"
