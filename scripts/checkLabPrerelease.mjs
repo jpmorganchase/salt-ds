@@ -21,15 +21,36 @@ const requireFromCli = createRequire(
 const importFromCli = (specifier) =>
   import(pathToFileURL(requireFromCli.resolve(specifier)).href);
 
-const [{ assembleReleasePlan }, { readConfig }, { getPackages }] =
+const [assembleReleasePlanModule, configModule, { getPackages }] =
   await Promise.all([
     importFromCli("@changesets/assemble-release-plan"),
     importFromCli("@changesets/config"),
     importFromCli("@manypkg/get-packages"),
   ]);
 
+const assembleReleasePlan =
+  assembleReleasePlanModule.assembleReleasePlan ??
+  assembleReleasePlanModule.default?.assembleReleasePlan ??
+  assembleReleasePlanModule.default?.default ??
+  assembleReleasePlanModule.default;
+if (typeof assembleReleasePlan !== "function") {
+  throw new Error(
+    "Unable to assemble release plan: no compatible export found in @changesets/assemble-release-plan",
+  );
+}
+
+const readConfig = configModule.readConfig ?? configModule.read;
+if (typeof readConfig !== "function") {
+  throw new Error(
+    "Unable to read Changesets config: no readConfig/read export found in @changesets/config",
+  );
+}
+
 const packages = await getPackages(rootDir);
-const { config, errors } = await readConfig(packages.rootDir, packages);
+const configRootDir = packages.root?.dir ?? packages.rootDir ?? rootDir;
+const readConfigResult = await readConfig(configRootDir, packages);
+const config = readConfigResult?.config ?? readConfigResult;
+const errors = readConfigResult?.errors;
 if (errors != null) {
   throw new Error(`Invalid Changesets config:\n${errors.join("\n")}`);
 }
