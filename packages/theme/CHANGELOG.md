@@ -1,5 +1,12 @@
 # @salt-ds/theme
 
+## 1.50.0
+
+### Minor Changes
+
+- 1f74e5d: Added `--salt-overlayable-shadow-scroll-reverse` and `--salt-shadow-lowest-reverse` tokens for upward-facing scroll shadows.
+- d82eef2: Added `--salt-sentiment-neutral-foreground-informative` and `--salt-sentiment-neutral-foreground-decorative` tokens.
+
 ## 1.49.0
 
 ### Minor Changes
