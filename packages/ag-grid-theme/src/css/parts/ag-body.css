@@ -221,20 +221,50 @@
   --salt-editable-borderColor-hover: var(--salt-status-error-borderColor);
 }
 
+/*
+  The status adornment sits on the opposite side from the value.
+  numeric-cell and editable-numeric-cell align the value to the right in either direction, so their adornment is on the left.
+  AG Grid's rightAligned and numericColumn column types (ag-right-aligned-cell) align the value to the end: the right in a
+  left-to-right grid (ag-ltr) and the left in a right-to-left grid (ag-rtl), where the adornment stays on the right.
+  Salt supports Chrome 86 and Edge 85, which don't support :is() or selector lists in :not(), and drop the whole rule.
+  The background keeps its original selectors, so the cell gap's background-clip, which follows at the same specificity,
+  still applies. Only padding and the adornment position use the more specific selectors.
+*/
 .ag-theme-salt-light .ag-cell.error-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-dark .ag-cell.error-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-compact-light .ag-cell.error-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
-.ag-theme-salt-compact-dark .ag-cell.error-cell:not(.numeric-cell):not(.ag-cell-inline-editing) {
+.ag-theme-salt-compact-light .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.error-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing) {
   background: var(--salt-status-error-background);
+}
+
+.ag-theme-salt-light .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing) {
   /* Give room for status adornment, with a gap between it and the text */
   padding-right: calc(2 * var(--salt-spacing-100) + var(--salt-size-adornment));
 }
 
 .ag-theme-salt-light .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-cell.error-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-dark .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.error-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-compact-light .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
-.ag-theme-salt-compact-dark .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing) {
-  background: var(--salt-status-error-background);
+.ag-theme-salt-compact-light .ag-cell.error-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.error-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.error-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing) {
   /* Give room for status adornment, with a gap between it and the text */
   padding-left: calc(2 * var(--salt-spacing-100) + var(--salt-size-adornment));
 }
@@ -258,17 +288,29 @@
     no-repeat 50% 50%;
 }
 
-.ag-theme-salt-light .ag-cell.error-cell:not(.numeric-cell)::after,
-.ag-theme-salt-dark .ag-cell.error-cell:not(.numeric-cell)::after,
-.ag-theme-salt-compact-light .ag-cell.error-cell:not(.numeric-cell)::after,
-.ag-theme-salt-compact-dark .ag-cell.error-cell:not(.numeric-cell)::after {
+.ag-theme-salt-light .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-light .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-dark .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-dark .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-compact-light .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-compact-dark .ag-cell.error-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.error-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after {
   right: var(--salt-spacing-100);
 }
 
 .ag-theme-salt-light .ag-cell.error-cell.numeric-cell::after,
+.ag-theme-salt-light .ag-cell.error-cell.editable-numeric-cell::after,
+.ag-theme-salt-light .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell::after,
 .ag-theme-salt-dark .ag-cell.error-cell.numeric-cell::after,
+.ag-theme-salt-dark .ag-cell.error-cell.editable-numeric-cell::after,
+.ag-theme-salt-dark .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell::after,
 .ag-theme-salt-compact-light .ag-cell.error-cell.numeric-cell::after,
-.ag-theme-salt-compact-dark .ag-cell.error-cell.numeric-cell::after {
+.ag-theme-salt-compact-light .ag-cell.error-cell.editable-numeric-cell::after,
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell::after,
+.ag-theme-salt-compact-dark .ag-cell.error-cell.numeric-cell::after,
+.ag-theme-salt-compact-dark .ag-cell.error-cell.editable-numeric-cell::after,
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.error-cell.ag-right-aligned-cell::after {
   left: var(--salt-spacing-100);
 }
 
@@ -285,19 +327,40 @@
 }
 
 .ag-theme-salt-light .ag-cell.warning-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-dark .ag-cell.warning-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-compact-light .ag-cell.warning-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
-.ag-theme-salt-compact-dark .ag-cell.warning-cell:not(.numeric-cell):not(.ag-cell-inline-editing) {
+.ag-theme-salt-compact-light .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.warning-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing) {
   background: var(--salt-status-warning-background);
+}
+
+.ag-theme-salt-light .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing) {
   /* Give room for status adornment, with a gap between it and the text */
   padding-right: calc(2 * var(--salt-spacing-100) + var(--salt-size-adornment));
 }
 
 .ag-theme-salt-light .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-cell.warning-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-dark .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.warning-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-compact-light .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
-.ag-theme-salt-compact-dark .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing) {
-  background: var(--salt-status-warning-background);
+.ag-theme-salt-compact-light .ag-cell.warning-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.warning-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.warning-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing) {
   /* Give room for status adornment, with a gap between it and the text */
   padding-left: calc(2 * var(--salt-spacing-100) + var(--salt-size-adornment));
 }
@@ -320,17 +383,29 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6' %3E%3Cpath d='M0 6L3 0L6 6H0Z' /%3E%3C/svg%3E") no-repeat 50% 50%;
 }
 
-.ag-theme-salt-light .ag-cell.warning-cell:not(.numeric-cell)::after,
-.ag-theme-salt-dark .ag-cell.warning-cell:not(.numeric-cell)::after,
-.ag-theme-salt-compact-light .ag-cell.warning-cell:not(.numeric-cell)::after,
-.ag-theme-salt-compact-dark .ag-cell.warning-cell:not(.numeric-cell)::after {
+.ag-theme-salt-light .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-light .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-dark .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-dark .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-compact-light .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-compact-dark .ag-cell.warning-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.warning-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after {
   right: var(--salt-spacing-100);
 }
 
 .ag-theme-salt-light .ag-cell.warning-cell.numeric-cell::after,
+.ag-theme-salt-light .ag-cell.warning-cell.editable-numeric-cell::after,
+.ag-theme-salt-light .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell::after,
 .ag-theme-salt-dark .ag-cell.warning-cell.numeric-cell::after,
+.ag-theme-salt-dark .ag-cell.warning-cell.editable-numeric-cell::after,
+.ag-theme-salt-dark .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell::after,
 .ag-theme-salt-compact-light .ag-cell.warning-cell.numeric-cell::after,
-.ag-theme-salt-compact-dark .ag-cell.warning-cell.numeric-cell::after {
+.ag-theme-salt-compact-light .ag-cell.warning-cell.editable-numeric-cell::after,
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell::after,
+.ag-theme-salt-compact-dark .ag-cell.warning-cell.numeric-cell::after,
+.ag-theme-salt-compact-dark .ag-cell.warning-cell.editable-numeric-cell::after,
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.warning-cell.ag-right-aligned-cell::after {
   left: var(--salt-spacing-100);
 }
 
@@ -347,19 +422,40 @@
 }
 
 .ag-theme-salt-light .ag-cell.success-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-dark .ag-cell.success-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-compact-light .ag-cell.success-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
-.ag-theme-salt-compact-dark .ag-cell.success-cell:not(.numeric-cell):not(.ag-cell-inline-editing) {
+.ag-theme-salt-compact-light .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.success-cell:not(.numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing) {
   background: var(--salt-status-success-background);
+}
+
+.ag-theme-salt-light .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell):not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-cell-inline-editing) {
   /* Give room for status adornment, with a gap between it and the text */
   padding-right: calc(2 * var(--salt-spacing-100) + var(--salt-size-adornment));
 }
 
 .ag-theme-salt-light .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-cell.success-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-light .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-dark .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-cell.success-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-dark .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
 .ag-theme-salt-compact-light .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
-.ag-theme-salt-compact-dark .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing) {
-  background: var(--salt-status-success-background);
+.ag-theme-salt-compact-light .ag-cell.success-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.success-cell.numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-cell.success-cell.editable-numeric-cell:not(.ag-cell-inline-editing),
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell:not(.ag-cell-inline-editing) {
   /* Give room for status adornment, with a gap between it and the text */
   padding-left: calc(2 * var(--salt-spacing-100) + var(--salt-size-adornment));
 }
@@ -383,17 +479,29 @@
     no-repeat 50% 50%;
 }
 
-.ag-theme-salt-light .ag-cell.success-cell:not(.numeric-cell)::after,
-.ag-theme-salt-dark .ag-cell.success-cell:not(.numeric-cell)::after,
-.ag-theme-salt-compact-light .ag-cell.success-cell:not(.numeric-cell)::after,
-.ag-theme-salt-compact-dark .ag-cell.success-cell:not(.numeric-cell)::after {
+.ag-theme-salt-light .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-light .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-dark .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-dark .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-compact-light .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after,
+.ag-theme-salt-compact-dark .ag-cell.success-cell:not(.numeric-cell):not(.editable-numeric-cell):not(.ag-right-aligned-cell)::after,
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.success-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell)::after {
   right: var(--salt-spacing-100);
 }
 
 .ag-theme-salt-light .ag-cell.success-cell.numeric-cell::after,
+.ag-theme-salt-light .ag-cell.success-cell.editable-numeric-cell::after,
+.ag-theme-salt-light .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell::after,
 .ag-theme-salt-dark .ag-cell.success-cell.numeric-cell::after,
+.ag-theme-salt-dark .ag-cell.success-cell.editable-numeric-cell::after,
+.ag-theme-salt-dark .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell::after,
 .ag-theme-salt-compact-light .ag-cell.success-cell.numeric-cell::after,
-.ag-theme-salt-compact-dark .ag-cell.success-cell.numeric-cell::after {
+.ag-theme-salt-compact-light .ag-cell.success-cell.editable-numeric-cell::after,
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell::after,
+.ag-theme-salt-compact-dark .ag-cell.success-cell.numeric-cell::after,
+.ag-theme-salt-compact-dark .ag-cell.success-cell.editable-numeric-cell::after,
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.success-cell.ag-right-aligned-cell::after {
   left: var(--salt-spacing-100);
 }
 
@@ -410,10 +518,26 @@
 
 /* Special case when user finish editing and click out side of the grid. */
 .ag-theme-salt-light .ag-cell.numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-light .ag-cell.editable-numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
 .ag-theme-salt-dark .ag-cell.numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-dark .ag-cell.editable-numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
 .ag-theme-salt-compact-light .ag-cell.numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
-.ag-theme-salt-compact-dark .ag-cell.numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus) {
+.ag-theme-salt-compact-light .ag-cell.editable-numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-compact-dark .ag-cell.numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-compact-dark .ag-cell.editable-numeric-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-light .ag-ltr .ag-cell.ag-right-aligned-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-dark .ag-ltr .ag-cell.ag-right-aligned-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-compact-light .ag-ltr .ag-cell.ag-right-aligned-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-compact-dark .ag-ltr .ag-cell.ag-right-aligned-cell.ag-cell-inline-editing .ag-cell-editor input:not(:focus) {
   text-align: right;
+}
+
+/* Right to left, AG Grid aligns a right-aligned value to the left. */
+.ag-theme-salt-light .ag-rtl .ag-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell).ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-dark .ag-rtl .ag-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell).ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-compact-light .ag-rtl .ag-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell).ag-cell-inline-editing .ag-cell-editor input:not(:focus),
+.ag-theme-salt-compact-dark .ag-rtl .ag-cell.ag-right-aligned-cell:not(.numeric-cell):not(.editable-numeric-cell).ag-cell-inline-editing .ag-cell-editor input:not(:focus) {
+  text-align: left;
 }
 
 .ag-theme-salt-light .ag-cell-wrapper.ag-row-group,
