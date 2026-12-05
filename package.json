@@ -115,7 +115,7 @@
       "last 1 safari version"
     ]
   },
-  "packageManager": "yarn@4.17.0",
+  "packageManager": "yarn@4.19.0",
   "devDependencies": {
     "@date-fns/tz": "^1.4.1",
     "@vitest/browser-playwright": "^5.0.5",
