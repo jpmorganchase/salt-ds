@@ -3521,7 +3521,7 @@ __metadata:
     "@types/react-window": "npm:^1.8.2"
     "@types/use-sync-external-store": "npm:^1.0.0"
     clsx: "npm:^2.0.0"
-    compute-scroll-into-view: "npm:^3.0.0"
+    compute-scroll-into-view: "npm:^4.0.0"
     dom-accessibility-api: "npm:^0.7.1"
     react-window: "npm:^1.8.11"
     tabbable: "npm:^6.0.0"
@@ -3685,7 +3685,7 @@ __metadata:
     "@types/react-window": "npm:^1.8.2"
     clipboard-copy: "npm:^4.0.1"
     clsx: "npm:^2.0.0"
-    compute-scroll-into-view: "npm:^3.0.0"
+    compute-scroll-into-view: "npm:^4.0.0"
     deepmerge: "npm:^4.2.2"
     react-color: "npm:^2.19.3"
     react-window: "npm:^1.8.11"
@@ -5682,10 +5682,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"compute-scroll-into-view@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "compute-scroll-into-view@npm:3.0.0"
-  checksum: 10/0d248f16ed56efd9a998135508f50f3538ea9e20da4a0bf929b35f29022361f771e29daeb093fce29d163a7546216f117c66c2386b5ebd2c1c9ebc2f8fc965e1
+"compute-scroll-into-view@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "compute-scroll-into-view@npm:4.0.0"
+  checksum: 10/0fd5aa8171571785e7465ea13f769514068ffafd062f354f18785a7454141f32a64176936268ae65d3405d4f8871897fa069c63dd265be2534eb822690f866ae
   languageName: node
   linkType: hard
 
