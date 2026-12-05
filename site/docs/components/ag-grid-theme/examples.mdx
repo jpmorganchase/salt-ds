@@ -75,7 +75,7 @@ You can also pair chosen editor with provided [column filters types](https://www
 
 ## Coloration
 
-You can apply custom color to cells with `cellStyle` or `cellClass`. Custom colors fill the whole cell, including the 1px gap on its right, so neighboring colored cells read as one area. Set the color with `backgroundColor` rather than the `background` shorthand, which would hide the range selection color.
+You can apply custom color to cells with `cellStyle` or `cellClass`. Custom colors fill the whole cell, including its corners and the 1px gap on its right, so neighboring colored cells, such as a colored row, read as one area. Focus rings and editable borders keep their corner radius on top of the color. Set the color with `backgroundColor` rather than the `background` shorthand, which would hide the range selection color.
 
 <LivePreview componentName="ag-grid-theme" exampleName="Coloration" />
 

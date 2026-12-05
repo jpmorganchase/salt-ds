@@ -1021,8 +1021,8 @@ const coloredRowColumns: ColDef[] = [
   { headerName: "Country", field: "country", pinned: "right", width: 100 },
 ];
 
-// Rows colored with `cellStyle` stay continuous across the cell gaps, with the pinned column separators drawn over them, so
-// they match the rows around them apart from their color.
+// Rows colored with `cellStyle` stay continuous across the cell gaps and corners, with the pinned column separators drawn
+// over them, so they match the rows around them apart from their color. Editable borders keep their rounded corners.
 export const CellGapsInColoredRows = () => {
   const { agGridProps, containerProps } = useAgGridHelpers();
 
@@ -1045,6 +1045,25 @@ export const CellGapsInColoredRows = () => {
       />
     </div>
   );
+};
+
+// The focus ring keeps its rounded corners on a colored cell, while the cell's color fills the corners around it.
+export const CellGapsInColoredRowsWithFocus: StoryObj<
+  typeof AgGridReact
+> = () => <CellGapsInColoredRows />;
+CellGapsInColoredRowsWithFocus.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const grids = await canvas.findAllByRole("grid");
+
+  for (const grid of grids) {
+    const editableCell = grid.querySelector<HTMLElement>(
+      '[row-index="1"] [col-id="population"]',
+    )!;
+
+    await userEvent.click(editableCell);
+
+    await expect(editableCell).toHaveClass("ag-cell-focus", "editable-cell");
+  }
 };
 
 const rightPinnedScrollColumns: ColDef[] = [
