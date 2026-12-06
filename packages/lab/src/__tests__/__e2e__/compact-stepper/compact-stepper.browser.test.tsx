@@ -13,7 +13,7 @@ import { renderWithSalt } from "~browser-test-utils/render";
 import * as compactStepperStories from "~stories/compact-stepper/compact-stepper.stories";
 
 const composedStories = composeStories(compactStepperStories);
-const { Default, Progress, StageStatus } = composedStories;
+const { Default, Progress, StageStatus, Completed } = composedStories;
 
 function getGroup(index = 0) {
   return page.getByRole("group").nth(index).element();
@@ -101,6 +101,28 @@ describe("GIVEN a CompactStepper", () => {
     expect(getBarWidth()).toBe(width);
   });
 
+  it.each([0, 1])(
+    "THEN reads all steps completed and fills the bar WHEN every step is completed, in stepper %i",
+    async (index) => {
+      await renderWithSalt(<Completed />);
+
+      expect(getText(index)).toBe("All steps completed");
+      expect(getBarWidth(index)).toBe("100%");
+    },
+  );
+
+  it("THEN shows the last step WHEN every step is completed but one has an error", async () => {
+    await renderWithSalt(
+      <CompactStepper>
+        <CompactStep label="One" stage="completed" status="error" />
+        <CompactStep label="Two" stage="completed" />
+      </CompactStepper>,
+    );
+
+    expect(getText()).toBe("Step 2 of 2: Two, completed");
+    expect(getBarWidth()).toBe("100%");
+  });
+
   it("THEN shows the first current step WHEN several steps are current", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
@@ -125,8 +147,10 @@ describe("GIVEN a CompactStepper", () => {
     try {
       await renderWithSalt(
         <CompactStepper>
+          {/* biome-ignore lint/complexity/noUselessFragments: Verify CompactStepper flattens fragments. */}
           <>
             <CompactStep label="One" stage="completed" />
+            {/* biome-ignore lint/complexity/noUselessFragments: Verify CompactStepper flattens nested fragments. */}
             <>
               <CompactStep label="Two" stage="active" />
             </>
