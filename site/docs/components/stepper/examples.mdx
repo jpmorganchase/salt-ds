@@ -8,47 +8,138 @@ data:
   $ref: ./#/data
 ---
 
-## Orientation
+## Horizontal
 
-### Horizontal (default)
+Horizontal stepper displays a sequence of steps arranged left-to-right, letting users see overall progress through a multi-step process at a glance. Steps are not interactive or navigable.
+
+Steps share the available width equally, and each label is centered below its icon.
+
+Use a horizontal stepper for relatively simpler flows with up to six steps and no substeps. For longer or more complex flows, use a vertical stepper. See the [usage guidelines](/salt/components/stepper/usage#when-to-use).
 
 <LivePreview componentName="stepper" exampleName="Horizontal" />
 
-### Vertical
+## Vertical
+
+Vertical stepper displays steps in a column, stacked top-to-bottom, letting users see overall progress through a multi-step process at a glance; steps are not interactive or navigable. Labels are left aligned, next to their icons. Set `orientation="vertical"` on `Stepper` to use it.
+
+Use a vertical stepper for longer, more complex linear flows, where steps benefit from being broken down into more digestible groups. See [nested steps](#nested-steps).
 
 <LivePreview componentName="stepper" exampleName="Vertical" />
 
-## Stage + Status
+## With descriptions
 
-<LivePreview componentName="stepper" exampleName="StageStatus" />
+Use the `description` prop on `Step` to add supporting text to a step. The description appears below the label, with the same alignment.
 
-The `Step` component's appearance depends on its `stage` and `status` props.
-When both are set, `status` takes precedence over `stage`. These props control:
+<LivePreview componentName="stepper" exampleName="WithDescriptions" />
 
-- Icon selection
-- Description text color
-- Track (connector) style
+## Nested steps
 
-## Nested Steps
+In a vertical stepper, add `Step` elements as children of a step to give it substeps. You can nest steps up to two levels below the top level.
 
-The `Stepper` component supports nested steps when used in vertical orientation.
-You can nest `Step` components within other `Step` components to create hierarchical step structures.
+**Behavior**
 
-### Behavior
-
-- When nesting steps, the parent `Step` automatically renders a new `Stepper` containing its child steps
+- When nesting steps, the parent Step automatically renders a new Stepper containing its child steps
 - An expand/collapse button appears on parent steps to toggle visibility of nested steps
-- Parent steps containing the active child step are automatically set to `inprogress` state
+- In a vertical stepper, set `stage="inprogress"` on a parent step while one of its substeps is active. The track after an in-progress step is solid.
+- When a collapsed step contains the active step, its label uses a bolder font weight.
 
-### Limitations
+**Limitations**
 
 - Nested steps are only supported in vertical orientation
 
-<LivePreview componentName="stepper" exampleName="NestedSteps" />
+<LivePreview componentName="stepper" exampleName="Substeps" />
 
-## Controlled Stepper
+_Vertical stepper + Multistep stepper_
 
-The `Stepper` and `Step` component are primarily presentational components.
-If you want to control the state of the `Stepper` you can use a custom hook.
+## Controlled stepper
 
-<LivePreview componentName="stepper" exampleName="Reducer" />
+The Stepper and Step components are primarily presentational components.
+
+The Stepper itself shows linear progress only and does not include navigation buttons (like the Previous/Next shown below); if your use case requires navigation, it should be implemented and maintained by individual application teams.
+
+Set `stage="inprogress"` on a parent step when any of its substeps are started but not completed, including when the user has moved to another step.
+
+<LivePreview componentName="stepper" exampleName="UpdatingProgress" />
+
+_Horizontal controlled stepper_
+
+<LivePreview componentName="stepper" exampleName="UpdatingSubsteps" />
+
+_Vertical controlled stepper_
+
+## Stage + Status
+
+The Step component's appearance depends on its stage and status props. When both are set, status takes precedence over stage.
+
+### Stage
+
+Use the `stage` prop on `Step` to show the user's progress on that step. A step is `"pending"` by default.
+
+- `"completed"`: the user has finished the step.
+- `"active"`: the step the user is on. Its label uses a bolder font weight.
+- `"pending"`: the user hasn't reached the step yet.
+- `"locked"`: the step displays a lock icon.
+
+The track after a completed step is solid. The track after an active, pending or locked step is dotted.
+
+### Status
+
+Set `status="warning"` or `status="error"` on `Step` to show that a step needs attention. The status replaces the stage's icon and changes the color of the description. The label and the track still follow the `stage`.
+
+- An error indicates a critical issue that users must resolve before they proceed. `Stepper` doesn't prevent users from moving to the next step, so your application must handle this. See the [wizard pattern](/salt/patterns/wizard#error).
+- A warning highlights a potential issue that users can choose to resolve. They can proceed without resolving it.
+
+<LivePreview componentName="stepper" exampleName="StageAndStatus" />
+
+## Compact stepper
+
+Compact stepper condenses progress into a single track with a current-step label.
+
+Use Compact Stepper exclusively in dedicated, constrained viewports or linear forms where a simplified progress indicator is required from the start across all supported screen sizes. It is not interactive or navigable.
+
+Do not use Compact Stepper as a downscaled responsive breakpoint fallback for Horizontal Stepper unless an accessible progressive disclosure pattern is provided.
+
+### What it shows
+
+Each compact stepper has four parts:
+
+- “Accented track” shows progress and the user's position in the flow.
+- “Dotted track” shows how much of the flow is still pending.
+- “Step label” the step position, such as "Step 2 of 5:".
+- “Step title” the name of the current step.
+
+At any given point only the current step is shown. Other steps are not listed, labeled or interactive.
+
+<LivePreview componentName="stepper" exampleName="Compact" />
+
+### Stage
+
+`CompactStep` has the same `stage` and `status` props as `Step`, except that `stage` doesn't accept `"inprogress"`. Because a compact stepper only shows the current step, `stage` controls the icon states, if there are any.
+
+A step is `"pending"` by default.
+
+- `"completed"`: the user has finished the step.
+- `"active"`: the step the user is on. The current step number and title are shown, with no icon.
+- `"pending"`: a step the user hasn't started and isn't on. It isn't shown, and it's part of the dotted track.
+- `"locked"`: the step displays a lock icon before the title. The user can reach the step, but can't work on it until it's unlocked.
+
+Set `stage="active"` or `stage="locked"` on one step. If more than one step has either stage, the first one is shown. If no step has either stage, the first pending step is shown, and the track fills up to the step before it. The filled track doesn't depend on the `"completed"` stage of each step. It fills up to the step the user is on, regardless of completion.
+
+### Status
+
+The status icon appears before the step title, and replaces the lock icon on a locked step. Use it only when a step needs the user's attention, so the icon stays a clear signal.
+
+**Blocker and warning states**
+
+- An “error” status (`status="error"`) shows an error icon. The step has a problem that must be fixed before the user can proceed. `CompactStepper` doesn't prevent users from moving to the next step, so your application must handle this.
+- A “warning” status (`status="warning"`) shows a warning icon. The step needs attention, but the user can continue.
+- A “locked” step shows a lock icon. The user can reach the step, but can't work on it until it's unlocked.
+
+**Completed state**
+
+- When the user finishes the last step, the accented track is filled from start to end. Set `stage="completed"` on every step. If any step has `status="error"`, the last step is shown instead.
+- The step label and title are replaced by “All steps completed”.
+- A success icon appears before the text.
+- This is the only state in which a success icon is shown.
+
+<LivePreview componentName="stepper" exampleName="CompactStageAndStatus" />
