@@ -1,4 +1,8 @@
-import { makePrefixer, type RenderPropsType, renderProps } from "@salt-ds/core";
+import {
+  makePrefixer,
+  type RenderPropsType,
+  useRenderProps,
+} from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
@@ -27,12 +31,19 @@ const withBaseName = makePrefixer("saltCarouselTabList");
  */
 export interface CarouselTabListProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * Render prop to enable customisation of tab button.
+   * Render prop to customize each tab. Pass an element to merge the tab's props
+   * into it, or a function that receives the tab's props and returns an
+   * element. When not set, a `CarouselTab` is rendered.
    */
   render?: RenderPropsType["render"];
 }
 
 export interface CarouselTabRendererProps extends CarouselTabProps {
+  /**
+   * Render prop to customize the tab. Pass an element to merge the tab's props
+   * into it, or a function that receives the tab's props and returns an
+   * element. When not set, a `CarouselTab` is rendered.
+   */
   render?: CarouselTabListProps["render"];
 }
 
@@ -40,7 +51,7 @@ const CarouselTabRenderer = forwardRef<
   HTMLButtonElement,
   CarouselTabRendererProps
 >(function CarouselTabRenderer(props, ref) {
-  return renderProps(CarouselTab, { ...props, ref });
+  return useRenderProps(CarouselTab, { ...props, ref });
 });
 
 export const CarouselTabList = forwardRef<HTMLDivElement, CarouselTabListProps>(

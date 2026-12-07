@@ -1,13 +1,14 @@
-import { renderProps } from "@salt-ds/core";
+import { Link, renderProps } from "@salt-ds/core";
 import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
   createRef,
   forwardRef,
 } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { renderWithSalt } from "~browser-test-utils/render";
 
 const Button = (props: ComponentPropsWithoutRef<"button">) => (
   <button {...props} />
@@ -145,5 +146,51 @@ describe("renderProps function", () => {
       .element();
     expect(componentRef.current).toBe(button);
     expect(renderRef.current).toBe(button);
+  });
+
+  it("keeps separate cleanup state when two mounted links use the same ref pair", async () => {
+    const componentNodes = new Set<HTMLAnchorElement>();
+    const renderNodes = new Set<HTMLAnchorElement>();
+    const track = (nodes: Set<HTMLAnchorElement>) =>
+      vi.fn((node: HTMLAnchorElement | null) => {
+        if (!node) return;
+        nodes.add(node);
+        return () => {
+          nodes.delete(node);
+        };
+      });
+    const componentRef = track(componentNodes);
+    const renderRef = track(renderNodes);
+    const renderAnchor = <a ref={renderRef} href="#link" />;
+    const links = (first: boolean, secondTitle: string) => (
+      <>
+        {first && (
+          <Link ref={componentRef} render={renderAnchor}>
+            First
+          </Link>
+        )}
+        <Link ref={componentRef} render={renderAnchor}>
+          {secondTitle}
+        </Link>
+      </>
+    );
+    const { rerender, unmount } = await renderWithSalt(links(true, "Second"));
+    const first = page.getByRole("link", { name: "First" }).element();
+    const second = page.getByRole("link", { name: "Second" }).element();
+    expect([...componentNodes]).toEqual([first, second]);
+    expect([...renderNodes]).toEqual([first, second]);
+    const componentAttaches = componentRef.mock.calls.length;
+    const renderAttaches = renderRef.mock.calls.length;
+
+    await rerender(links(false, "Updated"));
+    expect(page.getByRole("link", { name: "Updated" }).element()).toBe(second);
+    expect([...componentNodes]).toEqual([second]);
+    expect([...renderNodes]).toEqual([second]);
+    expect(componentRef).toHaveBeenCalledTimes(componentAttaches);
+    expect(renderRef).toHaveBeenCalledTimes(renderAttaches);
+
+    await unmount();
+    expect(componentNodes.size).toBe(0);
+    expect(renderNodes.size).toBe(0);
   });
 });

@@ -1,9 +1,11 @@
 .salt-theme-next.salt-theme {
   --salt-sentiment-negative-foreground-informative: var(--salt-palette-negative-strong);
   --salt-sentiment-positive-foreground-informative: var(--salt-palette-positive-strong);
+  --salt-sentiment-neutral-foreground-informative: var(--salt-palette-neutral-strong);
 
   --salt-sentiment-negative-foreground-decorative: var(--salt-palette-negative);
   --salt-sentiment-positive-foreground-decorative: var(--salt-palette-positive);
+  --salt-sentiment-neutral-foreground-decorative: var(--salt-palette-neutral);
 
   --salt-sentiment-neutral-track: var(--salt-palette-alpha-contrast-high);
   --salt-sentiment-accent-track: var(--salt-palette-accent);

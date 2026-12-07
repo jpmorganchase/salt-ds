@@ -42,6 +42,7 @@ import type { DataAttributes } from "../types";
 import {
   makePrefixer,
   type UseFloatingUIProps,
+  useEventCallback,
   useFloatingUI,
   useForkRef,
   useId,
@@ -57,11 +58,18 @@ export interface ComboBoxProps<Item = string>
    */
   children?: ReactNode;
   /**
-   * If true, options will be selected when the tab key is pressed.
+   * If `true`, the selected pills are kept to one line while the combo box isn't
+   * focused or open, with an overflow icon when some don't fit.
+   */
+  truncate?: boolean;
+  /**
+   * If `true`, the active option is selected when the Tab key is pressed. When
+   * `multiselect` is `true`, it defaults to `false`.
+   * @default true
    */
   selectOnTab?: boolean;
   /**
-   * Props to pass to ComboBox's overlay.
+   * Props applied to the overlay that contains the options.
    */
   OverlayProps?: Omit<ComponentPropsWithoutRef<"div">, "children" | "id"> &
     DataAttributes;
@@ -169,6 +177,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     valueState,
     setValueState,
     removePill,
+    subscribeToOptionChanges,
   } = listControl;
 
   const handleOpenChange: UseFloatingUIProps["onOpenChange"] = (
@@ -402,16 +411,46 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     }
   }, [value]);
 
+  const matchingSelectedItem = selectedState.find(
+    (item) => valueToString(item) === valueState,
+  );
+
+  const getAutoSelectOption = useEventCallback(() => {
+    if (multiselect || matchingSelectedItem === undefined) {
+      return getFirstOption();
+    }
+
+    const selectedOption = getOptionsMatching(
+      (option) => option.value === matchingSelectedItem,
+    )[0];
+    // While the input shows the single selection, wait for it to load so
+    // committing the highlight cannot replace it with a cached option.
+    return selectedOption;
+  });
+
   useEffect(() => {
     if (openState && value) {
       queueMicrotask(() => {
-        const newOption = getFirstOption();
-        if (newOption && shouldAutoSelectRef.current) {
-          setActive(newOption.data);
+        if (shouldAutoSelectRef.current) {
+          setActive(getAutoSelectOption()?.data);
         }
       });
     }
-  }, [value, setActive, openState, getFirstOption]);
+  }, [value, setActive, openState, getAutoSelectOption]);
+
+  // Options can arrive after the value changes, e.g. from a server. Highlight
+  // an option if the highlighted one is gone, unless the user has navigated.
+  const handleOptionChanges = useEventCallback(() => {
+    if (openState && valueState && shouldAutoSelectRef.current) {
+      const next = getAutoSelectOption()?.data;
+      setActive((active) => active ?? next);
+    }
+  });
+
+  useEffect(
+    () => subscribeToOptionChanges(handleOptionChanges),
+    [subscribeToOptionChanges, handleOptionChanges],
+  );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: We only want this to run when the list's openState or the displayed options change.
   useEffect(() => {
@@ -420,6 +459,14 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     if (!openState) {
       setActive(undefined);
       return;
+    }
+
+    if (
+      !openKey.current &&
+      !multiselect &&
+      matchingSelectedItem !== undefined
+    ) {
+      shouldAutoSelectRef.current = true;
     }
 
     // If we have selected an item, we should make that the active item
@@ -550,5 +597,10 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     </ListControlProvider>
   );
 }) as <Item = string>(
-  props: ComboBoxProps<Item> & { ref?: Ref<HTMLDivElement> },
+  props: ComboBoxProps<Item> & {
+    /**
+     * A ref to the root element, which contains the input and the pills.
+     */
+    ref?: Ref<HTMLDivElement>;
+  },
 ) => ReactElement;

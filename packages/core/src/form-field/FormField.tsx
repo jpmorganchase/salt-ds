@@ -31,7 +31,8 @@ export interface FormFieldProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Location of the label relative to the control.
    *
-   * Either 'top', 'left', or 'right'`.
+   * Either `"top"`, `"left"` or `"right"`.
+   * @default "top"
    */
   labelPlacement?: FormFieldLabelPlacement;
   /**
@@ -39,18 +40,17 @@ export interface FormFieldProps extends HTMLAttributes<HTMLDivElement> {
    */
   readOnly?: boolean;
   /**
-   * Optional id prop
-   *
-   * Used as suffix of FormFieldLabel id: `label-{id}`
-   * Used as suffix of FormFieldHelperText id: `helperText-{id}`
+   * The ID used in the IDs of the form field's `FormFieldLabel`, `label-{id}`,
+   * and `FormFieldHelperText`, `helperText-{id}`. It isn't applied to the form
+   * field's element. When not set, an ID is generated.
    */
   id?: string;
   /**
-   * Displays necessity on label
+   * Displays necessity on label.
    */
   necessity?: "required" | "optional" | "asterisk";
   /**
-   * Validation status
+   * Validation status.
    */
   validationStatus?: FormFieldValidationStatus;
 }

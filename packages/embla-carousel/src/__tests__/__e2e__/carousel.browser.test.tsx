@@ -429,6 +429,39 @@ describe("Given a Carousel with custom props", () => {
     expect(callbackRef).toHaveBeenLastCalledWith(secondSlide);
   });
 
+  it("cleans up a slide's callback ref on removal without detaching it on updates", async () => {
+    const cleanup = vi.fn();
+    const slideRef = vi.fn((node: HTMLDivElement | null) =>
+      node ? cleanup : undefined,
+    );
+    const carousel = (showSecond: boolean, text: string) => (
+      <Carousel aria-label="Test carousel">
+        <CarouselSlides>
+          <CarouselCard>{text}</CarouselCard>
+          {showSecond && (
+            <CarouselCard data-testid="tracked" ref={slideRef}>
+              Tracked
+            </CarouselCard>
+          )}
+        </CarouselSlides>
+      </Carousel>
+    );
+    const { rerender } = await renderWithSalt(carousel(true, "Slide 1"));
+    const slide = page.getByTestId("tracked").element();
+    expect(slideRef).toHaveBeenLastCalledWith(slide);
+    slideRef.mockClear();
+    cleanup.mockClear();
+
+    await rerender(carousel(true, "Updated"));
+    expect(page.getByTestId("tracked").element()).toBe(slide);
+    expect(slideRef).not.toHaveBeenCalled();
+    expect(cleanup).not.toHaveBeenCalled();
+
+    await rerender(carousel(false, "Updated"));
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(slideRef).not.toHaveBeenCalled();
+  });
+
   it("should merge style on the autoplay indicator", async () => {
     await renderWithSalt(
       <CarouselAutoplayIndicator

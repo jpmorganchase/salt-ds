@@ -14,11 +14,13 @@ import {
   cloneElement,
   type FocusEvent,
   forwardRef,
+  isValidElement,
   type KeyboardEvent,
   type MouseEventHandler,
   type MutableRefObject,
   type ReactElement,
   type Ref,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -47,6 +49,56 @@ const announceSlideChangesFrom: CarouselAnnouncementTrigger[] = [
   "focus",
   "navigation",
 ];
+
+type SlideProps = {
+  "aria-hidden"?: boolean;
+  id?: string;
+  onFocus?: (event: FocusEvent) => void;
+  ref?: Ref<HTMLDivElement>;
+  tabIndex?: number;
+};
+
+function CarouselSlide({
+  element,
+  id,
+  index,
+  isFocused,
+  isVisible,
+  onFocus,
+  slideRefs,
+}: {
+  element: ReactElement<SlideProps>;
+  id: string;
+  index: number;
+  isFocused: boolean;
+  isVisible: boolean;
+  onFocus: (index: number) => void;
+  slideRefs: MutableRefObject<(HTMLDivElement | null)[]>;
+}) {
+  const childRef = getRefFromChildren(element) as
+    | Ref<HTMLDivElement>
+    | undefined;
+  const trackRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      slideRefs.current[index] = node;
+    },
+    [index, slideRefs],
+  );
+  const handleRef = useForkRef(trackRef, childRef);
+  return cloneElement(element, {
+    "aria-hidden": !isVisible && !isFocused,
+    id: element.props.id ?? id,
+    onFocus: (event: FocusEvent) => {
+      onFocus(index);
+      element.props.onFocus?.(event);
+    },
+    // Only visible slides are tabbable. overflow:clip on the container
+    // prevents native browser scroll, and watchFocus:false on Embla
+    // prevents Embla from scrolling on Tab-triggered focus.
+    tabIndex: isVisible ? 0 : -1,
+    ref: handleRef,
+  });
+}
 
 export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
   function CarouselSlides(
@@ -308,45 +360,21 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
           className={withBaseName("container")}
           id={id ?? `${carouselId}-slides`}
         >
-          {Children.map(children, (child, index) => {
-            const element = child as ReactElement<{
-              "aria-hidden"?: boolean;
-              id?: string;
-              onFocus?: (event: FocusEvent) => void;
-              ref?: Ref<HTMLDivElement>;
-              tabIndex?: number;
-            }>;
-            const existingId = element.props.id;
-            const childRef = getRefFromChildren(element) as
-              | Ref<HTMLDivElement>
-              | null
-              | undefined;
-            const isFocused = focusedSlideIndex === index;
-            const isVisible = visibleSlideIndexes.includes(index + 1);
-            const isHidden = !isVisible && !isFocused;
-            return cloneElement(element, {
-              "aria-hidden": isHidden,
-              id: existingId ?? `${carouselId}-slide${index + 1}`,
-              onFocus: (event: FocusEvent) => {
-                setFocusedSlideIndex(index);
-                element.props?.onFocus?.(event);
-              },
-              // Only visible slides are tabbable. overflow:clip on the container
-              // prevents native browser scroll, and watchFocus:false on Embla
-              // prevents Embla from scrolling on Tab-triggered focus.
-              tabIndex: isVisible ? 0 : -1,
-              ref: (el: HTMLDivElement | null) => {
-                slideRefs.current[index] = el;
-                if (typeof childRef === "function") {
-                  childRef(el);
-                } else if (childRef) {
-                  (
-                    childRef as MutableRefObject<HTMLDivElement | null>
-                  ).current = el;
-                }
-              },
-            });
-          })}
+          {Children.map(children, (child, index) =>
+            isValidElement<SlideProps>(child) ? (
+              <CarouselSlide
+                element={child}
+                id={`${carouselId}-slide${index + 1}`}
+                index={index}
+                isFocused={focusedSlideIndex === index}
+                isVisible={visibleSlideIndexes.includes(index + 1)}
+                onFocus={setFocusedSlideIndex}
+                slideRefs={slideRefs}
+              />
+            ) : (
+              child
+            ),
+          )}
         </div>
       </div>
     );
