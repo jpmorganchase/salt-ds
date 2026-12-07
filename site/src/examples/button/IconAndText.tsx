@@ -5,7 +5,6 @@ import {
   ExpandAllIcon,
   PrintIcon,
   ShareIcon,
-  TearOutIcon,
   UploadIcon,
 } from "@salt-ds/icons";
 import type { ReactElement } from "react";
