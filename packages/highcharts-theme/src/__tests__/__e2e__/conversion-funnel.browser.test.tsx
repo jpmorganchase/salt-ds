@@ -181,6 +181,31 @@ describe("Conversion funnel examples", () => {
     expectActualCounts(chart);
   });
 
+  it("does not connect across missing counts and still shows a measured zero", async () => {
+    const options = Highcharts.merge(conversionFunnelOptions, {
+      series: [
+        {
+          type: "bar",
+          data: stageCounts.map((count, index) => ({
+            y: index === 1 ? null : index === 2 ? 0 : count,
+          })),
+        },
+      ],
+    });
+    const { container } = await renderWithSalt(
+      <div style={{ width: 700 }}>
+        <ConversionFunnelChart options={options} />
+      </div>,
+    );
+    const chart = getChart(container);
+    await expect.poll(() => visibleConnectors(chart)).toHaveLength(2);
+    const [missing, zero] = chart.series[0].points.slice(1, 3);
+    const describePoint =
+      conversionFunnelOptions.accessibility?.point?.descriptionFormatter;
+    expect(describePoint?.(missing)).toContain("count unavailable");
+    expect(describePoint?.(zero)).toContain("0 leads, 0.0%");
+  });
+
   it("keeps decorations aligned on resize and removes stale decorations after data changes", async () => {
     const { container } = await renderWithSalt(
       <div style={{ width: 700 }}>

@@ -13,7 +13,7 @@ import HighchartsReact from "highcharts-react-official";
 import { useMemo, useRef, useState } from "react";
 import styles from "./index.module.css";
 
-// Highcharts v10/v11 modules are initialised with the Highcharts instance.
+// Highcharts v10/v11 modules are initialized with the Highcharts instance.
 // In v12, import these modules for their side effects instead.
 patternFill(Highcharts);
 accessibility(Highcharts);
@@ -99,14 +99,22 @@ function renderConversionFunnel(chart: Chart, showConnectors: boolean) {
     halfHeight: Number(point.shapeArgs?.width ?? 0) / 2,
   }));
 
-  const connectorCount = showConnectors ? Math.max(0, rows.length - 1) : 0;
+  const connectedRows = showConnectors
+    ? rows
+        .slice(0, -1)
+        .flatMap((row, index) =>
+          rows[index + 1].point.x === row.point.x + 1
+            ? ([[row, rows[index + 1]]] as const)
+            : [],
+        )
+    : [];
+  const connectorCount = connectedRows.length;
   for (const path of elements.paths.splice(connectorCount)) path.destroy();
   for (const circle of elements.circles.splice(rows.length)) circle.destroy();
   for (const label of elements.labels.splice(rows.length)) label.destroy();
 
   for (let index = 0; index < connectorCount; index++) {
-    const current = rows[index];
-    const next = rows[index + 1];
+    const [current, next] = connectedRows[index];
     const bottom = current.center + current.halfHeight;
     const top = next.center - next.halfHeight;
     const d: SVGPathArray = [
@@ -180,8 +188,13 @@ const conversionFunnelOptions: Options = {
     description:
       "Counts at successive stages for the same group of leads. Bar widths show counts; percentages are relative to the initial Lead stage.",
     point: {
-      descriptionFormatter: (point) =>
-        `${point.name}, ${Highcharts.numberFormat(point.y ?? 0, 0)} leads, ${percentageOfInitial(point)} of initial leads. Stage ${point.index + 1} of ${point.series.points.length}.`,
+      descriptionFormatter: (point) => {
+        const stage = `Stage ${point.index + 1} of ${point.series.points.length}.`;
+        if (typeof point.y !== "number") {
+          return `${point.name}, count unavailable. ${stage}`;
+        }
+        return `${point.name}, ${Highcharts.numberFormat(point.y, 0)} leads, ${percentageOfInitial(point)} of initial leads. ${stage}`;
+      },
     },
   },
   xAxis: {
@@ -199,7 +212,9 @@ const conversionFunnelOptions: Options = {
   tooltip: {
     headerFormat: "<span>{point.key}</span><br/>",
     pointFormatter: function () {
-      return `${Highcharts.numberFormat(this.y ?? 0, 0)} leads<br/>${percentageOfInitial(this)} of initial leads`;
+      return typeof this.y === "number"
+        ? `${Highcharts.numberFormat(this.y, 0)} leads<br/>${percentageOfInitial(this)} of initial leads`
+        : "Count unavailable";
     },
   },
   plotOptions: {
