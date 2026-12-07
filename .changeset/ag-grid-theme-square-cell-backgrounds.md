@@ -2,6 +2,6 @@
 "@salt-ds/ag-grid-theme": patch
 ---
 
-Fixed notches between custom colored cells when `corner="rounded"`. Custom cell backgrounds, such as those set with `cellStyle` or `cellClass`, now fill the corners of ordinary cells, so colored rows and columns read as one area. Cells showing validation, inline editing or a range selection still follow their Salt corner rules, even if they also have a custom color. Focus rings, editable borders and edit flags keep their rounded corners.
+Added the opt-in `salt-ag-row-seamless` row class for colored AG Grid rows. Apply it with `rowClassRules` to let custom cell backgrounds meet without notches in rounded themes. Unmarked cells keep their rounded corners and existing editable borders. Validation, inline editing and range selection retain their Salt corner styling.
 
-The `.editable-cell` border is now drawn on the cell's `::before`, except on validation, range-selected and inline editing cells. If you override the editable border's `box-shadow`, override it on `::before` as well.
+In seamless rows only, Salt draws ordinary editable cell outlines on `::before`. If you customize the outline in those rows, target that pseudo-element.

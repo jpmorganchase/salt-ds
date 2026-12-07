@@ -75,7 +75,17 @@ You can also pair chosen editor with provided [column filters types](https://www
 
 ## Coloration
 
-You can apply custom color to cells with `cellStyle` or `cellClass`. Custom colors fill the corners of ordinary cells and can extend into the 1px gap on the right, so neighboring colored cells read as one area. Validation, inline editing and range selection keep their Salt corner styling, even when the cell also has a custom color. Focus rings and editable borders keep their corner radius on top of the color. Set the color with `backgroundColor` rather than the `background` shorthand, which would hide the range selection color.
+You can apply custom color to cells with `cellStyle` or `cellClass`. Individual cells keep their Salt corners. Use `backgroundColor` instead of the `background` shorthand so the range selection color remains visible.
+
+To make cells colored across a whole row meet without notches, add `salt-ag-row-seamless` to those rows using AG Grid's `rowClassRules`. Apply your color to the cells as usual. Focus rings and editable outlines stay rounded. Validation, inline editing and range selection keep their standard Salt corner styling.
+
+```tsx
+<AgGridReact
+  rowClassRules={{
+    "salt-ag-row-seamless": ({ data }) => data?.highlightRow === true,
+  }}
+/>
+```
 
 <LivePreview componentName="ag-grid-theme" exampleName="Coloration" />
 

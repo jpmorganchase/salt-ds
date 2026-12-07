@@ -115,21 +115,18 @@
 
 /* CELL */
 
-/*
-  Cells follow the Salt corner styling through these corner values, so focus rings, editable borders, the edit flag
-  and validation backgrounds are rounded together. The cell itself stays square, so custom backgrounds, such as those
-  set with `cellStyle` or `cellClass`, fill the whole cell and neighboring colored cells read as one area. Only the
-  backgrounds Salt paints on the cell (validation, inline editing and range selection) use the corners.
-*/
+/* Cells follow the Salt corner styling, so focus rings, editable outlines and validation backgrounds are rounded together */
 .ag-theme-salt-light .ag-cell,
 .ag-theme-salt-dark .ag-cell,
 .ag-theme-salt-compact-light .ag-cell,
 .ag-theme-salt-compact-dark .ag-cell {
-  --cellCorner-topLeft: var(--salt-palette-corner-weak, 0px);
-  --cellCorner-topRight: var(--salt-palette-corner-weak, 0px);
-  --cellCorner-bottomRight: var(--salt-palette-corner-weak, 0px);
-  --cellCorner-bottomLeft: var(--salt-palette-corner-weak, 0px);
+  border-radius: var(--salt-palette-corner-weak, 0);
   /* These values belong to each cell, including cells in a nested grid. */
+  --cellAdornment-leftRadius: var(--salt-palette-corner-weak, 0px);
+  --cellAdornment-rightRadius: var(--salt-palette-corner-weak, 0px);
+  --cellAdornment-rightInset: 0px;
+  --cellAdornment-radius: initial;
+  --cellAdornment-cellShadow: initial;
   --cellGap-backgroundClip: border-box;
   --cellRangeGap-backgroundClip: border-box;
   --cellRangeGap-borderTopWidth: 0px;
@@ -180,24 +177,18 @@
 .ag-theme-salt-dark .ag-cell.ag-cell-last-left-pinned,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-last-left-pinned,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-last-left-pinned {
-  --cellCorner-topRight: 0px;
-  --cellCorner-bottomRight: 0px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  --cellAdornment-rightRadius: 0px;
 }
 
 .ag-theme-salt-light .ag-cell.ag-cell-first-right-pinned,
 .ag-theme-salt-dark .ag-cell.ag-cell-first-right-pinned,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-first-right-pinned,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-first-right-pinned {
-  --cellCorner-topLeft: 0px;
-  --cellCorner-bottomLeft: 0px;
-}
-
-/* Backgrounds Salt paints on the cell follow the cell's corners */
-[class*="ag-theme-salt"] .ag-cell.error-cell,
-[class*="ag-theme-salt"] .ag-cell.warning-cell,
-[class*="ag-theme-salt"] .ag-cell.success-cell,
-[class*="ag-theme-salt"] .ag-cell.ag-cell-range-selected {
-  border-radius: var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  --cellAdornment-leftRadius: 0px;
 }
 
 /* This is not restricted to `.editable-cell`, so any custom editor would get the same background treatment */
@@ -214,8 +205,8 @@
 .ag-theme-salt-compact-light .ag-ltr .ag-cell-inline-editing,
 .ag-theme-salt-compact-dark .ag-ltr .ag-cell-inline-editing {
   padding: 0;
-  /* Override ag grid's card radius, so the editing background follows the cell's corners */
-  border-radius: var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
+  /* Override ag grid's card radius, so the cell keeps the same corner between editing and normal state */
+  border-radius: var(--salt-palette-corner-weak, 0);
 }
 
 .ag-theme-salt-light .ag-cell-inline-editing.editable-cell input[class^="ag-"],
@@ -225,71 +216,76 @@
   padding: 0 var(--salt-spacing-100);
 }
 
-.ag-theme-salt-light .editable-cell::before,
-.ag-theme-salt-light .editable-numeric-cell::before,
-.ag-theme-salt-dark .editable-cell::before,
-.ag-theme-salt-dark .editable-numeric-cell::before,
-.ag-theme-salt-compact-light .editable-cell::before,
-.ag-theme-salt-compact-light .editable-numeric-cell::before,
-.ag-theme-salt-compact-dark .editable-cell::before,
-.ag-theme-salt-compact-dark .editable-numeric-cell::before {
-  /*
-    Drawn on ::before inside the padding box, so it stays clear of the gap after the cell and keeps the cell's
-    corners while the cell itself, and any custom background, stays square.
-  */
-  border-radius: var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
-  box-shadow: inset 0 0 0 var(--salt-size-fixed-100) var(--salt-editable-borderColor);
-  content: "";
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
-  position: absolute;
-}
-
-/* The gap after the cell narrows the right corners of its padding box, so keep the border's right corners 1px tighter */
-.ag-theme-salt-light .ag-ltr .editable-cell::before,
-.ag-theme-salt-light .ag-ltr .editable-numeric-cell::before,
-.ag-theme-salt-dark .ag-ltr .editable-cell::before,
-.ag-theme-salt-dark .ag-ltr .editable-numeric-cell::before,
-.ag-theme-salt-compact-light .ag-ltr .editable-cell::before,
-.ag-theme-salt-compact-light .ag-ltr .editable-numeric-cell::before,
-.ag-theme-salt-compact-dark .ag-ltr .editable-cell::before,
-.ag-theme-salt-compact-dark .ag-ltr .editable-numeric-cell::before {
-  border-radius:
-    var(--cellCorner-topLeft) max(0px, var(--cellCorner-topRight) - var(--salt-size-fixed-100)) max(0px, var(--cellCorner-bottomRight) - var(--salt-size-fixed-100)) var(--cellCorner-bottomLeft) /
-    var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
+.ag-theme-salt-light .editable-cell,
+.ag-theme-salt-light .editable-numeric-cell,
+.ag-theme-salt-dark .editable-cell,
+.ag-theme-salt-dark .editable-numeric-cell,
+.ag-theme-salt-compact-light .editable-cell,
+.ag-theme-salt-compact-light .editable-numeric-cell,
+.ag-theme-salt-compact-dark .editable-cell,
+.ag-theme-salt-compact-dark .editable-numeric-cell {
+  /* Drawn inside the padding box, so it stays clear of the gap after the cell */
+  box-shadow: var(--cellAdornment-cellShadow, inset 0 0 0 var(--salt-size-fixed-100) var(--salt-editable-borderColor));
 }
 
 /*
-  Cells that keep their corners, because Salt paints their background, draw the editable border on the cell as before.
-  It follows the cell's own corners there, and stays beneath a range border drawn on ::before.
+  Opt in on the row so independently colored cells keep their corners.
+  Match only cells in this row: v36 wraps scrolling and pinned cells, while older versions use direct children.
+  Validation, inline editing and range selection keep their original cell backgrounds and outlines.
 */
-[class*="ag-theme-salt"] .editable-cell.error-cell,
-[class*="ag-theme-salt"] .editable-cell.warning-cell,
-[class*="ag-theme-salt"] .editable-cell.success-cell,
-[class*="ag-theme-salt"] .editable-cell.ag-cell-range-selected,
-[class*="ag-theme-salt"] .editable-cell.ag-cell-inline-editing,
-[class*="ag-theme-salt"] .editable-numeric-cell.error-cell,
-[class*="ag-theme-salt"] .editable-numeric-cell.warning-cell,
-[class*="ag-theme-salt"] .editable-numeric-cell.success-cell,
-[class*="ag-theme-salt"] .editable-numeric-cell.ag-cell-range-selected,
-[class*="ag-theme-salt"] .editable-numeric-cell.ag-cell-inline-editing {
-  box-shadow: inset 0 0 0 var(--salt-size-fixed-100) var(--salt-editable-borderColor);
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > .ag-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell),
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > .ag-grid-scrolling-cells
+  > .ag-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell),
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > [class*="ag-grid-pinned-"]
+  > .ag-grid-container-wrapper
+  > .ag-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell) {
+  border-radius: 0;
+  --cellAdornment-radius: var(--cellAdornment-leftRadius) var(--cellAdornment-rightRadius) var(--cellAdornment-rightRadius) var(--cellAdornment-leftRadius);
+  --cellAdornment-cellShadow: none;
 }
 
-[class*="ag-theme-salt"] .editable-cell.error-cell::before,
-[class*="ag-theme-salt"] .editable-cell.warning-cell::before,
-[class*="ag-theme-salt"] .editable-cell.success-cell::before,
-[class*="ag-theme-salt"] .editable-cell.ag-cell-range-selected::before,
-[class*="ag-theme-salt"] .editable-cell.ag-cell-inline-editing::before,
-[class*="ag-theme-salt"] .editable-numeric-cell.error-cell::before,
-[class*="ag-theme-salt"] .editable-numeric-cell.warning-cell::before,
-[class*="ag-theme-salt"] .editable-numeric-cell.success-cell::before,
-[class*="ag-theme-salt"] .editable-numeric-cell.ag-cell-range-selected::before,
-[class*="ag-theme-salt"] .editable-numeric-cell.ag-cell-inline-editing::before {
-  box-shadow: none;
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > .ag-cell.editable-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell)::before,
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > .ag-cell.editable-numeric-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell)::before,
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > .ag-grid-scrolling-cells
+  > .ag-cell.editable-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell)::before,
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > .ag-grid-scrolling-cells
+  > .ag-cell.editable-numeric-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell)::before,
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > [class*="ag-grid-pinned-"]
+  > .ag-grid-container-wrapper
+  > .ag-cell.editable-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell)::before,
+[class*="ag-theme-salt"]
+  .ag-row.salt-ag-row-seamless
+  > [class*="ag-grid-pinned-"]
+  > .ag-grid-container-wrapper
+  > .ag-cell.editable-numeric-cell:not(.error-cell):not(.warning-cell):not(.success-cell):not(.ag-cell-inline-editing):not(.ag-cell-range-selected):not(.ag-cell-range-single-cell)::before {
+  /* Match the original inset shadow curve inside the narrower padding box. */
+  --cellAdornment-innerRightRadius: max(0px, var(--cellAdornment-rightRadius) - var(--cellAdornment-rightInset));
+  border-radius: var(
+    --cellAdornment-focusRadius,
+    var(--cellAdornment-leftRadius) var(--cellAdornment-innerRightRadius) var(--cellAdornment-innerRightRadius) var(--cellAdornment-leftRadius) /
+    var(--cellAdornment-radius)
+  );
+  box-shadow: var(--cellAdornment-focusShadow, inset 0 0 0 var(--salt-size-fixed-100) var(--salt-editable-borderColor));
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
 }
 
 .ag-theme-salt-light .ag-cell.error-cell,
@@ -586,8 +582,8 @@
   background-position: left top;
   background-repeat: no-repeat;
   background-size: var(--salt-size-adornment) var(--salt-size-adornment);
-  /* Follow the cell's corners */
-  border-radius: var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
+  /* On seamless rows the adornment keeps its corners even when the cell is square. */
+  border-radius: var(--cellAdornment-radius, inherit);
   content: "";
   top: 0;
   right: 0;
@@ -613,6 +609,7 @@
 .ag-theme-salt-compact-light .ag-ltr .ag-root .ag-row .ag-cell.ag-cell-range-selected.ag-cell-range-right,
 .ag-theme-salt-compact-dark .ag-ltr .ag-root .ag-row .ag-cell,
 .ag-theme-salt-compact-dark .ag-ltr .ag-root .ag-row .ag-cell.ag-cell-range-selected.ag-cell-range-right {
+  --cellAdornment-rightInset: var(--salt-size-fixed-100);
   border-right: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) transparent;
   background-clip: var(--cellGap-backgroundClip, border-box);
 }
@@ -706,10 +703,10 @@
 .ag-theme-salt-compact-dark .ag-ltr .ag-context-menu-open .ag-cell-focus:not(.ag-cell-range-selected)::before,
 .ag-theme-salt-compact-dark .ag-ltr .ag-cell-range-single-cell::before {
   border: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
-  /* Follow the cell's corners */
-  border-radius: var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
-  /* The focus ring replaces the editable border */
-  box-shadow: none;
+  --cellAdornment-focusRadius: var(--cellAdornment-radius, inherit);
+  --cellAdornment-focusShadow: none;
+  /* On seamless rows the adornment keeps its corners even when the cell is square. */
+  border-radius: var(--cellAdornment-radius, inherit);
   content: "";
   top: 0;
   right: 0;
@@ -973,45 +970,42 @@
 .ag-theme-salt-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell),
 .ag-theme-salt-compact-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell),
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell) {
-  --cellCorner-topLeft: 0px;
-  --cellCorner-topRight: 0px;
-  --cellCorner-bottomRight: 0px;
-  --cellCorner-bottomLeft: 0px;
+  border-radius: 0;
 }
 
 .ag-theme-salt-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-left,
 .ag-theme-salt-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-left,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-left,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-left {
-  --cellCorner-topLeft: var(--salt-palette-corner-weak, 0px);
+  border-top-left-radius: var(--salt-palette-corner-weak, 0);
 }
 
 .ag-theme-salt-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-right,
 .ag-theme-salt-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-right,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-right,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-top.ag-cell-range-right {
-  --cellCorner-topRight: var(--salt-palette-corner-weak, 0px);
+  border-top-right-radius: var(--salt-palette-corner-weak, 0);
 }
 
 .ag-theme-salt-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-right,
 .ag-theme-salt-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-right,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-right,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-right {
-  --cellCorner-bottomRight: var(--salt-palette-corner-weak, 0px);
+  border-bottom-right-radius: var(--salt-palette-corner-weak, 0);
 }
 
 .ag-theme-salt-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-left,
 .ag-theme-salt-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-left,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-left,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell).ag-cell-range-bottom.ag-cell-range-left {
-  --cellCorner-bottomLeft: var(--salt-palette-corner-weak, 0px);
+  border-bottom-left-radius: var(--salt-palette-corner-weak, 0);
 }
 
 .ag-theme-salt-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell)::before,
 .ag-theme-salt-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell)::before,
 .ag-theme-salt-compact-light .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell)::before,
 .ag-theme-salt-compact-dark .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell)::before {
-  border-radius: var(--cellCorner-topLeft) var(--cellCorner-topRight) var(--cellCorner-bottomRight) var(--cellCorner-bottomLeft);
+  border-radius: inherit;
 }
 
 /*
