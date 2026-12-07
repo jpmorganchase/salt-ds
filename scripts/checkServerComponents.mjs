@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { checkPackedCalendarHydration } from "./checkCalendarHydration.mjs";
 
 // Builds a Next.js App Router app (test/server-components) whose pages are
 // React Server Components that import Salt, with both Turbopack and webpack.
@@ -25,6 +26,11 @@ const rootDir = path.resolve(
 const appDir = path.join(rootDir, "test", "server-components");
 const appModulesDir = path.join(appDir, "node_modules");
 const distDir = path.join(appDir, ".next");
+const serverEnvironment = {
+  ...process.env,
+  TZ: "UTC",
+  NEXT_TELEMETRY_DISABLED: "1",
+};
 // Next.js is installed for the docs site.
 const nextBin = require.resolve("next/dist/bin/next");
 
@@ -106,7 +112,7 @@ try {
         ],
         {
           cwd: rootDir,
-          env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+          env: serverEnvironment,
           maxBuffer: 20 * 1024 * 1024,
         },
       );
@@ -139,6 +145,9 @@ try {
       );
     } else {
       console.log(`Built with ${bundler}: all pages rendered`);
+      if (bundler === "webpack") {
+        await checkPackedCalendarHydration(nextBin, appDir, serverEnvironment);
+      }
     }
   }
 } finally {

@@ -207,7 +207,7 @@ Consumer-facing guidance should stay in the [render prop guide](./site/docs/gett
 
 Salt components can be imported from React Server Components. The build adds the `"use client"` directive to every module that uses React, so don't add it to source files. Server-safe utilities in unmarked modules, like `makePrefixer`, stay usable on the server. Utilities that access browser APIs still require a browser environment. Everything a marked module exports is client-only, so put utilities and constants that should work on the server in their own modules, not alongside components or hooks.
 
-To check that the built packages work in React Server Components, run `yarn test:server-components` after `yarn build`. It builds a Next.js App Router app whose pages are Server Components.
+To check that the built packages work in React Server Components, run `yarn test:server-components` after `yarn build`. It builds a Next.js App Router app whose pages are Server Components, then uses Chrome to check Calendar hydration across server and browser time zones.
 
 ### Theming
 
