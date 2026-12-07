@@ -2,7 +2,7 @@
 "@salt-ds/lab": minor
 ---
 
-Deprecated the lab components that aren't documented on the Salt website, in preparation for removing them in a future release. `AvatarGroup`, `CompactStepper`, `StaticList`, `ToastGroup` and `TokenizedInputNext` aren't affected.
+Deprecated the lab components that aren't documented on the Salt website, in preparation for removing them in the next release. `AvatarGroup`, `CompactStepper`, `StaticList`, `ToastGroup` and `TokenizedInputNext` aren't affected.
 
 Deprecated exports, including types, are marked `@deprecated` so your editor shows which imports to replace. Most deprecated components and hooks also warn the first time they're used in development. Components that Lab identifies by their React element type, such as `Tab`, are marked deprecated but do not log a warning. Lab's own components don't warn when they use each other.
 

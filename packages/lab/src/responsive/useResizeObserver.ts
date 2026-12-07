@@ -1,20 +1,20 @@
 import { useIsomorphicLayoutEffect } from "@salt-ds/core";
 import { type RefObject, useCallback, useRef } from "react";
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const WidthHeight = ["height", "width"];
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const HeightOnly = ["height"];
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const WidthOnly = ["width"];
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type measurements<T = string | number> = {
   height?: T;
@@ -25,7 +25,7 @@ export type measurements<T = string | number> = {
 type measuredDimension = keyof measurements<number>;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type ResizeHandler = (measurements: measurements<number>) => void;
 

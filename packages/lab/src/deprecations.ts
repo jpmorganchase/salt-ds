@@ -133,7 +133,7 @@ import {
 } from "./window";
 
 const message = (name: string, guidance = "") =>
-  `${name} from @salt-ds/lab is deprecated and will be removed in a future release.${guidance ? ` ${guidance}` : ""}`;
+  `${name} from @salt-ds/lab is deprecated and will be removed in the next release.${guidance ? ` ${guidance}` : ""}`;
 
 /**
  * @deprecated Follow the [app header pattern](https://www.saltdesignsystem.com/salt/patterns/app-header) instead.
@@ -175,7 +175,7 @@ export const CascadingMenu = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const ColorChooser = /* @__PURE__ */ deprecatedComponent(
   _ColorChooser,
@@ -185,7 +185,7 @@ export const ColorChooser = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const ColorPicker = /* @__PURE__ */ deprecatedComponent(
   _ColorPicker,
@@ -429,7 +429,7 @@ export const DropdownButton = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const DropdownPlaceholder = /* @__PURE__ */ deprecatedComponent(
   _DropdownPlaceholder,
@@ -439,7 +439,7 @@ export const DropdownPlaceholder = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const EditableLabel = /* @__PURE__ */ deprecatedComponent(
   _EditableLabel,
@@ -449,7 +449,7 @@ export const EditableLabel = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const ElectronWindow = /* @__PURE__ */ deprecatedComponent(
   _ElectronWindow,
@@ -622,7 +622,7 @@ export const ListNext = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const Logo = /* @__PURE__ */ deprecatedComponent(
   _Logo,
@@ -632,7 +632,7 @@ export const Logo = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const LogoImage = /* @__PURE__ */ deprecatedComponent(
   _LogoImage,
@@ -642,7 +642,7 @@ export const LogoImage = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const LogoSeparator = /* @__PURE__ */ deprecatedComponent(
   _LogoSeparator,
@@ -782,7 +782,7 @@ export const StaticInputAdornment = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const Swatch = /* @__PURE__ */ deprecatedComponent(
   _Swatch,
@@ -792,7 +792,7 @@ export const Swatch = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const SwatchesPicker = /* @__PURE__ */ deprecatedComponent(
   _SwatchesPicker,
@@ -873,7 +873,7 @@ export const Toolbar = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useClickOutside = /* @__PURE__ */ deprecatedFunction(
   _useClickOutside,
@@ -894,7 +894,7 @@ export const useDropdownBase = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useDynamicCollapse = /* @__PURE__ */ deprecatedFunction(
   _useDynamicCollapse,
@@ -905,7 +905,7 @@ export const useDynamicCollapse = /* @__PURE__ */ deprecatedFunction(
 /**
  * https://github.com/facebook/react/issues/14099#issuecomment-440013892
  *
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useEventCallback = /* @__PURE__ */ deprecatedFunction(
   _useEventCallback,
@@ -926,7 +926,7 @@ export const useFormFieldLegacyProps = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useInstantCollapse = /* @__PURE__ */ deprecatedFunction(
   _useInstantCollapse,
@@ -935,7 +935,7 @@ export const useInstantCollapse = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useIsViewportLargerThanBreakpoint =
   /* @__PURE__ */ deprecatedFunction(
@@ -945,7 +945,7 @@ export const useIsViewportLargerThanBreakpoint =
   );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useLayoutEffectOnce = /* @__PURE__ */ deprecatedFunction(
   _useLayoutEffectOnce,
@@ -954,7 +954,7 @@ export const useLayoutEffectOnce = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useLayoutEffectSkipFirst = /* @__PURE__ */ deprecatedFunction(
   _useLayoutEffectSkipFirst,
@@ -984,7 +984,7 @@ export const useListItemDeprecated = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useOverflow = /* @__PURE__ */ deprecatedFunction(
   _useOverflow,
@@ -993,7 +993,7 @@ export const useOverflow = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useOverflowCollectionItems = /* @__PURE__ */ deprecatedFunction(
   _useOverflowCollectionItems,
@@ -1002,7 +1002,7 @@ export const useOverflowCollectionItems = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useOverflowDetection = /* @__PURE__ */ deprecatedFunction(
   _useOverflowDetection,
@@ -1011,7 +1011,7 @@ export const useOverflowDetection = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useOverflowLayout = /* @__PURE__ */ deprecatedFunction(
   _useOverflowLayout,
@@ -1032,7 +1032,7 @@ export const useQueryInput = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useReclaimSpace = /* @__PURE__ */ deprecatedFunction(
   _useReclaimSpace,
@@ -1053,7 +1053,7 @@ export const useResizeObserver = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useSlideSelection = /* @__PURE__ */ deprecatedFunction(
   _useSlideSelection,
@@ -1074,7 +1074,7 @@ export const useTokenizedInput = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useWidth = /* @__PURE__ */ deprecatedFunction(
   _useWidth,
@@ -1083,7 +1083,7 @@ export const useWidth = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useWindow = /* @__PURE__ */ deprecatedFunction(
   _useWindow,
@@ -1105,7 +1105,7 @@ export const VirtualizedList = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const Window = /* @__PURE__ */ deprecatedComponent(
   _Window,

@@ -13,7 +13,7 @@ export type MultiSelectionStrategy =
   | "extended"
   | "extended-multi-range";
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type SelectionStrategy =
   // | SelectionDisallowed
@@ -25,7 +25,7 @@ export type selectedType<
 > = Selection extends MultiSelectionStrategy ? Item[] : Item | null;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type SelectHandler<Item = string> = (
   event: SyntheticEvent,
@@ -33,7 +33,7 @@ export type SelectHandler<Item = string> = (
 ) => void;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type SelectionChangeHandler<
   Item = string,

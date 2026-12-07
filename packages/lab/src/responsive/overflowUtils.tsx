@@ -5,71 +5,71 @@ import type {
 } from "./overflowTypes";
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const DropdownPlaceholder = () => null;
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const getDropdownPlaceholder = () => <DropdownPlaceholder />;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type heightOrWidth = "width" | "height";
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const NO_DATA = {};
 const LEFT_RIGHT = ["left", "right"];
 const TOP_BOTTOM = ["top", "bottom"];
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const allExceptOverflowIndicator = (sum: number, m: OverflowItem) =>
   sum + (m.isOverflowIndicator ? 0 : m.size);
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const isCollapsed = (item: OverflowItem): boolean =>
   item.collapsed === true;
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const isCollapsing = (item: OverflowItem): boolean =>
   item.collapsing === true;
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const isCollapsedOrCollapsing = (item: OverflowItem): boolean =>
   isCollapsed(item) || isCollapsing(item);
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const isOverflowed = (item: OverflowItem): boolean =>
   item.overflowed === true;
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const notOverflowed = (item: OverflowItem): boolean =>
   !isOverflowed(item);
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const isCollapsible = (item: OverflowItem) =>
   item.collapsible === "instant" || item.collapsible === "dynamic";
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const getIsOverflowed = (managedItems: OverflowItem[]) =>
   managedItems.some(isOverflowed);
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const measureContainer = (
   ref: ElementRef,
@@ -126,7 +126,7 @@ const isContainerOverflowing = (
 };
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const measureContainerOverflow = (
   ref: ElementRef,
@@ -153,7 +153,7 @@ export const measureContainerOverflow = (
  * Compute element size including margin.
  * Exclude margin where this has been applied for alignment, via margin: auto
  * which can be identified by the data-pad-end, data-pad-start attributes.
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  **/
 export function measureElementSize(
   element: HTMLElement,
@@ -188,7 +188,7 @@ export function measureElementSize(
 }
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const byDescendingPriority = (m1: OverflowItem, m2: OverflowItem) => {
   let result = m1.priority - m2.priority;
@@ -220,7 +220,7 @@ export const byDescendingPriority = (m1: OverflowItem, m2: OverflowItem) => {
 //     : undefined;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const getOverflowIndicator = (managedItems: OverflowItem[]) =>
   managedItems.find((item) => item.isOverflowIndicator);
@@ -233,7 +233,7 @@ export const getOverflowIndicator = (managedItems: OverflowItem[]) =>
 const getPriority = (item: OverflowItem) => item.priority;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const popNextItemByPriority = (
   items: OverflowItem[],
@@ -248,7 +248,7 @@ export const popNextItemByPriority = (
 };
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const measureOverflowItems = (
   items: OverflowItem[],
@@ -274,12 +274,12 @@ export const measureOverflowItems = (
 };
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const addAll = (sum: number, m: OverflowItem): number => sum + m.size;
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const getElementForItem = (ref: ElementRef, item: OverflowItem) =>
   ref.current?.querySelector<HTMLElement>(
@@ -289,7 +289,7 @@ export const getElementForItem = (ref: ElementRef, item: OverflowItem) =>
 type dimension = "left" | "right" | "top" | "bottom";
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const getRuntimePadding = (
   el: HTMLElement,

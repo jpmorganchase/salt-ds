@@ -31,7 +31,7 @@ const findNextOverflowedItem = (items: OverflowItem[]) => {
 };
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const addAllVisible = (sum: number, m: OverflowItem) =>
   sum + (m.overflowed ? 0 : m.size);
@@ -61,7 +61,7 @@ const mightBeAbleToReclaimSpace = (items: OverflowItem[]) =>
 // as available space) when container grows and space now allows overflowed item to be 'un-wrapped'
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useReclaimSpace = ({
   collectionHook,

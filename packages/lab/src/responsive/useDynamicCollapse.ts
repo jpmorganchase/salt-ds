@@ -33,7 +33,7 @@ const nextItemToCollapse = (listItems: OverflowItem[]): OverflowItem =>
   listItems.filter(isCollapsible).sort(byDescendingPriority).slice(-1)[0];
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useDynamicCollapse = ({
   collectionHook,

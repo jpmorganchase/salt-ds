@@ -13,7 +13,7 @@ import { RGBAInput } from "./RGBAInput";
 const withBaseName = makePrefixer("saltColorChooserPicker");
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export interface ColorPickerProps {
   disableAlphaChooser: boolean;
@@ -28,7 +28,7 @@ export interface ColorPickerProps {
 }
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const ColorPicker = ({
   alpha = 1,

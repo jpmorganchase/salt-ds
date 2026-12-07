@@ -45,7 +45,7 @@ describe("GIVEN deprecated lab exports", () => {
     await renderWithSalt(<ContentStatus id="2" />);
 
     expect(deprecationWarnings()).toEqual([
-      "ContentStatus from @salt-ds/lab is deprecated and will be removed in a future release. Follow the content status pattern instead: https://www.saltdesignsystem.com/salt/patterns/content-status",
+      "ContentStatus from @salt-ds/lab is deprecated and will be removed in the next release. Follow the content status pattern instead: https://www.saltdesignsystem.com/salt/patterns/content-status",
     ]);
   });
 
@@ -67,7 +67,7 @@ describe("GIVEN deprecated lab exports", () => {
     expect(document.querySelector(".saltDropdownButton")).not.toBeNull();
 
     expect(deprecationWarnings()).toEqual([
-      "Dropdown from @salt-ds/lab is deprecated and will be removed in a future release. Use Dropdown from @salt-ds/core instead.",
+      "Dropdown from @salt-ds/lab is deprecated and will be removed in the next release. Use Dropdown from @salt-ds/core instead.",
     ]);
   });
 
@@ -99,7 +99,7 @@ describe("GIVEN deprecated lab exports", () => {
     await renderWithSalt(<Component />);
 
     expect(deprecationWarnings()).toEqual([
-      "useEventCallback from @salt-ds/lab is deprecated and will be removed in a future release.",
+      "useEventCallback from @salt-ds/lab is deprecated and will be removed in the next release.",
     ]);
   });
 
@@ -120,7 +120,7 @@ describe("GIVEN deprecated lab exports", () => {
       .element(page.getByRole("tab", { name: /Transactions/ }))
       .toHaveAttribute("aria-selected", "false");
     expect(deprecationWarnings()).toEqual([
-      "Tabstrip from @salt-ds/lab is deprecated and will be removed in a future release. Use Tabs from @salt-ds/core instead.",
+      "Tabstrip from @salt-ds/lab is deprecated and will be removed in the next release. Use Tabs from @salt-ds/core instead.",
     ]);
   });
 });

@@ -2,7 +2,7 @@ import { useIsomorphicLayoutEffect } from "@salt-ds/core";
 import { type DependencyList, type EffectCallback, useRef } from "react";
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useLayoutEffectSkipFirst = (
   callback: EffectCallback,

@@ -31,7 +31,7 @@ const popNextOverflowedItem = (items: OverflowItem[]) => {
 };
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const useOverflow = ({
   collectionHook: { dispatch },

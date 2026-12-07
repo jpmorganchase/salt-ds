@@ -1,7 +1,7 @@
 const COLLAPSIBLE = "data-collapsible";
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export type dataPadDirection = "data-pad-start" | "data-pad-end";
 
@@ -12,7 +12,7 @@ const RESPONSIVE_ATTRIBUTE: { [key: string]: boolean } = {
 };
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const isResponsiveAttribute = (propName: string): boolean =>
   RESPONSIVE_ATTRIBUTE[propName] ?? false;
@@ -36,7 +36,7 @@ type ResponsivePropsTuple = [AnyProps, AnyProps];
  * field and remove them from the props of the nested component.
  * @param props
  * @returns
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export const liftResponsivePropsToFormField = (
   props: AnyProps,

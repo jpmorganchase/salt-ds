@@ -9,7 +9,7 @@ import {
 const NONE: string[] = [];
 
 /**
- * @deprecated It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in the next release, with no replacement.
  */
 export function useWidth<Element extends HTMLElement>(
   responsive: boolean,
