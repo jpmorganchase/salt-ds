@@ -1,5 +1,42 @@
 # @salt-ds/core
 
+## 1.77.0
+
+### Minor Changes
+
+- 6fc1a4b: Added `SystemStatus`, `SystemStatusContent` and `SystemStatusActions`. Use a system status at the top of the page for platform-wide messages, such as scheduled maintenance or service outages. It supports `info`, `success`, `warning` and `error` statuses, each with its own icon and background color. Add actions, such as dismiss, to `SystemStatusActions` using `OnSolidButton`.
+
+  ```tsx
+  import {
+    OnSolidButton,
+    SystemStatus,
+    SystemStatusActions,
+    SystemStatusContent,
+    Text,
+  } from "@salt-ds/core";
+  import { CloseIcon } from "@salt-ds/icons";
+
+  <SystemStatus status="warning">
+    <SystemStatusContent>
+      <Text color="inherit">
+        Scheduled maintenance starts Friday at 11:00PM EST.
+      </Text>
+    </SystemStatusContent>
+    <SystemStatusActions>
+      <OnSolidButton aria-label="Dismiss system status">
+        <CloseIcon aria-hidden />
+      </OnSolidButton>
+    </SystemStatusActions>
+  </SystemStatus>;
+  ```
+
+### Patch Changes
+
+- 3d3f1b6: Aligned the internal Avatar image hook with the existing string URL contract so it typechecks with React 19.3 types.
+- e89c746: Fixed which option `ComboBox` highlights when its options load after typing, including when the input value is uncontrolled. If the highlighted option is removed, or no option is highlighted, the first option is now highlighted, so pressing Enter or Tab selects an option that's shown. Options the user navigates to with the keyboard are kept.
+
+  When a single-select `ComboBox` opens with the selected option's text in the input, it waits for that option to load before highlighting it. Pressing Enter while the option is loading leaves the current selection in place.
+
 ## 1.76.0
 
 ### Minor Changes
