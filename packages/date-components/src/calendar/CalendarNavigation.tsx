@@ -4,7 +4,6 @@ import {
   Dropdown,
   type DropdownProps,
   FormFieldContext,
-  type FormFieldContextValue,
   makePrefixer,
   Option,
   type OptionProps,
@@ -27,6 +26,7 @@ import {
   type MouseEventHandler,
   type SyntheticEvent,
   useCallback,
+  useContext,
   useMemo,
 } from "react";
 import { useLocalization } from "../localization-provider";
@@ -39,19 +39,19 @@ import { generateMonthsForYear, monthDiff } from "./internal/utils";
  */
 export interface CalendarNavigationProps extends ComponentPropsWithRef<"div"> {
   /**
-   * Props for the month dropdown component.
+   * Props applied to the month `Dropdown` component.
    */
   MonthDropdownProps?: DropdownProps<DateFrameworkType>;
   /**
-   * Props for the year dropdown component.
+   * Props applied to the year `Dropdown` component.
    */
   YearDropdownProps?: DropdownProps<DateFrameworkType>;
   /**
-   * Additional props for Previous button.
+   * Props applied to the previous month `Button` component.
    */
   PreviousButtonProps?: ButtonProps;
   /**
-   * Additional props for Next button.
+   * Props applied to the next month `Button` component.
    */
   NextButtonProps?: ButtonProps;
   /**
@@ -59,17 +59,18 @@ export interface CalendarNavigationProps extends ComponentPropsWithRef<"div"> {
    */
   hideYearDropdown?: boolean;
   /**
-   * The step value for navigation. Defaults to 1.
+   * The number of months to move by when navigating with the previous and next buttons.
+   * @default 1
    */
   step?: number;
   /**
-   * Format the month dropdown values
-   * @param date
+   * The format of the months in the month dropdown, passed to the date adapter's `format` method.
+   * @default "MMM"
    */
   formatMonth?: string;
   /**
-   * Format the year dropdown values
-   * @param date
+   * The format of the years in the year dropdown, passed to the date adapter's `format` method.
+   * @default "YYYY"
    */
   formatYear?: string;
 }
@@ -80,9 +81,6 @@ interface OptionWithTooltipProps extends OptionProps {
 }
 
 const withBaseName = makePrefixer("saltCalendarNavigation");
-
-// Matches the default context, so the dropdowns behave as if outside a FormField.
-const noFormFieldContext = {} as FormFieldContextValue;
 
 const ConditionalTooltip: React.FC<TooltipProps> = ({
   children,
@@ -272,6 +270,18 @@ export const CalendarNavigation = forwardRef<
     ...rest
   } = props;
 
+  const formField = useContext(FormFieldContext);
+  const navigationFormField = useMemo(() => {
+    if (!formField.a11yProps?.["aria-labelledby"]) {
+      return formField;
+    }
+    // The dropdowns own their names, but still inherit field state and descriptions.
+    return {
+      ...formField,
+      a11yProps: { ...formField.a11yProps, "aria-labelledby": undefined },
+    };
+  }, [formField]);
+
   const { dateAdapter } = useLocalization();
 
   const targetWindow = useWindow();
@@ -400,8 +410,7 @@ export const CalendarNavigation = forwardRef<
           <PreviousIcon aria-hidden />
         </Button>
       </ConditionalTooltip>
-      {/* Keep a surrounding FormField's label off the month and year dropdowns. */}
-      <FormFieldContext.Provider value={noFormFieldContext}>
+      <FormFieldContext.Provider value={navigationFormField}>
         <div
           className={clsx({ [withBaseName("dropdowns")]: !hideYearDropdown })}
         >

@@ -72,8 +72,9 @@ export interface DropdownProps<Item = string>
    */
   children?: ReactNode;
   /**
-   * The marker to use in an empty read only dropdown.
-   * Use `''` to disable this feature. Defaults to '—'.
+   * The text shown when the dropdown is read-only and has no value. Use `""` to
+   * show nothing.
+   * @default "—"
    */
   emptyReadOnlyMarker?: string;
   /**
@@ -89,11 +90,12 @@ export interface DropdownProps<Item = string>
    */
   required?: boolean;
   /**
-   * Start adornment component
+   * Start adornment component.
    */
   startAdornment?: ReactNode;
   /**
-   * Styling variant. Defaults to "primary".
+   * Styling variant.
+   * @default "primary"
    */
   variant?: "primary" | "secondary" | "tertiary";
   /**
@@ -104,11 +106,12 @@ export interface DropdownProps<Item = string>
    * Validation status, one of "error" | "warning" | "success".
    */
   validationStatus?: FormFieldValidationStatus;
-  /** Styling variant with a full border. Defaults to false
+  /**
+   * If `true`, the dropdown has a full border.
    */
   bordered?: boolean;
   /**
-   *  Props to pass to Dropdown's overlay.
+   * Props applied to the Dropdown's overlay, which contains the options.
    */
   OverlayProps?: Omit<ComponentPropsWithoutRef<"div">, "children" | "id"> &
     DataAttributes;
@@ -238,9 +241,13 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
     setOpen(newOpen);
   };
 
+  const hasValidChildren =
+    Children.toArray(children).filter(Boolean).length > 0;
+  const popupOpen = openState && !readOnly && hasValidChildren;
+
   const { x, y, strategy, elements, floating, reference, context } =
     useFloatingUI({
-      open: openState && !readOnly && Children.count(children) > 0,
+      open: popupOpen,
       onOpenChange: handleOpenChange,
       placement: "bottom-start",
       middleware: [
@@ -331,9 +338,7 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
       handleTypeahead(event);
     }
 
-    const activeOption = activeState ?? getFirstOption()?.data;
-
-    if (activeOption === undefined) {
+    if (!activeState && !getFirstOption()) {
       return;
     }
 
@@ -343,7 +348,7 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
     }
 
     const newActive: OptionAndElement<Item> | undefined = isNavigationKey
-      ? getListControlNavigationTarget(event.key, activeOption, {
+      ? getListControlNavigationTarget(event.key, activeState, {
           getFirstOption,
           getLastOption,
           getOptionAfter,
@@ -476,11 +481,11 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
         disabled={disabled}
         aria-readonly={readOnly ? "true" : undefined}
         aria-required={required ? "true" : undefined}
-        aria-expanded={openState}
-        aria-activedescendant={activeState?.id}
+        aria-expanded={popupOpen}
+        aria-activedescendant={popupOpen ? activeState?.id : undefined}
         aria-labelledby={mergeAriaIds(formFieldLabelledBy, ariaLabelledBy)}
         aria-describedby={mergeAriaIds(formFieldDescribedBy, ariaDescribedBy)}
-        aria-controls={openState ? listId : undefined}
+        aria-controls={popupOpen ? listId : undefined}
         {...getReferenceProps({
           onKeyDown: handleKeyDown,
           onFocus: handleFocus,
@@ -503,16 +508,12 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
         {!disabled && validationStatus && (
           <StatusAdornment status={validationStatus} />
         )}
-        {!readOnly && <ExpandIcon open={openState} />}
+        {!readOnly && <ExpandIcon open={popupOpen} />}
         <div className={withBaseName("activationIndicator")} />
       </button>
       <OptionList
         aria-multiselectable={multiselect}
-        open={
-          (openState || focusedState) &&
-          !readOnly &&
-          Children.count(children) > 0
-        }
+        open={(openState || focusedState) && !readOnly && hasValidChildren}
         {...getFloatingProps({
           onMouseOver: handleListMouseOver,
           onFocus: handleFocusButton,
@@ -533,5 +534,10 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
     </ListControlProvider>
   );
 }) as <Item = string>(
-  props: DropdownProps<Item> & { ref?: Ref<HTMLButtonElement> },
+  props: DropdownProps<Item> & {
+    /**
+     * A ref to the dropdown's `button` element.
+     */
+    ref?: Ref<HTMLButtonElement>;
+  },
 ) => ReactElement;
