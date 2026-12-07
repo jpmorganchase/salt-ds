@@ -8,7 +8,7 @@ import {
   type MouseEventHandler,
   type ReactNode,
 } from "react";
-import { makePrefixer, type RenderPropsType, renderProps } from "../utils";
+import { makePrefixer, type RenderPropsType, useRenderProps } from "../utils";
 import megaMenuListItemCss from "./MegaMenuListItem.css";
 import { useMegaMenu } from "./useMegaMenu";
 
@@ -16,7 +16,7 @@ const withBaseName = makePrefixer("saltMegaMenuListItem");
 
 // biome-ignore lint/suspicious/noExplicitAny: We don't know the exact type here
 function MegaMenuListItemAction(props: ComponentPropsWithoutRef<any>) {
-  return renderProps("a", props);
+  return useRenderProps("a", props);
 }
 
 export interface MegaMenuListItemProps
@@ -26,7 +26,7 @@ export interface MegaMenuListItemProps
    */
   children?: ReactNode;
   /**
-   * Whether the item is the current page. Sets `aria-current="page"`
+   * If `true`, the item is the current page. Sets `aria-current="page"`.
    */
   current?: boolean;
   /**
@@ -34,7 +34,7 @@ export interface MegaMenuListItemProps
    */
   href?: string;
   /**
-   * Called when the item's action is activated, before the menu closes.
+   * Callback fired when the item's action is activated, before the menu closes.
    */
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /**

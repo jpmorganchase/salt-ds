@@ -20,10 +20,9 @@ export interface FormFieldLabelProps
    */
   id?: string;
   /**
-   * Intent for the label.
-   *
-   * Defaults to "label"
-   * Using "sentence" gives more prominent styling
+   * The intent of the label. `"sentence"` gives the label more prominent
+   * styling.
+   * @default "label"
    */
   intent?: "label" | "sentence";
 }

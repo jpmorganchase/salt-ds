@@ -5,50 +5,46 @@ import {
   isValidElement,
   type ReactElement,
   type Ref,
-  type RefCallback,
 } from "react";
 import { forkRef } from "./forkRef";
 import { getRefFromChildren } from "./getRefFromChildren";
 import { mergeProps } from "./mergeProps";
-
-// Keeps the merged ref stable for the same pair of refs, so React doesn't
-// detach and reattach it on every render. Components that are given the same
-// pair of refs share one merged ref, as they would share each ref.
-const forkedRefs = new WeakMap<object, WeakMap<object, RefCallback<unknown>>>();
-
-function getForkedRef(
-  componentRef: Ref<unknown>,
-  renderRef: Ref<unknown>,
-): Ref<unknown> {
-  if (typeof componentRef !== "object" && typeof componentRef !== "function") {
-    return renderRef;
-  }
-  if (typeof renderRef !== "object" && typeof renderRef !== "function") {
-    return componentRef;
-  }
-  if (componentRef === null || renderRef === null) {
-    return componentRef ?? renderRef;
-  }
-  let refsForComponentRef = forkedRefs.get(componentRef);
-  if (!refsForComponentRef) {
-    refsForComponentRef = new WeakMap();
-    forkedRefs.set(componentRef, refsForComponentRef);
-  }
-  let forkedRef = refsForComponentRef.get(renderRef);
-  if (!forkedRef) {
-    forkedRef = forkRef(componentRef, renderRef);
-    refsForComponentRef.set(renderRef, forkedRef);
-  }
-  return forkedRef;
-}
+import { useForkRef } from "./useForkRef";
 
 export interface RenderPropsType {
   render?: ReactElement | ((props: any) => ReactElement);
 }
 
+type Props<Type extends ElementType> = RenderPropsType & ComponentProps<Type>;
+
 export function renderProps<Type extends ElementType>(
   Type: Type | null,
-  props: RenderPropsType & ComponentProps<Type>,
+  props: Props<Type>,
+): ReactElement {
+  return renderElement(Type, props, forkRef);
+}
+
+/** @internal Use in a component to retain the merged ref for that mount. */
+export function useRenderProps<Type extends ElementType>(
+  Type: Type | null,
+  props: Props<Type>,
+): ReactElement {
+  const componentRef = (props as { ref?: Ref<unknown> }).ref;
+  const renderRef = isValidElement(props.render)
+    ? getRefFromChildren(props.render)
+    : null;
+  const shouldMerge = componentRef && renderRef && componentRef !== renderRef;
+  const mergedRef = useForkRef(
+    shouldMerge ? componentRef : null,
+    shouldMerge ? renderRef : null,
+  );
+  return renderElement(Type, props, () => mergedRef);
+}
+
+function renderElement<Type extends ElementType>(
+  Type: Type | null,
+  props: Props<Type>,
+  mergeRef: (left: Ref<unknown>, right: Ref<unknown>) => Ref<unknown>,
 ): ReactElement {
   const { render, ...rest } = props;
   // Case 1: If render is a valid React element, clone it with merged props
@@ -59,7 +55,7 @@ export function renderProps<Type extends ElementType>(
     const componentRef = (rest as { ref?: Ref<unknown> }).ref;
     const renderRef = getRefFromChildren(render) as Ref<unknown> | null;
     if (componentRef && renderRef && componentRef !== renderRef) {
-      mergedProps.ref = getForkedRef(componentRef, renderRef);
+      mergedProps.ref = mergeRef(componentRef, renderRef);
     }
     return cloneElement(render, mergedProps);
   }
