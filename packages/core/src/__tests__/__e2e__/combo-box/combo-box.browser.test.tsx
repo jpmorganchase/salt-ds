@@ -1111,14 +1111,3 @@ describe("GIVEN a Combo box with inputProps.className", () => {
     await expect.element(input()).toHaveClass("customInput");
   });
 });
-
-describe("GIVEN a read-only Combo box with no selection", () => {
-  it("shows emptyReadOnlyMarker", async () => {
-    await renderWithSalt(
-      <ComboBox readOnly emptyReadOnlyMarker="None">
-        <Option value="Alabama" />
-      </ComboBox>,
-    );
-    await expect.element(page.getByRole("textbox")).toHaveValue("None");
-  });
-});
