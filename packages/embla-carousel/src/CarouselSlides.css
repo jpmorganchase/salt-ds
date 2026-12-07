@@ -3,6 +3,12 @@
   cursor: var(--salt-cursor-grab);
 }
 
+@supports not (overflow: clip) {
+  .saltCarouselSlides {
+    overflow: hidden;
+  }
+}
+
 .saltCarouselSlides-container {
   display: flex;
   touch-action: pan-y pinch-zoom;

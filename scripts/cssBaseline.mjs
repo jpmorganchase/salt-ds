@@ -57,7 +57,7 @@ export async function transformCssFile(from, to = from) {
 
 /**
  * PostCSS plugin that lowers the whole stylesheet once any `@import`s have been inlined. Used by
- * rollup-plugin-postcss for component CSS, and by Vite so that Storybook and the browser tests
+ * Vite so that Storybook and the browser tests
  * render the CSS that Salt publishes.
  *
  * @returns {import("postcss").Plugin}
@@ -92,8 +92,23 @@ export function esbuildCssBaseline() {
         return {
           contents: transformCss(await readFile(args.path, "utf8"), args.path),
           loader: "css",
+          resolveDir: path.dirname(args.path),
         };
       });
+    },
+  };
+}
+
+/** Lower CSS before Rolldown serializes it as a string for runtime injection. */
+export function rolldownCssBaseline() {
+  return {
+    name: "salt-css-baseline",
+    async load(id) {
+      if (!id.endsWith(".css") || id.includes("/node_modules/")) return;
+      return {
+        code: transformCss(await readFile(id, "utf8"), id),
+        moduleType: "text",
+      };
     },
   };
 }

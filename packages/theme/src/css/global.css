@@ -18,6 +18,12 @@
   color-scheme: dark;
 }
 
+@supports not selector(:where(*)) {
+  .salt-theme :focus-visible {
+    outline: var(--salt-focused-outline);
+  }
+}
+
 /* This uses the :where selector so it doesn't add any specificity */
 :where(.salt-theme) :focus-visible {
   outline: var(--salt-focused-outline);
