@@ -13,7 +13,7 @@ JsxAttribute(name=$name) as $attribute where {
   $attribute <: within or {
     JsxOpeningElement(attributes=$attributes),
     JsxSelfClosingElement(attributes=$attributes)
-  } ,
+  },
   $attributes <: [
     ..., $attribute, ...,
 
@@ -23,7 +23,7 @@ JsxAttribute(name=$name) as $attribute where {
     JsFunctionDeclaration(),
     JsFunctionExpression(),
     JsArrowFunctionExpression()
-  } as $function ,
+  } as $function,
   $function <: contains JsObjectBindingPattern(properties=$properties) as $pattern where {
     $properties <: contains JsObjectBindingPatternRest(binding=$restBinding),
     $restBinding <: $restName

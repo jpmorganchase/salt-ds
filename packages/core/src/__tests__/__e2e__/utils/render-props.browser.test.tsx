@@ -161,17 +161,21 @@ describe("renderProps function", () => {
       });
     const componentRef = track(componentNodes);
     const renderRef = track(renderNodes);
-    const renderAnchor = <a ref={renderRef} href="#link" />;
+    const renderAnchor = (
+      <a ref={renderRef} href="#link">
+        Example link
+      </a>
+    );
     const links = (first: boolean, secondTitle: string) => (
       <>
         {first && (
-          <Link ref={componentRef} render={renderAnchor}>
-            First
-          </Link>
+          <Link aria-label="First" ref={componentRef} render={renderAnchor} />
         )}
-        <Link ref={componentRef} render={renderAnchor}>
-          {secondTitle}
-        </Link>
+        <Link
+          aria-label={secondTitle}
+          ref={componentRef}
+          render={renderAnchor}
+        />
       </>
     );
     const { rerender, unmount } = await renderWithSalt(links(true, "Second"));
