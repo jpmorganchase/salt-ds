@@ -27,7 +27,7 @@ export interface RangeSliderProps
    */
   accessibleMinText?: string;
   /**
-   * Align the labels of marks at the minimum and maximum values to the
+   * If `true`, align the labels of marks at the minimum and maximum values to the
    * ends of the track, so they are confined within the boundary of the slider.
    * Set to `false` to center them on their marks.
    * @default true
