@@ -14,14 +14,14 @@ data:
 
 #### When to use
 
-- To switch between views or modes of the same content, such as grid and list view, or chart time ranges.
-- When one option should always be selected and all options need to be visible at once.
+- To switch between a small set of mutually exclusive views or modes of the same content, such as Grid and List.
+- When all options should stay visible and users need to see which one is active.
 
 #### When not to use
 
-- To display a set of related actions together. Instead, use [`SegmentedButtonGroup`](../segmented-button-group).
+- To display related actions that don't stay selected, such as Zoom in and Zoom out. Instead, use [`SegmentedButtonGroup`](../segmented-button-group).
 - When there are too many options to display at once and the options don't need high visual priority. Instead, use [`Dropdown`](../dropdown).
-- To select one option that users submit later. Instead, use [`RadioButtonGroup`](../radio-button).
+- To choose a field value, such as a risk level, whether it saves immediately or on submit. Instead, use [`RadioButtonGroup`](../radio-button).
 - To rate something on a scale of three or more steps. Instead, use [`Rating`](../rating).
 - To capture a decision or feedback between two choices, such as Approve/Reject or Like/Dislike, especially when users may need to clear their choice. Consider using [`Decision button group`](/salt/patterns/decision-button-group).
 
