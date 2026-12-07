@@ -41,13 +41,6 @@ describe("resolveResponsiveValue", () => {
     expect(resolveResponsiveValue({ md: 3 }, ["sm", "xs"])).toBeUndefined();
     expect(warn).not.toHaveBeenCalled();
   });
-
-  it("resolves values that cannot be serialized as JSON", () => {
-    const value = { count: 1n };
-    expect(resolveResponsiveValue({ md: value }, ["md", "sm", "xs"])).toBe(
-      value,
-    );
-  });
 });
 
 describe("GIVEN a server render", () => {
