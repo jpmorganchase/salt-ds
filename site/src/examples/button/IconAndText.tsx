@@ -1,5 +1,6 @@
 import { Button, FlowLayout, StackLayout } from "@salt-ds/core";
 import {
+  ChevronDownIcon,
   ChevronRightIcon,
   ExpandAllIcon,
   PrintIcon,
@@ -30,7 +31,7 @@ export const IconAndText = (): ReactElement => (
         Expand All <ExpandAllIcon aria-hidden />
       </Button>
       <Button appearance="transparent" sentiment="accented">
-        Open <TearOutIcon aria-hidden />
+        More options <ChevronDownIcon aria-hidden />
       </Button>
     </FlowLayout>
   </StackLayout>
