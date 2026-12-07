@@ -24,14 +24,8 @@ import { MemoryRouter, Link as RouterLink } from "react-router";
 export default {
   title: "Core/List",
   component: List,
-  decorators: [
-    (Story: StoryFn) => (
-      <div style={{ maxWidth: 480 }}>
-        <Story />
-      </div>
-    ),
-  ],
-} as Meta<typeof List>;
+  decorators: [(Story) => <div style={{ maxWidth: 480 }}>{Story()}</div>],
+} satisfies Meta<typeof List>;
 
 const preventNavigation = (event: { preventDefault: () => void }) =>
   event.preventDefault();

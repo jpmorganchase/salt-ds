@@ -6,7 +6,6 @@ import {
   Divider,
   FormField,
   FormFieldLabel,
-  H3,
   List,
   ListItem,
   ListItemContent,
@@ -26,9 +25,6 @@ import {
   Tooltip,
   useId,
 } from "@salt-ds/core";
-import type { Meta, StoryFn } from "@storybook/react-vite";
-import { type ChangeEvent, useState } from "react";
-
 import {
   ChevronRightIcon,
   CloseIcon,
@@ -40,6 +36,8 @@ import {
   UserIcon,
   VisibleIcon,
 } from "@salt-ds/icons";
+import type { Meta, StoryFn } from "@storybook/react-vite";
+import { type ChangeEvent, useState } from "react";
 import persona from "../assets/avatar.png";
 
 const placementOptions = [
