@@ -1,4 +1,5 @@
 import {
+  FlexLayout,
   GridLayout,
   resolveResponsiveValue,
   SaltProvider,
@@ -35,14 +36,17 @@ describe("resolveResponsiveValue", () => {
     expect(resolveResponsiveValue(2, ["sm", "xs"])).toBe(2);
   });
 
-  it("warns once for each object without an xs value", () => {
+  it("does not warn when no supplied breakpoint matches", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(resolveResponsiveValue({ md: 3 }, ["sm", "xs"])).toBeUndefined();
-    resolveResponsiveValue({ md: 3 }, ["sm", "xs"]);
-    resolveResponsiveValue({ lg: 2 }, ["sm", "xs"]);
-    expect(warn).toHaveBeenCalledTimes(2);
-    expect(warn.mock.calls[0][0]).toContain('{"md":3}');
-    expect(warn.mock.calls[1][0]).toContain('{"lg":2}');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("resolves values that cannot be serialized as JSON", () => {
+    const value = { count: 1n };
+    expect(resolveResponsiveValue({ md: value }, ["md", "sm", "xs"])).toBe(
+      value,
+    );
   });
 });
 
@@ -76,6 +80,9 @@ describe("GIVEN a responsive prop with no value for the current breakpoint", () 
       /--flexLayout-gap:([^;"]+)/,
     )?.[1];
     expect(defaultGap).toBeTruthy();
+    expect(render(<FlexLayout gap={{ md: 1 }} />)).toContain(
+      `--flexLayout-gap:${defaultGap}`,
+    );
     expect(render(<StackLayout gap={{ md: 1 }} />)).toContain(
       `--flexLayout-gap:${defaultGap}`,
     );

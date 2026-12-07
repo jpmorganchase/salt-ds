@@ -1,4 +1,9 @@
-import { SaltProvider, useBreakpoint } from "@salt-ds/core";
+import {
+  DEFAULT_BREAKPOINTS,
+  SaltProvider,
+  StackLayout,
+  useBreakpoint,
+} from "@salt-ds/core";
 import { memo, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -27,6 +32,37 @@ describe("Given a BreakpointProvider", () => {
     await page.viewport(width, 1024);
     await renderWithSalt(<TestComponent />);
     await expect.element(page.getByText(expected)).toBeInTheDocument();
+  });
+
+  it("orders matched breakpoints by the current thresholds", async () => {
+    await page.viewport(900, 1024);
+
+    const { rerender } = await renderWithSalt(
+      <SaltProvider breakpoints={{ ...DEFAULT_BREAKPOINTS, md: 800 }}>
+        <TestComponent />
+        <StackLayout
+          data-testid="responsive-stack"
+          direction={{ sm: "column", md: "row" }}
+        />
+      </SaltProvider>,
+    );
+
+    const stack = page.getByTestId("responsive-stack");
+    await expect.element(page.getByText("md,sm,xs")).toBeInTheDocument();
+    expect(getComputedStyle(stack.element()).flexDirection).toBe("row");
+
+    await rerender(
+      <SaltProvider breakpoints={{ ...DEFAULT_BREAKPOINTS, sm: 800, md: 600 }}>
+        <TestComponent />
+        <StackLayout
+          data-testid="responsive-stack"
+          direction={{ sm: "column", md: "row" }}
+        />
+      </SaltProvider>,
+    );
+
+    await expect.element(page.getByText("sm,md,xs")).toBeInTheDocument();
+    expect(getComputedStyle(stack.element()).flexDirection).toBe("column");
   });
 
   it("doesn't re-render consumers when a provider re-renders", async () => {

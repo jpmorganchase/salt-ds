@@ -28,21 +28,20 @@ export function BreakpointProvider(props: BreakpointProviderProps) {
 
 export function useMatchedBreakpoints(breakpoints: Breakpoints): Breakpoint[] {
   const entries = useMemo(
-    () => Object.entries(breakpoints).sort(([, a], [, b]) => b - a),
+    () =>
+      (Object.entries(breakpoints) as [Breakpoint, number][]).sort(
+        ([, a], [, b]) => b - a,
+      ),
     [breakpoints],
   );
 
   const supportsMatchMedia =
     typeof window !== "undefined" && typeof window.matchMedia === "function";
 
-  // `min-width: 0px` always matches, so the smallest breakpoint is matched from
-  // the first render, including on the server.
-  const [matchedBreakpoints, setMatchedBreakpoints] = useState<
-    Partial<Record<Breakpoint, boolean>>
-  >(() =>
-    Object.fromEntries(
-      entries.map(([bp, width]) => [bp as Breakpoint, width <= 0]),
-    ),
+  // Match unconditional breakpoints on the server and on the first client
+  // render, before measuring the viewport.
+  const [matchedBreakpoints, setMatchedBreakpoints] = useState<Breakpoint[]>(
+    () => entries.filter(([, width]) => width <= 0).map(([key]) => key),
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -50,41 +49,38 @@ export function useMatchedBreakpoints(breakpoints: Breakpoints): Breakpoint[] {
       return;
     }
 
-    const queries = entries.map(([, value]) => `(min-width: ${value}px)`);
+    const matchers = entries.map(([key, width]) => ({
+      key,
+      query: window.matchMedia(`(min-width: ${width}px)`),
+    }));
 
-    const matchers = queries.map((query, index) => {
-      const mq = window.matchMedia(query);
-      const bp = entries[index][0] as Breakpoint;
+    const updateMatches = () => {
+      // Read all queries together so the order follows the current thresholds,
+      // even when a new configuration matches the same set of breakpoints.
+      const next = matchers
+        .filter(({ query }) => query.matches)
+        .map(({ key }) => key);
+      setMatchedBreakpoints((previous) =>
+        previous.length === next.length &&
+        previous.every((key, index) => key === next[index])
+          ? previous
+          : next,
+      );
+    };
 
-      return {
-        mq,
-        handler: () => {
-          setMatchedBreakpoints((prev) =>
-            prev[bp] === mq.matches ? prev : { ...prev, [bp]: mq.matches },
-          );
-        },
-      };
-    });
-
-    for (const { mq, handler } of matchers) {
-      handler();
-      mq.addEventListener("change", handler);
+    updateMatches();
+    for (const { query } of matchers) {
+      query.addEventListener("change", updateMatches);
     }
 
     return () => {
-      for (const { mq, handler } of matchers) {
-        mq.removeEventListener("change", handler);
+      for (const { query } of matchers) {
+        query.removeEventListener("change", updateMatches);
       }
     };
   }, [supportsMatchMedia, entries]);
 
-  return useMemo(
-    () =>
-      Object.keys(matchedBreakpoints).filter(
-        (bp) => matchedBreakpoints[bp as Breakpoint],
-      ) as Breakpoint[],
-    [matchedBreakpoints],
-  );
+  return matchedBreakpoints;
 }
 
 export function useBreakpoint(): BreakpointContext & {
