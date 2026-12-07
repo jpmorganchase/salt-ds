@@ -24,6 +24,7 @@ describe("browser test timing reports", () => {
               { status: "passed" },
               { status: "failed" },
               { status: "pending" },
+              { status: "skipped" },
             ],
           },
         ],
@@ -35,10 +36,10 @@ describe("browser test timing reports", () => {
       {
         file: "test/browser/slow.browser.test.tsx",
         durationMs: 5000,
-        tests: 3,
+        tests: 4,
         passed: 1,
         failed: 1,
-        skipped: 1,
+        skipped: 2,
       },
       {
         file: "test/browser/fast.browser.test.tsx",
@@ -50,9 +51,9 @@ describe("browser test timing reports", () => {
       },
     ]);
     expect(toCsv(files)).toContain(
-      '"test/browser/slow.browser.test.tsx",5000,3,1,1,1',
+      '"test/browser/slow.browser.test.tsx",5000,4,1,1,2',
     );
-    expect(toMarkdown(files)).toContain("5.00s | 3");
+    expect(toMarkdown(files)).toContain("5.00s | 4");
   });
 
   it("keeps untimed files visible in CSV without inventing durations", () => {

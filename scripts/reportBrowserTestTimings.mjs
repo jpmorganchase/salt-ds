@@ -25,7 +25,10 @@ export function extractFileTimings(report, cwd = process.cwd()) {
         passed: assertions.filter((test) => test.status === "passed").length,
         failed: assertions.filter((test) => test.status === "failed").length,
         skipped: assertions.filter(
-          (test) => test.status === "pending" || test.status === "todo",
+          (test) =>
+            test.status === "skipped" ||
+            test.status === "pending" ||
+            test.status === "todo",
         ).length,
       };
     })
