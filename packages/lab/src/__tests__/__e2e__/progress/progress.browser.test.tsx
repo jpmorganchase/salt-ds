@@ -262,10 +262,19 @@ describe("GIVEN a Progress", () => {
       if (!progress || !buffer || !bar) {
         throw new Error("Progress buffer is missing");
       }
+      // The outline width can settle before the theme colors transition in.
+      // Wait for a real bar color and require the outline to match it.
+      await expect
+        .poll(() => {
+          const barColor = getComputedStyle(bar).backgroundColor;
+          const outlineColor = getComputedStyle(
+            buffer,
+            "::before",
+          ).borderTopColor;
+          return barColor !== "rgba(0, 0, 0, 0)" && outlineColor === barColor;
+        })
+        .toBe(true);
       const outline = getComputedStyle(buffer, "::before");
-      expect(outline.borderTopColor).toBe(
-        getComputedStyle(bar).backgroundColor,
-      );
       const primary = document.createElement("div");
       primary.style.background = "var(--salt-container-primary-background)";
       progress.append(primary);
