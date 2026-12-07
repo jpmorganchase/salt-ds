@@ -186,11 +186,15 @@ same text through its `helperText` prop.
 
 ### useDatePickerContext
 
-Inside a `DatePicker`, the `useDatePickerContext` hook returns the picker state
-and helpers as `DatePickerState`. Pass `selectionVariant="range"` to match the
-`DatePicker`, then narrow it when you need variant-specific helpers, for example
-`useDatePickerContext({ selectionVariant: "range" }) as RangeDatePickerState`.
+The `useDatePickerContext` hook provides `state` and `helpers` from the surrounding `DatePicker`. Call it within a descendant component and pass `selectionVariant: "range"` to match the picker.
+
+<PropsTable
+  packageName="date-components"
+  componentName="useDatePickerContext"
+/>
 
 ### useDatePickerOverlay
 
-Inside a `DatePicker`, the `useDatePickerOverlay` hook takes no arguments and returns `state` and `helpers` to manage the `DatePickerOverlay` state, such as whether the overlay is open.
+The `useDatePickerOverlay` hook provides `state` and `helpers` to manage the `DatePickerOverlay` state. It accepts no arguments. Call `useDatePickerOverlay()` within a descendant of `DatePicker`, which supplies its `DatePickerOverlayProvider`.
+
+See the [overlay context types and hook source](https://github.com/jpmorganchase/salt-ds/blob/main/packages/date-components/src/date-picker/DatePickerOverlayProvider.tsx) for the returned state and helpers.

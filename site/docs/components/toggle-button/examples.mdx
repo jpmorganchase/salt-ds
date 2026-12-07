@@ -10,12 +10,12 @@ data:
 
 ## Toggle button group
 
-A `ToggleButtonGroup` allows users to make a single selection from a set of related commands, with only one option selected at a time.
+A `ToggleButtonGroup` lets users select one option from a set of two or more related, mutually exclusive options. The change applies immediately. Once selected, an option can be replaced by another option, but pressing it again won't clear it.
 
 ### Best practices
 
 - To reduce visual noise and mitigate alignment issues, use icons in toggle button labels consistently across all options in a toggle button group.
-- A toggle button group should always contain two or more options related by function or context. For example, text alignment (left, center, right, justified) or risk level (high, medium, low).
+- A toggle button group should always contain two or more options related by function or context. For example, text alignment (left, center, right, justified).
 
 <LivePreview
   componentName="toggle-button"
@@ -42,9 +42,9 @@ viewport determines how many columns fit.
 
 ## Group orientation
 
-By default, a toggle button group has horizontal alignment. To present the options in a stacked layout, orientate the group vertically using the `orientation=”vertical”` prop.
+By default, the toggle buttons in a group are arranged horizontally. To stack them vertically, set `orientation="vertical"`.
 
-When oriented vertically, the group will resize to fit the longest toggle button, with all other buttons in the group extending to fill the same width.
+In a vertical group, every toggle button is the same width as the widest button.
 
 <LivePreview
   componentName="toggle-button"
@@ -53,7 +53,7 @@ When oriented vertically, the group will resize to fit the longest toggle button
 
 ## Read-only group
 
-Setting the toggle button group as read-only using the `readOnly` prop will render the toggle button group in a non-interactive state and with read-only styles. This is useful for scenarios where users need to view the current selection, but may not have the right permissions to change it.
+Set `readOnly` to show the selected option without letting users change it. For example, when users can see a setting but don't have permission to change it.
 
 If a toggle button is in a selected state within a read-only toggle button group, it will retain its visual style to indicate selection and remain focusable via keyboard navigation, ensuring that users can perceive the selection through assistive technologies.
 
@@ -64,9 +64,12 @@ If a toggle button is in a selected state within a read-only toggle button group
 
 ## Disabled group
 
-Disabling a toggle button group using the `disabled` prop will suppress functionality for all buttons within it.
+Set `disabled` to turn off every toggle button in the group.
 
-**Disable or Read-Only**: Disable the group when it isn't relevant or permitted in the current user flow. In this state, it won't be focusable for screen readers. Set the group to read-only when it's important for the user to know which option is currently selected. When set to read-only, the selected button will still be focusable for screen readers but will be indicated as non-interactive.
+**Disabled or read-only:**
+
+- Disable the group when it isn't relevant or available at this point in the user's task. Users can't focus a disabled group with the keyboard.
+- Make the group read-only when users need to know which option is selected, even though they can't change it. Users can still focus the selected toggle button.
 
 <LivePreview
   componentName="toggle-button"
@@ -75,9 +78,7 @@ Disabling a toggle button group using the `disabled` prop will suppress function
 
 ## Group sentiments
 
-Sentiment can be set on a toggle button group or individual buttons within a group. Setting sentiment on individual buttons allows for a mixed group.
-
-Set sentiment by using the `sentiment` prop, either on the group or on individual toggle buttons within the group.
+Sentiment can be set on a toggle button group or individual buttons within a group by using the `sentiment` prop. Note that this enables individual toggle buttons to use different sentiments in the same group.
 
 <LivePreview
   componentName="toggle-button"
@@ -86,11 +87,11 @@ Set sentiment by using the `sentiment` prop, either on the group or on individua
 
 ## Appearance
 
-The `appearance` prop allows you to define the appearance for all buttons in the toggle button group.
+Use the `appearance` prop on the group to set the appearance of every toggle button in the group.
 
 ### Best practices
 
-- **Set Appearance on the Group**: Although it's possible to mix sentiment within a group, it isn't recommended to do the same with appearance as it can lead to visual inconsistency and diminish clarity for the user.
+- **Set Appearance on the Group:** Although it's possible to mix sentiment within a group, it isn't recommended to do the same with appearance as it can lead to visual inconsistency and diminish clarity for the user.
 
 <LivePreview
   componentName="toggle-button"
@@ -108,7 +109,7 @@ You can manage the state of the toggle button group externally using the `value`
 
 ## Standalone toggle button
 
-Standalone toggle buttons should be used sparingly, as other selection controls are often preferred. They are best for switching between two distinct states (i.e, yes/no, on/off, show/hid). Consider alternative controls to enhance user experience based on the context.
+Standalone toggle buttons should be used sparingly, as other selection controls are often preferred. They are best for switching between two distinct states (i.e, yes/no, like/dislike, show/hide). Consider alternative controls to enhance user experience based on the context.
 
 ### Alternative controls
 
