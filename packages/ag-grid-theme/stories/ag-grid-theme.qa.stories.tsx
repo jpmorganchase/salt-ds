@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: Non-Null assertion make tests easier. */
 /** biome-ignore-all lint/suspicious/noNonNullAssertedOptionalChain: Non-Null assertion make tests easier. */
 import type { StoryObj } from "@storybook/react-vite";
-import type { ColDef } from "ag-grid-community";
+import type { CellClassParams, ColDef } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -859,8 +859,14 @@ async function expectRightAlignedValidation(
         getComputedStyle(cell, "::after").left,
       );
       await expect(adornmentLeft < cell.clientWidth / 2).toBe(!valueOnLeft);
+      const computed = getComputedStyle(cell);
+      const leftPadding = Number.parseFloat(computed.paddingLeft);
+      const rightPadding = Number.parseFloat(computed.paddingRight);
+      await expect(valueOnLeft ? rightPadding : leftPadding).toBeGreaterThan(
+        valueOnLeft ? leftPadding : rightPadding,
+      );
       // The status background leaves the gap after the cell clear, as other cells do in a left-to-right grid
-      if (cell.closest(".ag-ltr")) {
+      if (cell.closest(".ag-ltr, .ag-rtl")?.classList.contains("ag-ltr")) {
         await expect(getComputedStyle(cell).backgroundClip).toBe("padding-box");
       }
 
@@ -904,7 +910,33 @@ CellValidationInRightAlignedColumnsRightToLeft.play = async ({
   ]);
 };
 
-// Pinned, editable, validation and custom colored cells side by side, so every kind of cell shows its gap.
+// The outer direction class models the grid ancestor in a mixed-direction master/detail grid.
+export const CellValidationInNestedRightAlignedColumns: StoryObj<
+  typeof AgGridReact
+> = () => (
+  <>
+    <div className="ag-ltr" data-testid="outer-ltr">
+      <RightAlignedValidationGrid enableRtl />
+    </div>
+    <div className="ag-rtl" data-testid="outer-rtl">
+      <RightAlignedValidationGrid />
+    </div>
+  </>
+);
+CellValidationInNestedRightAlignedColumns.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  for (const container of await canvas.findAllByTestId("outer-ltr")) {
+    await expectRightAlignedValidation(container, [
+      "columnType",
+      "typeAndClass",
+    ]);
+  }
+  for (const container of await canvas.findAllByTestId("outer-rtl")) {
+    await expectRightAlignedValidation(container, []);
+  }
+};
+
+// Pinned, editable, validation and custom colored cells side by side. Custom colors fill the gap, while validation backgrounds stay inside it.
 const cellGapColumns: ColDef[] = [
   { headerName: "Currency", field: "currency", pinned: "left", width: 120 },
   ...validationCellExampleColumns
@@ -928,7 +960,7 @@ const cellGapColumns: ColDef[] = [
   },
 ];
 
-// Every cell leaves a 1px gap after it, matching the Figma column separator slot, and the pinned column separator fills the gap.
+// Every cell leaves a 1px gap after it, matching the Figma column separator slot, and the pinned column separator fills the gap. Neighboring custom colored cells stay continuous across the gap.
 export const CellGaps: StoryObj<typeof AgGridReact> = () => {
   const { agGridProps, containerProps } = useAgGridHelpers();
 
@@ -1052,6 +1084,53 @@ CellGapsInRightPinnedRangeSelection.play = async ({ canvasElement }) => {
   }
 };
 
+// The focused cell the range started from isn't tinted, so its own custom color fills the gap after it.
+export const CellGapsInRangeSelectionFromRightPinned: StoryObj<
+  typeof AgGridReact
+> = () => {
+  const { agGridProps, containerProps } = useAgGridHelpers();
+
+  return (
+    <div {...containerProps}>
+      <AgGridReact
+        {...agGridProps}
+        rowData={validationExampleData}
+        columnDefs={cellGapColumns.map((column) => ({
+          ...column,
+          pinned:
+            column.field === "min" || column.field === "max"
+              ? "right"
+              : column.pinned,
+        }))}
+        cellSelection
+      />
+    </div>
+  );
+};
+CellGapsInRangeSelectionFromRightPinned.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const grids = await canvas.findAllByRole("grid");
+
+  for (const grid of grids) {
+    const anchorCell = grid.querySelector<HTMLElement>(
+      '[row-index="1"] [col-id="min"]',
+    )!;
+
+    await userEvent.click(anchorCell);
+    await userEvent.keyboard("{Shift>}{ArrowRight}{ArrowDown}{/Shift}");
+
+    await expect(anchorCell).toHaveClass(
+      "ag-cell-first-right-pinned",
+      "ag-cell-focus",
+      "ag-cell-range-top",
+      "ag-cell-range-left",
+    );
+    await expect(
+      grid.querySelector('[row-index="2"] [col-id="max"]'),
+    ).toHaveClass("ag-cell-range-bottom", "ag-cell-range-right");
+  }
+};
+
 // When the grid doesn't have focus, AG Grid colors the cell the range started from, so the gap after it is colored too.
 export const CellGapsInBlurredRangeSelection: StoryObj<
   typeof AgGridReact
@@ -1092,6 +1171,106 @@ CellGapsInBlurredRangeSelection.play = async ({ canvasElement }) => {
     );
     await expect(grid.querySelector(".ag-has-focus")).toBeNull();
   }
+};
+
+const isColoredRow = ({ rowIndex }: CellClassParams) =>
+  rowIndex === 1 || rowIndex === 2;
+
+const coloredRowColumns: ColDef[] = [
+  { headerName: "Name", field: "name", pinned: "left", width: 120 },
+  { headerName: "Code", field: "code", width: 100 },
+  {
+    headerName: "Capital",
+    field: "capital",
+    width: 140,
+    cellClassRules: { "error-cell": ({ rowIndex }) => rowIndex === 2 },
+  },
+  {
+    headerName: "Population",
+    field: "population",
+    type: "numericColumn",
+    editable: true,
+    cellClass: ["numeric-cell", "editable-cell"],
+    width: 140,
+  },
+  { headerName: "Date", field: "date", width: 120 },
+  {
+    headerName: "Rating",
+    field: "rating",
+    type: "numericColumn",
+    cellClass: "numeric-cell",
+    pinned: "right",
+    width: 100,
+  },
+  { headerName: "Country", field: "country", pinned: "right", width: 100 },
+];
+
+// Rows colored with `cellStyle` stay continuous across the cell gaps, with the pinned column separators drawn over them, so
+// they match the rows around them apart from their color.
+export const CellGapsInColoredRows = () => {
+  const { agGridProps, containerProps } = useAgGridHelpers();
+
+  return (
+    <div {...containerProps}>
+      <AgGridReact
+        {...agGridProps}
+        autoSizeStrategy={undefined}
+        rowData={dataGridExampleData}
+        columnDefs={coloredRowColumns}
+        defaultColDef={{
+          ...agGridProps.defaultColDef,
+          cellStyle: (params) =>
+            isColoredRow(params)
+              ? {
+                  backgroundColor: "var(--salt-category-3-subtle-background)",
+                }
+              : undefined,
+        }}
+      />
+    </div>
+  );
+};
+
+const rightPinnedScrollColumns: ColDef[] = [
+  { headerName: "Name", field: "name", width: 160 },
+  { headerName: "Code", field: "code", width: 160 },
+  { headerName: "Capital", field: "capital", width: 160 },
+  {
+    headerName: "Population",
+    field: "population",
+    type: "numericColumn",
+    cellClass: "numeric-cell",
+    width: 160,
+  },
+  { headerName: "Date", field: "date", width: 160 },
+  { headerName: "Country", field: "country", width: 160 },
+  {
+    headerName: "Actions",
+    colId: "actions",
+    valueGetter: () => "Edit",
+    pinned: "right",
+    width: 100,
+  },
+];
+
+// The right-pinned column is the last visible column, so scrolled columns must not show above the vertical scrollbar.
+// With overlay scrollbars, as in Chromatic, the header shows through the scrollbar spacer, so the last header's menu button stays visible.
+export const RightPinnedColumnWithVerticalScroll = () => {
+  const { agGridProps, containerProps } = useAgGridHelpers();
+
+  return (
+    <div {...containerProps}>
+      <AgGridReact
+        {...agGridProps}
+        autoSizeStrategy={undefined}
+        rowData={dataGridExampleData}
+        columnDefs={rightPinnedScrollColumns}
+        onFirstDataRendered={({ api }) => {
+          api.ensureColumnVisible("code", "start");
+        }}
+      />
+    </div>
+  );
 };
 
 // AG Grid's own pagination panel. The Pagination example uses Salt components instead, so this covers the theme's paging panel styles.
