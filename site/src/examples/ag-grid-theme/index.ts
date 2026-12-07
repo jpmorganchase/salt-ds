@@ -18,6 +18,7 @@ export * from "./Pagination";
 export * from "./ParentChildRows";
 export * from "./PinnedRows";
 export * from "./ProvidedCellEditors";
+export * from "./RowColoration";
 export * from "./RowGrouping";
 export * from "./RowGroupPanel";
 export * from "./RowValidation";

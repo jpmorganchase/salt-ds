@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: Non-Null assertion make tests easier. */
 /** biome-ignore-all lint/suspicious/noNonNullAssertedOptionalChain: Non-Null assertion make tests easier. */
 import type { StoryObj } from "@storybook/react-vite";
-import type { ColDef, RowClassParams } from "ag-grid-community";
+import type { CellClassParams, ColDef } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -989,7 +989,7 @@ CellGapsInBlurredRangeSelection.play = async ({ canvasElement }) => {
   }
 };
 
-const isColoredRow = ({ rowIndex }: RowClassParams) =>
+const isColoredRow = ({ rowIndex }: CellClassParams) =>
   rowIndex === 1 || rowIndex === 2;
 
 const coloredRowColumns: ColDef[] = [
@@ -1021,9 +1021,9 @@ const coloredRowColumns: ColDef[] = [
   { headerName: "Country", field: "country", pinned: "right", width: 100 },
 ];
 
-export const CellGapsInColoredRows = () => <ColoredRows />;
-
-function ColoredRows({ seamless = false }: { seamless?: boolean }) {
+// Rows colored with `cellStyle` stay continuous across the cell gaps, with the pinned column separators drawn over them, so
+// they match the rows around them apart from their color.
+export const CellGapsInColoredRows = () => {
   const { agGridProps, containerProps } = useAgGridHelpers();
 
   return (
@@ -1033,16 +1033,10 @@ function ColoredRows({ seamless = false }: { seamless?: boolean }) {
         autoSizeStrategy={undefined}
         rowData={dataGridExampleData}
         columnDefs={coloredRowColumns}
-        rowClassRules={
-          seamless ? { "salt-ag-row-seamless": isColoredRow } : undefined
-        }
         defaultColDef={{
           ...agGridProps.defaultColDef,
           cellStyle: (params) =>
-            isColoredRow(params) ||
-            (seamless &&
-              params.rowIndex === 3 &&
-              params.colDef.field === "population")
+            isColoredRow(params)
               ? {
                   backgroundColor: "var(--salt-category-3-subtle-background)",
                 }
@@ -1051,64 +1045,6 @@ function ColoredRows({ seamless = false }: { seamless?: boolean }) {
       />
     </div>
   );
-}
-
-export const SeamlessColoredRows: StoryObj<typeof AgGridReact> = () => (
-  <ColoredRows seamless />
-);
-SeamlessColoredRows.globals = { theme: "brand" };
-SeamlessColoredRows.play = async ({ canvasElement }) => {
-  const canvas = within(canvasElement);
-  const grids = await canvas.findAllByRole("grid");
-
-  for (const grid of grids) {
-    const editableCell = grid.querySelector<HTMLElement>(
-      '[row-index="1"] [col-id="population"]',
-    )!;
-
-    const isolatedCell = grid.querySelector<HTMLElement>(
-      '[row-index="3"] [col-id="population"]',
-    )!;
-    const validationCell = grid.querySelector<HTMLElement>(
-      '[row-index="2"] [col-id="capital"]',
-    )!;
-    const pinnedCell = grid.querySelector<HTMLElement>(
-      '[row-index="1"] [col-id="name"]',
-    )!;
-    const view = grid.ownerDocument.defaultView!;
-
-    await expect(view.getComputedStyle(editableCell).borderTopLeftRadius).toBe(
-      "0px",
-    );
-    await expect(view.getComputedStyle(editableCell).boxShadow).toBe("none");
-    await expect(
-      view.getComputedStyle(editableCell, "::before").boxShadow,
-    ).not.toBe("none");
-    const rounded = view.getComputedStyle(isolatedCell).borderTopLeftRadius;
-    await expect(Number.parseFloat(rounded)).toBeGreaterThan(0);
-    await expect(view.getComputedStyle(isolatedCell).boxShadow).not.toBe(
-      "none",
-    );
-    await expect(
-      view.getComputedStyle(validationCell).borderTopLeftRadius,
-    ).toBe(rounded);
-    await expect(view.getComputedStyle(pinnedCell).borderTopLeftRadius).toBe(
-      "0px",
-    );
-    await expect(view.getComputedStyle(pinnedCell).borderRightStyle).toBe(
-      "solid",
-    );
-
-    await userEvent.click(editableCell);
-
-    await expect(editableCell).toHaveClass("ag-cell-focus", "editable-cell");
-    await expect(
-      view.getComputedStyle(editableCell, "::before").borderTopLeftRadius,
-    ).toBe(rounded);
-    await expect(
-      view.getComputedStyle(editableCell, "::before").boxShadow,
-    ).toBe("none");
-  }
 };
 
 const rightPinnedScrollColumns: ColDef[] = [
