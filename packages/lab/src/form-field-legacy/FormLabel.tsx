@@ -32,6 +32,11 @@ export interface FormLabelProps
    */
   NecessityIndicator?: ElementType<NecessityIndicatorOptions>;
   /**
+   * @deprecated The default label does not use read-only state. Custom labels
+   * can use the value provided by the form field.
+   */
+  readOnly?: boolean;
+  /**
    * Props used to configure the StatusIndicator component if hasStatusIndicator is true
    */
   StatusIndicatorProps?: Partial<StatusIndicatorProps>;
@@ -56,6 +61,7 @@ export const FormLabel = ({
   necessityText,
   className,
   disabled,
+  readOnly: _readOnly,
   tooltipText,
   ...restProps
 }: FormLabelProps) => {

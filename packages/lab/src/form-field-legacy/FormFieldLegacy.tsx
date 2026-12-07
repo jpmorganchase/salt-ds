@@ -111,6 +111,7 @@ export interface FormFieldLegacyProps
       | "disabled"
       | "hasStatusIndicator"
       | "label"
+      | "readOnly"
       | "required"
       | "StatusIndicatorProps"
       | "tooltipText"
@@ -314,6 +315,7 @@ export const FormFieldLegacy = forwardRef(function FormFieldLegacy(
               className={LabelProps.className}
               label={label}
               disabled={disabled}
+              readOnly={readOnly}
               required={required}
               tooltipText={helperText}
               id={labelId}

@@ -19,6 +19,20 @@ function MockControl(rest: ComponentProps<"div">) {
   );
 }
 
+function CustomLabel({
+  label,
+  readOnly,
+}: {
+  label: string;
+  readOnly?: boolean;
+}) {
+  return (
+    <span>
+      {label}: {readOnly ? "Read only" : "Editable"}
+    </span>
+  );
+}
+
 describe("GIVEN a legacy FormField", () => {
   it("renders and connects its label", async () => {
     await renderWithSalt(
@@ -80,6 +94,30 @@ describe("GIVEN a legacy FormField", () => {
     await expect
       .element(page.getByText("Child Component"))
       .toHaveAttribute("readonly");
+  });
+
+  it("supplies read-only state to a custom label but not the default label DOM", async () => {
+    await renderWithSalt(
+      <>
+        <FormField label="Account" LabelComponent={CustomLabel} readOnly>
+          <MockControl />
+        </FormField>
+        <FormField label="Alias" LabelComponent={CustomLabel} readOnly={false}>
+          <MockControl />
+        </FormField>
+        <FormField label="Default label" readOnly>
+          <MockControl />
+        </FormField>
+      </>,
+    );
+
+    await expect
+      .element(page.getByText("Account: Read only"))
+      .toBeInTheDocument();
+    await expect.element(page.getByText("Alias: Editable")).toBeInTheDocument();
+    await expect
+      .element(page.getByText("Default label"))
+      .not.toHaveAttribute("readonly");
   });
 
   it("labels required children", async () => {
