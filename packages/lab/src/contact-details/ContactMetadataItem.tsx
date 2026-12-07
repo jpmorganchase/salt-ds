@@ -7,7 +7,7 @@ import type { ValueComponentProps } from "./types";
 const withBaseName = makePrefixer("saltContactMetadataItem");
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export interface ContactMetadataItemProps
   extends HTMLAttributes<HTMLDivElement> {
@@ -18,7 +18,7 @@ export interface ContactMetadataItemProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactMetadataItem = forwardRef<
   HTMLDivElement,

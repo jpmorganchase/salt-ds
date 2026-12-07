@@ -2,7 +2,7 @@ import tinycolor from "tinycolor2";
 import { getColorNameByHexValue } from "./ColorHelpers";
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type RGBAValue = {
   r: number;
@@ -12,7 +12,7 @@ export type RGBAValue = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export class Color {
   private color: tinycolor.Instance = tinycolor();

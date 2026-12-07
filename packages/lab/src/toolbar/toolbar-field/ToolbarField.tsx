@@ -4,7 +4,7 @@ import type { ToolbarFieldProps } from "./toolbarFieldTypes";
 import { useToolbarField } from "./useToolbarField";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Toolbar` from `@salt-ds/core` instead.
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export const ToolbarField = forwardRef(function ToolbarField(
   props: ToolbarFieldProps,

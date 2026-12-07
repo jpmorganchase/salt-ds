@@ -6,7 +6,7 @@ import {
 } from "./internal";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export interface ContactFavoriteToggleProps
   extends FavoriteToggleWithTooltipProps {
@@ -17,7 +17,7 @@ export interface ContactFavoriteToggleProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactFavoriteToggle = forwardRef<
   HTMLSpanElement,

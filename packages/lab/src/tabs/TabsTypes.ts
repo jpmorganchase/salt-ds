@@ -11,30 +11,30 @@ import type { OverflowSource, orientationType } from "../responsive";
 import type { ExitEditModeHandler } from "./useEditableItem";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export interface FocusAPI {
   focus: () => void;
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export interface TabDescriptor extends OverflowSource {
   element?: ReactElement;
 }
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type TabsSource = string[] | TabDescriptor[];
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type navigationProps = Pick<TabProps, "onFocus" | "onKeyDown">;
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type composableTabProps = navigationProps &
   Pick<
@@ -43,12 +43,12 @@ export type composableTabProps = navigationProps &
   >;
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type TabstripVariant = "primary" | "tertiary";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export interface TabstripProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -106,7 +106,7 @@ export interface TabstripProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type exitEditHandler = (
   originalValue: string,
@@ -116,7 +116,7 @@ export type exitEditHandler = (
 ) => void;
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export interface responsiveDataAttributes {
   "data-index": number;
@@ -125,7 +125,7 @@ export interface responsiveDataAttributes {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type TabProps = Omit<
   HTMLAttributes<HTMLElement>,
@@ -154,6 +154,6 @@ export type TabProps = Omit<
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export type TabElement = ReactElement<TabProps>;

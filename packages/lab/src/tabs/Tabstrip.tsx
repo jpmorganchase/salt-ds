@@ -61,7 +61,7 @@ const tabDescriptors = (
   );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export const Tabstrip = forwardRef(function Tabstrip(
   {

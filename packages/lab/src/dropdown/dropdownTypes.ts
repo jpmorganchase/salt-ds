@@ -8,7 +8,7 @@ import type {
 import type { PortalProps } from "../portal";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export type DropdownPlacement =
   | "bottom-start"
@@ -17,7 +17,7 @@ export type DropdownPlacement =
   | "top-end"; // do any others make sense ?
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export interface DropdownBaseProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect">,
@@ -36,7 +36,7 @@ export interface DropdownBaseProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export interface DropdownHookProps
   extends Pick<
@@ -58,7 +58,7 @@ export interface DropdownHookProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export interface DropdownHookTriggerProps {
   "aria-expanded"?: boolean;
@@ -79,7 +79,7 @@ interface ComponentProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export interface DropdownHookResult {
   componentProps: ComponentProps;

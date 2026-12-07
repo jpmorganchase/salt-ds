@@ -5,6 +5,9 @@
 // Every call, including each message() call, is marked pure so bundlers can
 // drop the exports a consumer doesn't use. Without it, importing any one of
 // these pulls in all of them.
+//
+// Keep Input and Dropdown's wrapper names distinct from the names that
+// ToolbarField uses to opt controls into its primary styling and click handling.
 
 import { AppHeader as _AppHeader } from "./app-header";
 import {
@@ -133,7 +136,7 @@ const message = (name: string, guidance = "") =>
   `${name} from @salt-ds/lab is deprecated and will be removed in a future release.${guidance ? ` ${guidance}` : ""}`;
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [app header pattern](https://www.saltdesignsystem.com/salt/patterns/app-header) instead.
+ * @deprecated Follow the [app header pattern](https://www.saltdesignsystem.com/salt/patterns/app-header) instead.
  */
 export const AppHeader = /* @__PURE__ */ deprecatedComponent(
   _AppHeader,
@@ -146,7 +149,7 @@ export const AppHeader = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
+ * @deprecated Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
  */
 export const ButtonBar = /* @__PURE__ */ deprecatedComponent(
   _ButtonBar,
@@ -159,7 +162,7 @@ export const ButtonBar = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Menu` from `@salt-ds/core` instead.
+ * @deprecated Use `Menu` from `@salt-ds/core` instead.
  */
 export const CascadingMenu = /* @__PURE__ */ deprecatedComponent(
   _CascadingMenu,
@@ -172,7 +175,7 @@ export const CascadingMenu = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const ColorChooser = /* @__PURE__ */ deprecatedComponent(
   _ColorChooser,
@@ -182,7 +185,7 @@ export const ColorChooser = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const ColorPicker = /* @__PURE__ */ deprecatedComponent(
   _ColorPicker,
@@ -192,7 +195,7 @@ export const ColorPicker = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ComboBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ComboBox` from `@salt-ds/core` instead.
  */
 export const ComboBox = /* @__PURE__ */ deprecatedComponent(
   _ComboBox,
@@ -205,7 +208,7 @@ export const ComboBox = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ComboBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ComboBox` from `@salt-ds/core` instead.
  */
 export const ComboBoxDeprecated = /* @__PURE__ */ deprecatedComponent(
   _ComboBoxDeprecated,
@@ -218,7 +221,7 @@ export const ComboBoxDeprecated = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactAction = /* @__PURE__ */ deprecatedComponent(
   _ContactAction,
@@ -231,7 +234,7 @@ export const ContactAction = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactActions = /* @__PURE__ */ deprecatedComponent(
   _ContactActions,
@@ -244,7 +247,7 @@ export const ContactActions = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactAvatar = /* @__PURE__ */ deprecatedComponent(
   _ContactAvatar,
@@ -257,7 +260,7 @@ export const ContactAvatar = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactDetails = /* @__PURE__ */ deprecatedComponent(
   _ContactDetails,
@@ -270,7 +273,7 @@ export const ContactDetails = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactFavoriteToggle = /* @__PURE__ */ deprecatedComponent(
   _ContactFavoriteToggle,
@@ -283,7 +286,7 @@ export const ContactFavoriteToggle = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactMetadata = /* @__PURE__ */ deprecatedComponent(
   _ContactMetadata,
@@ -296,7 +299,7 @@ export const ContactMetadata = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactMetadataItem = /* @__PURE__ */ deprecatedComponent(
   _ContactMetadataItem,
@@ -309,7 +312,7 @@ export const ContactMetadataItem = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactPrimaryInfo = /* @__PURE__ */ deprecatedComponent(
   _ContactPrimaryInfo,
@@ -322,7 +325,7 @@ export const ContactPrimaryInfo = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactSecondaryInfo = /* @__PURE__ */ deprecatedComponent(
   _ContactSecondaryInfo,
@@ -335,7 +338,7 @@ export const ContactSecondaryInfo = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const ContactTertiaryInfo = /* @__PURE__ */ deprecatedComponent(
   _ContactTertiaryInfo,
@@ -348,7 +351,7 @@ export const ContactTertiaryInfo = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [content status pattern](https://www.saltdesignsystem.com/salt/patterns/content-status) instead.
+ * @deprecated Follow the [content status pattern](https://www.saltdesignsystem.com/salt/patterns/content-status) instead.
  */
 export const ContentStatus = /* @__PURE__ */ deprecatedComponent(
   _ContentStatus,
@@ -361,7 +364,7 @@ export const ContentStatus = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Consider `Carousel` from `@salt-ds/embla-carousel` instead.
+ * @deprecated Consider `Carousel` from `@salt-ds/embla-carousel` instead.
  */
 export const DeckItem = /* @__PURE__ */ deprecatedComponent(
   _DeckItem,
@@ -374,7 +377,7 @@ export const DeckItem = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Consider `Carousel` from `@salt-ds/embla-carousel` instead.
+ * @deprecated Consider `Carousel` from `@salt-ds/embla-carousel` instead.
  */
 export const DeckLayout = /* @__PURE__ */ deprecatedComponent(
   _DeckLayout,
@@ -387,11 +390,11 @@ export const DeckLayout = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export const Dropdown = /* @__PURE__ */ deprecatedComponent(
   _Dropdown,
-  "Dropdown",
+  "Deprecated(Dropdown)",
   "@salt-ds/lab/Dropdown",
   /* @__PURE__ */ message(
     "Dropdown",
@@ -400,7 +403,7 @@ export const Dropdown = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export const DropdownBase = /* @__PURE__ */ deprecatedComponent(
   _DropdownBase,
@@ -413,7 +416,7 @@ export const DropdownBase = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export const DropdownButton = /* @__PURE__ */ deprecatedComponent(
   _DropdownButton,
@@ -426,7 +429,7 @@ export const DropdownButton = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const DropdownPlaceholder = /* @__PURE__ */ deprecatedComponent(
   _DropdownPlaceholder,
@@ -436,7 +439,7 @@ export const DropdownPlaceholder = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const EditableLabel = /* @__PURE__ */ deprecatedComponent(
   _EditableLabel,
@@ -446,7 +449,7 @@ export const EditableLabel = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const ElectronWindow = /* @__PURE__ */ deprecatedComponent(
   _ElectronWindow,
@@ -456,7 +459,7 @@ export const ElectronWindow = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
+ * @deprecated Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
  */
 export const FormattedInput = /* @__PURE__ */ deprecatedComponent(
   _FormattedInput,
@@ -469,7 +472,7 @@ export const FormattedInput = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormField` from `@salt-ds/core` instead.
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
  */
 export const FormField = /* @__PURE__ */ deprecatedComponent(
   _FormField,
@@ -482,7 +485,7 @@ export const FormField = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `StackLayout` from `@salt-ds/core` instead.
+ * @deprecated Use `StackLayout` from `@salt-ds/core` instead.
  */
 export const FormGroup = /* @__PURE__ */ deprecatedComponent(
   _FormGroup,
@@ -495,7 +498,7 @@ export const FormGroup = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormFieldLabel` from `@salt-ds/core` instead.
+ * @deprecated Use `FormFieldLabel` from `@salt-ds/core` instead.
  */
 export const FormLabel = /* @__PURE__ */ deprecatedComponent(
   _FormLabel,
@@ -508,7 +511,7 @@ export const FormLabel = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const Highlighter = /* @__PURE__ */ deprecatedComponent(
   _Highlighter,
@@ -521,17 +524,17 @@ export const Highlighter = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Input` from `@salt-ds/core` instead.
+ * @deprecated Use `Input` from `@salt-ds/core` instead.
  */
 export const Input = /* @__PURE__ */ deprecatedComponent(
   _Input,
-  "Input",
+  "Deprecated(Input)",
   "@salt-ds/lab/Input",
   /* @__PURE__ */ message("Input", "Use Input from @salt-ds/core instead."),
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dialog`, `Drawer` or `Overlay` from `@salt-ds/core` instead.
+ * @deprecated Use `Dialog`, `Drawer` or `Overlay` from `@salt-ds/core` instead.
  */
 export const LayerLayout = /* @__PURE__ */ deprecatedComponent(
   _LayerLayout,
@@ -544,7 +547,7 @@ export const LayerLayout = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const List = /* @__PURE__ */ deprecatedComponent(
   _List,
@@ -554,7 +557,7 @@ export const List = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const ListItem = /* @__PURE__ */ deprecatedComponent(
   _ListItem,
@@ -567,7 +570,7 @@ export const ListItem = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const ListItemBaseDeprecated = /* @__PURE__ */ deprecatedComponent(
   _ListItemBaseDeprecated,
@@ -580,7 +583,7 @@ export const ListItemBaseDeprecated = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const ListItemNext = /* @__PURE__ */ deprecatedComponent(
   _ListItemNext,
@@ -593,7 +596,7 @@ export const ListItemNext = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const ListItemProxy = /* @__PURE__ */ deprecatedComponent(
   _ListItemProxy,
@@ -606,7 +609,7 @@ export const ListItemProxy = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const ListNext = /* @__PURE__ */ deprecatedComponent(
   _ListNext,
@@ -619,7 +622,7 @@ export const ListNext = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const Logo = /* @__PURE__ */ deprecatedComponent(
   _Logo,
@@ -629,7 +632,7 @@ export const Logo = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const LogoImage = /* @__PURE__ */ deprecatedComponent(
   _LogoImage,
@@ -639,7 +642,7 @@ export const LogoImage = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const LogoSeparator = /* @__PURE__ */ deprecatedComponent(
   _LogoSeparator,
@@ -649,7 +652,7 @@ export const LogoSeparator = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export const MailLinkComponent = /* @__PURE__ */ deprecatedComponent(
   _MailLinkComponent,
@@ -662,7 +665,7 @@ export const MailLinkComponent = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button) instead.
+ * @deprecated Follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button) instead.
  */
 export const MenuButton = /* @__PURE__ */ deprecatedComponent(
   _MenuButton,
@@ -675,7 +678,7 @@ export const MenuButton = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
+ * @deprecated Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
  */
 export const Metric = /* @__PURE__ */ deprecatedComponent(
   _Metric,
@@ -688,7 +691,7 @@ export const Metric = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
+ * @deprecated Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
  */
 export const MetricContent = /* @__PURE__ */ deprecatedComponent(
   _MetricContent,
@@ -701,7 +704,7 @@ export const MetricContent = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
+ * @deprecated Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
  */
 export const MetricHeader = /* @__PURE__ */ deprecatedComponent(
   _MetricHeader,
@@ -714,7 +717,7 @@ export const MetricHeader = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
+ * @deprecated Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
  */
 export const OrderedButton = /* @__PURE__ */ deprecatedComponent(
   _OrderedButton,
@@ -730,7 +733,7 @@ export const OrderedButton = /* @__PURE__ */ deprecatedComponent(
  * Portals provide a first-class way to render children into a DOM node
  * that exists outside the DOM hierarchy of the parent component.
  *
- * @deprecated since 1.0.0-alpha.110. Use `createPortal` from `react-dom` instead.
+ * @deprecated Use `createPortal` from `react-dom` instead.
  */
 export const Portal = /* @__PURE__ */ deprecatedComponent(
   _Portal,
@@ -740,7 +743,7 @@ export const Portal = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
+ * @deprecated Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
  */
 export const QueryInput = /* @__PURE__ */ deprecatedComponent(
   _QueryInput,
@@ -753,7 +756,7 @@ export const QueryInput = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
+ * @deprecated Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
  */
 export const SearchInput = /* @__PURE__ */ deprecatedComponent(
   _SearchInput,
@@ -766,7 +769,7 @@ export const SearchInput = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use the `startAdornment` and `endAdornment` props of `Input` from `@salt-ds/core` instead.
+ * @deprecated Use the `startAdornment` and `endAdornment` props of `Input` from `@salt-ds/core` instead.
  */
 export const StaticInputAdornment = /* @__PURE__ */ deprecatedComponent(
   _StaticInputAdornment,
@@ -779,7 +782,7 @@ export const StaticInputAdornment = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const Swatch = /* @__PURE__ */ deprecatedComponent(
   _Swatch,
@@ -789,7 +792,7 @@ export const Swatch = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const SwatchesPicker = /* @__PURE__ */ deprecatedComponent(
   _SwatchesPicker,
@@ -799,7 +802,7 @@ export const SwatchesPicker = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export const TabActivationIndicator = /* @__PURE__ */ deprecatedComponent(
   _TabActivationIndicator,
@@ -812,7 +815,7 @@ export const TabActivationIndicator = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export const Tabs = /* @__PURE__ */ deprecatedComponent(
   _Tabs,
@@ -822,7 +825,7 @@ export const Tabs = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Tabs` from `@salt-ds/core` instead.
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export const Tabstrip = /* @__PURE__ */ deprecatedComponent(
   _Tabstrip,
@@ -832,7 +835,7 @@ export const Tabstrip = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
+ * @deprecated Consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
  */
 export const TokenizedInput = /* @__PURE__ */ deprecatedComponent(
   _TokenizedInput,
@@ -845,7 +848,7 @@ export const TokenizedInput = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
+ * @deprecated Consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
  */
 export const TokenizedInputBase = /* @__PURE__ */ deprecatedComponent(
   _TokenizedInputBase,
@@ -860,7 +863,7 @@ export const TokenizedInputBase = /* @__PURE__ */ deprecatedComponent(
 /**
  * The core Toolbar implementation, without the external wrapper provided by Toolbar.js
  *
- * @deprecated since 1.0.0-alpha.110. Use `Toolbar` from `@salt-ds/core` instead.
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export const Toolbar = /* @__PURE__ */ deprecatedComponent(
   _Toolbar,
@@ -870,7 +873,7 @@ export const Toolbar = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useClickOutside = /* @__PURE__ */ deprecatedFunction(
   _useClickOutside,
@@ -879,7 +882,7 @@ export const useClickOutside = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export const useDropdownBase = /* @__PURE__ */ deprecatedFunction(
   _useDropdownBase,
@@ -891,7 +894,7 @@ export const useDropdownBase = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useDynamicCollapse = /* @__PURE__ */ deprecatedFunction(
   _useDynamicCollapse,
@@ -902,7 +905,7 @@ export const useDynamicCollapse = /* @__PURE__ */ deprecatedFunction(
 /**
  * https://github.com/facebook/react/issues/14099#issuecomment-440013892
  *
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useEventCallback = /* @__PURE__ */ deprecatedFunction(
   _useEventCallback,
@@ -911,7 +914,7 @@ export const useEventCallback = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `useFormFieldProps` from `@salt-ds/core` instead.
+ * @deprecated Use `useFormFieldProps` from `@salt-ds/core` instead.
  */
 export const useFormFieldLegacyProps = /* @__PURE__ */ deprecatedFunction(
   _useFormFieldLegacyProps,
@@ -923,7 +926,7 @@ export const useFormFieldLegacyProps = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useInstantCollapse = /* @__PURE__ */ deprecatedFunction(
   _useInstantCollapse,
@@ -932,7 +935,7 @@ export const useInstantCollapse = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useIsViewportLargerThanBreakpoint =
   /* @__PURE__ */ deprecatedFunction(
@@ -942,7 +945,7 @@ export const useIsViewportLargerThanBreakpoint =
   );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useLayoutEffectOnce = /* @__PURE__ */ deprecatedFunction(
   _useLayoutEffectOnce,
@@ -951,7 +954,7 @@ export const useLayoutEffectOnce = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useLayoutEffectSkipFirst = /* @__PURE__ */ deprecatedFunction(
   _useLayoutEffectSkipFirst,
@@ -960,7 +963,7 @@ export const useLayoutEffectSkipFirst = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const useList = /* @__PURE__ */ deprecatedFunction(
   _useList,
@@ -969,7 +972,7 @@ export const useList = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const useListItemDeprecated = /* @__PURE__ */ deprecatedFunction(
   _useListItemDeprecated,
@@ -981,7 +984,7 @@ export const useListItemDeprecated = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useOverflow = /* @__PURE__ */ deprecatedFunction(
   _useOverflow,
@@ -990,7 +993,7 @@ export const useOverflow = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useOverflowCollectionItems = /* @__PURE__ */ deprecatedFunction(
   _useOverflowCollectionItems,
@@ -999,7 +1002,7 @@ export const useOverflowCollectionItems = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useOverflowDetection = /* @__PURE__ */ deprecatedFunction(
   _useOverflowDetection,
@@ -1008,7 +1011,7 @@ export const useOverflowDetection = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useOverflowLayout = /* @__PURE__ */ deprecatedFunction(
   _useOverflowLayout,
@@ -1017,7 +1020,7 @@ export const useOverflowLayout = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
+ * @deprecated Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
  */
 export const useQueryInput = /* @__PURE__ */ deprecatedFunction(
   _useQueryInput,
@@ -1029,7 +1032,7 @@ export const useQueryInput = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useReclaimSpace = /* @__PURE__ */ deprecatedFunction(
   _useReclaimSpace,
@@ -1038,7 +1041,7 @@ export const useReclaimSpace = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `useResizeObserver` from `@salt-ds/core` instead.
+ * @deprecated Use `useResizeObserver` from `@salt-ds/core` instead.
  */
 export const useResizeObserver = /* @__PURE__ */ deprecatedFunction(
   _useResizeObserver,
@@ -1050,7 +1053,7 @@ export const useResizeObserver = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useSlideSelection = /* @__PURE__ */ deprecatedFunction(
   _useSlideSelection,
@@ -1059,7 +1062,7 @@ export const useSlideSelection = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
+ * @deprecated Consider `ComboBox` from `@salt-ds/core` with `multiselect` first. If users need to enter their own values, use `TokenizedInputNext`.
  */
 export const useTokenizedInput = /* @__PURE__ */ deprecatedFunction(
   _useTokenizedInput,
@@ -1071,7 +1074,7 @@ export const useTokenizedInput = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useWidth = /* @__PURE__ */ deprecatedFunction(
   _useWidth,
@@ -1080,7 +1083,7 @@ export const useWidth = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const useWindow = /* @__PURE__ */ deprecatedFunction(
   _useWindow,
@@ -1089,7 +1092,7 @@ export const useWindow = /* @__PURE__ */ deprecatedFunction(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ListBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
  */
 export const VirtualizedList = /* @__PURE__ */ deprecatedComponent(
   _VirtualizedList,
@@ -1102,7 +1105,7 @@ export const VirtualizedList = /* @__PURE__ */ deprecatedComponent(
 );
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const Window = /* @__PURE__ */ deprecatedComponent(
   _Window,

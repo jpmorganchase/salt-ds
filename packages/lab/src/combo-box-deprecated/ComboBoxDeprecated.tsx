@@ -48,7 +48,7 @@ const validateProps = ({
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ComboBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ComboBox` from `@salt-ds/core` instead.
  */
 export type ComboBoxDeprecatedProps = Omit<
   DefaultComboBoxProps<any> | MultiSelectComboBoxProps<any>,
@@ -59,7 +59,7 @@ export type ComboBoxDeprecatedProps = Omit<
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `ComboBox` from `@salt-ds/core` instead.
+ * @deprecated Use `ComboBox` from `@salt-ds/core` instead.
  */
 export const ComboBoxDeprecated = forwardRef<
   HTMLDivElement,

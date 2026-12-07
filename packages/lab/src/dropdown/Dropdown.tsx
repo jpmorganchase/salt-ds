@@ -26,7 +26,7 @@ import type { DropdownBaseProps } from "./dropdownTypes";
 import { useDropdown } from "./useDropdown";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export interface DropdownProps<
   Item = string,
@@ -44,7 +44,7 @@ export interface DropdownProps<
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export const Dropdown = forwardRef(function Dropdown<
   Item = string,

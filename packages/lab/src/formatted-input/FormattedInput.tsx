@@ -16,12 +16,12 @@ import {
 } from "./internal/InputWithMask";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
+ * @deprecated Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
  */
 export type MaskFunction = (value: string | undefined) => boolean;
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
+ * @deprecated Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
  */
 export interface RifmOptions {
   format?: (str: string) => string;
@@ -32,7 +32,7 @@ export interface RifmOptions {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
+ * @deprecated Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
  */
 export interface FormattedInputProps extends Omit<InputProps, "onChange"> {
   mask?: string;
@@ -46,7 +46,7 @@ const defaultFormatter = (string: string): string => string;
 const defaultRifmOptions: RifmOptions = {};
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
+ * @deprecated Follow the [formatted input pattern](https://www.saltdesignsystem.com/salt/patterns/formatted-input) instead.
  */
 export const FormattedInput = forwardRef<HTMLInputElement, FormattedInputProps>(
   function FormattedInput(

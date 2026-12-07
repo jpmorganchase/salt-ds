@@ -14,7 +14,7 @@ import { useDescendant } from "./internal/useDescendant";
 import orderedButtonCss from "./OrderedButton.css";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
+ * @deprecated Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
  */
 export interface OrderedButtonProps extends ButtonProps {
   /**
@@ -49,7 +49,7 @@ export interface OrderedButtonProps extends ButtonProps {
 const withBasename = makePrefixer("saltOrderedButton");
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
+ * @deprecated Follow the [button bar pattern](https://www.saltdesignsystem.com/salt/patterns/button-bar) instead.
  */
 export const OrderedButton = forwardRef<HTMLButtonElement, OrderedButtonProps>(
   function OrderedButton(

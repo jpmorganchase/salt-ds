@@ -7,7 +7,7 @@ import menuButtonCss from "./MenuButton.css";
 import { MenuButtonTrigger } from "./MenuButtonTrigger";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button) instead.
+ * @deprecated Follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button) instead.
  */
 export interface MenuButtonProps extends ButtonProps {
   CascadingMenuProps: CascadingMenuProps;
@@ -17,7 +17,7 @@ export interface MenuButtonProps extends ButtonProps {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button) instead.
+ * @deprecated Follow the [menu button pattern](https://www.saltdesignsystem.com/salt/patterns/menu-button) instead.
  */
 export const MenuButton = forwardRef<HTMLButtonElement, MenuButtonProps>(
   function MenuButton(

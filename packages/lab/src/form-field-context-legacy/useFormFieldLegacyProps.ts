@@ -10,7 +10,7 @@ interface useFormFieldLegacyPropsProps {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `useFormFieldProps` from `@salt-ds/core` instead.
+ * @deprecated Use `useFormFieldProps` from `@salt-ds/core` instead.
  */
 export function useFormFieldLegacyProps({
   focusVisible,

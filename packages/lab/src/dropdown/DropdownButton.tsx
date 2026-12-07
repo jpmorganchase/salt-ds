@@ -14,7 +14,7 @@ import { useFormFieldLegacyProps } from "../form-field-context-legacy";
 import dropdownButtonCss from "./DropdownButton.css";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export interface DropdownButtonProps extends ButtonProps {
   /**
@@ -65,7 +65,7 @@ export interface DropdownButtonProps extends ButtonProps {
 const withBaseName = makePrefixer("saltDropdownButton");
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Dropdown` from `@salt-ds/core` instead.
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
  */
 export const DropdownButton = forwardRef(function DropdownButton(
   {

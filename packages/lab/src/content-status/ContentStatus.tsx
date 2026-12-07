@@ -24,7 +24,7 @@ import {
 const withBaseName = makePrefixer("saltContentStatus");
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [content status pattern](https://www.saltdesignsystem.com/salt/patterns/content-status) instead.
+ * @deprecated Follow the [content status pattern](https://www.saltdesignsystem.com/salt/patterns/content-status) instead.
  */
 export interface ContentStatusProps
   extends HTMLAttributes<HTMLDivElement>,
@@ -35,7 +35,7 @@ export interface ContentStatusProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [content status pattern](https://www.saltdesignsystem.com/salt/patterns/content-status) instead.
+ * @deprecated Follow the [content status pattern](https://www.saltdesignsystem.com/salt/patterns/content-status) instead.
  */
 export const ContentStatus = forwardRef<HTMLDivElement, ContentStatusProps>(
   function ContentStatus(

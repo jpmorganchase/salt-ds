@@ -11,7 +11,7 @@ import type { ItemToStringFunction } from "../list-deprecated";
 import type { CascadingMenuListProps } from "./CascadingMenuList";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Menu` from `@salt-ds/core` instead.
+ * @deprecated Use `Menu` from `@salt-ds/core` instead.
  */
 export interface ScreenBounds {
   clientHeight: number;
@@ -19,7 +19,7 @@ export interface ScreenBounds {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Menu` from `@salt-ds/core` instead.
+ * @deprecated Use `Menu` from `@salt-ds/core` instead.
  */
 export interface MenuDescriptor {
   id?: string;
@@ -32,7 +32,7 @@ export interface MenuDescriptor {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Menu` from `@salt-ds/core` instead.
+ * @deprecated Use `Menu` from `@salt-ds/core` instead.
  */
 export interface CascadingMenuProps extends HTMLAttributes<HTMLElement> {
   /**

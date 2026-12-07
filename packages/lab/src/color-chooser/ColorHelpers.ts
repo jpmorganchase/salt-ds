@@ -3,7 +3,7 @@ import { isTransparent } from "./color-utils";
 import { saltColorMap } from "./colorMap";
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export function getColorNameByHexValue(
   hexValue: string | undefined,
@@ -45,7 +45,7 @@ export function getColorNameByHexValue(
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export function hexValueWithoutAlpha(
   hexValue: string | undefined,
@@ -57,7 +57,7 @@ export function hexValueWithoutAlpha(
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export function getHexValue(
   hexValue: string | undefined,
@@ -68,7 +68,7 @@ export function getHexValue(
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const isValidHex = (hex: string | undefined): boolean => {
   return hex
@@ -77,7 +77,7 @@ export const isValidHex = (hex: string | undefined): boolean => {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export const convertColorMapValueToHex = (color: string): string => {
   if (!color.startsWith("rgb")) return color;

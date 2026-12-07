@@ -11,7 +11,7 @@ type dimensions = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type dimensionsType = {
   horizontal: dimensions;
@@ -19,12 +19,12 @@ export type dimensionsType = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type orientationType = keyof dimensionsType;
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type collapsibleType = "instant" | "dynamic";
 
@@ -33,7 +33,7 @@ interface NonNullableRefObject<T> {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type FilterPredicate = (item: OverflowItem) => boolean;
 
@@ -41,12 +41,12 @@ export type FilterPredicate = (item: OverflowItem) => boolean;
 // `RefObject<T | null>` can't be passed to a `ref` prop, so this uses
 // `MutableRefObject`, which every supported version has.
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type ElementRef = MutableRefObject<HTMLDivElement | null>;
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export interface OverflowSource {
   id?: string;
@@ -58,33 +58,33 @@ export interface OverflowSource {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type InjectedSourceItem = {
   source: OverflowSource;
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type InjectedChildItem = {
   element: ReactElement;
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type InjectedItem = InjectedChildItem | InjectedSourceItem;
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type overflowItemType = "source" | "child";
 // TODO I think this should extend CollectionItem
 // TODO type this so that it can have a child elment OR a source item
 // TODO OR do we use ReactElement | T as the generic type
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type OverflowItem<T extends overflowItemType = "child"> = {
   collapsed?: boolean;
@@ -114,17 +114,17 @@ export type OverflowItem<T extends overflowItemType = "child"> = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type OverflowItems = OverflowItem<"source" | "child">[];
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type ManagedListRef = NonNullableRefObject<OverflowItem[]>;
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type overflowState = {
   overflowIndicatorSize: number;
@@ -132,7 +132,7 @@ export type overflowState = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type overflowAction = {
   type: string;
@@ -141,13 +141,13 @@ export type overflowAction = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type overflowDispatch = (action: overflowAction2) => void;
 
 // TODO allow editable to be a function
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type OverflowCollectionOptions = {
   closeable?: boolean;
@@ -156,7 +156,7 @@ export type OverflowCollectionOptions = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type OverflowCollectionHookProps = {
   children?: ReactNode;
@@ -170,7 +170,7 @@ export type OverflowCollectionHookProps = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export type OverflowCollectionHookResult = {
   data: OverflowItem[];
@@ -180,7 +180,7 @@ export type OverflowCollectionHookResult = {
 };
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export interface OverflowLayoutHookProps {
   collectionHook: OverflowCollectionHookResult;
@@ -191,7 +191,7 @@ export interface OverflowLayoutHookProps {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export interface OverflowHookProps {
   collectionHook: OverflowCollectionHookResult;
@@ -206,7 +206,7 @@ export interface OverflowHookProps {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export interface OverflowHookResult {
   onResize: (size: number, containerHasGrown?: boolean) => void;
@@ -216,14 +216,14 @@ export interface OverflowHookResult {
   ) => boolean | undefined;
 }
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export interface InstantCollapseHookResult
   extends Omit<OverflowHookResult, "resetMeasurements"> {
   resetMeasurements: (isOverflowing?: boolean) => boolean | undefined;
 }
 /**
- * @deprecated since 1.0.0-alpha.110. It will be removed in a future release, with no replacement.
+ * @deprecated It will be removed in a future release, with no replacement.
  */
 export interface DynamicCollapseHookResult
   extends Omit<OverflowHookResult, "resetMeasurements"> {

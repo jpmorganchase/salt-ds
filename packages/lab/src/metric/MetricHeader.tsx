@@ -8,7 +8,7 @@ import { useMetricContext } from "./internal";
 import metricHeaderCss from "./MetricHeader.css";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
+ * @deprecated Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
  */
 export interface MetricHeaderProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -30,7 +30,7 @@ export interface MetricHeaderProps extends HTMLAttributes<HTMLDivElement> {
 const withBaseName = makePrefixer("saltMetricHeader");
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
+ * @deprecated Follow the [metric pattern](https://www.saltdesignsystem.com/salt/patterns/metric) instead.
  */
 export const MetricHeader = forwardRef<HTMLDivElement, MetricHeaderProps>(
   function MetricHeader(

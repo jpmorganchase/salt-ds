@@ -1,11 +1,13 @@
 import {
   ContentStatus,
   Dropdown,
+  Input,
   Metric,
   MetricContent,
   MetricHeader,
   Tab,
   Tabstrip,
+  ToolbarField,
   useEventCallback,
 } from "@salt-ds/lab";
 import { createRef } from "react";
@@ -68,6 +70,26 @@ describe("GIVEN deprecated lab exports", () => {
       "Dropdown from @salt-ds/lab is deprecated and will be removed in a future release. Use Dropdown from @salt-ds/core instead.",
     ]);
   });
+
+  it.each(["Input", "Dropdown"])(
+    "preserves ToolbarField behavior for the deprecated %s export",
+    async (label) => {
+      const onClick = vi.fn();
+      const ref = createRef<HTMLDivElement>();
+      await renderWithSalt(
+        <ToolbarField label={label} ref={ref} onClick={onClick}>
+          {label === "Input" ? <Input /> : <Dropdown source={["Bar", "Foo"]} />}
+        </ToolbarField>,
+      );
+
+      await page.getByLabelText(label).click();
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(ref.current).toHaveClass("saltFormFieldLegacy-tertiary");
+      expect(
+        ref.current?.querySelector(".saltFormActivationIndicator"),
+      ).toBeNull();
+    },
+  );
 
   it("warns when a deprecated hook is called", async () => {
     const Component = () => {

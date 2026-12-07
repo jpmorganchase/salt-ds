@@ -50,7 +50,7 @@ export interface FormLabelProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormFieldLabel` from `@salt-ds/core` instead.
+ * @deprecated Use `FormFieldLabel` from `@salt-ds/core` instead.
  */
 export const FormLabel = ({
   label,

@@ -24,7 +24,7 @@ const baseName = "saltSearchInput";
 //TODO formfield integration
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
+ * @deprecated Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
  */
 export interface SearchInputProps extends Omit<InputProps, "onSubmit"> {
   /**
@@ -48,7 +48,7 @@ export interface SearchInputProps extends Omit<InputProps, "onSubmit"> {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
+ * @deprecated Follow the [search pattern](https://www.saltdesignsystem.com/salt/patterns/search) instead.
  */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   function SearchInput(

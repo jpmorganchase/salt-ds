@@ -7,12 +7,12 @@ import type {
 } from "react";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Toolbar` from `@salt-ds/core` instead.
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export type OrientationShape = "vertical" | "horizontal";
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Toolbar` from `@salt-ds/core` instead.
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export interface ToolbarAlignmentProps {
   alignCenter?: true | undefined;
@@ -21,7 +21,7 @@ export interface ToolbarAlignmentProps {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `Toolbar` from `@salt-ds/core` instead.
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /**

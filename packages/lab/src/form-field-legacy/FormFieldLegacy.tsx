@@ -52,7 +52,7 @@ export interface A11yValueProps
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormField` from `@salt-ds/core` instead.
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
  */
 export interface FormFieldLegacyProps
   extends HTMLAttributes<HTMLDivElement>,
@@ -194,7 +194,7 @@ export const useFormFieldLegacy = ({
 const withBaseName = makePrefixer(classBase);
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormField` from `@salt-ds/core` instead.
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
  */
 export const FormFieldLegacy = forwardRef(function FormFieldLegacy(
   {

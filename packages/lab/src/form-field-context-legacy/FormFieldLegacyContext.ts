@@ -7,7 +7,7 @@ import type {
 } from "react";
 import type { useA11yValueValue } from "../form-field-legacy";
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormField` from `@salt-ds/core` instead.
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
  */
 export interface FormFieldLegacyContextValue {
   inFormField: true;
@@ -20,7 +20,7 @@ export interface FormFieldLegacyContextValue {
 }
 
 /**
- * @deprecated since 1.0.0-alpha.110. Use `FormField` from `@salt-ds/core` instead.
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
  */
 export const FormFieldLegacyContext = createContext(
   "FormFieldContext",
