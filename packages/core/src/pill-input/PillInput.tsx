@@ -37,20 +37,21 @@ export interface PillInputProps
       "disabled" | "value" | "defaultValue" | "placeholder"
     > {
   /**
-   * The marker to use in an empty read only Input.
-   * Use `''` to disable this feature. Defaults to '—'.
+   * The text shown when the input is read-only and has no value. Use `""` to
+   * show nothing.
+   * @default "—"
    */
   emptyReadOnlyMarker?: string;
   /**
-   * End adornment component
+   * End adornment component.
    */
   endAdornment?: ReactNode;
   /**
-   * [Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#Attributes) applied to the `input` element.
+   * Props applied to the `input` element, such as its [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#Attributes).
    */
   inputProps?: Partial<InputHTMLAttributes<HTMLInputElement>> & DataAttributes;
   /**
-   * Optional ref for the input component
+   * Optional ref for the input component.
    */
   inputRef?: Ref<HTMLInputElement>;
   /**
@@ -65,13 +66,18 @@ export interface PillInputProps
    * The tokens to display in the input.
    */
   pills?: string[];
+  /**
+   * Callback fired when the user removes a pill by clicking it, by pressing Backspace or Delete while it's focused, or by pressing Backspace at the start of the input, which removes the last pill. Update `pills` to remove it.
+   * @param index - The index of the removed pill in `pills`.
+   */
   onPillRemove?: (event: SyntheticEvent, index: number) => void;
   /**
-   * Start adornment component
+   * Start adornment component.
    */
   startAdornment?: ReactNode;
   /**
-   * Alignment of text within container. Defaults to "left"
+   * Alignment of text within the container.
+   * @default "left"
    */
   textAlign?: "left" | "center" | "right";
   /**
@@ -79,12 +85,22 @@ export interface PillInputProps
    */
   validationStatus?: FormFieldValidationStatus;
   /**
-   * Styling variant. Defaults to "primary".
+   * Styling variant.
+   * @default "primary"
    */
   variant?: "primary" | "secondary" | "tertiary";
+  /**
+   * If `true`, the pills don't show a close icon, and clicking a pill doesn't call
+   * `onPillRemove`. Pressing Backspace or Delete on a focused pill, or Backspace
+   * at the start of the input, still calls it.
+   */
   hidePillClose?: boolean;
+  /**
+   * If `true`, the pills stay on one line, and the pills that don't fit are replaced with an overflow indicator.
+   */
   truncate?: boolean;
-  /** Styling variant with full border. Defaults to false
+  /**
+   * If `true`, the pill input has a full border.
    */
   bordered?: boolean;
 }
@@ -324,7 +340,7 @@ export const PillInput = forwardRef(function PillInput(
             <div role="listitem" key={pill}>
               <Pill
                 data-index={index}
-                disabled={disabled}
+                disabled={isDisabled}
                 aria-label={hidePillClose ? pill : `Remove ${pill}`}
                 ref={(element) => {
                   if (element) {
@@ -338,8 +354,19 @@ export const PillInput = forwardRef(function PillInput(
                 onFocus={() => setFocusedPillIndex(index)}
                 onKeyDown={handlePillKeyDown}
                 onClick={handlePillClick}
+                // The pill list is a single tab stop. It falls back to the
+                // first pill before any pill is focused, and also when the
+                // remembered pill has gone, which happens when the focused
+                // pill is removed with the mouse. Without the fallback the
+                // list would be left with no tab stop at all.
                 tabIndex={
-                  focusedPillIndex === -1 || focusedPillIndex === index ? 0 : -1
+                  index ===
+                  (focusedPillIndex >= 0 &&
+                  focusedPillIndex < visiblePills.length
+                    ? focusedPillIndex
+                    : 0)
+                    ? 0
+                    : -1
                 }
               >
                 {pill}

@@ -7,10 +7,26 @@ import {
 } from "react";
 
 export interface CardHookProps<T extends Element> {
+  /**
+   * If `true`, the card is disabled. The returned `cardProps` set `aria-disabled`, don't make the card focusable, and don't call `onClick` on click or when `Enter` or `Space` is pressed.
+   */
   disabled?: boolean;
+  /**
+   * Callback fired when a key is released on the card.
+   */
   onKeyUp?: (event: KeyboardEvent<T>) => void;
+  /**
+   * Callback fired when a key is pressed on the card.
+   */
   onKeyDown?: (event: KeyboardEvent<T>) => void;
+  /**
+   * Callback fired when the card is clicked, or when `Enter` or `Space` is pressed on it. It isn't fired when the card is disabled.
+   * @param event - The click event. When the card is activated with `Enter` or `Space`, it's the keyboard event.
+   */
   onClick?: (event: MouseEvent<T>) => void;
+  /**
+   * Callback fired when the card loses focus.
+   */
   onBlur?: (event: FocusEvent<T>) => void;
 }
 
@@ -18,8 +34,7 @@ export interface CardHookResult<T extends Element> {
   active: boolean;
   cardProps: {
     "aria-disabled"?: boolean;
-    disabled?: boolean;
-    tabIndex: number;
+    tabIndex?: number;
     onBlur: (event: FocusEvent<T>) => void;
     onClick?: (event: MouseEvent<T>) => void;
     onKeyDown: (event: KeyboardEvent<T>) => void;
@@ -71,7 +86,7 @@ export const useInteractableCard = <T extends Element>({
   };
 
   const handleKeyDown = (event: KeyboardEvent<T>) => {
-    if (event.key === enter || event.key === space) {
+    if (!disabled && (event.key === enter || event.key === space)) {
       setkeyIsDown(event.key);
       event.preventDefault();
       setActive(true);
@@ -82,8 +97,7 @@ export const useInteractableCard = <T extends Element>({
 
   const cardProps = {
     "aria-disabled": disabled ? true : undefined,
-    disabled: disabled,
-    tabIndex: disabled ? -1 : 0,
+    tabIndex: disabled ? undefined : 0,
     onBlur: handleBlur,
     onClick: !disabled ? handleClick : undefined,
     onKeyDown: handleKeyDown,

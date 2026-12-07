@@ -12,12 +12,12 @@ import calendarMonthHeaderCss from "./CalendarMonthHeader.css";
  */
 export interface CalendarMonthHeaderProps extends ComponentPropsWithRef<"div"> {
   /**
-   * Month value
+   * The month to show in the header.
    */
   month: DateFrameworkType;
   /**
-   * Format the month value
-   * @param date
+   * The format of the month, passed to the date adapter's `format` method.
+   * @default "MMMM"
    */
   format?: string;
 }
@@ -27,7 +27,7 @@ const withBaseName = makePrefixer("saltCalendarMonthHeader");
 export const CalendarMonthHeader = forwardRef<
   HTMLDivElement,
   CalendarMonthHeaderProps
->((props: CalendarMonthHeaderProps, ref: React.Ref<HTMLDivElement>) => {
+>(function CalendarMonthHeader(props, ref) {
   const { className, format: formatMonthProp = "MMMM", month, ...rest } = props;
   const { dateAdapter } = useLocalization();
 

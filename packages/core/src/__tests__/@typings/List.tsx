@@ -8,6 +8,7 @@ import {
 import { createRef } from "react";
 
 const unorderedListRef = createRef<HTMLUListElement>();
+const orderedListRef = createRef<HTMLOListElement>();
 const actionsRef = createRef<HTMLDivElement>();
 const buttonRef = createRef<HTMLButtonElement>();
 const linkRef = createRef<HTMLAnchorElement>();
@@ -18,7 +19,7 @@ const linkRef = createRef<HTMLAnchorElement>();
   </ListItem>
 </List>;
 
-<List render={<ol reversed start={3} />}>
+<List render={<ol reversed start={3} />} ref={orderedListRef}>
   <ListItem>
     <ListItemContent>Third report</ListItemContent>
   </ListItem>

@@ -9,7 +9,7 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { type ReactNode, useMemo, useRef } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
   type UseFloatingUIProps,
   useControlled,
@@ -23,19 +23,20 @@ export interface OverlayProps {
    */
   children?: ReactNode;
   /**
-   * Display or hide the component.
+   * If `true`, the Overlay is open. Use with `onOpenChange` to control it.
    */
   open?: boolean;
   /**
-   * Callback function triggered when open state changes.
+   * Callback fired when the open state changes.
    */
   onOpenChange?: (open: boolean) => void;
   /**
-   * Set the placement of the Overlay component relative to the trigger element. Defaults to `top`.
+   * The placement of the Overlay relative to the trigger element.
+   * @default "top"
    */
   placement?: UseFloatingUIProps["placement"];
   /**
-   * When `true`, the arrow indicator is hidden
+   * If `true`, the Overlay arrow is hidden.
    */
   hideArrow?: boolean;
 }
@@ -48,6 +49,10 @@ export const Overlay = ({
   hideArrow = false,
 }: OverlayProps) => {
   const arrowRef = useRef<SVGSVGElement | null>(null);
+  const [headerId, setHeaderId] = useState<string | undefined>(undefined);
+  const [descriptionId, setDescriptionId] = useState<string | undefined>(
+    undefined,
+  );
 
   const [openState, setOpenState] = useControlled({
     controlled: open,
@@ -116,6 +121,10 @@ export const Overlay = ({
       reference,
       getFloatingProps,
       getReferenceProps,
+      headerId,
+      setHeaderId,
+      descriptionId,
+      setDescriptionId,
     }),
     [
       openState,
@@ -127,6 +136,8 @@ export const Overlay = ({
       reference,
       getFloatingProps,
       getReferenceProps,
+      headerId,
+      descriptionId,
     ],
   );
 

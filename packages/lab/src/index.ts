@@ -11,6 +11,7 @@ export type {
   SelectionStrategy,
   useCollectionItems,
 } from "./common-hooks";
+export * from "./compact-stepper";
 export * from "./contact-details";
 export * from "./content-status";
 export * from "./deck-item";
@@ -44,13 +45,11 @@ export * from "./list-next";
 export * from "./logo";
 export * from "./menu-button";
 export * from "./metric";
-export * from "./on-solid-button";
 export * from "./portal";
 export * from "./query-input";
 export * from "./responsive";
 export * from "./search-input";
 export * from "./static-list";
-export * from "./system-status";
 export * from "./tabs";
 export * from "./toast-group";
 export * from "./tokenized-input";

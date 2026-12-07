@@ -1,7 +1,12 @@
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
-import { type ComponentPropsWithoutRef, forwardRef } from "react";
+import {
+  type ComponentPropsWithoutRef,
+  forwardRef,
+  type ReactElement,
+  type RefAttributes,
+} from "react";
 import { makePrefixer, type RenderPropsType, renderProps } from "../utils";
 import listCss from "./List.css";
 
@@ -12,12 +17,26 @@ export interface ListProps extends ComponentPropsWithoutRef<"ul"> {
   render?: RenderPropsType["render"];
 }
 
+type ListElement = HTMLUListElement | HTMLOListElement;
+
+interface ListComponent {
+  (
+    props: ListProps & { render?: undefined } & RefAttributes<HTMLUListElement>,
+  ): ReactElement | null;
+  <T extends ListElement>(
+    props: ListProps & {
+      render: NonNullable<ListProps["render"]>;
+    } & RefAttributes<T>,
+  ): ReactElement | null;
+  (props: ListProps & RefAttributes<ListElement>): ReactElement | null;
+}
+
 const withBaseName = makePrefixer("saltList");
 
 /**
  * A structural list for static and independently actionable rows.
  */
-export const List = forwardRef<HTMLUListElement, ListProps>(function List(
+export const List = forwardRef<ListElement, ListProps>(function List(
   { children, className, render, ...rest },
   ref,
 ) {
@@ -33,8 +52,8 @@ export const List = forwardRef<HTMLUListElement, ListProps>(function List(
     role: "list",
     ...rest,
     className: clsx(withBaseName(), className),
-    ref,
+    ref: ref as RefAttributes<HTMLUListElement>["ref"],
     render,
     children,
   });
-});
+}) as ListComponent;

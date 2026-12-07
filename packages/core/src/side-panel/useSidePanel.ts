@@ -5,6 +5,7 @@ import type {
   RefCallback,
 } from "react";
 import { useEventCallback } from "../utils";
+import { forkRef } from "../utils/forkRef";
 import { useSidePanelContext } from "./internal";
 
 export interface SidePanelTriggerExtraProps {
@@ -16,8 +17,7 @@ export interface SidePanelTriggerExtraProps {
     | MutableRefObject<HTMLElement | null>
     | null;
   /**
-   * Click handler. Runs before the built-in toggle so consumers can
-   * preventDefault to skip the toggle.
+   * Callback fired when the trigger is clicked. It runs before the trigger toggles the panel.
    */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
@@ -79,7 +79,6 @@ export function useSidePanel(): SidePanelValue {
   const getTriggerProps = useEventCallback(
     (userProps?: SidePanelTriggerExtraProps): SidePanelTriggerPropsResult => {
       const userOnClick = userProps?.onClick;
-      const userRef = userProps?.ref;
 
       return {
         "aria-expanded": openState,
@@ -89,18 +88,9 @@ export function useSidePanel(): SidePanelValue {
           userOnClick?.(event);
           setOpen(!openState);
         },
-        ref: (node: HTMLElement | null) => {
-          setReference(node);
-          if (typeof userRef === "function") {
-            userRef(node);
-          } else if (
-            userRef &&
-            typeof userRef === "object" &&
-            "current" in userRef
-          ) {
-            userRef.current = node;
-          }
-        },
+        // Props getters can't call hooks, so this uses the `forkRef` that
+        // `useForkRef` is built on.
+        ref: forkRef<HTMLElement>(setReference, userProps?.ref),
       };
     },
   );

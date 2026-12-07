@@ -11,7 +11,7 @@ import {
   useSidePanel,
 } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import { useRef, useState } from "react";
+import { version as reactVersion, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { checkAccessibility } from "~browser-test-utils/accessibility";
@@ -133,6 +133,20 @@ function ControlledPanel({
 
 describe("GIVEN a SidePanel component", () => {
   checkAccessibility(composedStories);
+
+  it("shows a supported resizable example for the React version", async () => {
+    await renderWithSalt(<composedStories.Resizable />);
+
+    if (Number.parseInt(reactVersion, 10) >= 18) {
+      await expect
+        .element(page.getByRole("button", { name: "Open right panel" }))
+        .toBeVisible();
+    } else {
+      await expect
+        .element(page.getByText(/This example requires React 18 or later/))
+        .toBeVisible();
+    }
+  });
 
   it.each([
     [Left, "Open left panel", "left"],
@@ -476,5 +490,33 @@ describe("GIVEN a SidePanel component", () => {
     expect(onClick).toHaveBeenCalledOnce();
     await page.getByRole("button", { name: "Close Custom Trigger" }).click();
     await expect.element(trigger).toHaveFocus();
+  });
+
+  it("runs the cleanup returned by a callback ref passed to getTriggerProps", async () => {
+    const log: string[] = [];
+    const ref = (node: HTMLElement | null) => {
+      log.push(node ? "attach" : "null");
+      return () => {
+        log.push("cleanup");
+      };
+    };
+    function CustomTrigger() {
+      const { getTriggerProps } = useSidePanel();
+      return <Button {...getTriggerProps({ ref })}>Open</Button>;
+    }
+    const { unmount } = await renderWithSalt(
+      <SidePanelProvider>
+        <CustomTrigger />
+      </SidePanelProvider>,
+    );
+    expect(log.at(-1)).toBe("attach");
+
+    await unmount();
+
+    expect(log.at(-1)).toBe("cleanup");
+    expect(log).not.toContain("null");
+    expect(log.filter((entry) => entry === "cleanup")).toHaveLength(
+      log.filter((entry) => entry === "attach").length,
+    );
   });
 });

@@ -18,6 +18,7 @@ import {
   forwardRef,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactElement,
   type ReactNode,
   type Ref,
   type SyntheticEvent,
@@ -27,9 +28,12 @@ import {
 import { Button } from "../button";
 import { useFormFieldProps } from "../form-field-context";
 import {
-  ListControlContext,
-  type OptionValue,
-} from "../list-control/ListControlContext";
+  getComboBoxNavigationTarget,
+  isListControlNavigationKey,
+  isModifiedListControlNavigationKey,
+  type OptionAndElement,
+} from "../list-control/ListControlNavigationKeys";
+import { ListControlProvider } from "../list-control/ListControlProvider";
 import { defaultValueToString } from "../list-control/ListControlState";
 import { OptionList } from "../option/OptionList";
 import { PillInput, type PillInputProps } from "../pill-input";
@@ -38,6 +42,7 @@ import type { DataAttributes } from "../types";
 import {
   makePrefixer,
   type UseFloatingUIProps,
+  useEventCallback,
   useFloatingUI,
   useForkRef,
   useId,
@@ -47,17 +52,24 @@ import { type UseComboBoxProps, useComboBox } from "./useComboBox";
 
 export interface ComboBoxProps<Item = string>
   extends UseComboBoxProps<Item>,
-    Omit<PillInputProps, "onPillRemove"> {
+    Omit<PillInputProps, "hidePillClose" | "onPillRemove" | "pills"> {
   /**
    * The options to display in the combo box.
    */
   children?: ReactNode;
   /**
-   * If true, options will be selected when the tab key is pressed.
+   * If `true`, the selected pills are kept to one line while the combo box isn't
+   * focused or open, with an overflow icon when some don't fit.
+   */
+  truncate?: boolean;
+  /**
+   * If `true`, the active option is selected when the Tab key is pressed. When
+   * `multiselect` is `true`, it defaults to `false`.
+   * @default true
    */
   selectOnTab?: boolean;
   /**
-   * Props to pass to ComboBox's overlay.
+   * Props applied to the overlay that contains the options.
    */
   OverlayProps?: Omit<ComponentPropsWithoutRef<"div">, "children" | "id"> &
     DataAttributes;
@@ -155,6 +167,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     valueState,
     setValueState,
     removePill,
+    subscribeToOptionChanges,
   } = listControl;
 
   const handleOpenChange: UseFloatingUIProps["onOpenChange"] = (
@@ -181,10 +194,11 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const hasValidChildren =
     Children.toArray(children).filter(Boolean).length > 0;
+  const popupOpen = openState && !readOnly && hasValidChildren;
 
   const { x, y, strategy, elements, floating, reference, context } =
     useFloatingUI({
-      open: openState && !readOnly && hasValidChildren,
+      open: popupOpen,
       onOpenChange: handleOpenChange,
       placement: "bottom-start",
       strategy: "fixed",
@@ -233,7 +247,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       shouldAutoSelectRef.current = false;
     }
 
-    if (readOnly) {
+    if (readOnly || isModifiedListControlNavigationKey(event)) {
       return;
     }
 
@@ -244,48 +258,32 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       }
     }
 
+    // With no list shown, leave these keys to move the caret or scroll the page.
+    if (
+      (!openState || !hasValidChildren) &&
+      isListControlNavigationKey(event.key)
+    ) {
+      return;
+    }
+
     const activeOption = activeState;
 
-    let newActive:
-      | { data: OptionValue<Item>; element: HTMLElement }
-      | undefined;
+    // Unlike arrow keys, PageUp/PageDown scroll the nearest scroll container.
+    if (event.key === "PageUp" || event.key === "PageDown") {
+      event.preventDefault();
+    }
+
+    const newActive: OptionAndElement<Item> | undefined =
+      getComboBoxNavigationTarget(event.key, activeOption, {
+        getFirstOption,
+        getLastOption,
+        getOptionAfter,
+        getOptionBefore,
+        getOptionPageAbove,
+        getOptionPageBelow,
+      });
+
     switch (event.key) {
-      case "ArrowDown":
-        newActive = activeOption
-          ? getOptionAfter(activeOption)
-          : getFirstOption();
-        break;
-      case "ArrowUp":
-        newActive = activeOption
-          ? getOptionBefore(activeOption)
-          : getLastOption();
-        break;
-      case "Home":
-        newActive = getFirstOption();
-        break;
-      case "End":
-        newActive = getLastOption();
-        break;
-      case "PageUp":
-        if (activeOption) {
-          newActive = getOptionPageAbove(activeOption);
-        } else {
-          const lastOption = getLastOption();
-          if (lastOption) {
-            newActive = getOptionPageAbove(lastOption?.data);
-          }
-        }
-        break;
-      case "PageDown":
-        if (activeOption) {
-          newActive = getOptionPageBelow(activeOption);
-        } else {
-          const firstOption = getFirstOption();
-          if (firstOption) {
-            newActive = getOptionPageBelow(firstOption.data);
-          }
-        }
-        break;
       case "Enter":
         if (openState && activeState?.disabled) {
           event.preventDefault();
@@ -390,16 +388,46 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     }
   }, [value]);
 
+  const matchingSelectedItem = selectedState.find(
+    (item) => valueToString(item) === valueState,
+  );
+
+  const getAutoSelectOption = useEventCallback(() => {
+    if (multiselect || matchingSelectedItem === undefined) {
+      return getFirstOption();
+    }
+
+    const selectedOption = getOptionsMatching(
+      (option) => option.value === matchingSelectedItem,
+    )[0];
+    // While the input shows the single selection, wait for it to load so
+    // committing the highlight cannot replace it with a cached option.
+    return selectedOption;
+  });
+
   useEffect(() => {
     if (openState && value) {
       queueMicrotask(() => {
-        const newOption = getFirstOption();
-        if (newOption && shouldAutoSelectRef.current) {
-          setActive(newOption.data);
+        if (shouldAutoSelectRef.current) {
+          setActive(getAutoSelectOption()?.data);
         }
       });
     }
-  }, [value, setActive, openState, getFirstOption]);
+  }, [value, setActive, openState, getAutoSelectOption]);
+
+  // Options can arrive after the value changes, e.g. from a server. Highlight
+  // an option if the highlighted one is gone, unless the user has navigated.
+  const handleOptionChanges = useEventCallback(() => {
+    if (openState && valueState && shouldAutoSelectRef.current) {
+      const next = getAutoSelectOption()?.data;
+      setActive((active) => active ?? next);
+    }
+  });
+
+  useEffect(
+    () => subscribeToOptionChanges(handleOptionChanges),
+    [subscribeToOptionChanges, handleOptionChanges],
+  );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: We only want this to run when the list's openState or the displayed options change.
   useEffect(() => {
@@ -408,6 +436,14 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     if (!openState) {
       setActive(undefined);
       return;
+    }
+
+    if (
+      !openKey.current &&
+      !multiselect &&
+      matchingSelectedItem !== undefined
+    ) {
+      shouldAutoSelectRef.current = true;
     }
 
     // If we have selected an item, we should make that the active item
@@ -442,8 +478,8 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     <Button
       aria-labelledby={clsx(buttonId, formFieldLabelledBy)}
       aria-label="Show options"
-      aria-expanded={openState}
-      aria-controls={openState ? listId : undefined}
+      aria-expanded={popupOpen}
+      aria-controls={popupOpen ? listId : undefined}
       aria-haspopup="listbox"
       disabled={disabled}
       appearance="transparent"
@@ -451,7 +487,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       onFocus={handleButtonFocus}
       tabIndex={-1}
     >
-      {openState ? <CollapseIcon aria-hidden /> : <ExpandIcon aria-hidden />}
+      {popupOpen ? <CollapseIcon aria-hidden /> : <ExpandIcon aria-hidden />}
     </Button>
   );
 
@@ -467,7 +503,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     );
 
   return (
-    <ListControlContext.Provider value={listControl}>
+    <ListControlProvider value={listControl}>
       <PillInput
         // Ensures that the field is focused when you don't directly click on the input.
         tabIndex={!disabled ? -1 : undefined}
@@ -487,12 +523,12 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         readOnly={readOnly}
         inputProps={{
           "aria-readonly": readOnly ? "true" : undefined,
-          "aria-expanded": !readOnly ? openState : undefined,
-          "aria-controls": openState && !readOnly ? listId : undefined,
+          "aria-expanded": !readOnly ? popupOpen : undefined,
+          "aria-controls": popupOpen ? listId : undefined,
           onKeyDown: handleKeyDown,
           ...inputPropsProp,
         }}
-        aria-activedescendant={activeState?.id}
+        aria-activedescendant={popupOpen ? activeState?.id : undefined}
         variant={variant}
         inputRef={handleInputRef}
         value={valueState}
@@ -535,8 +571,13 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       >
         {children}
       </OptionList>
-    </ListControlContext.Provider>
+    </ListControlProvider>
   );
 }) as <Item = string>(
-  props: ComboBoxProps<Item> & { ref?: Ref<HTMLDivElement> },
-) => JSX.Element;
+  props: ComboBoxProps<Item> & {
+    /**
+     * A ref to the root element, which contains the input and the pills.
+     */
+    ref?: Ref<HTMLDivElement>;
+  },
+) => ReactElement;

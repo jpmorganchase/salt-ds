@@ -13,14 +13,21 @@ import {
 } from "react";
 import type { ButtonAppearance, ButtonSentiment } from "../button";
 import { useToggleButtonGroup } from "../toggle-button-group";
-import { makePrefixer, useControlled, useForkRef } from "../utils";
+import {
+  makePrefixer,
+  useControlled,
+  useForkRef,
+  useIsomorphicLayoutEffect,
+} from "../utils";
 
 import toggleButtonCss from "./ToggleButton.css";
 
-export interface ToggleButtonProps extends ComponentPropsWithoutRef<"button"> {
+export interface ToggleButtonProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "onChange"> {
   /**
-   * The appearance of the toggle button when `selected` is true.
-   * @default solid
+   * The appearance of the toggle button when `selected` is `true`. Inside a
+   * `ToggleButtonGroup`, it defaults to the group's `appearance`.
+   * @default "solid"
    */
   appearance?: Extract<ButtonAppearance, "bordered" | "solid">;
   /**
@@ -32,17 +39,19 @@ export interface ToggleButtonProps extends ComponentPropsWithoutRef<"button"> {
    */
   readOnly?: boolean;
   /**
-   * The sentiment of the toggle button.
-   * @default neutral
+   * The sentiment of the toggle button. Inside a `ToggleButtonGroup`, it
+   * defaults to the group's `sentiment`.
+   * @default "neutral"
    */
   sentiment?: ButtonSentiment;
   /**
-   * Whether the toggle button is in a selected state.
+   * If `true`, the toggle button is selected. Use with `onChange` to control it.
+   * Inside a `ToggleButtonGroup`, the group's `value` decides whether it's selected instead.
    */
   selected?: boolean;
   /**
-   * Whether the toggle button is selected by default.
-   * This will be disregarded if `selected` is already set.
+   * If `true`, the toggle button is selected initially. Use when the component is uncontrolled.
+   * This is ignored if `selected` is set.
    */
   defaultSelected?: boolean;
   /**
@@ -100,6 +109,13 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
     const disabled = toggleButtonGroup?.disabled || disabledProp;
     const readOnly = toggleButtonGroup?.readOnly || readOnlyProp;
 
+    const registerButton = toggleButtonGroup?.registerButton;
+    useIsomorphicLayoutEffect(() => {
+      if (!disabled && buttonRef.current && registerButton) {
+        return registerButton(value, buttonRef.current);
+      }
+    }, [disabled, registerButton, value]);
+
     const [selected, setSelected] = useControlled({
       controlled: toggleButtonGroupSelected,
       default: Boolean(defaultSelected),
@@ -111,7 +127,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
       if (disabled || readOnly) {
         return;
       }
-      toggleButtonGroup?.select(event);
+      toggleButtonGroup?.select(event, value);
       setSelected(!selected);
       onChange?.(event);
       onClick?.(event);
@@ -122,7 +138,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
       onFocus?.(event);
     };
 
-    const toggleButtonProps: ToggleButtonProps = {
+    const toggleButtonProps: ComponentPropsWithoutRef<"button"> = {
       "aria-readonly": readOnlyProp,
       "aria-pressed": !toggleButtonGroup ? selected : undefined,
       "aria-checked": toggleButtonGroup ? selected : undefined,
@@ -141,7 +157,6 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
       value: value,
       type: "button",
       disabled: disabled,
-      readOnly: readOnlyProp,
       ...rest,
     };
 
