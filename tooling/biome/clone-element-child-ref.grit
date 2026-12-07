@@ -1,0 +1,25 @@
+language js
+
+// cloneElement replaces the child's ref with the ref passed to it, so a ref set
+// on the child stops working. Merge the child's own ref, for example with
+// useForkRef(getRefFromChildren(children), ref).
+//
+// Only exempt a ref explicitly read from this child. A lookup on a different
+// child or elsewhere in the file does not prove that the ref was kept. The
+// rule is advisory because it cannot trace local variables or helper calls.
+JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[
+  $child, $props, ...
+])) where {
+  $callee <: or {
+    `cloneElement`,
+    `React.cloneElement`
+  },
+  $props <: JsObjectExpression(members=$members),
+  $members <: contains or {
+    JsPropertyObjectMember(name=r"ref", value=$value) as $ref where {
+      $value <: not `getRefFromChildren($child)`
+    },
+    JsShorthandPropertyObjectMember(name=r"ref") as $ref
+  },
+  register_diagnostic(span=$ref, message="cloneElement replaces the child's ref. Merge it with the child's own ref, for example with useForkRef(getRefFromChildren(children), ref).", severity="warn")
+}
