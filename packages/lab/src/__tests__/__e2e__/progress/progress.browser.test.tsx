@@ -81,6 +81,35 @@ describe("GIVEN a Progress", () => {
   checkAccessibility(composedStories);
 
   describe("WHEN it has a value", () => {
+    it.each([
+      [4, 10],
+      [80, 50],
+    ])(
+      "clamps %s to %s for both assistive technology and visible text",
+      async (value, expected) => {
+        await renderWithSalt(
+          <Progress
+            label="Uploading"
+            min={10}
+            max={50}
+            value={value}
+            getValueText={(current) => `${current} files`}
+          />,
+        );
+
+        const progressbar = page.getByRole("progressbar", {
+          name: "Uploading",
+        });
+        await expect
+          .element(progressbar)
+          .toHaveAttribute("aria-valuenow", String(expected));
+        await expect
+          .element(progressbar)
+          .toHaveAttribute("aria-valuetext", `${expected} files`);
+        await expect.element(page.getByText(`${expected} files`)).toBeVisible();
+      },
+    );
+
     it("THEN it's a progressbar named by its label, with its value", async () => {
       await renderWithSalt(
         <Progress delay={0} label="Uploading report.pdf" value={38} />,

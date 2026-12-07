@@ -30,8 +30,8 @@ export type ProgressStatus = "active" | "paused" | "success" | "error";
 interface ProgressBaseProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /**
-   * How much is done, between `min` and `max`. Leave it out for indeterminate progress, which loops until the work
-   * finishes.
+   * How much is done, between `min` and `max`. Values outside the range are clamped.
+   * Leave it out for indeterminate progress, which loops until the work finishes.
    */
   value?: number;
   /**
@@ -221,7 +221,12 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       status === "success" || status === "error" ? status : undefined;
 
     // A successful task is complete, so it fills even if its value hasn't caught up.
-    const value = status === "success" ? max : valueProp;
+    const value =
+      status === "success"
+        ? max
+        : valueProp === undefined || Number.isNaN(valueProp)
+          ? undefined
+          : Math.min(Math.max(valueProp, min), max);
     const indeterminate = value === undefined;
     const fraction = indeterminate ? 0 : getFraction(value, min, max);
     const valueText = indeterminate ? undefined : getValueText(value, max, min);
