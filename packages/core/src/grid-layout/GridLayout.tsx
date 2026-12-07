@@ -101,6 +101,8 @@ export const GridLayout: GridLayoutComponent = forwardRef(function GridLayout<
 
   const { matchedBreakpoints } = useBreakpoint();
 
+  // Unlike gap, columns and rows don't fall back to their defaults when no
+  // breakpoint matches, so layouts below their smallest breakpoint don't change.
   const gridColumns = resolveResponsiveValue(columns, matchedBreakpoints);
 
   const gridRows = resolveResponsiveValue(rows, matchedBreakpoints);

@@ -114,8 +114,8 @@ export const StackLayout: StackLayoutComponent = forwardRef(
         as={as as ElementType}
         className={clsx(
           withBaseName(),
+          withBaseName(flexDirection),
           {
-            [withBaseName(flexDirection)]: flexDirection,
             [withBaseName("separator")]: !!separatorAlignment,
             [separatorAlignment
               ? withBaseName(`separator-${separatorAlignment}`)
