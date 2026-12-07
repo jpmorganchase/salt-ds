@@ -10,17 +10,33 @@ data:
 
 ## Using the components
 
-### When to use
+### Toggle Button Group
 
-- To make a single selection when switching between views or states of information.
-- To visually prioritize options higher than [`RadioButton`](../radio-button) or [`Switch`](../switch).
+#### When to use
 
-### When not to use
+- To switch between a small set of mutually exclusive views or modes of the same content, such as Grid and List.
+- When all options should stay visible and users need to see which one is active.
 
-- To present an instantaneous change of state between two options. Instead, use [`Switch`](../switch).
-- When the options in the group are not high priority and high affordance is not necessary. Instead, use [`RadioButtonGroup`](../radio-button).
-- When all options in the group don’t need to be visible at once. Consider using [`Dropdown`](../dropdown).
-- When toggle behavior is needed to collect feedback or make a decision, such as Like/Dislike, rather than to change a view or state. Consider using [`Decision button group`](/salt/patterns/decision-button-group), which also lets users deselect their choice.
+#### When not to use
+
+- To display related actions that don't stay selected, such as Zoom in and Zoom out. Instead, use [`SegmentedButtonGroup`](../segmented-button-group).
+- When there are too many options to display at once and the options don't need high visual priority. Instead, use [`Dropdown`](../dropdown).
+- To choose a field value, such as a risk level, whether it saves immediately or on submit. Instead, use [`RadioButtonGroup`](../radio-button).
+- To rate something on a scale of three or more steps. Instead, use [`Rating`](../rating).
+- To capture a decision or feedback between two choices, such as Approve/Reject or Like/Dislike, especially when users may need to clear their choice. Consider using [`Decision button group`](/salt/patterns/decision-button-group).
+
+### Toggle Button
+
+#### When to use
+
+- To turn a single feature, format or display state on or off within the current view, such as bold text, showing filters or marking an item as a favorite.
+- When users can reverse the change by pressing the same button again.
+- When several features can be turned on independently, such as bold, italic and underline. Use a separate toggle button for each feature.
+
+#### When not to use
+
+- To trigger an action, such as Save or Export. Instead, use [`Button`](../button).
+- To turn a setting on or off, such as in a form or a settings panel. Instead, use [`Switch`](../switch).
 
 ## Content
 
@@ -53,3 +69,4 @@ import { ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 ## References
 
 - [Button Pattern W3C](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
+- [Radio Group Pattern W3C](https://www.w3.org/WAI/ARIA/apg/patterns/radio/)
