@@ -491,7 +491,6 @@
     "synonym": ["alert", "stop", "failure", "crash", "mistake", "exclamation"],
     "category": "indicators"
   },
-  { "iconName": "not-allowed", "synonym": [], "category": "indicators" },
   {
     "iconName": "expand",
     "synonym": [
@@ -537,8 +536,7 @@
       "save",
       "favourite",
       "rate",
-      "rating",
-      "star outline"
+      "rating"
     ],
     "category": "actions"
   },
@@ -551,8 +549,7 @@
       "save",
       "favourite",
       "rate",
-      "rating",
-      "star outline"
+      "rating"
     ],
     "category": "actions"
   },
@@ -563,7 +560,7 @@
   },
   {
     "iconName": "filter-clear",
-    "synonym": ["funnel", "data", "x"],
+    "synonym": ["remove", "cancel", "reset", "x", "funnel", "unfilter", "data"],
     "category": "organize"
   },
   {
@@ -661,7 +658,7 @@
       "support",
       "information",
       "assist",
-      "question mark circle"
+      "question mark"
     ],
     "category": "indicators"
   },
@@ -964,6 +961,21 @@
     "category": "media"
   },
   {
+    "iconName": "not-allowed",
+    "synonym": [
+      "alert",
+      "stop",
+      "failure",
+      "crash",
+      "mistake",
+      "forbidden",
+      "prohibited",
+      "block",
+      "exclude"
+    ],
+    "category": "indicators"
+  },
+  {
     "iconName": "note",
     "synonym": ["reminder", "paper", "information", "edit note"],
     "category": "documents"
@@ -1061,6 +1073,11 @@
     "iconName": "print",
     "synonym": ["printer", "document", "scan"],
     "category": "actions"
+  },
+  {
+    "iconName": "progress-active",
+    "synonym": ["progress", "circle fill", "status", "work in progress", "wip"],
+    "category": "indicators"
   },
   {
     "iconName": "progress-cancelled",
@@ -1347,16 +1364,6 @@
     "category": "logos"
   },
   {
-    "iconName": "step-active",
-    "synonym": ["progress", "circle fill", "status", "work in progress", "wip"],
-    "category": "indicators"
-  },
-  {
-    "iconName": "step-default",
-    "synonym": ["progress", "circle", "status", "incomplete", "pending"],
-    "category": "indicators"
-  },
-  {
     "iconName": "stethoscope",
     "synonym": ["healthcare", "medicine", "medical", "clinic", "doctor"],
     "category": "objects"
@@ -1424,11 +1431,14 @@
     "iconName": "tag-clear",
     "synonym": [
       "remove",
-      "x label",
+      "cancel",
+      "reset",
+      "x",
+      "label",
+      "unfilter",
       "metadata",
-      "filter",
       "category",
-      "cancel"
+      "untag"
     ],
     "category": "actions"
   },
@@ -2292,6 +2302,31 @@
       "bar",
       "target",
       "performance"
+    ],
+    "category": "data"
+  },
+  {
+    "iconName": "rotate-left",
+    "synonym": ["turn", "arrow", "organize", "spin", "counterclockwise"],
+    "category": "organize"
+  },
+  {
+    "iconName": "pin-clear",
+    "synonym": ["remove", "cancel", "reset", "push pin", "tack", "x", "unmark"],
+    "category": "actions"
+  },
+  {
+    "iconName": "function",
+    "synonym": [
+      "calculate",
+      "fx",
+      "calculation",
+      "equation",
+      "expression",
+      "formula",
+      "rule",
+      "math",
+      "maths"
     ],
     "category": "data"
   }

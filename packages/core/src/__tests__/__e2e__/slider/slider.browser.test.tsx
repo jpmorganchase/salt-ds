@@ -195,6 +195,23 @@ describe("Given a Slider", () => {
     },
   );
 
+  it("keeps pointer input working on a rail narrower than the thumb", async () => {
+    await renderWithSalt(<Default style={{ width: 1 }} defaultValue={0} />);
+
+    const track = rail();
+    const rect = track.getBoundingClientRect();
+    expect(rect.width).toBeLessThanOrEqual(
+      thumb().element().getBoundingClientRect().width,
+    );
+    const clientX = rect.right;
+    const clientY = rect.top + rect.height / 2;
+    await dispatchPointer(track, "pointerdown", "mouse", clientX, clientY);
+    await nextFrame();
+    await dispatchPointer(window, "pointerup", "mouse", clientX, clientY);
+
+    await expect.element(slider()).toHaveValue("100");
+  });
+
   it("maps a rendered tick position to its fractional step value", async () => {
     const onChange = vi.fn();
     await renderWithSalt(

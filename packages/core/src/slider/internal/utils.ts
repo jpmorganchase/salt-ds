@@ -102,11 +102,15 @@ export const getClickedPosition = (
       .width ?? 0;
   // The thumb's center moves between half a thumb width inside each rail edge.
   const travelWidth = sliderRect.width - thumbWidth;
-  if (travelWidth <= 0) return;
+  if (sliderRect.width <= 0) return;
 
-  const rawValue =
-    ((clientX - sliderRect.left - thumbWidth / 2) / travelWidth) * (max - min) +
-    min;
+  // On an extremely narrow rail the inset leaves no travel. Map over the
+  // available rail instead of dropping pointer input altogether.
+  const fraction =
+    travelWidth > 0
+      ? (clientX - sliderRect.left - thumbWidth / 2) / travelWidth
+      : (clientX - sliderRect.left) / sliderRect.width;
+  const rawValue = fraction * (max - min) + min;
   const steppedValue = Math.round(rawValue / step) * step;
   return clamp(
     steppedValue,

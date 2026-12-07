@@ -5,18 +5,21 @@ import {
   DialogCloseButton,
   DialogContent,
   type DialogContentProps,
-  DialogContext,
   DialogHeader,
   type DialogProps,
-  SaltProvider,
-  SaltProviderNext,
+  FloatingComponentProvider,
   StackLayout,
   Text,
-  useTheme,
   VALIDATION_NAMED_STATUS,
 } from "@salt-ds/core";
 import type { Meta, StoryFn } from "@storybook/react-vite";
-import { QAContainer, type QAContainerProps } from "docs/components";
+import {
+  InlineFloatingComponent,
+  QAContainer,
+  type QAContainerProps,
+  QADensities,
+  QADensityProvider,
+} from "docs/components";
 import "./dialog.stories.css";
 import { CloseIcon } from "@salt-ds/icons";
 import { Fragment } from "react";
@@ -25,19 +28,6 @@ export default {
   title: "Core/Dialog/Dialog QA",
   component: Dialog,
 } as Meta<typeof Dialog>;
-
-function FakeDialog({ children, status, id }: DialogProps) {
-  return (
-    <DialogContext.Provider
-      value={{
-        status,
-        id,
-      }}
-    >
-      <div className="fakeDialogWindow">{children}</div>
-    </DialogContext.Provider>
-  );
-}
 
 type TemplateProps = Omit<DialogProps, "content"> & {
   header?: string;
@@ -59,27 +49,29 @@ const DialogTemplate = ({
     "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.";
   return (
     <div style={{ width: 1000, maxHeight: maxHeight, padding: "0 200px" }}>
-      <FakeDialog status={status} open>
-        <DialogHeader header={header ?? defaultHeader} />
-        <DialogContent className={longDialog ? "longDialog" : ""}>
-          {content ?? defaultContent}
-        </DialogContent>
-        <DialogActions>
-          <Button
-            style={{ marginRight: "auto" }}
-            sentiment="accented"
-            appearance="transparent"
-          >
-            Cancel
-          </Button>
-          <Button sentiment="accented" appearance="bordered">
-            Previous
-          </Button>
-          <Button sentiment="accented" appearance="solid">
-            Next
-          </Button>
-        </DialogActions>
-      </FakeDialog>
+      <FloatingComponentProvider Component={InlineFloatingComponent}>
+        <Dialog className="inlineDialog" status={status} open disableScrim>
+          <DialogHeader header={header ?? defaultHeader} />
+          <DialogContent className={longDialog ? "longDialog" : ""}>
+            {content ?? defaultContent}
+          </DialogContent>
+          <DialogActions>
+            <Button
+              style={{ marginRight: "auto" }}
+              sentiment="accented"
+              appearance="transparent"
+            >
+              Cancel
+            </Button>
+            <Button sentiment="accented" appearance="bordered">
+              Previous
+            </Button>
+            <Button sentiment="accented" appearance="solid">
+              Next
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FloatingComponentProvider>
     </div>
   );
 };
@@ -112,28 +104,25 @@ DeprecatedClosedButton.parameters = {
 };
 
 export const StatusVariants: StoryFn = () => {
-  const DensityValues = ["high", "medium", "low", "touch"] as const;
-  const { themeNext } = useTheme();
-  const ChosenProvider = themeNext ? SaltProviderNext : SaltProvider;
   return (
     <StackLayout gap={1}>
-      {DensityValues.map((density) => {
+      {QADensities.map((density) => {
         return (
           <Fragment key={density}>
-            <ChosenProvider density={density}>
+            <QADensityProvider density={density}>
               <DialogTemplate />
-            </ChosenProvider>
-            <ChosenProvider density={density} mode="dark">
+            </QADensityProvider>
+            <QADensityProvider density={density} mode="dark">
               <DialogTemplate />
-            </ChosenProvider>
+            </QADensityProvider>
             {VALIDATION_NAMED_STATUS.map((status) => (
               <Fragment key={status}>
-                <ChosenProvider density={density}>
+                <QADensityProvider density={density}>
                   <DialogTemplate status={status} />
-                </ChosenProvider>
-                <ChosenProvider density={density} mode="dark">
+                </QADensityProvider>
+                <QADensityProvider density={density} mode="dark">
                   <DialogTemplate status={status} />
-                </ChosenProvider>
+                </QADensityProvider>
               </Fragment>
             ))}
           </Fragment>
@@ -150,10 +139,6 @@ StatusVariants.parameters = {
 };
 
 export const ContentVariants: StoryFn = () => {
-  const { themeNext } = useTheme();
-  const ChosenProvider = themeNext ? SaltProviderNext : SaltProvider;
-
-  const DensityValues = ["high", "medium", "low", "touch"] as const;
   const longContent = (
     <StackLayout gap={1} style={{ maxHeight: 180 }}>
       <Text as="p">
@@ -203,20 +188,20 @@ export const ContentVariants: StoryFn = () => {
   );
   return (
     <StackLayout style={{ width: 1200, height: 380 }} gap={1}>
-      {DensityValues.map((density) => (
+      {QADensities.map((density) => (
         <Fragment key={density}>
-          <ChosenProvider density={density}>
+          <QADensityProvider density={density}>
             <DialogTemplate content={longContent} maxHeight={500} />
-          </ChosenProvider>
-          <ChosenProvider density={density} mode="dark">
+          </QADensityProvider>
+          <QADensityProvider density={density} mode="dark">
             <DialogTemplate content={longContent} maxHeight={500} />
-          </ChosenProvider>
-          <ChosenProvider density={density}>
+          </QADensityProvider>
+          <QADensityProvider density={density}>
             <DialogTemplate longDialog maxHeight={500} />
-          </ChosenProvider>
-          <ChosenProvider density={density} mode="dark">
+          </QADensityProvider>
+          <QADensityProvider density={density} mode="dark">
             <DialogTemplate longDialog maxHeight={500} />
-          </ChosenProvider>
+          </QADensityProvider>
         </Fragment>
       ))}
     </StackLayout>

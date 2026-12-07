@@ -1,10 +1,16 @@
 import { ComboBox, Option } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import { type KeyboardEventHandler, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type KeyboardEventHandler,
+  useRef,
+  useState,
+} from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { trackNativeEvents } from "~browser-test-utils/interactions";
 import { renderWithSalt } from "~browser-test-utils/render";
+import { usStateExampleData } from "~stories/assets/exampleData";
 import * as comboBoxStories from "~stories/combo-box/combo-box.stories";
 import { CustomFloatingComponentProvider, FLOATING_TEST_ID } from "../common";
 
@@ -54,21 +60,19 @@ async function typeFilter(value: string) {
   await userEvent.keyboard(value);
 }
 
+async function isActive(nameOrIndex: string | number) {
+  const activeId = input().element().getAttribute("aria-activedescendant");
+  const options = await (typeof nameOrIndex === "number"
+    ? page.getByRole("option")
+    : page.getByRole("option", { name: nameOrIndex })
+  ).elements();
+  const option =
+    typeof nameOrIndex === "number" ? options.at(nameOrIndex) : options.at(0);
+  return option?.id === activeId;
+}
+
 async function expectActive(nameOrIndex: string | number) {
-  await expect
-    .poll(async () => {
-      const activeId = input().element().getAttribute("aria-activedescendant");
-      const options = await (typeof nameOrIndex === "number"
-        ? page.getByRole("option")
-        : page.getByRole("option", { name: nameOrIndex })
-      ).elements();
-      const option =
-        typeof nameOrIndex === "number"
-          ? options.at(nameOrIndex)
-          : options.at(0);
-      return option?.id === activeId;
-    })
-    .toBe(true);
+  await expect.poll(() => isActive(nameOrIndex)).toBe(true);
 }
 
 describe("Given a ComboBox", () => {
@@ -78,13 +82,19 @@ describe("Given a ComboBox", () => {
       const onSelectionChange = vi.fn();
       await renderWithSalt(<Default onSelectionChange={onSelectionChange} />);
       await typeFilter("Ala");
+      await expectActive("Alabama");
       if (interaction === "mouse") {
         const alaska = page.getByRole("option", { name: "Alaska" });
-        await alaska.hover();
-        await expectActive("Alaska");
+        // In Firefox CI the pointer has ended up over Alabama after hovering
+        // Alaska, so hover again until Alaska is active.
+        await expect
+          .poll(async () => {
+            await alaska.hover();
+            return isActive("Alaska");
+          })
+          .toBe(true);
         await alaska.click();
       } else {
-        await expectActive("Alabama");
         await userEvent.keyboard("{ArrowDown}{Enter}");
       }
       await expect.element(input()).toHaveValue("Alaska");
@@ -453,6 +463,35 @@ describe("Given a ComboBox", () => {
     await expect.element(input()).toHaveValue("Alabama");
   });
 
+  it("highlights the selected option, not the first, when opened with its text in the input", async () => {
+    const onSelectionChange = vi.fn();
+    function UnfilteredComboBox() {
+      const [value, setValue] = useState("Alaska");
+      return (
+        <ComboBox
+          defaultSelected={["Alaska"]}
+          value={value}
+          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            setValue(event.target.value)
+          }
+          onSelectionChange={onSelectionChange}
+        >
+          {usStateExampleData.slice(0, 3).map((state) => (
+            <Option key={state} value={state} />
+          ))}
+        </ComboBox>
+      );
+    }
+    await renderWithSalt(<UnfilteredComboBox />);
+
+    await input().click();
+    await expectActive("Alaska");
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(input()).toHaveValue("Alaska");
+    expect(onSelectionChange.mock.lastCall?.[1]).toEqual(["Alaska"]);
+  });
+
   it.each([
     ["default", false],
     ["controlled", true],
@@ -710,6 +749,11 @@ describe("Given a ComboBox", () => {
     await renderWithSalt(<Virtualized />);
     await input().click();
     for (const name of ["a", "b", "c", "d", "e", "f", "g"]) {
+      // react-window renders the next row after its scroll event, which WebKit
+      // dispatches a frame later, so wait for the row before moving to it.
+      await expect
+        .element(page.getByRole("option", { name, exact: true }))
+        .toBeInTheDocument();
       await userEvent.keyboard("{ArrowDown}");
       await expectActive(name);
     }
@@ -867,7 +911,8 @@ describe("GIVEN a Combo box with no options to show", () => {
       const keyDown = trackNativeEvents();
       await renderWithSalt(<FilteredComboBox onKeyDown={keyDown.handler} />);
       await typeFilter("z");
-      await expect.element(input()).toHaveAttribute("aria-expanded", "true");
+      await expect.element(input()).toHaveAttribute("aria-expanded", "false");
+      await expect.element(input()).not.toHaveAttribute("aria-controls");
       await expect.element(listbox()).not.toBeInTheDocument();
 
       await userEvent.keyboard(key);
@@ -895,7 +940,7 @@ describe("given a multiselect ComboBox with pills", () => {
     // Shift-tabbing back past the input enters the pill list at its start,
     // rather than treating each pill as its own tab stop and landing on the
     // last one.
-    await userEvent.click(page.getByRole("button", { name: "After" }));
+    page.getByRole("button", { name: "After" }).element().focus();
     await userEvent.tab({ shift: true });
     await expect.element(input()).toHaveFocus();
     await userEvent.tab({ shift: true });
@@ -936,7 +981,7 @@ describe("given a multiselect ComboBox with pills", () => {
     );
 
     // Reach the last pill with the keyboard, then remove it with the mouse.
-    await userEvent.click(page.getByRole("button", { name: "After" }));
+    page.getByRole("button", { name: "After" }).element().focus();
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
@@ -948,7 +993,7 @@ describe("given a multiselect ComboBox with pills", () => {
 
     // The list remembered a pill that no longer exists. It must still offer a
     // tab stop, otherwise the remaining pills can never be reached again.
-    await userEvent.click(page.getByRole("button", { name: "After" }));
+    page.getByRole("button", { name: "After" }).element().focus();
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await expect
