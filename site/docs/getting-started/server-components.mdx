@@ -33,6 +33,10 @@ Server Functions marked with `"use server"` are an exception: they can be passed
 
 For example, the date components need `LocalizationProvider` to be set up in a Client Component. See [Localization provider](../components/localization-provider/usage#use-in-react-server-components).
 
+## Keep calendar dates consistent during hydration
+
+A server and a browser can disagree about which day it is if they use different local time zones. If the server renders a `Calendar`, use a time-zone-aware adapter with an explicit `timezone` shared by both renders. If the calendar must use the browser's local time zone and the server does not know it, render the calendar only after the browser can determine it. Setting `defaultVisibleMonth` alone does not control which day is marked as today.
+
 ## Use utilities and constants
 
 Server-safe utilities in unmarked modules, such as `makePrefixer`, can be called from Server Components. Utilities that access browser APIs still require a browser environment.
