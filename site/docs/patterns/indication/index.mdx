@@ -8,6 +8,7 @@ data:
   patternUrl: /salt/patterns/indication
   resources: []
   components: ["Icon", "Status indicator"]
+  showThemeControl: true
 ---
 
 ## When to use
@@ -55,6 +56,8 @@ can customize them. The example labels show the status values.
 | Error   | <ColorIndicator fillColor="red" size={1.5}/>    | `"error"`   | `ErrorSolidIcon`         |
 | Success | <ColorIndicator fillColor="green" size={1.5}/>  | `"success"` | `SuccessCircleSolidIcon` |
 
+<LivePreview componentName="patterns/indication" exampleName="Status" />
+
 ## Sentiment
 
 Sentiment helps guide users through an interface by providing visual cues about potential outcomes. Each sentiment evokes specific feelings such as negativity, carefulness, comfort, trust or positivity.
@@ -100,6 +103,8 @@ There are 5 main stages of progression with associated colors and icons:
 | At Risk     | <ColorIndicator fillColor="red" size={1.5}/>    | `ProgressCancelledIcon` `ProgressRejectedIcon` |
 | Complete    | <ColorIndicator fillColor="green" size={1.5}/>  | `ProgressCompleteIcon` `ProgressClosedIcon`    |
 
+<LivePreview componentName="patterns/indication" exampleName="Progression" />
+
 ## Urgency
 
 Urgency indicates the level of risk associated with an item, process or entity to be communicated.
@@ -125,3 +130,5 @@ There are 5 levels of urgency with associated colors and icons:
 | Medium  | <ColorIndicator fillColor="orange" size={1.5}/> | `UrgencyMediumIcon` |
 | High    | <ColorIndicator fillColor="red" size={1.5}/>    | `UrgencyHighIcon`   |
 | On Time | <ColorIndicator fillColor="green" size={1.5}/>  | Icon TBD            |
+
+<LivePreview componentName="patterns/indication" exampleName="Urgency" />

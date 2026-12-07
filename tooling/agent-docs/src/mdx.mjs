@@ -1163,9 +1163,9 @@ const HANDLERS = {
   Table: tableElement,
   TextStylesPreview: referenceTo(
     "@salt-ds/theme",
-    "tokens/characteristics.md#text",
+    "tokens.md#characteristic-tokens",
     "The font size and line height of each text style, in each theme and density, are set by the ",
-    "text characteristic tokens",
+    "characteristic token reference",
   ),
   TokenTableWithControls: tokenTable,
   a: htmlLink,

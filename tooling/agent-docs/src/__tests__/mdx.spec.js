@@ -660,10 +660,10 @@ describe("convertMdx", () => {
     );
   });
 
-  it("links the text styles preview to the text characteristic tokens", async () => {
+  it("links the text styles preview to the characteristic token reference", async () => {
     const markdown = await toMarkdown("<TextStylesPreview />");
     expect(markdown).toBe(
-      "The font size and line height of each text style, in each theme and density, are set by the [text characteristic tokens](@salt-ds/theme/docs/tokens/characteristics.md#text).\n",
+      "The font size and line height of each text style, in each theme and density, are set by the [characteristic token reference](@salt-ds/theme/docs/tokens.md#characteristic-tokens).\n",
     );
   });
 

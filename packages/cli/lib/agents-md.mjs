@@ -381,7 +381,18 @@ function repositoryRoot(start) {
   // instructions belong to the repository that contains the target folder.
   const realStart = realpathSync(start);
   for (let current = realStart; ; current = path.dirname(current)) {
-    if (existsSync(path.join(current, ".git"))) return current;
+    const marker = path.join(current, ".git");
+    try {
+      const entry = statSync(marker);
+      if (entry.isDirectory() && statSync(path.join(marker, "HEAD")).isFile()) {
+        return current;
+      }
+      if (entry.isFile() && /^gitdir: \S/.test(readFileSync(marker, "utf8"))) {
+        return current;
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
+    }
     if (path.dirname(current) === current) return realStart;
   }
 }

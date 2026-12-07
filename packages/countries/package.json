@@ -1,6 +1,6 @@
 {
   "name": "@salt-ds/countries",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -45,7 +45,7 @@
     }
   },
   "devDependencies": {
-    "glob": "^14.0.0",
+    "glob": "^14.0.6",
     "mustache": "^4.2.0",
     "rimraf": "^6.0.0",
     "svgo": "^4.0.0"

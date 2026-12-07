@@ -8,7 +8,7 @@ data:
   patternUrl: /salt/patterns/button-bar
   resources: []
   components: ["Button", "Flow layout", "Split layout", "Stack layout"]
-  relatedPatterns: ["Forms"]
+  relatedPatterns: ["Forms", "Decision button group"]
 ---
 
 <Diagram
@@ -54,7 +54,7 @@ A button bar typically contains:
 - Use [`SplitLayout`](/salt/components/layouts/split-layout) to separate the button groups and keep core actions visually clear. Pass one group as `startItem` and the other as `endItem`.
 - You can use [`FlowLayout`](/salt/components/layouts/flow-layout) when a group of buttons should wrap across rows. Wrapping does not replace the explicit full-width [stacked button bar](#stacked-button-bar) for narrow views.
 
-In the [split button groups example](/salt/patterns/button-bar/examples#split-button-groups), the solid and bordered buttons form the `startItem` group, and the two transparent buttons form the `endItem` group.
+In the [split button groups example](https://storybook.saltdesignsystem.com/?path=/story/patterns-button-bar--with-secondary), the solid and bordered buttons form the `startItem` group, and the two transparent buttons form the `endItem` group.
 
 <Diagram
   src="/img/patterns/button-bar/button-bar-layout-1.png"
@@ -124,9 +124,11 @@ Remember to use a hierarchy when making your button choices, much like following
 
 Optionally, use colored [sentiment buttons](/salt/components/button/examples#other-sentiments) within a button bar depending on the sentiment of the action - i.e. positive, caution and negative. We recommend combining a sentiment with the button appearance (solid, bordered or transparent) that best represents the importance of the action.
 
-In the [destructive action example](/salt/patterns/button-bar/examples#destructive-action), **Delete** is a tertiary action, so it uses the transparent appearance with the negative sentiment.
+In the [destructive action example](https://storybook.saltdesignsystem.com/?path=/story/patterns-button-bar--destructive-actions), **Delete** is a tertiary action, so it uses the transparent appearance with the negative sentiment.
 
 In the dialog below, the ‘Delete now’ button is styled using a solid appearance and negative sentiment to emphasize the risk of permanently deleting items as an action.
+
+If the buttons collect feedback or capture the user's choice, such as like/dislike, and the user needs to select a single option or deselect it, use [Decision button group](/salt/patterns/decision-button-group) instead.
 
 <Diagram
   src="/img/patterns/button-bar/negative-sentiment-button.png"
@@ -270,7 +272,7 @@ Order of stacked buttons: In a stacked button layout, we recommend buttons stack
 3. When the button bar has core actions on the right, you'll need to configure an alternative stack layout.
    - Reverse the buttons in this layout to ensure that the core actions are at the top. When stacked, the `endItem` group with the core actions sits above the `startItem` group, with the solid button first.
 
-In the [stacked button bar with core actions on the right](/salt/patterns/button-bar/examples#stacked-button-bar-with-core-actions-on-the-right), **Save** moves to the top and **Delete** to the bottom when stacked.
+In the [stacked button bar with core actions on the right](https://storybook.saltdesignsystem.com/?path=/story/patterns-button-bar--responsive-reverse), **Save** moves to the top and **Delete** to the bottom when stacked.
 
 <Diagram
   src="/img/patterns/button-bar/button-bar-building-stacked-button-bar-1.png"

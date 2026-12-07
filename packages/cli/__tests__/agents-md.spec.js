@@ -277,7 +277,7 @@ describe("application package discovery", () => {
 describe("task guidance", () => {
   it("points accessibility repairs to the selected app's guide for AGENTS and Copilot", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     const app = path.join(root, "apps/web");
     const output = path.join(root, "instructions");
     mkdirSync(output);
@@ -704,7 +704,7 @@ describe("salt-check instruction", () => {
 
   it("gives commands that work from the AGENTS.md folder", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     const app = path.join(root, "apps/web");
     withCheck(install(app));
     run(["--project", app, "--copilot"], quiet);
@@ -742,7 +742,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("is only written with --copilot", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     install(root);
     expect(run(["--project", root], quiet)).toBe(0);
     expect(existsSync(path.join(root, ".github"))).toBe(false);
@@ -750,7 +750,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("adds a pointer to the repository's file, keeping its other instructions", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     install(root);
     write(root, ".github/copilot-instructions.md", "# Team rules\n");
 
@@ -798,7 +798,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("keeps Copilot routes and freshness checks independent across Salt versions", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     const oldApp = path.join(root, "apps/old");
     const newApp = path.join(root, "apps/new");
     const oldCore = install(oldApp, "core", { version: "1.0.0" });
@@ -859,7 +859,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("rejects pointing two Copilot routes at the same AGENTS.md", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     install(root);
     const app = path.join(root, "apps/web");
     install(app);
@@ -879,7 +879,7 @@ describe("GitHub Copilot instructions", () => {
       const app = path.join(repository, "apps/web");
       const core = install(app);
       install(repository, "theme");
-      mkdirSync(path.join(repository, ".git"));
+      write(repository, ".git/HEAD", "ref: refs/heads/main\n");
       write(core, "docs/salt-check.json", JSON.stringify({ schemaVersion: 1 }));
       addGuides(core);
       const link = path.join(root, "web-link");
@@ -917,7 +917,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("names the files it writes relative to the current folder", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     const app = path.join(root, "apps/web");
     install(app);
     const log = [];
@@ -940,7 +940,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("names the files it writes relative to a current folder reached through a symlink", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     install(root);
     const link = `${root}-link`;
     symlinkSync(root, link, "junction");
@@ -968,6 +968,17 @@ describe("GitHub Copilot instructions", () => {
     }
   });
 
+  it("ignores an empty .git marker in an ancestor directory", () => {
+    const parent = project();
+    const root = path.join(parent, "app");
+    mkdirSync(root);
+    mkdirSync(path.join(parent, ".git"));
+    install(root);
+    expect(run(["--project", root, "--copilot"], quiet)).toBe(0);
+    expect(existsSync(copilotFile(root))).toBe(true);
+    expect(existsSync(copilotFile(parent))).toBe(false);
+  });
+
   it("uses --dir outside a Git repository", () => {
     const root = project();
     install(root);
@@ -979,7 +990,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("reports a missing file with --check without creating it", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     install(root);
     run(["--project", root], quiet);
     const log = [];
@@ -995,7 +1006,7 @@ describe("GitHub Copilot instructions", () => {
 
   it("leaves a Copilot file that is AGENTS.md to the AGENTS.md block", () => {
     const root = project();
-    mkdirSync(path.join(root, ".git"));
+    write(root, ".git/HEAD", "ref: refs/heads/main\n");
     install(root);
     mkdirSync(path.join(root, ".github"));
     symlinkSync("../AGENTS.md", copilotFile(root));

@@ -263,6 +263,38 @@ describe("salt-ds init", () => {
     expect(readManifest(root).scripts.lint).toBe(explicit);
   });
 
+  it.each([
+    'echo "salt-ds check" && eslint .',
+    'echo "first && salt-ds check" && eslint .',
+  ])(
+    "does not treat a mention of the check as an invocation: %s",
+    async (lint) => {
+      const root = project({ manifest: { name: "app", scripts: { lint } } });
+      await salt(root, ["init"]);
+      const check = await salt(root, ["init", "--script", "lint", "--check"]);
+      expect(check.code).toBe(1);
+      expect(readManifest(root).scripts.lint).toBe(lint);
+
+      expect((await salt(root, ["init", "--script", "lint"])).code).toBe(0);
+      expect(readManifest(root).scripts.lint).toBe(
+        `${lint} && salt-ds check --script-project`,
+      );
+      expect(
+        (await salt(root, ["init", "--script", "lint", "--check"])).code,
+      ).toBe(0);
+    },
+  );
+
+  it("leaves compound scripts alone and offers a dedicated check", async () => {
+    const lint = "eslint . || echo lint failed";
+    const root = project({ manifest: { name: "app", scripts: { lint } } });
+    const result = await salt(root, ["init", "--script", "lint"]);
+    expect(result.code).toBe(2);
+    expect(result.log[0]).toContain("--script check:salt");
+    expect(readManifest(root).scripts.lint).toBe(lint);
+    expect(existsSync(path.join(root, "AGENTS.md"))).toBe(false);
+  });
+
   it("recognises a script that already runs the check through npx", async () => {
     for (const lint of [
       "npx @salt-ds/cli check --changed",

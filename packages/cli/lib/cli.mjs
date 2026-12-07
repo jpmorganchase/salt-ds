@@ -9,11 +9,33 @@ import { run as check } from "./salt-check.mjs";
 
 const CHECK_COMMAND = "salt-ds check --script-project";
 const SALT_CHECK_SCRIPT = "check:salt";
-// A script already runs the check through the bin, npx or node.
-const RUNS_CHECK = /\bsalt-ds(?:\.mjs)? check\b|@salt-ds\/cli(?:@\S+)? check\b/;
-// The exact suffix older init versions appended. Explicit paths and options
-// belong to the application and are left alone.
-const LEGACY_CHECK = /(?:^|&&\s*)salt-ds check\s*$/;
+// Match known command forms, rather than mentions inside another command.
+const RUNS_CHECK =
+  /^(?:salt-ds|node\s+(?:[^\s]+[/\\])?salt-ds\.mjs|npx\s+(?:salt-ds|@salt-ds\/cli(?:@[^\s]+)?))\s+check(?:\s|$)/;
+const LEGACY_CHECK = /^salt-ds check\s*$/;
+
+// npm scripts commonly chain commands with &&. Hide quoted and escaped
+// text first; an ampersand or CLI name there is not a shell command.
+function checkState(script) {
+  const unquoted = script.replace(
+    /"(?:\\.|[^"\\])*"|'[^']*'|[\\^]./g,
+    (literal) => "x".repeat(literal.length),
+  );
+  // Leave compound shell expressions alone. In particular, never replace a
+  // check-looking suffix inside a comment or a conditional branch.
+  if (/(?:^|\s)#|[\n\r"'(){}<>;|]/.test(unquoted)) return { ambiguous: true };
+  const commands = unquoted.split("&&").map((command) => command.trim());
+  if (commands.some((command) => command.includes("&")))
+    return { ambiguous: true };
+  return {
+    runsCheck: commands.some(
+      (command) =>
+        RUNS_CHECK.test(command) &&
+        !/(?:^|\s)(?:--help|-h)(?:\s|$)/.test(command),
+    ),
+    legacy: LEGACY_CHECK.test(commands.at(-1)),
+  };
+}
 
 const USAGE = `Usage: salt-ds <command> [options]
 
@@ -72,8 +94,8 @@ function readScriptTarget(project) {
 function addCheckToScript({ target, name, check: checkOnly, log }) {
   const { file, text, manifest } = target;
   const current = manifest.scripts?.[name];
-  const legacy = current && LEGACY_CHECK.test(current);
-  if (current && RUNS_CHECK.test(current) && !legacy) {
+  const { runsCheck, legacy } = current ? checkState(current) : {};
+  if (runsCheck && !legacy) {
     log(`The ${name} script runs salt-ds check.`);
     return 0;
   }
@@ -131,6 +153,12 @@ function runInit(args, { log, cwd }) {
         `No existing ${scriptName} script in ${target.file}. Use --script ${SALT_CHECK_SCRIPT} for a dedicated Salt check.`,
       );
     }
+  }
+  const current = target?.manifest.scripts?.[scriptName];
+  if (typeof current === "string" && checkState(current).ambiguous) {
+    throw new UsageError(
+      `Cannot safely update the ${scriptName} script. Use --script ${SALT_CHECK_SCRIPT} for a dedicated Salt check.`,
+    );
   }
   let code;
   try {
