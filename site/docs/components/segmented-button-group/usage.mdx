@@ -14,12 +14,13 @@ Within a single segmented button group, only use buttons of the same variant.
 
 ### When to use
 
-Use the segmented button group to display a list of actionable buttons, flush with separators between them.
+Use the segmented button group to display a set of related actions together, flush with separators between them, such as zoom in and zoom out. Each button performs its action when pressed and doesn't stay selected.
 
 ### When not to use
 
-- For a persistent selection such as List or Cards, use [`ToggleButtonGroup`](../toggle-button/usage#view-switching).
-- When the user needs to take an action or make a decision between two choices, use [`Decision button group`](/salt/patterns/decision-button-group).
+- When the buttons show which option is currently selected, such as switching between views. Instead, use [`ToggleButtonGroup`](../toggle-button/usage#view-switching).
+- When users make a decision or give feedback between two choices, such as Approve/Reject or Like/Dislike. Instead, use the [`Decision button group`](/salt/patterns/decision-button-group) pattern.
+- For the main actions at the end of a task or form, such as Submit and Cancel. Instead, use the [`Button bar`](/salt/patterns/button-bar) pattern.
 
 `SegmentedButtonGroup` supplies layout for related actions; it does not own a
 selected value or selection behavior.

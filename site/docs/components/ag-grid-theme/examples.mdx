@@ -62,7 +62,7 @@ Header variants create a visual distinction between the header and the body of t
 
 ### Coloration
 
-You can apply custom color to cells with `cellStyle` or `cellClass`. Each cell leaves a 1px gap on its right, so neighboring colored cells stay separate. Set the color with `backgroundColor` rather than the `background` shorthand, which also paints the gap.
+You can apply custom color to cells with `cellStyle` or `cellClass`. Custom colors fill the whole cell, including the 1px gap on its right, so neighboring colored cells read as one area. Set the color with `backgroundColor` rather than the `background` shorthand, which would hide the range selection color.
 
 <LivePreview componentName="ag-grid-theme" exampleName="Coloration" />
 
