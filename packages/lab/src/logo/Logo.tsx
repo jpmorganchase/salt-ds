@@ -6,10 +6,16 @@ import { type ComponentPropsWithoutRef, forwardRef } from "react";
 
 import logoCss from "./Logo.css";
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export type LogoProps = ComponentPropsWithoutRef<"span">;
 
 const withBaseName = makePrefixer("saltLogo");
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const Logo = forwardRef<HTMLSpanElement, LogoProps>(
   function Logo(props, ref) {
     const { className, ...rest } = props;

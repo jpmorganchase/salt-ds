@@ -5,11 +5,17 @@ import { useContactDetailsContext } from "./internal";
 
 const withBaseName = makePrefixer("saltContactPrimaryInfo");
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export interface ContactPrimaryInfoProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "color"> {
   text: string;
 }
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export const ContactPrimaryInfo = forwardRef<
   HTMLDivElement,
   ContactPrimaryInfoProps
