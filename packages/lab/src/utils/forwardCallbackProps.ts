@@ -10,6 +10,9 @@
 
 type Props = Record<string, any>;
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const forwardCallbackProps = <P1 extends Props, P2 extends Props>(
   ownProps: P1,
   overrideProps: P2,
