@@ -1,8 +1,9 @@
 import {
   Accordion,
   AccordionGroup,
-  AccordionHeader,
+  AccordionHeading,
   AccordionPanel,
+  AccordionTrigger,
   FlowLayout,
   FormField,
   FormFieldLabel,
@@ -15,7 +16,9 @@ export const Group = (): ReactElement => (
     <AccordionGroup>
       {Array.from({ length: 3 }, (_, i) => i + 1).map((i) => (
         <Accordion value={`accordion-${i}`} key={`accordion-${i}`}>
-          <AccordionHeader>Internal form</AccordionHeader>
+          <AccordionHeading level={3}>
+            <AccordionTrigger>Internal form {i}</AccordionTrigger>
+          </AccordionHeading>
           <AccordionPanel>
             <FlowLayout>
               Please fill out the following details.

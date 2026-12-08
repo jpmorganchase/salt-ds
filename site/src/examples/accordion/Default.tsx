@@ -1,7 +1,8 @@
 import {
   Accordion,
-  AccordionHeader,
+  AccordionHeading,
   AccordionPanel,
+  AccordionTrigger,
   FlowLayout,
   FormField,
   FormFieldLabel,
@@ -12,7 +13,9 @@ import type { ReactElement } from "react";
 export const Default = (): ReactElement => (
   <div style={{ width: "80%", height: "100%" }}>
     <Accordion value="accordion-example">
-      <AccordionHeader>Internal form</AccordionHeader>
+      <AccordionHeading level={3}>
+        <AccordionTrigger>Internal form</AccordionTrigger>
+      </AccordionHeading>
       <AccordionPanel>
         <FlowLayout>
           Please fill out the following details.

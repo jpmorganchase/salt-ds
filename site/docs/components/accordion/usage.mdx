@@ -28,10 +28,24 @@ To import `Accordion` and related components from the core Salt package, use:
 import {
   Accordion,
   AccordionGroup,
-  AccordionHeader,
+  AccordionHeading,
   AccordionPanel,
+  AccordionTrigger,
 } from "@salt-ds/core";
 ```
+
+Use `AccordionHeading` around each `AccordionTrigger` to make the trigger a section heading without adding default heading margins. Choose a `level` that fits the page hierarchy. For example, use level 3 for each item under a level 2 heading.
+
+```tsx
+<Accordion>
+  <AccordionHeading level={3}>
+    <AccordionTrigger>Payment details</AccordionTrigger>
+  </AccordionHeading>
+  <AccordionPanel>Payment options</AccordionPanel>
+</Accordion>
+```
+
+`AccordionTrigger` is another name for `AccordionHeader`. Existing `AccordionHeader` usage still renders the same button and accepts the same props and ref.
 
 ## Props
 
@@ -43,7 +57,13 @@ import {
 
 <PropsTable componentName="AccordionGroup" />
 
+### `AccordionHeading`
+
+<PropsTable componentName="AccordionHeading" />
+
 ### `AccordionHeader`
+
+The same props apply to `AccordionTrigger`.
 
 <PropsTable componentName="AccordionHeader" />
 

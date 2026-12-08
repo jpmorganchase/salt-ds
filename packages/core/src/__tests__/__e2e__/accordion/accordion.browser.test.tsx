@@ -1,10 +1,13 @@
 import {
   Accordion,
+  AccordionGroup,
   AccordionHeader,
+  AccordionHeading,
   AccordionPanel,
   type AccordionProps,
+  AccordionTrigger,
 } from "@salt-ds/core";
-import { Component, type ReactNode } from "react";
+import { Component, createRef, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -88,6 +91,136 @@ describe("GIVEN an Accordion", () => {
       .element(page.getByRole("button", { name: "end" }))
       .toHaveFocus();
   });
+
+  it("exports the trigger as the same button component as the header", () => {
+    expect(AccordionTrigger).toBe(AccordionHeader);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6] as const)(
+    "renders a native level %i heading and forwards both refs",
+    async (level) => {
+      const headingRef = createRef<HTMLHeadingElement>();
+      const triggerRef = createRef<HTMLButtonElement>();
+      await renderWithSalt(
+        <Accordion>
+          <AccordionHeading level={level} ref={headingRef}>
+            <AccordionTrigger ref={triggerRef}>
+              Payment details
+            </AccordionTrigger>
+          </AccordionHeading>
+          <AccordionPanel>Panel content</AccordionPanel>
+        </Accordion>,
+      );
+
+      const heading = page.getByRole("heading", {
+        level,
+        name: "Payment details",
+      });
+      const trigger = heading.getByRole("button", { name: "Payment details" });
+      expect(headingRef.current).toBe(heading.element());
+      expect(headingRef.current?.tagName).toBe(`H${level}`);
+      expect(triggerRef.current).toBe(trigger.element());
+      expect(triggerRef.current?.tagName).toBe("BUTTON");
+      expect(triggerRef.current?.parentElement).toBe(headingRef.current);
+      expect(headingRef.current?.childElementCount).toBe(1);
+    },
+  );
+
+  it("toggles the linked panel and keeps the heading out of the tab order", async () => {
+    await renderWithSalt(
+      <AccordionGroup>
+        <Accordion>
+          <AccordionHeading level={3}>
+            <AccordionTrigger id="payment-trigger">
+              Payment details
+            </AccordionTrigger>
+          </AccordionHeading>
+          <AccordionPanel id="payment-panel" data-testid="payment-panel">
+            <input aria-label="Cardholder name" />
+          </AccordionPanel>
+        </Accordion>
+        <Accordion>
+          <AccordionHeading level={3}>
+            <AccordionTrigger>Shipping details</AccordionTrigger>
+          </AccordionHeading>
+          <AccordionPanel>Shipping panel</AccordionPanel>
+        </Accordion>
+      </AccordionGroup>,
+    );
+
+    const payment = page.getByRole("button", { name: "Payment details" });
+    const shipping = page.getByRole("button", { name: "Shipping details" });
+    await expect
+      .element(payment)
+      .toHaveAttribute("aria-controls", "payment-panel");
+    await userEvent.tab();
+    await expect.element(payment).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(shipping).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect.element(payment).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    await expect.element(payment).toHaveAttribute("aria-expanded", "true");
+    const panel = page.getByRole("region", { name: "Payment details" });
+    await expect
+      .element(panel)
+      .toHaveAttribute("aria-labelledby", "payment-trigger");
+    await userEvent.tab();
+    await expect.element(panel.getByRole("textbox")).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(shipping).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect.element(panel.getByRole("textbox")).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect.element(payment).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect.element(payment).toHaveAttribute("aria-expanded", "false");
+    await expect
+      .element(page.getByTestId("payment-panel"))
+      .toHaveStyle({ visibility: "hidden" });
+    await userEvent.tab();
+    await expect.element(shipping).toHaveFocus();
+  });
+
+  it.each([
+    { label: "Payment details", width: 320 },
+    { label: "Payment details", width: 320, status: "warning" },
+    { label: "Payment details for the selected account", width: 130 },
+  ] as const)(
+    "keeps the header spacing with $label ($width px, $status)",
+    async ({ label, width, ...props }) => {
+      await renderWithSalt(
+        <div style={{ width }}>
+          <Accordion {...props}>
+            <AccordionHeader data-testid="original-header">
+              {label}
+            </AccordionHeader>
+          </Accordion>
+          <Accordion {...props}>
+            <AccordionHeading level={3} data-testid="heading">
+              <AccordionTrigger data-testid="wrapped-trigger">
+                {label}
+              </AccordionTrigger>
+            </AccordionHeading>
+          </Accordion>
+        </div>,
+      );
+
+      const original = page.getByTestId("original-header").element();
+      const wrapped = page.getByTestId("wrapped-trigger").element();
+      const heading = page.getByTestId("heading").element();
+      const { marginBlockStart, marginBlockEnd } = getComputedStyle(heading);
+      expect(marginBlockStart).toBe("0px");
+      expect(marginBlockEnd).toBe("0px");
+      expect(heading.getBoundingClientRect().height).toBe(
+        wrapped.getBoundingClientRect().height,
+      );
+      expect(wrapped.getBoundingClientRect().height).toBe(
+        original.getBoundingClientRect().height,
+      );
+    },
+  );
 
   it("renders the details", async () => {
     const onMount = vi.fn();

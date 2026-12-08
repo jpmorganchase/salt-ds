@@ -12,8 +12,8 @@ data:
 
 - For assistive technologies, the visible label on a control usually acts as the accessible name.
   - If modifying the accessible name, the accordion's accessible name must include the visible name (the label).
-- Within a group of accordion headers, all headers should be the same heading level.
-  - Ensure heading levels align with the overall page hierarchy.
+- Wrap each `AccordionTrigger` in an `AccordionHeading`. Choose a heading level that fits the page hierarchy and use the same level for sibling items. The heading level describes page structure and should stay the same across breakpoints.
+  - The trigger is the only element in the heading. Put any separate actions outside it.
 - Avoid nested accordions.
   - Don't put an accordion in another accordion.
 
@@ -22,12 +22,12 @@ data:
 <KeyboardControls>
 <KeyboardControl keyOrCombos="Tab">
 
-- If focus is above the accordion group, Tab moves focus to the first accordion item in the group. Then, each press moves to the next accordion item.
+- Moves to the next focusable element in document order, including controls in expanded panels. Collapsed panels and the heading wrappers are not tab stops.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Shift + Tab">
 
-- If focus is below the accordion group, this action moves focus to the last accordion item in the group. Then, each press moves focus to the previous accordion item in the group.
+- Moves to the previous focusable element in document order, including controls in expanded panels.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Enter / Space">

@@ -1,8 +1,9 @@
 import {
   Accordion,
   AccordionGroup,
-  AccordionHeader,
+  AccordionHeading,
   AccordionPanel,
+  AccordionTrigger,
   FlowLayout,
   FormField,
   FormFieldLabel,
@@ -28,7 +29,9 @@ export const ExclusiveGroup = (): ReactElement => {
             onToggle={onChange}
             key={`accordion-${i}`}
           >
-            <AccordionHeader>Internal form</AccordionHeader>
+            <AccordionHeading level={3}>
+              <AccordionTrigger>Internal form {i}</AccordionTrigger>
+            </AccordionHeading>
             <AccordionPanel>
               <FlowLayout>
                 Please fill out the following details.
