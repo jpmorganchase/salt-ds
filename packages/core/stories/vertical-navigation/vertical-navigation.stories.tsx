@@ -25,11 +25,11 @@ import "./vertical-navigation.stories.css";
 import {
   DoubleChevronLeftIcon,
   DoubleChevronRightIcon,
-  HelpCircleSolidIcon,
-  MessageSolidIcon,
+  HelpCircleIcon,
+  MessageIcon,
   MicroMenuIcon,
-  StorageSolidIcon,
-  UserGroupSolidIcon,
+  StorageIcon,
+  UserGroupIcon,
 } from "@salt-ds/icons";
 import { clsx } from "clsx";
 
@@ -130,7 +130,7 @@ const nested: NavItem[] = [
   {
     title: "Products",
     href: "/products",
-    icon: <StorageSolidIcon aria-hidden />,
+    icon: <StorageIcon aria-hidden />,
     children: [
       { title: "Widgets", href: "/products/widgets" },
       { title: "Gadgets", href: "/products/gadgets" },
@@ -140,7 +140,7 @@ const nested: NavItem[] = [
   {
     title: "About Us",
     href: "/about",
-    icon: <UserGroupSolidIcon aria-hidden />,
+    icon: <UserGroupIcon aria-hidden />,
     children: [
       { title: "Our Story", href: "/about/story" },
       { title: "Our Team", href: "/about/team" },
@@ -150,12 +150,12 @@ const nested: NavItem[] = [
   {
     title: "Support",
     href: "/support",
-    icon: <HelpCircleSolidIcon aria-hidden />,
+    icon: <HelpCircleIcon aria-hidden />,
   },
   {
     title: "Contact",
     href: "/contact",
-    icon: <MessageSolidIcon aria-hidden />,
+    icon: <MessageIcon aria-hidden />,
   },
 ];
 
@@ -502,22 +502,22 @@ const simpleWithIcons: NavItem[] = [
   {
     title: "Products",
     href: "/products",
-    icon: <StorageSolidIcon aria-hidden />,
+    icon: <StorageIcon aria-hidden />,
   },
   {
     title: "About Us",
     href: "/about",
-    icon: <UserGroupSolidIcon aria-hidden />,
+    icon: <UserGroupIcon aria-hidden />,
   },
   {
     title: "Support",
     href: "/support",
-    icon: <HelpCircleSolidIcon aria-hidden />,
+    icon: <HelpCircleIcon aria-hidden />,
   },
   {
     title: "Contact",
     href: "/contact",
-    icon: <MessageSolidIcon aria-hidden />,
+    icon: <MessageIcon aria-hidden />,
   },
 ];
 
