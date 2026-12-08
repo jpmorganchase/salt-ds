@@ -135,6 +135,14 @@ export const Completed: StoryFn<typeof CompactStepper> = (args) => (
         <CompactStep label="Confirmation" stage="completed" />
       </CompactStepper>
     </Example>
+    <Example title="All steps completed, custom label">
+      <CompactStepper {...args} completedLabel="Order placed">
+        <CompactStep label="Personal details" stage="completed" />
+        <CompactStep label="Payment details" stage="completed" />
+        <CompactStep label="Review" stage="completed" />
+        <CompactStep label="Confirmation" stage="completed" />
+      </CompactStepper>
+    </Example>
   </StackLayout>
 );
 

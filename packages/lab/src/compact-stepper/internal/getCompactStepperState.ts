@@ -33,7 +33,7 @@ export interface CompactStepperState {
   currentCount: number;
   hasNonStepChild: boolean;
   /**
-   * Whether every step is completed and none has an error, so the stepper shows "All steps completed" instead of a step.
+   * Whether every step is completed and none has an error, so the stepper shows its `completedLabel` instead of a step.
    */
   isCompleted: boolean;
 }

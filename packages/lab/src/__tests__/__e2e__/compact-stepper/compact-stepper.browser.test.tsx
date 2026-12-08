@@ -111,6 +111,17 @@ describe("GIVEN a CompactStepper", () => {
     },
   );
 
+  it("THEN shows the custom label WHEN every step is completed and completedLabel is set", async () => {
+    await renderWithSalt(
+      <CompactStepper completedLabel="Application submitted">
+        <CompactStep label="One" stage="completed" />
+        <CompactStep label="Two" stage="completed" />
+      </CompactStepper>,
+    );
+
+    expect(getText()).toBe("Application submitted");
+  });
+
   it("THEN shows the last step WHEN every step is completed but one has an error", async () => {
     await renderWithSalt(
       <CompactStepper>

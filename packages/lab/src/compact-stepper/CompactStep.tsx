@@ -33,7 +33,7 @@ export interface CompactStepProps
    */
   label?: ReactNode;
   /**
-   * The stage of the step. Mark the current step as `active`, or `locked` when the user can't continue. Without an `active` or `locked` step, the first `pending` step is shown. When every step is `completed` and none has an `error` status, the stepper shows "All steps completed" instead of a step.
+   * The stage of the step. Mark the current step as `active`, or `locked` when the user can't continue. Without an `active` or `locked` step, the first `pending` step is shown. When every step is `completed` and none has an `error` status, the stepper shows its `completedLabel` instead of a step.
    * @default "pending"
    */
   stage?: CompactStepStage;
