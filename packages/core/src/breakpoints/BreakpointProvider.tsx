@@ -27,13 +27,27 @@ export function BreakpointProvider(props: BreakpointProviderProps) {
 }
 
 export function useMatchedBreakpoints(breakpoints: Breakpoints): Breakpoint[] {
-  const entries = useMemo(
+  const sortedEntries = useMemo(
     () =>
       (Object.entries(breakpoints) as [Breakpoint, number][]).sort(
         ([, a], [, b]) => b - a,
       ),
     [breakpoints],
   );
+
+  // Keep the subscriptions when an inline configuration is recreated. Compare
+  // in sorted order so changing the precedence of tied thresholds still counts.
+  const [entries, setEntries] = useState(sortedEntries);
+  if (
+    entries !== sortedEntries &&
+    (entries.length !== sortedEntries.length ||
+      sortedEntries.some(
+        ([key, width], index) =>
+          key !== entries[index][0] || !Object.is(width, entries[index][1]),
+      ))
+  ) {
+    setEntries(sortedEntries);
+  }
 
   const supportsMatchMedia =
     typeof window !== "undefined" && typeof window.matchMedia === "function";

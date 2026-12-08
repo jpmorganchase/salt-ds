@@ -5,7 +5,7 @@ import {
   useBreakpoint,
 } from "@salt-ds/core";
 import { memo, useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
 
@@ -25,7 +25,10 @@ const cases = [
   [599, "xs"],
 ] as const;
 
-afterEach(() => page.viewport(1280, 1024));
+afterEach(() => {
+  vi.restoreAllMocks();
+  return page.viewport(1280, 1024);
+});
 
 describe("Given a BreakpointProvider", () => {
   it.each(cases)("matches breakpoints at %ipx", async (width, expected) => {
@@ -63,6 +66,37 @@ describe("Given a BreakpointProvider", () => {
 
     await expect.element(page.getByText("sm,md,xs")).toBeInTheDocument();
     expect(getComputedStyle(stack.element()).flexDirection).toBe("column");
+  });
+
+  it("keeps media queries until the breakpoint configuration changes", async () => {
+    await page.viewport(900, 1024);
+    const matchMedia = vi.spyOn(window, "matchMedia");
+    const { rerender } = await renderWithSalt(
+      <SaltProvider breakpoints={{ ...DEFAULT_BREAKPOINTS, md: 800 }}>
+        <TestComponent />
+      </SaltProvider>,
+    );
+
+    await expect.element(page.getByText("md,sm,xs")).toBeInTheDocument();
+    matchMedia.mockClear();
+
+    await rerender(
+      <SaltProvider breakpoints={{ ...DEFAULT_BREAKPOINTS, md: 800 }}>
+        <TestComponent />
+      </SaltProvider>,
+    );
+    expect(matchMedia).not.toHaveBeenCalled();
+
+    await rerender(
+      <SaltProvider breakpoints={{ ...DEFAULT_BREAKPOINTS, md: 1000 }}>
+        <TestComponent />
+      </SaltProvider>,
+    );
+    expect(matchMedia).toHaveBeenCalledWith("(min-width: 1000px)");
+    await expect.element(page.getByText("sm,xs")).toBeInTheDocument();
+
+    await page.viewport(1000, 1024);
+    await expect.element(page.getByText("md,sm,xs")).toBeInTheDocument();
   });
 
   it("doesn't re-render consumers when a provider re-renders", async () => {

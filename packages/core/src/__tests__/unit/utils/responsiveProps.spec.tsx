@@ -61,14 +61,12 @@ describe("GIVEN a server render", () => {
 
 describe("GIVEN a responsive prop with no value for the current breakpoint", () => {
   it("lays out StackLayout as a column, its default", () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
     const html = render(<StackLayout direction={{ md: "row" }} />);
     expect(html).toContain("saltStackLayout-column");
     expect(html).toContain("--flexLayout-direction:column");
   });
 
   it("uses the default gap", () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
     const defaultGap = render(<StackLayout />).match(
       /--flexLayout-gap:([^;"]+)/,
     )?.[1];
