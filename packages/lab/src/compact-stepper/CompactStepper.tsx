@@ -18,12 +18,20 @@ export interface CompactStepperProps extends ComponentPropsWithoutRef<"div"> {
    * The steps of the process, as `CompactStep` elements, which can be inside fragments. Components that wrap `CompactStep` are ignored.
    */
   children?: ReactNode;
+  /**
+   * The label shown when every step is completed and none has an `error` status.
+   * @default "All steps completed"
+   */
+  completedLabel?: string;
 }
 
 const withBaseName = makePrefixer("saltCompactStepper");
 
 export const CompactStepper = forwardRef<HTMLDivElement, CompactStepperProps>(
-  function CompactStepper({ children, className, ...rest }, ref) {
+  function CompactStepper(
+    { children, className, completedLabel = "All steps completed", ...rest },
+    ref,
+  ) {
     const targetWindow = useWindow();
     useComponentCssInjection({
       testId: "salt-compact-stepper",
@@ -81,14 +89,16 @@ export const CompactStepper = forwardRef<HTMLDivElement, CompactStepperProps>(
             <div className={withBaseName("track")} />
           </div>
           {isCompleted && (
-            <Text className={withBaseName("text")}>
+            <Text
+              className={clsx(withBaseName("text"), withBaseName("completed"))}
+            >
               <CompletedIcon
                 className={withBaseName("completedIcon")}
                 size={1}
                 aria-hidden
               />
               <Text as="span" styleAs="inherit" fontWeight="bolder">
-                All steps completed
+                {completedLabel}
               </Text>
             </Text>
           )}

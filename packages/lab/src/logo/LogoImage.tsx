@@ -5,6 +5,9 @@ import { clsx } from "clsx";
 import { type ComponentPropsWithoutRef, forwardRef } from "react";
 import logoImageCss from "./LogoImage.css";
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export interface LogoImageProps
   extends Omit<ComponentPropsWithoutRef<"img">, "alt"> {
   alt: string;
@@ -12,6 +15,9 @@ export interface LogoImageProps
 
 const withBaseName = makePrefixer("saltLogoImage");
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const LogoImage = forwardRef<HTMLImageElement, LogoImageProps>(
   function LogoImage(props, ref) {
     const { className, alt, ...rest } = props;

@@ -17,6 +17,17 @@
   behaviour is left as is.
 */
 
+/*
+  [VERSION DIVERGENCE]: From v36, AG Grid paints the scrollbar viewports with --ag-data-background-color. Invisible
+  (overlay) scrollbars sit on top of the cells, so that background hides the end of every row, including its border
+  and the last column's content, and the bottom of the last visible row. Keep them transparent so only the scrollbar
+  thumb is drawn over the cells, matching pre-v36.
+*/
+[class*="ag-theme-salt"] .ag-body-vertical-scroll.ag-scrollbar-invisible .ag-body-vertical-scroll-viewport,
+[class*="ag-theme-salt"] .ag-body-horizontal-scroll.ag-scrollbar-invisible .ag-body-horizontal-scroll-viewport {
+  background-color: transparent;
+}
+
 .ag-theme-salt-light .ag-row-selected,
 .ag-theme-salt-dark .ag-row-selected,
 .ag-theme-salt-compact-light .ag-row-selected,
@@ -111,6 +122,7 @@
 .ag-theme-salt-compact-dark .ag-cell {
   border-radius: var(--salt-palette-corner-weak, 0);
   /* These values belong to each cell, including cells in a nested grid. */
+  --cellGap-backgroundClip: border-box;
   --cellRangeGap-backgroundClip: border-box;
   --cellRangeGap-borderTopWidth: 0px;
   --cellRangeGap-borderBottomWidth: 0px;
@@ -517,7 +529,9 @@
 
 /*
   Leave a 1px gap after every cell, matching the row border between stacked cells and the Figma column separator slot.
-  Cell borders, focus rings and backgrounds stay inside the padding box, so this transparent border becomes the gap.
+  Cell borders and focus rings stay inside the padding box, so this transparent border becomes the gap.
+  Cell backgrounds, including custom backgrounds set with `cellStyle` or `cellClass`, paint the gap, so neighboring
+  colored cells read as one area instead of showing the row background between columns.
   AG Grid sets the right border style of the last cell in a range, so those cells need a higher specificity.
 */
 .ag-theme-salt-light .ag-ltr .ag-root .ag-row .ag-cell,
@@ -529,7 +543,20 @@
 .ag-theme-salt-compact-dark .ag-ltr .ag-root .ag-row .ag-cell,
 .ag-theme-salt-compact-dark .ag-ltr .ag-root .ag-row .ag-cell.ag-cell-range-selected.ag-cell-range-right {
   border-right: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) transparent;
-  background-clip: padding-box;
+  background-clip: var(--cellGap-backgroundClip, border-box);
+}
+
+/* Validation and inline editing backgrounds stay inside the gap, lining up with the focus ring and editable border */
+[class*="ag-theme-salt"] .ag-cell.error-cell,
+[class*="ag-theme-salt"] .ag-cell.warning-cell,
+[class*="ag-theme-salt"] .ag-cell.success-cell,
+[class*="ag-theme-salt"] .ag-cell.ag-cell-inline-editing {
+  --cellGap-backgroundClip: padding-box;
+}
+
+/* A color set with `cellStyle` replaces those backgrounds, so it fills the gap like any other custom color */
+[class*="ag-theme-salt"] .ag-cell[style*="background"] {
+  --cellGap-backgroundClip: border-box;
 }
 
 /* AG Grid colors the border of the cell being edited with !important, which would paint the gap */
@@ -865,7 +892,7 @@
   .ag-ltr
   .ag-context-menu-open
   .ag-cell-first-right-pinned.ag-cell-range-selected.ag-cell-focus:not(.ag-cell-range-single-cell):not(.ag-cell-range-right):not(.ag-cell-inline-editing) {
-  background-clip: border-box, padding-box;
+  background-clip: border-box, var(--cellGap-backgroundClip, border-box);
 }
 
 /* Only round the outer corners of a multi-cell range, so it reads as a single rounded selection */
@@ -966,12 +993,12 @@
 [class*="ag-theme-salt"] .ag-root:not(.ag-context-menu-open) .ag-body-viewport:not(.ag-has-focus) .ag-row .ag-cell.warning-cell.ag-cell-range-selected:not(.ag-cell-inline-editing),
 [class*="ag-theme-salt"] .ag-root:not(.ag-context-menu-open) .ag-body-viewport:not(.ag-has-focus) .ag-row .ag-cell.success-cell.ag-cell-range-selected:not(.ag-cell-inline-editing),
 [class*="ag-theme-salt"] .ag-root:not(.ag-context-menu-open) .ag-body-viewport:not(.ag-has-focus) .ag-row .ag-cell.ag-cell-range-selected:not(.ag-cell-inline-editing)[style*="background"] {
-  /* The transparent bottom layer keeps the cell's own color inside the gap, while the range color covers it */
+  /* The transparent bottom layer sets where the cell's own color ends, while the range color covers the gap */
   background-image:
     var(--cellRangeGap-leftSeparator), linear-gradient(var(--ag-range-selection-background-color), var(--ag-range-selection-background-color)), linear-gradient(transparent, transparent);
   /* Size the non-repeating range overlay across the cell's transparent border as well as its padding box. */
   background-origin: border-box;
-  background-clip: border-box, var(--cellRangeGap-backgroundClip, border-box), padding-box;
+  background-clip: border-box, var(--cellRangeGap-backgroundClip, border-box), var(--cellGap-backgroundClip, border-box);
   background-position: left top;
   background-repeat: no-repeat;
   background-size:
