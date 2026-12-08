@@ -1,5 +1,23 @@
 # @salt-ds/lab
 
+## 1.0.0-alpha.110
+
+### Minor Changes
+
+- 6fc1a4b: Promoted `SystemStatus`, `SystemStatusContent` and `SystemStatusActions` from lab to core. Import them from `@salt-ds/core` instead.
+
+  ```diff
+  - import { SystemStatus, SystemStatusActions, SystemStatusContent } from "@salt-ds/lab";
+  + import { SystemStatus, SystemStatusActions, SystemStatusContent } from "@salt-ds/core";
+  ```
+
+### Patch Changes
+
+- Updated dependencies [3d3f1b6]
+- Updated dependencies [e89c746]
+- Updated dependencies [6fc1a4b]
+  - @salt-ds/core@1.77.0
+
 ## 1.0.0-alpha.109
 
 ### Minor Changes
