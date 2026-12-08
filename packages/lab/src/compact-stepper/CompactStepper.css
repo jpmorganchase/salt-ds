@@ -36,9 +36,13 @@
   overflow-wrap: anywhere;
 }
 
+.saltCompactStepper-completed {
+  column-gap: var(--salt-spacing-75);
+}
+
 .saltCompactStepper-completedIcon {
   --saltIcon-color: var(--salt-status-success-foreground-decorative);
-  --saltIcon-margin: calc((var(--salt-text-lineHeight) - max(var(--salt-size-icon), 12px)) / 2) var(--salt-spacing-75) 0 0;
+  --saltIcon-margin: calc((var(--salt-text-lineHeight) - max(var(--salt-size-icon), 12px)) / 2) 0 0;
   flex: none;
 }
 

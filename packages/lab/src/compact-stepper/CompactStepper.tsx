@@ -89,7 +89,9 @@ export const CompactStepper = forwardRef<HTMLDivElement, CompactStepperProps>(
             <div className={withBaseName("track")} />
           </div>
           {isCompleted && (
-            <Text className={withBaseName("text")}>
+            <Text
+              className={clsx(withBaseName("text"), withBaseName("completed"))}
+            >
               <CompletedIcon
                 className={withBaseName("completedIcon")}
                 size={1}
