@@ -785,6 +785,15 @@ describe("Given a ComboBox", () => {
     await renderWithSalt(<Story />);
     await expect.element(page.getByRole("textbox")).toHaveValue(value);
   });
+
+  it("renders a custom emptyReadOnlyMarker when read-only with no selection", async () => {
+    await renderWithSalt(
+      <ComboBox readOnly emptyReadOnlyMarker="None">
+        <Option value="Alabama" />
+      </ComboBox>,
+    );
+    await expect.element(page.getByRole("textbox")).toHaveValue("None");
+  });
 });
 
 describe("GIVEN a Combo box in a scroll container", () => {
