@@ -359,7 +359,9 @@
 .ag-theme-salt-compact-light .ag-floating-filter .ag-floating-filter-input .ag-input-field:not(.ag-hidden):focus-within::before,
 .ag-theme-salt-compact-dark .ag-floating-filter .ag-floating-filter-input .ag-input-field:not(.ag-hidden):focus-within::before {
   background-color: var(--salt-editable-primary-background);
-  border: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
+  border-color: transparent;
+  outline: var(--salt-focused-outline);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .ag-theme-salt-light .ag-header-cell-menu-button:hover,
