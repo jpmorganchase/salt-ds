@@ -8,11 +8,17 @@ import highligherCss from "./Highlighter.css";
 
 const withBaseName = makePrefixer("saltHighlighter");
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface HighlighterProps {
   matchPattern?: RegExp | string;
   text?: string;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export const Highlighter = (
   props: HighlighterProps,
 ): ReactElement<HighlighterProps> => {
