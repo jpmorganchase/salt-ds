@@ -77,6 +77,10 @@ async function expectActive(nameOrIndex: string | number) {
     .toBe(true);
 }
 
+function hasFocusVisibleOption() {
+  return document.querySelector(".saltOption-focusVisible") !== null;
+}
+
 describe("Given a core Dropdown", () => {
   it.each(["mouse", "keyboard"])(
     "selects an option with a %s",
@@ -549,6 +553,39 @@ describe("Given a core Dropdown", () => {
     await expect
       .element(page.getByTestId("overlay"))
       .toHaveAttribute("role", "listbox");
+  });
+
+  it("calls OverlayProps handlers and keeps the list behaviour", async () => {
+    const onFocus = vi.fn();
+    const onClick = vi.fn();
+    const onMouseOver = vi.fn();
+    await renderWithSalt(
+      <>
+        <button type="button">Outside</button>
+        <Default open OverlayProps={{ onFocus, onClick, onMouseOver }} />
+      </>,
+    );
+    const outside = page.getByRole("button", { name: "Outside" });
+
+    outside.element().focus();
+    listbox().element().focus();
+    await expect.element(combobox()).toHaveFocus();
+    expect(onFocus).toHaveBeenCalled();
+
+    onFocus.mockClear();
+    outside.element().focus();
+    listbox()
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.element(combobox()).toHaveFocus();
+    expect(onClick).toHaveBeenCalled();
+    expect(onFocus).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(hasFocusVisibleOption).toBe(true);
+    await page.getByRole("option").nth(0).hover();
+    await expect.poll(hasFocusVisibleOption).toBe(false);
+    expect(onMouseOver).toHaveBeenCalled();
   });
 
   it("uses its own validation status", async () => {

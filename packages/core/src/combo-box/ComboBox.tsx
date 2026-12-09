@@ -41,6 +41,7 @@ import { useIcon } from "../semantic-icon-provider";
 import type { DataAttributes } from "../types";
 import {
   makePrefixer,
+  mergeProps,
   type UseFloatingUIProps,
   useEventCallback,
   useFloatingUI,
@@ -116,6 +117,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   } = finalProps;
 
   const { CollapseIcon, ExpandIcon } = useIcon();
+  const { onKeyDown: inputOnKeyDown, ...inputProps } = inputPropsProp ?? {};
   const {
     a11yProps: { "aria-labelledby": formFieldLabelledBy } = {},
     disabled: formFieldDisabled,
@@ -243,6 +245,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
+    inputOnKeyDown?.(event);
 
     if (!event.repeat) {
       shouldAutoSelectRef.current = false;
@@ -528,7 +531,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
           "aria-expanded": !readOnly ? popupOpen : undefined,
           "aria-controls": popupOpen ? listId : undefined,
           onKeyDown: handleKeyDown,
-          ...inputPropsProp,
+          ...inputProps,
         }}
         aria-activedescendant={popupOpen ? activeState?.id : undefined}
         variant={variant}
@@ -558,13 +561,17 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         ref={handleListRef}
         id={listId}
         tabIndex={-1}
-        {...getFloatingProps({
-          onMouseOver: handleListMouseOver,
-          onFocus: handleFocusInput,
-          onClick: handleFocusInput,
-          onMouseLeave: handleListMouseLeave,
-          ...OverlayProps,
-        })}
+        {...getFloatingProps(
+          mergeProps(
+            {
+              onMouseOver: handleListMouseOver,
+              onFocus: handleFocusInput,
+              onClick: handleFocusInput,
+              onMouseLeave: handleListMouseLeave,
+            },
+            OverlayProps ?? {},
+          ),
+        )}
         left={x ?? 0}
         top={y ?? 0}
         position={strategy}
