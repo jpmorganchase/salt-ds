@@ -189,6 +189,7 @@ export default defineConfig({
       ...(isCI
         ? [
             "@salt-ds/core",
+            "@salt-ds/styles",
             "@salt-ds/date-adapters",
             "@salt-ds/date-components",
             "@salt-ds/embla-carousel",
