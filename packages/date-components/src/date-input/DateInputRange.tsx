@@ -673,12 +673,14 @@ export const DateInputRange = forwardRef<HTMLDivElement, DateInputRangeProps>(
           onFocus={!isDisabled ? handleEndInputFocus : undefined}
           required={endInputIsRequired}
         />
-        <div className={withBaseName("endAdornmentContainer")}>
-          {!isDisabled && validationStatus && (
-            <StatusAdornment status={validationStatus} />
-          )}
-          {endAdornment}
-        </div>
+        {!isDisabled && validationStatus && (
+          <StatusAdornment status={validationStatus} />
+        )}
+        {endAdornment && (
+          <div className={withBaseName("endAdornmentContainer")}>
+            {endAdornment}
+          </div>
+        )}
         <div className={withBaseName("activationIndicator")} />
         <span id={startDateLabelId} className={withBaseName("visuallyHidden")}>
           {startAriaLabel}
