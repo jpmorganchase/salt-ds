@@ -2,11 +2,12 @@
   display: flex;
   flex: 1;
   align-items: flex-start;
+  column-gap: var(--salt-spacing-75);
   min-width: 0;
 }
 
 .saltCompactStep-icon {
-  --saltIcon-margin: calc((var(--salt-text-lineHeight) - max(var(--salt-size-icon), 12px)) / 2) var(--salt-spacing-75) 0 0;
+  --saltIcon-margin: calc((var(--salt-text-lineHeight) - max(var(--salt-size-icon), 12px)) / 2) 0 0;
   flex: none;
 }
 

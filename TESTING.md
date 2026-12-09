@@ -132,44 +132,13 @@ browser worker occupied while the rest of its shard finishes.
 - When the same contracts must run against multiple date adapters, keep
   separate adapter **entry files** that share the relevant test suite. This
   exposes independent files to Vitest without copying test cases.
-- Do not split solely by line count or enforce an arbitrary test count. Use
-  measured file elapsed time and shard bottlenecks to find candidates.
+- Do not split solely by line count or enforce an arbitrary test count. If a
+  split is meant to speed up CI, compare the slowest shard and the full browser
+  test job before keeping the change.
 - Keep the three-shard React matrix simple. Do not add a custom shard
   sequencer or manual allocations without repeatable CI evidence that they
   improve the critical path.
 
-## Collect and use timings
-
-Each browser shard in CI writes Vitest's standard JSON report and a derived
-`browser-file-timings.csv` as a downloadable `browser-test-timings-*` artifact.
-The job summary also lists that shard's ten slowest test files. These are
-diagnostic artifacts, not new required checks or coverage gates.
-
-To collect a local report after building the packages as needed:
-
-```sh
-yarn test:components --reporter=default --reporter=json --outputFile.json=.vitest/browser-test-results.json
-node scripts/reportBrowserTestTimings.mjs .vitest/browser-test-results.json
-```
-
-The CSV records each file's `endTime - startTime` in milliseconds and its test
-counts. File elapsed times **overlap across workers**, so they must not be
-summed as a CI wall-clock duration. They can include collection/setup overhead,
-which is useful when deciding whether splitting a file is worthwhile.
-
-When improving test performance:
-
-1. Compare runs with the same React version, browser, worker count, shard count
-   and CI runner. Look at repeated runs, not one noisy measurement.
-2. Inspect the slowest files across the three shards and the longest-running
-   shard. Start with outliers (especially files repeatedly taking tens of
-   seconds), not the largest source file by lines.
-3. Split one cohesive behavior group or remove unnecessary expensive setup,
-   then verify all tests still run and no accessibility/adapter/React coverage
-   has been lost.
-4. Compare the **whole browser-test critical path** and total runner time
-   before keeping the change. More files can help parallelism but also increase
-   per-file overhead.
 
 Run a specific browser test with `yarn test:components <test-file-path>`.
 Set `TEST_BROWSER=firefox` or `TEST_BROWSER=webkit` to investigate a

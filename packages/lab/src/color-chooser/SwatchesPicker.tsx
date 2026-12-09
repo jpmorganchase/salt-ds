@@ -85,6 +85,9 @@ const SwatchesGroup = ({
   );
 };
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const SwatchesPicker = ({
   allColors,
   color,
