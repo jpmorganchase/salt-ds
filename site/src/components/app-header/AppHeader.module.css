@@ -65,6 +65,7 @@
 
 .logoLink:focus-visible {
   outline: var(--salt-focused-outline);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 .search {

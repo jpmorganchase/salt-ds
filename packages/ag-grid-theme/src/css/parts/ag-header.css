@@ -45,7 +45,7 @@
 .ag-theme-salt-compact-light .ag-header-group-cell:focus-visible,
 .ag-theme-salt-compact-dark .ag-header-group-cell:focus-visible {
   outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
-  outline-offset: calc(-1 * var(--salt-focused-outlineWidth));
+  outline-offset: var(--salt-focused-outlineInset);
   border-width: 0;
 }
 

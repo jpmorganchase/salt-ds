@@ -124,7 +124,7 @@
 .ag-theme-salt-compact-light .ag-menu-option:focus-visible,
 .ag-theme-salt-compact-dark .ag-menu-option:focus-visible {
   outline: var(--salt-focused-outline);
-  outline-offset: calc(var(--salt-size-fixed-100) * -2);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 .ag-theme-salt-light .ag-menu-option:focus-visible::after,
 .ag-theme-salt-dark .ag-menu-option:focus-visible::after,

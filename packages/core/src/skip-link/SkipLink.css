@@ -28,7 +28,7 @@
   height: calc(var(--salt-size-base) + var(--salt-spacing-200));
   padding: var(--salt-spacing-100) var(--salt-spacing-300);
   outline: var(--salt-focused-outline);
-  outline-offset: calc(-1 * var(--salt-focused-outlineWidth));
+  outline-offset: var(--salt-focused-outlineInset);
   box-shadow: var(--salt-overlayable-shadow);
 }
 

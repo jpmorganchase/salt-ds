@@ -3,8 +3,9 @@
   --salt-focused-onSolid-outlineColor: var(--salt-palette-alpha-light-highest);
   --salt-focused-outlineStyle: var(--salt-borderStyle-dotted);
   --salt-focused-outlineWidth: var(--salt-size-fixed-200);
-  --salt-focused-outlineInset: 0px;
+  --salt-focused-outlineInset: calc(-1 * var(--salt-focused-outlineWidth));
   --salt-focused-outlineOffset: 0px;
+  --salt-focused-outlineGap: var(--salt-spacing-fixed-100);
 
   --salt-focused-outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor); /* CSS shortcut token: not in Figma */
 }

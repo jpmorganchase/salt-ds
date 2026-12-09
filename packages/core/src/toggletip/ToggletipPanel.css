@@ -30,5 +30,5 @@
 }
 
 .saltToggletipPanel-content:focus-visible {
-  outline-offset: var(--salt-spacing-fixed-100);
+  outline-offset: var(--salt-focused-outlineGap);
 }

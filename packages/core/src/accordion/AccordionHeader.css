@@ -20,7 +20,7 @@
 
 .saltAccordionHeader:focus-visible {
   outline: var(--salt-focused-outline);
-  outline-offset: calc(-1 * var(--salt-focused-outlineWidth));
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltAccordionHeader-content {

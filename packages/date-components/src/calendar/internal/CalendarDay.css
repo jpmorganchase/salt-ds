@@ -67,7 +67,7 @@
   right: 0;
   bottom: 0;
   outline: var(--salt-focused-outline);
-  outline-offset: calc(var(--salt-focused-outlineWidth) * -1);
+  outline-offset: var(--salt-focused-outlineInset);
   border-radius: var(--salt-palette-corner-weak, 0);
 }
 
@@ -154,7 +154,7 @@
 /** Range selection styles */
 .saltCalendarMonth-range .saltCalendarDay-focused.saltCalendarDay-selectedSpan,
 .saltCalendarMonth-range .saltCalendarDay-focused.saltCalendarDay-hoveredSpan {
-  outline-offset: calc(calc(var(--salt-focused-outlineWidth) * -1));
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltCalendarMonth-range .saltCalendarDay:hover:not(.saltCalendarDay-selectedStart):not(.saltCalendarDay-selectedSpan):not(.saltCalendarDay-selectedEnd) {

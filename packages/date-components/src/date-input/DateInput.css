@@ -161,6 +161,7 @@
 .saltDateInput-focused:hover {
   cursor: var(--salt-cursor-text);
   outline: var(--saltDateInput-outline, var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--input-outlineColor));
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 /* Style applied if `readOnly={true}` */

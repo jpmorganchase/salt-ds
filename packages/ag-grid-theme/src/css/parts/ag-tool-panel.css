@@ -122,7 +122,7 @@
 .ag-theme-salt-compact-light .ag-column-select-header:focus-visible,
 .ag-theme-salt-compact-dark .ag-column-select-header:focus-visible {
   outline: var(--salt-focused-outline);
-  outline-offset: calc(var(--salt-size-fixed-100) * -2);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 /* The tab list scrolls, so keep the focus ring inside the tab where it isn't clipped */
@@ -130,7 +130,7 @@
 .ag-theme-salt-dark button.ag-side-button-button:focus,
 .ag-theme-salt-compact-light button.ag-side-button-button:focus,
 .ag-theme-salt-compact-dark button.ag-side-button-button:focus {
-  outline-offset: calc(var(--salt-size-fixed-100) * -2);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 /* Columns tool panel, matching the Figma "Columns Tool Panel": --salt-spacing-300 padding and gaps instead of dividers */

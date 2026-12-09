@@ -60,7 +60,7 @@
 
   border-radius: var(--salt-palette-corner-strongest);
   outline: var(--salt-focused-outline);
-  outline-offset: calc(-1 * var(--salt-spacing-fixed-200));
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltRatingItem-disabled {

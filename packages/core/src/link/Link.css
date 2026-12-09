@@ -91,6 +91,7 @@
   color: var(--saltLink-color-focus, var(--link-color-focus));
   outline: var(--salt-focused-outline);
   outline-color: var(--link-focus-outlineColor);
+  outline-offset: var(--salt-focused-outlineOffset);
   text-decoration: var(--link-textDecoration-focus);
 }
 

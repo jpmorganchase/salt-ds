@@ -40,7 +40,7 @@
 
 .saltMegaMenuListItem-wrapper:focus-visible {
   outline: var(--salt-focused-outline);
-  outline-offset: calc(var(--salt-size-fixed-100) * -2);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltMegaMenuListItem-wrapper:hover:not(:focus-visible, :active) {

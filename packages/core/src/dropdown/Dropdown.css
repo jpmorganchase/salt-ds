@@ -160,6 +160,7 @@
 .saltDropdown:focus:hover {
   cursor: var(--salt-cursor-hover);
   outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--dropdown-outlineColor);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 .saltDropdown.saltDropdown[aria-readonly="true"] {

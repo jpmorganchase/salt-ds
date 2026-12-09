@@ -133,6 +133,7 @@
   --tokenizedInput-activationIndicator-borderWidth: var(--salt-size-fixed-200);
 
   outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--tokenizedInput-outlineColor);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 /* Style applied if `readOnly={true}` */

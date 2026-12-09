@@ -87,5 +87,5 @@
   will-change: transform;
 }
 .saltList.saltFocusVisible:after {
-  inset: 2px;
+  outline-offset: var(--salt-focused-outlineInset);
 }

@@ -23,6 +23,11 @@
   outline: var(--salt-focused-outline);
 }
 
+/* Zero specificity, so any other outline-offset takes precedence */
+:where(.salt-theme :focus-visible) {
+  outline-offset: var(--salt-focused-outlineOffset);
+}
+
 .salt-visuallyHidden {
   position: absolute;
   height: 1px;
@@ -40,7 +45,7 @@
 .focused:focus:after,
 .focused:focus-visible:after {
   content: "";
-  inset: var(--salt-focused-outlineInset);
+  inset: 0;
   outline-color: var(--salt-focused-outlineColor);
   outline-offset: var(--salt-focused-outlineOffset);
   outline-style: var(--salt-focused-outlineStyle);

@@ -22,7 +22,7 @@
 
 .saltOption-focusVisible {
   outline: var(--salt-focused-outline);
-  outline-offset: calc(var(--salt-size-fixed-100) * -2);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltOption:hover {

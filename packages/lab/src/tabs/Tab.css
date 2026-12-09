@@ -34,7 +34,8 @@
 
 /* Overrides characteristic used in saltFocusVisible */
 .saltTab.saltFocusVisible:after {
-  inset: 2px 2px 4px 2px;
+  inset: 0 0 2px 0;
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltTab:not(.saltTab-vertical) {
@@ -115,7 +116,7 @@
   outline-color: var(--salt-focused-outlineColor);
   outline-style: var(--salt-focused-outlineStyle);
   outline-width: var(--salt-focused-outlineWidth);
-  outline-offset: -2px;
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltTab-vertical.saltTab-editing:after {

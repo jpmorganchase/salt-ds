@@ -76,7 +76,7 @@
 .ag-theme-salt-compact-light .ag-column-select input[class^="ag-"][type="date"]:focus,
 .ag-theme-salt-compact-dark .ag-column-select input[class^="ag-"][type="date"]:focus {
   outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
-  outline-offset: calc(-1 * var(--salt-focused-outlineWidth));
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 /*
@@ -98,6 +98,7 @@
 .ag-theme-salt-compact-light .ag-popup-editor .ag-large-text:focus-within,
 .ag-theme-salt-compact-dark .ag-popup-editor .ag-large-text:focus-within {
   outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 .ag-theme-salt-light .ag-popup-editor .ag-large-text textarea[class^="ag-"],
@@ -191,7 +192,7 @@
 .ag-theme-salt-compact-light .ag-filter-toolpanel-search input[class^="ag-"][type="text"]:focus,
 .ag-theme-salt-compact-dark .ag-filter-toolpanel-search input[class^="ag-"][type="text"]:focus {
   outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
-  outline-offset: calc(-1 * var(--salt-focused-outlineWidth));
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .ag-theme-salt-light .ag-filter-toolpanel-search input[class^="ag-"][type="text"]::placeholder,

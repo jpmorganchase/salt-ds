@@ -78,17 +78,14 @@
 }
 
 .saltListItemDeprecated-focusVisible:after {
-  top: 2px;
-  left: 2px;
-  right: 2px;
-  bottom: 2px;
+  inset: 0;
   content: "";
   position: absolute;
 
   outline-style: var(--salt-focused-outlineStyle);
   outline-width: var(--salt-focused-outlineWidth);
   outline-color: var(--salt-focused-outlineColor);
-  outline-offset: var(--salt-focused-outlineOffset);
+  outline-offset: var(--salt-focused-outlineInset);
 }
 
 .saltListItemDeprecated-focusVisible.saltListItemDeprecated-selected:after {

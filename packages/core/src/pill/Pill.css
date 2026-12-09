@@ -50,6 +50,7 @@
 /* Style applied to Pill on focus */
 .saltPill:focus-visible {
   outline: var(--salt-focused-outline);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 /* Styles applied when the pill triggers a menu */

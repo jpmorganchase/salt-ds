@@ -235,6 +235,7 @@
   outline-color: var(--formFieldLegacy-focused-outlineColor);
   outline-style: var(--salt-focused-outlineStyle);
   outline-width: var(--salt-focused-outlineWidth);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 /* Class applied on focus with `labelTop={true}` and helper text provided */
@@ -248,6 +249,7 @@
   outline-color: var(--formFieldLegacy-focused-outlineColor);
   outline-style: var(--salt-focused-outlineStyle);
   outline-width: var(--salt-focused-outlineWidth);
+  outline-offset: var(--salt-focused-outlineOffset);
 }
 
 .saltFormFieldLegacy-labelLeft.saltFormFieldLegacy-focused:before {
@@ -265,6 +267,7 @@
   outline-color: var(--formFieldLegacy-focused-outlineColor);
   outline-style: var(--salt-focused-outlineStyle);
   outline-width: var(--salt-focused-outlineWidth);
+  outline-offset: var(--salt-focused-outlineOffset);
   z-index: -1;
 }
 

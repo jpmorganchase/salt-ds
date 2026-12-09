@@ -32,5 +32,5 @@
 
 .saltToggletipTrigger:focus-visible {
   outline: var(--salt-focused-outline);
-  outline-offset: var(--salt-size-fixed-100);
+  outline-offset: var(--salt-focused-outlineGap);
 }

@@ -21,7 +21,7 @@
 }
 
 .saltAvatarGroup:focus-visible {
-  outline-offset: var(--salt-spacing-fixed-200);
+  outline-offset: var(--salt-focused-outlineGap);
 }
 
 .saltAvatarGroup::after {
