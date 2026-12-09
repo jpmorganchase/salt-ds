@@ -66,12 +66,11 @@ When a browser test checks styling:
   interaction variations that verify the same contract.
 - Compose an existing Storybook story when possible, so examples and tests
   exercise the same public API. Use `renderWithSalt` for the theme and providers.
-- Keep setup, interactions and assertions inline in each test, even if that
-  repeats a few lines. A reader shouldn't have to leave the test to see what it
-  renders or does, and wrappers such as `renderComboBox()` tie tests together
-  so one change alters many. Shared repo utilities such as `renderWithSalt` and
-  `~browser-test-utils/pointer` are fine, as are small helpers that only read a
-  value, such as an element's center.
+- Prefer to keep setup, interactions and assertions visible in the test, even
+  if that repeats a few lines. Use shared helpers to remove boilerplate when
+  the test still makes clear what it renders, does and checks. For example,
+  `renderWithSalt` can supply providers while the test shows the component and
+  props being exercised.
 - Prefer roles, accessible names and observable state from `vitest/browser`
   (`page.getByRole`, `userEvent`, `expect.element`) over implementation classes,
   internal state or snapshots of markup.
@@ -126,9 +125,7 @@ browser worker occupied while the rest of its shard finishes.
 - Keep a complete journey together when assertions rely on the same setup.
   Do not create one file per test: every file has collection and browser setup
   costs.
-- Keep rendering and interactions inline rather than in shared helpers. Repo
-  utilities in `test/browser` and adapter suites are the exceptions. Avoid
-  duplicated assertions or implicit ordering between test files.
+- Avoid duplicated assertions or implicit ordering between test files.
 - When the same contracts must run against multiple date adapters, keep
   separate adapter **entry files** that share the relevant test suite. This
   exposes independent files to Vitest without copying test cases.
