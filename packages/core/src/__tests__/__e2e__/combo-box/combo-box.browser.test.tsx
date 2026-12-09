@@ -453,6 +453,9 @@ describe("Given a ComboBox", () => {
     await expect
       .element(input())
       .toHaveAccessibleDescription("Pick a US state");
+    await expect
+      .element(page.getByRole("button"))
+      .toHaveAccessibleName("Show options State");
     await page.getByText("State", { exact: true }).click();
     await expect.element(input()).toHaveFocus();
     await expect.element(listbox()).toBeInTheDocument();
@@ -822,6 +825,15 @@ describe("Given a ComboBox", () => {
   ] as const)("renders read-only value '%s'", async (Story, value) => {
     await renderWithSalt(<Story />);
     await expect.element(page.getByRole("textbox")).toHaveValue(value);
+  });
+
+  it("renders a custom emptyReadOnlyMarker when read-only with no selection", async () => {
+    await renderWithSalt(
+      <ComboBox readOnly emptyReadOnlyMarker="None">
+        <Option value="Alabama" />
+      </ComboBox>,
+    );
+    await expect.element(page.getByRole("textbox")).toHaveValue("None");
   });
 });
 

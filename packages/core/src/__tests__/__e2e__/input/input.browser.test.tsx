@@ -43,6 +43,21 @@ describe("GIVEN an Input", () => {
     ).toBe(false);
   });
 
+  it("keeps a non-breaking space within a description ID", async () => {
+    const helpId = "amount\u00a0help";
+    await renderWithSalt(
+      <>
+        <Input aria-label="Amount" aria-describedby={helpId} />
+        <span id={helpId}>Enter the total amount.</span>
+      </>,
+    );
+    const input = await page.getByRole("textbox", { name: "Amount" }).element();
+    const reference = input.getAttribute("aria-describedby");
+    expect(reference && document.getElementById(reference)).toHaveTextContent(
+      "Enter the total amount.",
+    );
+  });
+
   it("SHOULD prefer aria-label from inputProps over aria-label", async () => {
     await renderWithSalt(
       <Input aria-label="Outer" inputProps={{ "aria-label": "Inner" }} />,

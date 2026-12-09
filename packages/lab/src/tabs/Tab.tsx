@@ -48,6 +48,9 @@ const CloseTabButton = (props: ButtonProps) => {
   );
 };
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export const Tab = forwardRef(function Tab(
   {
     ariaControls,

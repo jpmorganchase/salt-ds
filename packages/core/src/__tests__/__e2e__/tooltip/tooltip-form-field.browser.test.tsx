@@ -97,6 +97,23 @@ describe("GIVEN a Tooltip describing a form control", () => {
       .toHaveAttribute("aria-describedby", tooltip.id);
   });
 
+  it("removes the generated description when an open tooltip loses its content", async () => {
+    const { rerender } = await renderWithSalt(
+      <Tooltip content="Helpful text" open>
+        <Input aria-label="Amount" />
+      </Tooltip>,
+    );
+    const input = page.getByRole("textbox", { name: "Amount" });
+    await expect.element(input).toHaveAccessibleDescription("Helpful text");
+
+    await rerender(
+      <Tooltip content="" open>
+        <Input aria-label="Amount" />
+      </Tooltip>,
+    );
+    await expect.element(input).not.toHaveAttribute("aria-describedby");
+  });
+
   it("preserves an explicit trigger description over the generated reference", async () => {
     await renderWithSalt(
       <FormField id="consumer-field">

@@ -212,10 +212,12 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
     const generatedTriggerProps = getTriggerProps();
     // Reuse the FormField reference only when it resolves to this tooltip's
     // helper span; otherwise preserve the tooltip's own generated reference.
-    const triggerProps =
-      ownedHelperTextId && generatedTriggerProps["aria-describedby"]
-        ? { ...generatedTriggerProps, "aria-describedby": ownedHelperTextId }
-        : generatedTriggerProps;
+    const triggerProps = {
+      ...generatedTriggerProps,
+      "aria-describedby": isOpen
+        ? (ownedHelperTextId ?? generatedTriggerProps["aria-describedby"])
+        : undefined,
+    };
 
     return (
       <>
