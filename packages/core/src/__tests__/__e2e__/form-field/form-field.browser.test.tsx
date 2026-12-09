@@ -293,21 +293,12 @@ describe("GIVEN a FormField", () => {
         await expect.element(input).toHaveAccessibleDescription("");
         await input.hover();
         await expect.element(page.getByRole("tooltip")).toBeVisible();
-        await expect
-          .element(input)
-          .toHaveAttribute(
-            "aria-describedby",
-            expect.stringMatching(/(^| )helperText-test-id( |$)/),
-          );
         await expect.element(input).toHaveAccessibleDescription("Helper text");
-      });
-
-      it("THEN should have the corresponding id", async () => {
-        await renderWithSalt(tooltipForm({ id: "test-id" }));
-        await page.getByLabelText("Label").hover();
-        await expect
-          .element(page.getByText("Helper text"))
-          .toHaveAttribute("id", "helperText-test-id");
+        const tooltip = await page.getByRole("tooltip").element();
+        const inputElement = await input.element();
+        expect(
+          inputElement.getAttribute("aria-describedby")?.split(" "),
+        ).toContain(tooltip.id);
       });
 
       describe("AND is disabled", () => {

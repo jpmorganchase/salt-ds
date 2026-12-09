@@ -1,4 +1,5 @@
 import {
+  Button,
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
@@ -39,12 +40,13 @@ describe("GIVEN a Tooltip describing a form control", () => {
 
     const input = page.getByRole("textbox");
     await expect.element(input).toHaveAccessibleDescription("Helper text");
-    await expect
-      .element(input)
-      .toHaveAttribute("aria-describedby", "helperText-tooltip-field");
-    await expect
-      .element(page.getByText("Helper text"))
-      .toHaveAttribute("id", "helperText-tooltip-field");
+    const tooltip = await page.getByRole("tooltip").element();
+    const description = (await input.element()).getAttribute(
+      "aria-describedby",
+    );
+    expect(
+      description?.split(" ").filter((id) => id === tooltip.id),
+    ).toHaveLength(1);
   });
 
   it("still describes native inputs that do not consume FormField context", async () => {
@@ -58,16 +60,16 @@ describe("GIVEN a Tooltip describing a form control", () => {
 
     const input = page.getByRole("textbox");
     await expect.element(input).toHaveAccessibleDescription("Helper text");
-    await expect
-      .element(input)
-      .toHaveAttribute("aria-describedby", "helperText-native-field");
+    const tooltip = await page.getByRole("tooltip").element();
+    await expect.element(input).toHaveAttribute("aria-describedby", tooltip.id);
   });
 
   it("still describes custom controls that only consume FormField context", async () => {
     await renderWithSalt(
       <FormField id="custom-field">
         <FormFieldLabel>Custom control</FormFieldLabel>
-        <Tooltip content="Helper text" open>
+        <FormFieldHelperText>Field help</FormFieldHelperText>
+        <Tooltip content="Tooltip help" open>
           <ContextOnlyInput />
         </Tooltip>
       </FormField>,
@@ -75,10 +77,9 @@ describe("GIVEN a Tooltip describing a form control", () => {
 
     const input = page.getByRole("textbox");
     await expect.element(input).toHaveAccessibleName("Custom control");
-    await expect.element(input).toHaveAccessibleDescription("Helper text");
     await expect
       .element(input)
-      .toHaveAttribute("aria-describedby", "helperText-custom-field");
+      .toHaveAccessibleDescription("Field help Tooltip help");
   });
 
   it("uses the tooltip description outside a FormField", async () => {
@@ -164,6 +165,45 @@ describe("GIVEN a Tooltip describing a form control", () => {
     await expect
       .element(page.getByRole("textbox"))
       .toHaveAccessibleDescription("Field helper Tooltip help");
+  });
+
+  it("keeps the field helper ID unique when a separate tooltip opens", async () => {
+    await renderWithSalt(
+      <FormField id="shared-field">
+        <FormFieldLabel>Amount</FormFieldLabel>
+        <Tooltip content="Tooltip help" open>
+          <Input />
+        </Tooltip>
+        <FormFieldHelperText>Field help</FormFieldHelperText>
+      </FormField>,
+    );
+
+    const input = page.getByRole("textbox", { name: "Amount" });
+    await expect
+      .element(input)
+      .toHaveAccessibleDescription("Field help Tooltip help");
+    expect(document.querySelectorAll("#helperText-shared-field")).toHaveLength(
+      1,
+    );
+  });
+
+  it("does not use a sibling button's tooltip as the input's description", async () => {
+    await renderWithSalt(
+      <FormField>
+        <FormFieldLabel>Amount</FormFieldLabel>
+        <Input />
+        <Tooltip content="Opens currency help" open>
+          <Button>Currency help</Button>
+        </Tooltip>
+      </FormField>,
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: "Currency help" }))
+      .toHaveAccessibleDescription("Opens currency help");
+    await expect
+      .element(page.getByRole("textbox", { name: "Amount" }))
+      .not.toHaveAccessibleDescription();
   });
 
   it("keeps its description when a sibling helper is added and removed", async () => {
