@@ -75,6 +75,10 @@ async function expectActive(nameOrIndex: string | number) {
   await expect.poll(() => isActive(nameOrIndex)).toBe(true);
 }
 
+function hasFocusVisibleOption() {
+  return document.querySelector(".saltOption-focusVisible") !== null;
+}
+
 describe("Given a ComboBox", () => {
   it.each(["mouse", "keyboard"])(
     "filters and selects with a %s",
@@ -735,6 +739,88 @@ describe("Given a ComboBox", () => {
     await expect
       .element(page.getByTestId("overlay"))
       .toHaveAttribute("role", "listbox");
+  });
+
+  it("calls inputProps.onKeyDown and keeps keyboard navigation", async () => {
+    // Prevent the default to check it doesn't stop the built-in behaviour.
+    const onKeyDown = vi.fn<KeyboardEventHandler<HTMLInputElement>>((event) =>
+      event.preventDefault(),
+    );
+    const onSelectionChange = vi.fn();
+    await renderWithSalt(
+      <Default
+        inputProps={{ onKeyDown }}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(onKeyDown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: "ArrowDown" }),
+    );
+    await expectActive("Alabama");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(input()).toHaveValue("Alabama");
+    expect(onSelectionChange.mock.lastCall?.[1]).toEqual(["Alabama"]);
+  });
+
+  it("calls OverlayProps handlers and keeps the list behaviour", async () => {
+    const onFocus = vi.fn();
+    const onClick = vi.fn();
+    const onMouseOver = vi.fn();
+    const onMouseLeave = vi.fn();
+    await renderWithSalt(
+      <>
+        <button type="button">Outside</button>
+        <Default
+          open
+          OverlayProps={{ onFocus, onClick, onMouseOver, onMouseLeave }}
+        />
+      </>,
+    );
+    const outside = page.getByRole("button", { name: "Outside" });
+
+    outside.element().focus();
+    listbox().element().focus();
+    await expect.element(input()).toHaveFocus();
+    expect(onFocus).toHaveBeenCalled();
+
+    onFocus.mockClear();
+    outside.element().focus();
+    listbox()
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.element(input()).toHaveFocus();
+    expect(onClick).toHaveBeenCalled();
+    expect(onFocus).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(hasFocusVisibleOption).toBe(true);
+    await page.getByRole("option", { name: "Alaska" }).hover();
+    await expect.poll(hasFocusVisibleOption).toBe(false);
+    expect(onMouseOver).toHaveBeenCalled();
+
+    await outside.hover();
+    await expect.element(input()).not.toHaveAttribute("aria-activedescendant");
+    expect(onMouseLeave).toHaveBeenCalled();
+  });
+
+  it("calls Option onMouseOver and highlights the option", async () => {
+    const onMouseOver = vi.fn();
+    await renderWithSalt(
+      <ComboBox open>
+        <Option value="Alabama" />
+        <Option value="Alaska" onMouseOver={onMouseOver} />
+      </ComboBox>,
+    );
+    const alaska = page.getByRole("option", { name: "Alaska" });
+    await expect
+      .poll(async () => {
+        await alaska.hover();
+        return isActive("Alaska");
+      })
+      .toBe(true);
+    expect(onMouseOver).toHaveBeenCalled();
   });
 
   it("scrolls a long filtered list with the mouse wheel", async () => {
