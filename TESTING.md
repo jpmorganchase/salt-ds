@@ -139,7 +139,6 @@ browser worker occupied while the rest of its shard finishes.
   sequencer or manual allocations without repeatable CI evidence that they
   improve the critical path.
 
-
 Run a specific browser test with `yarn test:components <test-file-path>`.
 Set `TEST_BROWSER=firefox` or `TEST_BROWSER=webkit` to investigate a
 cross-browser issue locally.
