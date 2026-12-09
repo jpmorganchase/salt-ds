@@ -14,7 +14,7 @@ import {
   capitalize,
   makePrefixer,
   type RenderPropsType,
-  renderProps,
+  useRenderProps,
 } from "../utils";
 
 import linkButtonCss from "./LinkButton.css";
@@ -80,7 +80,7 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
     const LinkButtonIconComponent =
       IconComponent === undefined ? ExternalIcon : IconComponent;
 
-    const linkButton = renderProps("a", {
+    const linkButton = useRenderProps("a", {
       className: clsx(
         withBaseName(),
         withBaseName(sentiment),

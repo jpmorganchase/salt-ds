@@ -46,31 +46,36 @@ const withBaseName = makePrefixer("saltDatePickerPanel");
 /**
  * Props for the DatePickerRangeGridPanel component.
  */
-export type DatePickerRangeGridPanelProps = DatePickerPanelBaseProps &
-  DateRangeSelection & {
-    /**
-     * Callback fired when the user selects a start or end date in the panel.
-     */
-    onSelectionChange?: (
-      event: SyntheticEvent,
-      selectedDate?: DateRangeSelection | null,
-    ) => void;
-    /**
-     * Props applied to the `Calendar` component.
-     */
-    CalendarProps?: Partial<
-      Omit<
-        CalendarRangeProps,
-        | "selectionVariant"
-        | "selectedDate"
-        | "defaultSelectedDate"
-        | "multiselect"
-        | "onHoveredDateChange"
-        | "onSelectionChange"
-        | "onVisibleMonthChange"
-      >
-    >;
-  };
+export type DatePickerRangeGridPanelProps = DatePickerPanelBaseProps & {
+  /**
+   * Callback fired when the user selects a start or end date in the panel.
+   */
+  onSelectionChange?: (
+    event: SyntheticEvent,
+    selectedDate?: DateRangeSelection | null,
+  ) => void;
+  /**
+   * Props applied to the `Calendar` component.
+   */
+  CalendarProps?: Partial<
+    Omit<
+      CalendarRangeProps,
+      | "children"
+      | "createAnnouncement"
+      | "selectionVariant"
+      | "selectedDate"
+      | "defaultSelectedDate"
+      | "defaultVisibleMonth"
+      | "focusedDate"
+      | "visibleMonth"
+      | "multiselect"
+      | "onFocusedDateChange"
+      | "onHoveredDateChange"
+      | "onSelectionChange"
+      | "onVisibleMonthChange"
+    >
+  >;
+};
 
 export const DatePickerRangeGridPanel = forwardRef(
   function DatePickerRangeGridPanel(

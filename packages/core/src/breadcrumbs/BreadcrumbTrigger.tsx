@@ -5,7 +5,7 @@ import {
   type MouseEventHandler,
   type ReactNode,
 } from "react";
-import { makePrefixer, renderProps, useForkRef } from "../utils";
+import { makePrefixer, useForkRef, useRenderProps } from "../utils";
 import { useBreadcrumbContext } from "./internal/BreadcrumbContext";
 
 const withBaseName = makePrefixer("saltBreadcrumb");
@@ -48,7 +48,7 @@ export const BreadcrumbTrigger = forwardRef<
     }
   };
 
-  return renderProps("a", {
+  return useRenderProps("a", {
     "aria-current": current ? "page" : undefined,
     children,
     className: clsx(triggerClassName, {

@@ -4,7 +4,7 @@ import {
   forwardRef,
   type ReactNode,
 } from "react";
-import { renderProps } from "../utils";
+import { useRenderProps } from "../utils";
 
 interface LinkActionProps extends ComponentPropsWithoutRef<"a"> {
   externalLinkContent?: ReactNode;
@@ -16,7 +16,7 @@ export const LinkAction = forwardRef<HTMLAnchorElement, LinkActionProps>(
     // content. A JSX `render` element can override `target`, so checking
     // `props.target` would make the icon and announcement disagree with the
     // rendered link.
-    const link = renderProps("a", { ...props, ref });
+    const link = useRenderProps("a", { ...props, ref });
 
     const linkProps = link.props as ComponentPropsWithoutRef<"a">;
 

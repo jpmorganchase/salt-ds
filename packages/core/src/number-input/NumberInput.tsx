@@ -196,7 +196,7 @@ export interface NumberInputProps
   value?: number | string;
 }
 
-export const isOutOfRange = (
+const isValueOutOfRange = (
   value: number | string,
   min: number,
   max: number,
@@ -208,6 +208,11 @@ export const isOutOfRange = (
     typeof value === "string" ? Number.parseFloat(value) : value;
   return Number.isNaN(floatValue) || floatValue > max || floatValue < min;
 };
+
+/**
+ * @deprecated since 1.76.0. It's internal and will be removed in a future major version.
+ */
+export const isOutOfRange = isValueOutOfRange;
 
 function getNumberPrecision(num: number | string) {
   const numStr = String(num);
@@ -345,7 +350,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
     const isDisabled = disabled || formFieldDisabled;
     const isReadOnly = readOnly || formFieldReadOnly;
     const validationStatus = formFieldValidationStatus ?? validationStatusProp;
-    const validationStatusId = useId(id);
+    const validationStatusId = useId();
     const inputRef = useRef<HTMLInputElement>(null);
     const handleInputRef = useForkRef(inputRefProp, inputRef);
 
@@ -354,6 +359,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
       "aria-labelledby": inputLabelledBy,
       className: inputClassName,
       onBlur: inputOnBlur,
+      onChange: inputOnChange,
       onFocus: inputOnFocus,
       required: inputRequired,
       onKeyDown: inputOnKeyDown,
@@ -430,6 +436,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
       if (!inputValue.length) {
         setValue("");
         onChange?.(event, "");
+        inputOnChange?.(event);
         return;
       }
       const validValue = pattern ? pattern(inputValue) : true;
@@ -441,6 +448,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
       } else {
         event.preventDefault();
       }
+      inputOnChange?.(event);
     };
 
     let floatValue = parse(value) ?? 0;
@@ -617,7 +625,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
           }
           aria-invalid={
             !isReadOnly && renderedValue.length
-              ? isOutOfRange(floatValue, min, max) ||
+              ? isValueOutOfRange(floatValue, min, max) ||
                 validationStatus === "error"
               : undefined
           }
@@ -627,11 +635,12 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
             inputClassName,
           )}
           disabled={isDisabled}
+          id={id}
           name={name}
           onBlur={handleInputBlur}
           onChange={handleInputChange}
           onFocus={handleInputFocus}
-          onKeyDown={isReadOnly ? undefined : handleInputKeyDown}
+          onKeyDown={isReadOnly ? inputOnKeyDown : handleInputKeyDown}
           placeholder={placeholder}
           readOnly={isReadOnly}
           aria-readonly={isReadOnly ? "true" : undefined}

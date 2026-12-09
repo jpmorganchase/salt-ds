@@ -1,4 +1,10 @@
-import { makePrefixer, useAriaAnnouncer, useForkRef } from "@salt-ds/core";
+import {
+  getRefFromChildren,
+  makePrefixer,
+  useAriaAnnouncer,
+  useForkRef,
+  useIsomorphicLayoutEffect,
+} from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
@@ -8,10 +14,13 @@ import {
   cloneElement,
   type FocusEvent,
   forwardRef,
+  isValidElement,
   type KeyboardEvent,
   type MouseEventHandler,
+  type MutableRefObject,
   type ReactElement,
   type Ref,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -41,9 +50,59 @@ const announceSlideChangesFrom: CarouselAnnouncementTrigger[] = [
   "navigation",
 ];
 
+type SlideProps = {
+  "aria-hidden"?: boolean;
+  id?: string;
+  onFocus?: (event: FocusEvent) => void;
+  ref?: Ref<HTMLDivElement>;
+  tabIndex?: number;
+};
+
+function CarouselSlide({
+  element,
+  id,
+  index,
+  isFocused,
+  isVisible,
+  onFocus,
+  slideRefs,
+}: {
+  element: ReactElement<SlideProps>;
+  id: string;
+  index: number;
+  isFocused: boolean;
+  isVisible: boolean;
+  onFocus: (index: number) => void;
+  slideRefs: MutableRefObject<(HTMLDivElement | null)[]>;
+}) {
+  const childRef = getRefFromChildren(element) as
+    | Ref<HTMLDivElement>
+    | undefined;
+  const trackRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      slideRefs.current[index] = node;
+    },
+    [index, slideRefs],
+  );
+  const handleRef = useForkRef(trackRef, childRef);
+  return cloneElement(element, {
+    "aria-hidden": !isVisible && !isFocused,
+    id: element.props.id ?? id,
+    onFocus: (event: FocusEvent) => {
+      onFocus(index);
+      element.props.onFocus?.(event);
+    },
+    // Only visible slides are tabbable. overflow:clip on the container
+    // prevents native browser scroll, and watchFocus:false on Embla
+    // prevents Embla from scrolling on Tab-triggered focus.
+    tabIndex: isVisible ? 0 : -1,
+    ref: handleRef,
+  });
+}
+
 export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
   function CarouselSlides(
-    { children, className, id, onKeyDown, ...rest },
+    { children, className, id, onKeyDown, onMouseDown, onMouseUp, ...rest },
     ref,
   ) {
     const targetWindow = useWindow();
@@ -59,7 +118,15 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
       emblaApi,
       emblaRef,
       carouselId,
+      setSlidesId,
     } = useCarouselContext();
+
+    useIsomorphicLayoutEffect(() => {
+      setSlidesId?.(id);
+      return () => {
+        setSlidesId?.(undefined);
+      };
+    }, [id, setSlidesId]);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const forkedEmblaRef = useForkRef<HTMLDivElement>(ref, emblaRef);
@@ -269,11 +336,11 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
 
     const handleMouseDown: MouseEventHandler<HTMLDivElement> = (event) => {
       setDragging(true);
-      rest.onMouseDown?.(event);
+      onMouseDown?.(event);
     };
     const handleMouseUp: MouseEventHandler<HTMLDivElement> = (event) => {
       setDragging(false);
-      rest.onMouseUp?.(event);
+      onMouseUp?.(event);
     };
 
     return (
@@ -293,34 +360,21 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
           className={withBaseName("container")}
           id={id ?? `${carouselId}-slides`}
         >
-          {Children.map(children, (child, index) => {
-            const element = child as ReactElement<{
-              "aria-hidden"?: boolean;
-              id?: string;
-              onFocus?: (event: FocusEvent) => void;
-              ref?: Ref<HTMLDivElement>;
-              tabIndex?: number;
-            }>;
-            const existingId = element.props.id;
-            const isFocused = focusedSlideIndex === index;
-            const isVisible = visibleSlideIndexes.includes(index + 1);
-            const isHidden = !isVisible && !isFocused;
-            return cloneElement(element, {
-              "aria-hidden": isHidden,
-              id: existingId ?? `${carouselId}-slide${index + 1}`,
-              onFocus: (event: FocusEvent) => {
-                setFocusedSlideIndex(index);
-                element.props?.onFocus?.(event);
-              },
-              // Only visible slides are tabbable. overflow:clip on the container
-              // prevents native browser scroll, and watchFocus:false on Embla
-              // prevents Embla from scrolling on Tab-triggered focus.
-              tabIndex: isVisible ? 0 : -1,
-              ref: (el: HTMLDivElement) => {
-                slideRefs.current[index] = el;
-              },
-            });
-          })}
+          {Children.map(children, (child, index) =>
+            isValidElement<SlideProps>(child) ? (
+              <CarouselSlide
+                element={child}
+                id={`${carouselId}-slide${index + 1}`}
+                index={index}
+                isFocused={focusedSlideIndex === index}
+                isVisible={visibleSlideIndexes.includes(index + 1)}
+                onFocus={setFocusedSlideIndex}
+                slideRefs={slideRefs}
+              />
+            ) : (
+              child
+            ),
+          )}
         </div>
       </div>
     );

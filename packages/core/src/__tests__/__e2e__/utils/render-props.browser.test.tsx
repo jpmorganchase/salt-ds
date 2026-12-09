@@ -1,8 +1,14 @@
-import { renderProps } from "@salt-ds/core";
-import type { ComponentPropsWithoutRef, CSSProperties } from "react";
-import { describe, expect, it } from "vitest";
+import { Link, renderProps } from "@salt-ds/core";
+import {
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  createRef,
+  forwardRef,
+} from "react";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { renderWithSalt } from "~browser-test-utils/render";
 
 const Button = (props: ComponentPropsWithoutRef<"button">) => (
   <button {...props} />
@@ -108,5 +114,87 @@ describe("renderProps function", () => {
       page.getByTestId("render-target").element().getAttribute("style") ?? "";
     expect(style).toContain("--my-var");
     expect(style).toContain("padding");
+  });
+
+  it("sets both the component's ref and the render element's ref", async () => {
+    const RenderButton = forwardRef<
+      HTMLButtonElement,
+      ComponentPropsWithoutRef<"button">
+    >(function RenderButton(props, ref) {
+      return <button ref={ref} {...props} />;
+    });
+    const ComponentWithRenderProp = forwardRef<
+      HTMLButtonElement,
+      ComponentPropsWithoutRef<"button"> & {
+        render?: Parameters<typeof renderProps>[1]["render"];
+      }
+    >(function ComponentWithRenderProp(props, ref) {
+      return renderProps("button", { ...props, ref });
+    });
+    const componentRef = createRef<HTMLButtonElement>();
+    const renderRef = createRef<HTMLButtonElement>();
+
+    await render(
+      <ComponentWithRenderProp
+        ref={componentRef}
+        render={<RenderButton ref={renderRef}>Button Children</RenderButton>}
+      />,
+    );
+
+    const button = await page
+      .getByRole("button", { name: "Button Children" })
+      .element();
+    expect(componentRef.current).toBe(button);
+    expect(renderRef.current).toBe(button);
+  });
+
+  it("keeps separate cleanup state when two mounted links use the same ref pair", async () => {
+    const componentNodes = new Set<HTMLAnchorElement>();
+    const renderNodes = new Set<HTMLAnchorElement>();
+    const track = (nodes: Set<HTMLAnchorElement>) =>
+      vi.fn((node: HTMLAnchorElement | null) => {
+        if (!node) return;
+        nodes.add(node);
+        return () => {
+          nodes.delete(node);
+        };
+      });
+    const componentRef = track(componentNodes);
+    const renderRef = track(renderNodes);
+    const renderAnchor = (
+      <a ref={renderRef} href="#link">
+        Example link
+      </a>
+    );
+    const links = (first: boolean, secondTitle: string) => (
+      <>
+        {first && (
+          <Link aria-label="First" ref={componentRef} render={renderAnchor} />
+        )}
+        <Link
+          aria-label={secondTitle}
+          ref={componentRef}
+          render={renderAnchor}
+        />
+      </>
+    );
+    const { rerender, unmount } = await renderWithSalt(links(true, "Second"));
+    const first = page.getByRole("link", { name: "First" }).element();
+    const second = page.getByRole("link", { name: "Second" }).element();
+    expect([...componentNodes]).toEqual([first, second]);
+    expect([...renderNodes]).toEqual([first, second]);
+    const componentAttaches = componentRef.mock.calls.length;
+    const renderAttaches = renderRef.mock.calls.length;
+
+    await rerender(links(false, "Updated"));
+    expect(page.getByRole("link", { name: "Updated" }).element()).toBe(second);
+    expect([...componentNodes]).toEqual([second]);
+    expect([...renderNodes]).toEqual([second]);
+    expect(componentRef).toHaveBeenCalledTimes(componentAttaches);
+    expect(renderRef).toHaveBeenCalledTimes(renderAttaches);
+
+    await unmount();
+    expect(componentNodes.size).toBe(0);
+    expect(renderNodes.size).toBe(0);
   });
 });

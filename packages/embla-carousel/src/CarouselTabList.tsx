@@ -1,4 +1,8 @@
-import { makePrefixer, type RenderPropsType, renderProps } from "@salt-ds/core";
+import {
+  makePrefixer,
+  type RenderPropsType,
+  useRenderProps,
+} from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
@@ -47,7 +51,7 @@ const CarouselTabRenderer = forwardRef<
   HTMLButtonElement,
   CarouselTabRendererProps
 >(function CarouselTabRenderer(props, ref) {
-  return renderProps(CarouselTab, { ...props, ref });
+  return useRenderProps(CarouselTab, { ...props, ref });
 });
 
 export const CarouselTabList = forwardRef<HTMLDivElement, CarouselTabListProps>(
