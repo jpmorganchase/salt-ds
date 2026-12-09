@@ -6,10 +6,16 @@ import { type ComponentPropsWithoutRef, forwardRef } from "react";
 
 import logoSeparatorCss from "./LogoSeparator.css";
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export type LogoSeparatorProps = ComponentPropsWithoutRef<"span">;
 
 const withBaseName = makePrefixer("saltLogoSeparator");
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const LogoSeparator = forwardRef<HTMLImageElement, LogoSeparatorProps>(
   function LogoSeparator(props, ref) {
     const { className, ...rest } = props;

@@ -48,7 +48,12 @@ const packages = [
 
 // Markup that shows each prerendered page rendered its Salt components.
 const expectedMarkup = {
-  "index.html": ["saltButton", "saltIcon", "serverComponent-text"],
+  "index.html": [
+    "saltButton",
+    "saltIcon",
+    "serverComponent-text",
+    'data-testid="server-responsive-value">sm:wide</span>',
+  ],
   "carousel.html": ["saltCarouselCard"],
   "countries.html": ["saltCountrySymbol", 'data-testid="FR"'],
   "dates.html": ["saltCalendar"],

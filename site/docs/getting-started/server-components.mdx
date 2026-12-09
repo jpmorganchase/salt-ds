@@ -39,8 +39,8 @@ A server and a browser can disagree about which day it is if they use different 
 
 ## Use utilities and constants
 
-Server-safe utilities in unmarked modules, such as `makePrefixer`, can be called from Server Components. Utilities that access browser APIs still require a browser environment.
+Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can be called from Server Components. Utilities that access browser APIs still require a browser environment.
 
-Utilities and constants that are defined alongside components or hooks can only be used in Client Components. These include `resolveResponsiveValue`, `getCurrentBreakpoint`, `DEFAULT_ICON_SIZE` and `countryToComponentMap`. To use them, move the code that uses them into a Client Component.
+Utilities and constants that are defined alongside components or hooks can only be used in Client Components. These include `DEFAULT_ICON_SIZE` and `countryToComponentMap`. To use them, move the code that uses them into a Client Component.
 
 To show a country symbol from a country code in a Server Component, see [Country symbol](../components/country-symbol/usage#use-in-react-server-components).

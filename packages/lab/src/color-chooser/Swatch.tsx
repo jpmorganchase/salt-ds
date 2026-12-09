@@ -24,6 +24,9 @@ interface SwatchProps {
   transparent?: boolean;
 }
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const Swatch = ({
   color,
   onClick,

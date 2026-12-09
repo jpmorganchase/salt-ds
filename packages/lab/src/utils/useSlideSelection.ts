@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { LayoutAnimationTransition } from "../deck-layout";
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const useSlideSelection = (
   initialValue?: number,
 ): [
