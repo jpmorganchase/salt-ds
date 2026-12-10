@@ -14,10 +14,12 @@ user-visible contract, not the component's internal implementation.
 | Visual regression              | Appearance, layout, themes and static states         | Chromatic on a PR      |
 | Types and compatibility        | Public API, package imports, supported React types   | Typecheck commands     |
 
-For types, run `yarn typecheck`, `yarn typecheck:react19` and
-`yarn typecheck:consumer` (the last one after `yarn build`). Accessibility
-scans should use `checkAccessibility`; keyboard and focus behavior still need
-dedicated browser tests.
+Run `yarn typecheck` and `yarn typecheck:react19` for source checks. To check
+the consumer fixture against Salt’s built type declarations, run
+`yarn build && yarn typecheck:consumer`.
+
+Accessibility scans should use `checkAccessibility`; keyboard and focus behavior
+still need dedicated browser tests.
 
 Choose the lowest-cost level that can prove the behavior reliably. Do not
 duplicate every behavior across test types. An axe scan is not a substitute for
