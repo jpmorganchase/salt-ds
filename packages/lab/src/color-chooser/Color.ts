@@ -1,6 +1,9 @@
 import tinycolor from "tinycolor2";
 import { getColorNameByHexValue } from "./ColorHelpers";
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export type RGBAValue = {
   r: number;
   b: number;
@@ -8,6 +11,9 @@ export type RGBAValue = {
   a: number;
 };
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export class Color {
   private color: tinycolor.Instance = tinycolor();
 
