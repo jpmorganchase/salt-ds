@@ -7,12 +7,10 @@ import {
   isValidElement,
   type ReactNode,
   type Ref,
-  useContext,
-  useMemo,
 } from "react";
 import {
-  FormFieldContext,
   type FormFieldValidationStatus,
+  useFormFieldProps,
 } from "../form-field-context";
 import type { ValidationStatus } from "../status-indicator";
 import {
@@ -23,7 +21,6 @@ import {
   useFloatingComponent,
   useForkRef,
 } from "../utils";
-import { mergeAriaIds } from "../utils/mergeAriaIds";
 import { TooltipBase } from "./TooltipBase";
 import { type UseTooltipProps, useTooltip } from "./useTooltip";
 
@@ -33,7 +30,8 @@ export interface TooltipProps
   extends Pick<UseFloatingUIProps, "open" | "onOpenChange" | "placement">,
     Omit<HTMLAttributes<HTMLDivElement>, "content"> {
   /**
-   * The children will be the Tooltip's trigger.
+   * The children will be the Tooltip's trigger. Custom triggers must forward
+   * the injected props and ref to the element that triggers the tooltip.
    */
   children: ReactNode;
   /**
@@ -111,11 +109,10 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       ...rest
     } = finalProps;
 
-    const formField = useContext(FormFieldContext);
     const {
       disabled: formFieldDisabled,
       validationStatus: formFieldValidationStatus,
-    } = formField;
+    } = useFormFieldProps();
 
     const disabled = disabledProp || formFieldDisabled;
     const status = statusProp ?? (formFieldValidationStatus || undefined);
@@ -146,49 +143,20 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
     const hasContent = content != null && content !== "";
     const isOpen = open && !disabled && hasContent;
     const generatedTriggerProps = getTriggerProps();
-    const generatedDescription = generatedTriggerProps["aria-describedby"];
-    const tooltipId =
-      isOpen && typeof generatedDescription === "string"
-        ? generatedDescription
-        : undefined;
-    const trigger = isValidElement<{
-      ref?: Ref<unknown>;
-      "aria-describedby"?: string;
-    }>(children)
-      ? children
-      : null;
-    const implicitTooltipId =
-      trigger?.props["aria-describedby"] === undefined ? tooltipId : undefined;
-
-    // The floating element owns a unique ID. Offer it only to this trigger's
-    // field context so custom controls that consume context (but not cloned
-    // props) can still read it without affecting siblings.
-    const triggerFormField = useMemo(() => {
-      if (!formField.a11yProps || !implicitTooltipId) return formField;
-      return {
-        ...formField,
-        a11yProps: {
-          ...formField.a11yProps,
-          "aria-describedby": mergeAriaIds(
-            formField.a11yProps["aria-describedby"],
-            implicitTooltipId,
-          ),
-        },
-      };
-    }, [formField, implicitTooltipId]);
+    const triggerProps = {
+      ...generatedTriggerProps,
+      "aria-describedby": isOpen
+        ? generatedTriggerProps["aria-describedby"]
+        : undefined,
+    };
 
     return (
       <>
-        <FormFieldContext.Provider value={triggerFormField}>
-          {trigger &&
-            cloneElement(trigger, {
-              ...mergeProps(
-                { ...generatedTriggerProps, "aria-describedby": tooltipId },
-                trigger.props,
-              ),
-              ref: triggerRef,
-            })}
-        </FormFieldContext.Provider>
+        {isValidElement<{ ref?: Ref<unknown> }>(children) &&
+          cloneElement(children, {
+            ...mergeProps(triggerProps, children.props),
+            ref: triggerRef,
+          })}
 
         <FloatingComponent
           className={clsx(

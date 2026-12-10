@@ -7,7 +7,7 @@ import {
   Tooltip,
   useFormFieldProps,
 } from "@salt-ds/core";
-import { forwardRef, memo } from "react";
+import { type ComponentPropsWithoutRef, forwardRef, memo } from "react";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -18,6 +18,20 @@ const ContextOnlyInput = forwardRef<HTMLInputElement>(
     return <input {...a11yProps} ref={ref} />;
   },
 );
+
+const InputWithHelpButton = forwardRef<
+  HTMLButtonElement,
+  ComponentPropsWithoutRef<"button">
+>(function InputWithHelpButton(props, ref) {
+  return (
+    <div>
+      <Input />
+      <button {...props} ref={ref} type="button">
+        Currency help
+      </button>
+    </div>
+  );
+});
 
 const NativeTooltip = memo(function NativeTooltip() {
   return (
@@ -64,7 +78,7 @@ describe("GIVEN a Tooltip describing a form control", () => {
     await expect.element(input).toHaveAttribute("aria-describedby", tooltip.id);
   });
 
-  it("still describes custom controls that only consume FormField context", async () => {
+  it("keeps field help on a custom control that ignores the trigger props", async () => {
     await renderWithSalt(
       <FormField id="custom-field">
         <FormFieldLabel>Custom control</FormFieldLabel>
@@ -77,9 +91,7 @@ describe("GIVEN a Tooltip describing a form control", () => {
 
     const input = page.getByRole("textbox");
     await expect.element(input).toHaveAccessibleName("Custom control");
-    await expect
-      .element(input)
-      .toHaveAccessibleDescription("Field help Tooltip help");
+    await expect.element(input).toHaveAccessibleDescription("Field help");
   });
 
   it("uses the tooltip description outside a FormField", async () => {
@@ -167,6 +179,23 @@ describe("GIVEN a Tooltip describing a form control", () => {
       .toHaveAccessibleDescription("Field helper Tooltip help");
   });
 
+  it("keeps field and legacy inputProps descriptions before the tooltip on a Salt input", async () => {
+    await renderWithSalt(
+      <FormField>
+        <FormFieldLabel>Amount</FormFieldLabel>
+        <FormFieldHelperText>Field help</FormFieldHelperText>
+        <span id="currency-note">USD only</span>
+        <Tooltip content="Tooltip help" open>
+          <Input inputProps={{ "aria-describedby": "currency-note" }} />
+        </Tooltip>
+      </FormField>,
+    );
+
+    await expect
+      .element(page.getByRole("textbox", { name: "Amount" }))
+      .toHaveAccessibleDescription("Field help USD only Tooltip help");
+  });
+
   it("keeps the field helper ID unique when a separate tooltip opens", async () => {
     await renderWithSalt(
       <FormField id="shared-field">
@@ -204,6 +233,39 @@ describe("GIVEN a Tooltip describing a form control", () => {
     await expect
       .element(page.getByRole("textbox", { name: "Amount" }))
       .not.toHaveAccessibleDescription();
+  });
+
+  it("describes only the control receiving the trigger props inside a custom component", async () => {
+    const field = (open: boolean) => (
+      <FormField>
+        <FormFieldLabel>Amount</FormFieldLabel>
+        <FormFieldHelperText>Enter a settlement amount.</FormFieldHelperText>
+        <Tooltip content="FX rates refresh daily." open={open}>
+          <InputWithHelpButton />
+        </Tooltip>
+      </FormField>
+    );
+
+    const { rerender } = await renderWithSalt(field(false));
+    const input = page.getByRole("textbox", { name: "Amount" });
+    const button = page.getByRole("button", { name: "Currency help" });
+
+    await expect
+      .element(input)
+      .toHaveAccessibleDescription("Enter a settlement amount.");
+    await rerender(field(true));
+    await expect
+      .element(button)
+      .toHaveAccessibleDescription("FX rates refresh daily.");
+    await expect
+      .element(input)
+      .toHaveAccessibleDescription("Enter a settlement amount.");
+
+    await rerender(field(false));
+    await expect.element(button).not.toHaveAccessibleDescription();
+    await expect
+      .element(input)
+      .toHaveAccessibleDescription("Enter a settlement amount.");
   });
 
   it("keeps its description when a sibling helper is added and removed", async () => {
