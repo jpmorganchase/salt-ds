@@ -1,8 +1,10 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: Non-Null assertion make tests easier. */
 /** biome-ignore-all lint/suspicious/noNonNullAssertedOptionalChain: Non-Null assertion make tests easier. */
+import { StackLayout } from "@salt-ds/core";
 import type { StoryObj } from "@storybook/react-vite";
 import type { CellClassParams, ColDef } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
+import { clsx } from "clsx";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import dataGridExampleColumns from "../src/dependencies/dataGridExampleColumns";
@@ -654,6 +656,59 @@ ZebraVariantRowSelection.play = async ({ canvasElement }) => {
     await userEvent.click(within(row).getByRole("checkbox"));
     await expect(row).toHaveClass("ag-row-selected");
   }
+};
+
+const zebraSurfacesSideBar = {
+  toolPanels: ["columns", "filters"],
+  defaultToolPanel: "columns",
+};
+
+const ZebraSurfacesGrid = ({
+  variant,
+  rowData,
+}: {
+  variant?: "secondary" | "tertiary";
+  rowData: typeof dataGridExampleData;
+}) => {
+  const { agGridProps, containerProps } = useAgGridHelpers({
+    containerClassName: clsx(
+      variant && `ag-theme-salt-variant-${variant}`,
+      "ag-theme-salt-variant-zebra",
+    ),
+  });
+
+  return (
+    <div {...containerProps} style={{ ...containerProps.style, height: 300 }}>
+      <AgGridReact
+        {...agGridProps}
+        rowData={rowData}
+        columnDefs={dataGridExampleColumns}
+        defaultColDef={{
+          ...agGridProps.defaultColDef,
+          // Text filters have editable floating filter inputs, unlike the read-only set filter
+          filter: "agTextColumnFilter",
+          floatingFilter: true,
+        }}
+        pagination
+        sideBar={zebraSurfacesSideBar}
+      />
+    </div>
+  );
+};
+
+// Zebra variants only stripe the rows. The grid frame, pagination panel, side bar, floating filter inputs, the space
+// below the last row and an empty grid keep the variant background.
+export const ZebraVariantSurfaces = () => {
+  const rowData = dataGridExampleData.slice(0, 3);
+
+  return (
+    <StackLayout>
+      <ZebraSurfacesGrid rowData={rowData} />
+      <ZebraSurfacesGrid variant="secondary" rowData={rowData} />
+      <ZebraSurfacesGrid variant="tertiary" rowData={rowData} />
+      <ZebraSurfacesGrid rowData={[]} />
+    </StackLayout>
+  );
 };
 
 // Explicit header variants must take precedence over combined body variants.
