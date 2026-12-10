@@ -743,9 +743,10 @@ describe("Given a ComboBox", () => {
 
   it("calls inputProps.onKeyDown and keeps keyboard navigation", async () => {
     // Prevent the default to check it doesn't stop the built-in behaviour.
-    const onKeyDown = vi.fn<KeyboardEventHandler<HTMLInputElement>>((event) =>
-      event.preventDefault(),
-    );
+    const onKeyDown = vi.fn<KeyboardEventHandler<HTMLInputElement>>((event) => {
+      event.persist();
+      event.preventDefault();
+    });
     const onSelectionChange = vi.fn();
     await renderWithSalt(
       <Default
