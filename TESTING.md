@@ -18,8 +18,10 @@ Run `yarn typecheck` and `yarn typecheck:react19` for source checks. To check
 the consumer fixture against Salt’s built type declarations, run
 `yarn build && yarn typecheck:consumer`.
 
-Accessibility scans should use `checkAccessibility`; keyboard and focus behavior
-still need dedicated browser tests.
+In Vitest browser tests, use `checkAccessibility` from
+`~browser-test-utils/accessibility` to run axe checks on composed Storybook
+stories. Test keyboard interactions and focus separately; an axe scan doesn’t
+exercise those behaviours.
 
 Choose the lowest-cost level that can prove the behavior reliably. Do not
 duplicate every behavior across test types. An axe scan is not a substitute for
