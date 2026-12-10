@@ -16,7 +16,6 @@ jobs:
   review-with-comment:
     # Dependabot and fork PRs use the separate read-only job.
     if: >-
-      github.event.pull_request.number != 7262 &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.actor != 'dependabot[bot]'
@@ -39,7 +38,6 @@ jobs:
 
   review-without-comment:
     if: >-
-      github.event.pull_request.number == 7262 ||
       github.event.pull_request.head.repo.full_name != github.repository ||
       github.event.pull_request.user.login == 'dependabot[bot]' ||
       github.actor == 'dependabot[bot]'
@@ -50,18 +48,6 @@ jobs:
       - name: Check dependency changes
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
         with:
-          warn-only: true
-          fail-on-scopes: runtime, development, unknown
-          license-check: false
-          comment-summary-in-pr: never
-          show-openssf-scorecard: false
-          show-patched-versions: true
-      - name: Replay lockfile-only PR 7228
-        if: github.event.pull_request.number == 7262
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
-        with:
-          base-ref: b463494dab81a0ee37c675e37f4e6b5b357621a3
-          head-ref: a1be8833a705baf73418291247aacf0edf24870d
           warn-only: true
           fail-on-scopes: runtime, development, unknown
           license-check: false
