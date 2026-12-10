@@ -40,8 +40,6 @@
   --numberInput-borderColor: var(--salt-editable-borderColor-active);
   --numberInput-borderStyle: var(--salt-borderStyle-solid);
   --numberInput-borderWidth: var(--salt-size-fixed-200);
-
-  background: var(--numberInput-background-active);
 }
 
 /* Class applied if `variant="primary"` */
