@@ -2,9 +2,7 @@
 .saltNumberInput {
   --numberInput-border: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) var(--numberInput-borderColor);
   --numberInput-borderColor: var(--salt-editable-borderColor);
-  --numberInput-borderStyle: var(--salt-borderStyle-solid);
   --numberInput-outlineColor: var(--salt-focused-outlineColor);
-  --numberInput-borderWidth: var(--salt-size-fixed-100);
   --numberInput-outline: none;
 
   align-items: center;
@@ -30,7 +28,6 @@
 }
 
 .saltNumberInput:hover {
-  --numberInput-borderStyle: var(--salt-borderStyle-solid);
   --numberInput-borderColor: var(--salt-editable-borderColor-hover);
 
   cursor: var(--salt-cursor-text);
@@ -38,8 +35,6 @@
 
 .saltNumberInput:active {
   --numberInput-borderColor: var(--salt-editable-borderColor-active);
-  --numberInput-borderStyle: var(--salt-borderStyle-solid);
-  --numberInput-borderWidth: var(--salt-size-fixed-200);
 }
 
 /* Class applied if `variant="primary"` */
@@ -122,7 +117,6 @@
 /* Styling when focused */
 .saltNumberInput-focused {
   --numberInput-borderColor: var(--numberInput-outlineColor);
-  --numberInput-borderWidth: var(--salt-size-fixed-200);
 
   outline: var(--saltNumberInput-outline, var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--numberInput-outlineColor));
 }
@@ -130,21 +124,8 @@
 /* Style applied if `bordered={true}` */
 .saltNumberInput-bordered {
   --numberInput-border: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) var(--numberInput-borderColor);
-  --numberInput-borderWidth: 0;
 
   border: var(--numberInput-border);
-}
-
-/* Style applied if focused or active when `bordered={true}` */
-.saltNumberInput-bordered.saltNumberInput-focused,
-.saltNumberInput-bordered:active {
-  --numberInput-borderWidth: var(--salt-size-fixed-200);
-}
-
-/* Styling when focused if `disabled={true}` or `readOnly={true}` when `bordered={true}` */
-.saltNumberInput-bordered.saltNumberInput-readOnly,
-.saltNumberInput-bordered.saltNumberInput-disabled:hover {
-  --numberInput-borderWidth: 0;
 }
 
 /* Styling when focused and hovered when `bordered={true}` */
@@ -156,8 +137,6 @@
 .saltNumberInput-readOnly,
 .saltNumberInput-bordered.saltNumberInput-readOnly {
   --numberInput-borderColor: var(--salt-editable-borderColor-readonly);
-  --numberInput-borderStyle: var(--salt-borderStyle-solid);
-  --numberInput-borderWidth: var(--salt-size-fixed-100);
 
   background: var(--numberInput-background-readonly);
   cursor: var(--salt-cursor-readonly);
@@ -165,13 +144,7 @@
 
 /* Styling when focused if `disabled={true}` */
 .saltNumberInput-focused.saltNumberInput-disabled {
-  --numberInput-borderWidth: var(--salt-size-fixed-100);
   outline: none;
-}
-
-/* Styling when focused if `readOnly={true}` */
-.saltNumberInput-focused.saltNumberInput-readOnly {
-  --numberInput-borderWidth: var(--salt-size-fixed-100);
 }
 
 .saltNumberInput:hover.saltNumberInput-readOnly {
@@ -188,8 +161,6 @@
 .saltNumberInput-disabled:hover,
 .saltNumberInput-disabled:active {
   --numberInput-borderColor: var(--salt-editable-borderColor-disabled);
-  --numberInput-borderStyle: var(--salt-borderStyle-solid);
-  --numberInput-borderWidth: var(--salt-size-fixed-100);
 
   background: var(--numberInput-background-disabled);
   cursor: var(--salt-cursor-disabled);
