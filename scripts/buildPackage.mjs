@@ -4,6 +4,7 @@ import browserslistToEsbuild from "browserslist-to-esbuild";
 import glob from "fast-glob";
 import { getTsconfig } from "get-tsconfig";
 import { build } from "tsdown";
+import { rolldownCssBaseline } from "./cssBaseline.mjs";
 import { makeTypings } from "./makeTypings.mjs";
 import { preserveDynamicEntryNamespaces } from "./preserveDynamicEntryNamespaces.mjs";
 import { emptyDir } from "./utils.mjs";
@@ -69,7 +70,7 @@ function createBuildOptions(
     hash: false,
     cjsDefault: preserveModules,
     treeshake: { propertyReadSideEffects: false },
-    plugins: [preserveDynamicEntryNamespaces()],
+    plugins: [rolldownCssBaseline(), preserveDynamicEntryNamespaces()],
     deps: {
       alwaysBundle: [/^@oxc-project\/runtime(?:\/|$)/],
       neverBundle: isExternal,

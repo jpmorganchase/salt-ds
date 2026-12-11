@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildPackage } from "../buildPackage.mjs";
+import { transformCss } from "../cssBaseline.mjs";
 
 describe("package builds", () => {
   let cwd;
@@ -42,9 +43,9 @@ describe("package builds", () => {
     await rm(cwd, { recursive: true, force: true });
   });
 
-  it("preserves CSS, module paths, external imports and consumer environment checks", async () => {
+  it("lowers CSS while preserving module paths, module paths, external imports and consumer environment checks", async () => {
     const css =
-      '/* keep this comment */\n.Button { --label: "exact"; color: red; }\n';
+      '/* keep this comment */\n.Button { --label: "exact"; inset: 0; color: red; }\n';
     await write("src/Button.css", css);
     await write(
       "src/css.d.ts",
@@ -91,10 +92,14 @@ export function Button() {
     const require = createRequire(path.join(cwd, "package.json"));
     const builtCss = require("./dist-cjs/Button.css.js");
     expect(typeof builtCss).toBe("string");
-    expect(builtCss).toBe(css);
-    expect((await require("./dist-cjs/index.js").loadCss()).default).toBe(css);
+    const expectedCss = transformCss(css, path.join(cwd, "src/Button.css"));
+    expect(expectedCss).toContain("top: 0");
+    expect(builtCss).toBe(expectedCss);
+    expect((await require("./dist-cjs/index.js").loadCss()).default).toBe(
+      expectedCss,
+    );
     expect(require("./dist-cjs/index.js").Button()).toBe(
-      `${css}-salt${process.env.NODE_ENV === "production" ? "prod" : "dev"}`,
+      `${expectedCss}-salt${process.env.NODE_ENV === "production" ? "prod" : "dev"}`,
     );
     for (const directory of ["dist-es", "dist-cjs"]) {
       const files = await readdir(path.join(cwd, directory));
