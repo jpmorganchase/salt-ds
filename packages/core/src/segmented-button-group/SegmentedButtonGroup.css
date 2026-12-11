@@ -1,7 +1,6 @@
 .saltSegmentedButtonGroup {
   display: flex;
   flex-direction: row;
-  background: var(--button-background);
   gap: var(--salt-spacing-fixed-100);
 }
 

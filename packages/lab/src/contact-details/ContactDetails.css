@@ -1,8 +1,6 @@
 .salt-density-touch {
   --contactDetails-default-primary-fontSize: 30px;
-  --contactDetails-default-secondary-fontSize: 16px;
   --contactDetails-compact-primary-fontSize: 16px;
-  --contactDetails-compact-secondary-fontSize: 14px;
   --contactDetails-icon-size: 18px;
   --contactDetails-label-width: 80px;
 }
@@ -10,8 +8,6 @@
 .salt-density-low {
   --contactDetails-compact-primary-fontSize: 14px;
   --contactDetails-default-primary-fontSize: 24px;
-  --contactDetails-compact-secondary-fontSize: 14px;
-  --contactDetails-default-secondary-fontSize: 14px;
   --contactDetails-label-width: 70px;
   --contactDetails-icon-size: 16px;
 }
@@ -19,8 +15,6 @@
 .salt-density-medium {
   --contactDetails-compact-primary-fontSize: 12px;
   --contactDetails-default-primary-fontSize: 18px;
-  --contactDetails-compact-secondary-fontSize: 12px;
-  --contactDetails-default-secondary-fontSize: 12px;
   --contactDetails-label-width: 60px;
   --contactDetails-icon-size: 14px;
 }
@@ -28,8 +22,6 @@
 .salt-density-high {
   --contactDetails-compact-primary-fontSize: 11px;
   --contactDetails-default-primary-fontSize: 14px;
-  --contactDetails-compact-secondary-fontSize: 11px;
-  --contactDetails-default-secondary-fontSize: 11px;
   --contactDetails-label-width: 60px;
   --contactDetails-icon-size: 12px;
 }
@@ -39,7 +31,6 @@
   --contactDetails-label-color: var(--salt-content-secondary-foreground);
   --contactDetails-noAvatar-color: var(--salt-sentiment-accent-background);
   --contactDetails-noAvatar-indicator-width: 4px;
-  --contactDetails-favoriteToggle-fill: var(--contactDetails-deselected-icon-color);
   --contactDetails-favoriteToggle-marginRight: 0px;
   --contactDetails-favoriteToggle-marginTop: 0px;
   --contactDetails-mini-secondaryInfo-marginLeft: var(--salt-spacing-100);
@@ -66,19 +57,16 @@
 .saltContactDetails-default,
 .saltContactDetails-default-stacked {
   --contactDetails-primary-fontSize: var(--contactDetails-default-primary-fontSize);
-  --contactDetails-secondary-fontSize: var(--contactDetails-default-secondary-fontSize);
 }
 
 .saltContactDetails-compact,
 .saltContactDetails-compact-stacked {
   --contactDetails-primary-fontSize: var(--contactDetails-compact-primary-fontSize);
-  --contactDetails-secondary-fontSize: var(--contactDetails-compact-secondary-fontSize);
 }
 
 .saltContactDetails-mini,
 .saltContactDetails-mini-stacked {
   --contactDetails-primary-fontSize: var(--contactDetails-compact-primary-fontSize);
-  --contactDetails-secondary-fontSize: var(--contactDetails-compact-secondary-fontSize);
 }
 
 .saltContactDetails-default {
