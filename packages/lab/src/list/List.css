@@ -39,36 +39,11 @@
   overflow: auto;
 }
 
-.saltListItemHeader {
-  --saltList-item-background: var(--list-item-header-background);
-  color: var(--list-item-header-color);
-}
-
 .saltListItemHeader[data-sticky="true"] {
   --saltList-item-background: var(--list-background);
   position: sticky;
   top: 0;
   z-index: 1;
-}
-
-.saltList-collapsible .saltListItemHeader:after {
-  border-width: var(--checkbox-borderWidth);
-  border-color: var(--checkbox-borderColor);
-  content: var(--list-item-header-twisty-content);
-  -webkit-mask: var(--list-svg-chevron-down) center center / 12px 12px no-repeat;
-  mask: var(--list-svg-chevron-down) center center / 12px 12px no-repeat;
-  background: var(--list-item-header-twisty-color);
-  height: 12px;
-  left: var(--list-item-header-twisty-left);
-  right: var(--list-item-header-twisty-right);
-  margin-top: -8px;
-  position: absolute;
-  top: var(--list-item-header-twisty-top);
-  transition: transform 0.3s;
-  width: 12px;
-}
-.saltListItemHeader[aria-expanded="false"]:after {
-  transform: rotate(-90deg);
 }
 
 /* Selection */
