@@ -69,7 +69,7 @@ By default the accepted characters must match a signed decimal numbers, eg. +23.
 
 ### Listening to changes
 
-`onChange` reports changes to the input string, including corrections on blur. `onNumberChange` reports numeric commits when the value changes on increment, decrement, or blur. It returns the parsed `number`, `NaN` for an unparseable value, or `null` for an empty string.
+`onChange` reports changes to the input string, including corrections on blur. `onNumberChange` reports numeric commits when the value changes on increment, decrement, or blur. It reports the committed number, or `null` when there is no valid number to commit.
 
 ## Props
 
