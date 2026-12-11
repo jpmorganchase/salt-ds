@@ -551,6 +551,21 @@ describe("Given a core Dropdown", () => {
       .toHaveAttribute("role", "listbox");
   });
 
+  it("calls OverlayProps handlers and keeps the list behaviour", async () => {
+    const onFocus = vi.fn();
+    const onClick = vi.fn();
+    const onMouseOver = vi.fn();
+    await renderWithSalt(
+      <Default OverlayProps={{ onFocus, onClick, onMouseOver }} />,
+    );
+    await combobox().click();
+    await page.getByRole("option").nth(0).click();
+    await expect.element(combobox()).toHaveFocus();
+    expect(onFocus).toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalled();
+    expect(onMouseOver).toHaveBeenCalled();
+  });
+
   it("uses its own validation status", async () => {
     await renderWithSalt(
       <Dropdown validationStatus="warning">

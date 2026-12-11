@@ -41,6 +41,7 @@ import { useIcon } from "../semantic-icon-provider";
 import type { DataAttributes } from "../types";
 import {
   makePrefixer,
+  mergeProps,
   type UseFloatingUIProps,
   useEventCallback,
   useFloatingUI,
@@ -116,6 +117,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   } = finalProps;
 
   const { CollapseIcon, ExpandIcon } = useIcon();
+  const { onKeyDown: inputOnKeyDown, ...inputProps } = inputPropsProp ?? {};
   const {
     a11yProps: { "aria-labelledby": formFieldLabelledBy } = {},
     disabled: formFieldDisabled,
@@ -325,6 +327,11 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     }
   };
 
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    handleKeyDown(event);
+    inputOnKeyDown?.(event);
+  };
+
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     if (event.currentTarget === inputRef.current) {
       setFocusedState(true);
@@ -527,8 +534,8 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
           "aria-readonly": readOnly ? "true" : undefined,
           "aria-expanded": !readOnly ? popupOpen : undefined,
           "aria-controls": popupOpen ? listId : undefined,
-          onKeyDown: handleKeyDown,
-          ...inputPropsProp,
+          onKeyDown: handleInputKeyDown,
+          ...inputProps,
         }}
         aria-activedescendant={popupOpen ? activeState?.id : undefined}
         variant={variant}
@@ -558,13 +565,17 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         ref={handleListRef}
         id={listId}
         tabIndex={-1}
-        {...getFloatingProps({
-          onMouseOver: handleListMouseOver,
-          onFocus: handleFocusInput,
-          onClick: handleFocusInput,
-          onMouseLeave: handleListMouseLeave,
-          ...OverlayProps,
-        })}
+        {...getFloatingProps(
+          mergeProps(
+            {
+              onMouseOver: handleListMouseOver,
+              onFocus: handleFocusInput,
+              onClick: handleFocusInput,
+              onMouseLeave: handleListMouseLeave,
+            },
+            OverlayProps ?? {},
+          ),
+        )}
         left={x ?? 0}
         top={y ?? 0}
         position={strategy}

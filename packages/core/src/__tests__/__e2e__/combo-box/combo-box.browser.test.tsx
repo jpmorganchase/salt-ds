@@ -778,6 +778,67 @@ describe("Given a ComboBox", () => {
       .toHaveAttribute("role", "listbox");
   });
 
+  it("calls inputProps.onKeyDown and keeps keyboard navigation", async () => {
+    const onKeyDown = vi.fn();
+    const onSelectionChange = vi.fn();
+    await renderWithSalt(
+      <Default
+        inputProps={{ onKeyDown }}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(onKeyDown).toHaveBeenCalled();
+    await expectActive("Alabama");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(input()).toHaveValue("Alabama");
+    expect(onSelectionChange.mock.lastCall?.[1]).toEqual(["Alabama"]);
+  });
+
+  it("calls OverlayProps handlers and keeps the list behaviour", async () => {
+    const onFocus = vi.fn();
+    const onClick = vi.fn();
+    const onMouseOver = vi.fn();
+    const onMouseLeave = vi.fn();
+    await renderWithSalt(
+      <Multiselect
+        OverlayProps={{ onFocus, onClick, onMouseOver, onMouseLeave }}
+      />,
+    );
+    await input().click();
+    await page.getByRole("option", { name: "Alabama" }).click();
+    await expect.element(input()).toHaveFocus();
+    expect(onFocus).toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalled();
+    expect(onMouseOver).toHaveBeenCalled();
+
+    await input().hover();
+    await expect.element(input()).not.toHaveAttribute("aria-activedescendant");
+    expect(onMouseLeave).toHaveBeenCalled();
+
+    await userEvent.keyboard("Ala");
+    await expect.element(input()).toHaveValue("Ala");
+  });
+
+  it("calls Option onMouseOver and highlights the option", async () => {
+    const onMouseOver = vi.fn();
+    await renderWithSalt(
+      <ComboBox open>
+        <Option value="Alabama" />
+        <Option value="Alaska" onMouseOver={onMouseOver} />
+      </ComboBox>,
+    );
+    const alaska = page.getByRole("option", { name: "Alaska" });
+    await expect
+      .poll(async () => {
+        await alaska.hover();
+        return isActive("Alaska");
+      })
+      .toBe(true);
+    expect(onMouseOver).toHaveBeenCalled();
+  });
+
   it("scrolls a long filtered list with the mouse wheel", async () => {
     await renderWithSalt(<LongList />);
     await typeFilter("A");
