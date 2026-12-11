@@ -32,13 +32,12 @@ jobs:
     permissions:
       pull-requests: read # Needed to resolve the pull request and its labels.
     outputs:
-      base: ${{ steps.run_context.outputs.base }}
       branchName: ${{ steps.run_context.outputs.branchName }}
       deploymentBranch: ${{ steps.run_context.outputs.deploymentBranch }}
       headRepository: ${{ steps.run_context.outputs.headRepository }}
       headSha: ${{ steps.run_context.outputs.headSha }}
+      isMainPush: ${{ steps.run_context.outputs.isMainPush }}
       issueNumber: ${{ steps.run_context.outputs.issueNumber }}
-      noTurbosnap: ${{ steps.run_context.outputs.noTurbosnap }}
       runChromatic: ${{ steps.run_context.outputs.runChromatic }}
       sameRepository: ${{ steps.run_context.outputs.sameRepository }}
     steps:
@@ -77,7 +76,7 @@ jobs:
               const pullRequest = associatedPullRequests.data.find(({ head }) => (
                 head.sha === workflowRun.head_sha &&
                 head.repo?.full_name === workflowRun.head_repository.full_name
-              )) ?? associatedPullRequests.data[0];
+              ));
 
               if (!pullRequest) {
                 throw new Error(`Could not resolve a pull request for workflow run ${workflowRun.id}`);
@@ -93,26 +92,37 @@ jobs:
             }
 
             const pullRequest = await getPullRequest();
-            const labels = new Set((pullRequest?.labels ?? []).map(({ name }) => name));
-            const branchName = pullRequest ? pullRequest.head.label : workflowRun.head_branch;
-            const headRepository = pullRequest?.head.repo?.full_name ?? workflowRun.head_repository.full_name;
+            const headRepository = workflowRun.head_repository?.full_name;
+            if (pullRequest && (
+              pullRequest.state !== "open" ||
+              pullRequest.head.sha !== workflowRun.head_sha ||
+              pullRequest.head.repo?.full_name !== headRepository ||
+              pullRequest.head.ref !== workflowRun.head_branch
+            )) {
+              core.notice("Skipping a Storybook build that no longer matches the open pull request.");
+              return;
+            }
 
-            core.setOutput("base", pullRequest ? pullRequest.base.ref : workflowRun.head_branch);
+            const labels = new Set((pullRequest?.labels ?? []).map(({ name }) => name));
+            const branchName = workflowRun.head_branch;
+            const sameRepository = headRepository === `${owner}/${repo}`;
+            const isMainPush = workflowRun.event === "push" && sameRepository && branchName === "main";
+
             core.setOutput("branchName", branchName);
             core.setOutput("deploymentBranch", pullRequest ? `pr-${pullRequest.number}` : workflowRun.head_branch);
             core.setOutput("headRepository", headRepository);
             core.setOutput("headSha", workflowRun.head_sha);
             core.setOutput("issueNumber", pullRequest?.number ?? "");
-            core.setOutput("noTurbosnap", String(labels.has("no turbosnap")));
+            core.setOutput("isMainPush", String(isMainPush));
             core.setOutput("runChromatic", String(labels.has("chromatic")));
-            core.setOutput("sameRepository", String(headRepository === `${owner}/${repo}`));
+            core.setOutput("sameRepository", String(sameRepository));
 
             core.info(`Resolved ${workflowRun.event} workflow run for ${branchName} at ${workflowRun.head_sha}`);
 
   chromatic:
     name: Publish Chromatic
     needs: context
-    if: ${{ needs.context.outputs.branchName == 'main' || needs.context.outputs.runChromatic == 'true' }}
+    if: ${{ needs.context.outputs.isMainPush == 'true' || needs.context.outputs.runChromatic == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read # Needed to download the Storybook build artifact from the triggering run.
@@ -121,28 +131,37 @@ jobs:
       name: storybook
       deployment: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # workflow_run runs from the default branch, not the triggering PR.
+      - name: Checkout trusted deployment code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
-          repository: ${{ needs.context.outputs.headRepository }}
-          ref: ${{ needs.context.outputs.headSha }}
           persist-credentials: false
 
-      - name: Fetch base branch from upstream
-        if: github.event.workflow_run.event == 'pull_request'
+      - name: Select the triggering main commit
+        if: needs.context.outputs.isMainPush == 'true'
         env:
-          UPSTREAM_URL: ${{ github.event.repository.clone_url }}
-          BASE_BRANCH: ${{ needs.context.outputs.base }}
           HEAD_SHA: ${{ needs.context.outputs.headSha }}
         run: |
-          git remote add upstream "$UPSTREAM_URL"
-          git fetch upstream "$BASE_BRANCH"
-          git checkout -B "$BASE_BRANCH" "upstream/$BASE_BRANCH"
-          git checkout -B pr-head "$HEAD_SHA"
-          git clean -ffdx && git reset --hard HEAD
+          set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$HEAD_SHA" HEAD
+          git switch --detach "$HEAD_SHA"
+
+      - name: Fetch pull request commit metadata without checking it out
+        if: github.event.workflow_run.event == 'pull_request'
+        env:
+          PR_NUMBER: ${{ needs.context.outputs.issueNumber }}
+          HEAD_SHA: ${{ needs.context.outputs.headSha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
       - name: Determine if Chromatic can be skipped for this commit
         id: changed_files
-        if: ${{ needs.context.outputs.branchName == 'main' }}
+        if: needs.context.outputs.isMainPush == 'true'
         timeout-minutes: 2
         env:
           HEAD_SHA: ${{ needs.context.outputs.headSha }}
@@ -173,24 +192,27 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           exitOnceUploaded: true
-          # TurboSnap on every branch (incl. main). The `no turbosnap` PR
-          # label opts out per-PR. Theme changes require a full visual pass.
-          # Guard AG Grid's nested CSS/font inputs and Storybook's static files;
-          # the prebuilt upload's module stats/metadata do not cover them.
-          onlyChanged: ${{ needs.context.outputs.noTurbosnap != 'true' }}
-          externals: ${{ needs.context.outputs.noTurbosnap != 'true' && '(packages/(theme|ag-grid-theme/src/(css|fonts))|docs/public)/**' || '' }}
+          # TurboSnap uses the checked-out Git history. PR uploads use a full
+          # visual pass rather than putting PR files in the credentialed job.
+          # Keep the main guard for files the Vite stats do not cover.
+          onlyChanged: ${{ needs.context.outputs.isMainPush == 'true' }}
+          externals: ${{ needs.context.outputs.isMainPush == 'true' && '(packages/(theme|ag-grid-theme/src/(css|fonts))|docs/public)/**' || '' }}
           # Skip the build on main commits that only touch non-visual files;
           # otherwise fall back to the existing changeset-release/* skip glob.
           skip: ${{ steps.changed_files.outputs.skipChromatic == 'true' && '**' || 'changeset-release/*' }}
-          autoAcceptChanges: ${{ needs.context.outputs.branchName == 'main' && needs.context.outputs.noTurbosnap != 'true' }}
+          autoAcceptChanges: ${{ needs.context.outputs.isMainPush == 'true' }}
           ignoreLastBuildOnBranch: "**"
           # Expanded tracing lists individual modules in dependency diagnostics;
           # it does not change which stories TurboSnap selects.
-          traceChanged: ${{ needs.context.outputs.noTurbosnap != 'true' && 'expanded' || '' }}
+          traceChanged: ${{ needs.context.outputs.isMainPush == 'true' && 'expanded' || '' }}
           storybookBuildDir: ${{ runner.temp }}/storybook-static
           branchName: ${{ needs.context.outputs.branchName }}
           debug: true
         env:
+          # Attribute the prebuilt artifact to its source, not the trusted checkout.
+          CHROMATIC_SHA: ${{ needs.context.outputs.headSha }}
+          CHROMATIC_BRANCH: ${{ needs.context.outputs.branchName }}
+          CHROMATIC_SLUG: ${{ needs.context.outputs.headRepository }}
           LOG_LEVEL: "debug"
 
   remove-chromatic-label:
