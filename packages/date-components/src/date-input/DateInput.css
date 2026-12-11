@@ -185,6 +185,11 @@
   column-gap: var(--salt-spacing-100);
 }
 
+/* Stops the range inputs squeezing the status icon */
+.saltDateInput > .saltStatusAdornment {
+  flex-shrink: 0;
+}
+
 /* Style applied to end adornments */
 .saltDateInput-endAdornmentContainer {
   align-items: center;
