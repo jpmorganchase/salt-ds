@@ -245,7 +245,6 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
-    inputOnKeyDown?.(event);
 
     if (!event.repeat) {
       shouldAutoSelectRef.current = false;
@@ -326,6 +325,11 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       event.preventDefault();
       setActive(newActive.data);
     }
+  };
+
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    handleKeyDown(event);
+    inputOnKeyDown?.(event);
   };
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
@@ -530,7 +534,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
           "aria-readonly": readOnly ? "true" : undefined,
           "aria-expanded": !readOnly ? popupOpen : undefined,
           "aria-controls": popupOpen ? listId : undefined,
-          onKeyDown: handleKeyDown,
+          onKeyDown: handleInputKeyDown,
           ...inputProps,
         }}
         aria-activedescendant={popupOpen ? activeState?.id : undefined}
