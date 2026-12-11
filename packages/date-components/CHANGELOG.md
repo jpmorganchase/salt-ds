@@ -1,5 +1,35 @@
 # @salt-ds/date-components
 
+## 1.2.0
+
+### Minor Changes
+
+- 27433a7: Added the `"use client"` directive to modules that use React, so Salt components can be imported directly from React Server Components, such as pages in the Next.js App Router. Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can still be called on the server. Utilities that access browser APIs still require a browser environment. Utilities and constants defined alongside components or hooks, such as `DEFAULT_ICON_SIZE`, can only be used in Client Components.
+
+### Patch Changes
+
+- fdede25: Fixed the month and year dropdowns in `CalendarNavigation` being named by a surrounding `FormField` label instead of "Month Dropdown" and "Year Dropdown" when a `Calendar` is used inside a `FormField`.
+- fdede25: Fixed `aria-label` on `DateInputSingle` and `DateInputRange` replacing the `FormField` label and any `aria-labelledby`, which left the visible label out of the input's accessible name.
+
+  - `DateInputSingle` is now named by its `FormField` label and `aria-labelledby` when they're present, matching `Input`. Its `aria-label`, or the default "date input", is used when neither is rendered.
+  - `DateInputRange` now starts each input's name with the `FormField` label, followed by that input's own label, for example "Trade period Start date". A top-level `aria-label` and an `aria-label` in `startInputProps` or `endInputProps` are kept in the input's own label, and an `aria-labelledby` in `startInputProps` or `endInputProps` is now added to that input's name instead of being dropped.
+
+  These inputs' accessible names may change, so tests that query them by name, for example `getByRole("textbox", { name: "..." })`, may need updating. To name an input inside a `FormField`, use the `FormFieldLabel` and add to it with `aria-labelledby` rather than `aria-label`.
+
+- Updated dependencies [9c73d47]
+- Updated dependencies [398b1b0]
+- Updated dependencies [83ff188]
+- Updated dependencies [fdede25]
+- Updated dependencies [234cfe9]
+- Updated dependencies [234cfe9]
+- Updated dependencies [ed8a548]
+- Updated dependencies [fdede25]
+- Updated dependencies [27433a7]
+  - @salt-ds/core@1.78.0
+  - @salt-ds/icons@1.21.0
+  - @salt-ds/styles@0.4.4
+  - @salt-ds/window@0.1.4
+
 ## 1.1.5
 
 ### Patch Changes

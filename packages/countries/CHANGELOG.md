@@ -1,5 +1,26 @@
 # @salt-ds/countries
 
+## 1.6.0
+
+### Minor Changes
+
+- 27433a7: Added the `"use client"` directive to modules that use React, so Salt components can be imported directly from React Server Components, such as pages in the Next.js App Router. Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can still be called on the server. Utilities that access browser APIs still require a browser environment. Utilities and constants defined alongside components or hooks, such as `DEFAULT_ICON_SIZE`, can only be used in Client Components.
+
+### Patch Changes
+
+- Updated dependencies [9c73d47]
+- Updated dependencies [398b1b0]
+- Updated dependencies [83ff188]
+- Updated dependencies [fdede25]
+- Updated dependencies [234cfe9]
+- Updated dependencies [234cfe9]
+- Updated dependencies [ed8a548]
+- Updated dependencies [fdede25]
+- Updated dependencies [27433a7]
+  - @salt-ds/core@1.78.0
+  - @salt-ds/styles@0.4.4
+  - @salt-ds/window@0.1.4
+
 ## 1.5.5
 
 ### Patch Changes
