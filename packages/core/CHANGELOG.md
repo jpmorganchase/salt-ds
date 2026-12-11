@@ -1,5 +1,78 @@
 # @salt-ds/core
 
+## 1.78.0
+
+### Minor Changes
+
+- 83ff188: Deprecated `AriaAnnounce` and `AriaAnnounceProps` in favor of `useAriaAnnouncer`. The hook lets applications announce when an action completes, including repeated actions with the same message, without tying announcements to mounting the wrapper or changing its props.
+
+  The component and its props type remain exported, and runtime behavior is unchanged.
+
+  For action results, call `announce` after the action succeeds:
+
+  ```diff
+  -import { AriaAnnounce, Button } from "@salt-ds/core";
+  -import { useState } from "react";
+  +import { Button, useAriaAnnouncer } from "@salt-ds/core";
+
+   function SaveButton() {
+  -  const [announcement, setAnnouncement] = useState("");
+  +  const { announce } = useAriaAnnouncer();
+
+     async function handleSave() {
+       await saveDraft();
+  -    setAnnouncement("Draft saved");
+  +    announce("Draft saved");
+     }
+
+  -  return (
+  -    <>
+  -      <Button onClick={handleSave}>Save draft</Button>
+  -      <AriaAnnounce announcement={announcement} />
+  -    </>
+  -  );
+  +  return <Button onClick={handleSave}>Save draft</Button>;
+   }
+  ```
+
+  Pass the existing `ariaLive`, `duration`, and `target` options as the second argument to `announce`. To replace the legacy `delay` prop, schedule the call with a timer and cancel that timer if the message changes or the component unmounts. `duration` controls how long the announced message stays in the live region; it does not delay the announcement.
+
+  For announcements driven by external state, use the hook in an effect and explicitly decide whether to announce the initial state and repeated outcomes. Keep persistent status information visible on the page as well.
+
+- 27433a7: Added the `"use client"` directive to modules that use React, so Salt components can be imported directly from React Server Components, such as pages in the Next.js App Router. Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can still be called on the server. Utilities that access browser APIs still require a browser environment. Utilities and constants defined alongside components or hooks, such as `DEFAULT_ICON_SIZE`, can only be used in Client Components.
+
+### Patch Changes
+
+- 9c73d47: Fixed the `ComboBox` "Show options" button being named only by the `FormField` label. It's now named "Show options" followed by the label, for example "Show options State".
+- 398b1b0: `ComboBox` now shows `emptyReadOnlyMarker` when it's read-only with nothing selected. Before, it ignored the value and always showed the default `"—"`.
+- fdede25: Fixed `aria-label`, `aria-labelledby` and `aria-describedby` being applied to the root element of `Input`, `MultilineInput`, `NumberInput`, `ComboBox`, `Checkbox`, `RadioButton` and `Switch` instead of their `input` or `textarea` element. You no longer need to pass these props through `inputProps` or `textAreaProps`.
+
+  ```tsx
+  <Input aria-label="Search" />
+  <Checkbox aria-labelledby="row-1-name" aria-describedby="row-1-status" />
+  ```
+
+  - If `aria-label` is set both on the component and in `inputProps` or `textAreaProps`, the one in `inputProps` or `textAreaProps` takes precedence.
+  - `aria-labelledby` and `aria-describedby` are merged with the IDs from `FormField` and from `inputProps` or `textAreaProps`, in that order.
+  - `Tooltip` helper text inside a `FormField` is described once when these props are forwarded to the control. Separate helper text and other open tooltips keep their own descriptions, including when helpers are added or removed. Native triggers and explicit trigger descriptions continue to work.
+
+- 234cfe9: Disabled `MultilineInput` now uses the correct background for its `variant`. Before, it read an undefined variable and showed a transparent background.
+- 234cfe9: `NumberInput` now keeps its background while pressed, including when `readOnly`. Before, it read an undefined variable and showed a transparent background.
+- ed8a548: Fixed layout responsive props when no breakpoint in a responsive value matches, such as `{ md: "row" }` on a small screen.
+
+  - `StackLayout`'s `direction` falls back to `"column"`, instead of `FlexLayout`'s `"row"`.
+  - `gap` on `FlexLayout`, `StackLayout` and `GridLayout` falls back to its default of 3, instead of no gap.
+  - `GridLayout` still leaves responsive `columns` and `rows` unset below the smallest supplied breakpoint.
+  - With the default breakpoints, `xs` matches from the first render, so a server render can use `xs` values.
+
+  Breakpoint consumers no longer re-render solely because the provider re-renders with the same matches. If custom thresholds change, matching breakpoints are returned in order of the current thresholds.
+
+- fdede25: Fixed `Slider` and `RangeSlider` applying `aria-describedby` to the root element instead of their thumbs, and not describing their thumbs with `FormFieldHelperText`.
+- Updated dependencies [27433a7]
+  - @salt-ds/icons@1.21.0
+  - @salt-ds/styles@0.4.4
+  - @salt-ds/window@0.1.4
+
 ## 1.77.0
 
 ### Minor Changes
