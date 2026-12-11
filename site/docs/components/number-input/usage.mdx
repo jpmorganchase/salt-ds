@@ -43,7 +43,7 @@ If you want to control the value of the number input:
 
 - Use the `value` prop to provide the current value.
 - Keep the draft string in sync with `onChange`, including when `clamp` corrects it on blur.
-- Use `onNumberChange` for numeric commits, not to synchronize the draft. If clamping returns the draft to the last committed number, `onChange` still gives you the corrected string, but `onNumberChange` does not fire again.
+- Use `onNumberChange` to receive committed numbers, not to synchronize the draft. For example, if the last commit was `5` and a correction produces `5.0`, `onNumberChange` can report `5` again. If the correction produces `5`, only `onChange` reports the corrected draft.
 
 ### Custom parsers
 
@@ -69,7 +69,7 @@ By default the accepted characters must match a signed decimal numbers, eg. +23.
 
 ### Listening to changes
 
-`onChange` reports changes to the input string, including corrections on blur. `onNumberChange` reports numeric commits when the value changes on increment, decrement, or blur. It reports the committed number, or `null` when there is no valid number to commit.
+`onChange` reports changes to the input string, including corrections on blur. On increment, decrement, or blur, `onNumberChange` fires if the resulting input string differs from the last committed string. It reports the committed number, or `null` when there is no valid number to commit.
 
 ## Props
 
