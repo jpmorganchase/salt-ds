@@ -42,11 +42,8 @@ Just like native input elements in React, number inputs can be controlled or unc
 If you want to control the value of the number input:
 
 - Use the `value` prop to provide the current value.
-- Use the `onChange` prop to update the value as a string
-- If using `clamp` the current value can change upon blur, ensure you update the current value `onNumberChange`.
-
-The `onNumberChange` callback is called with either the parsed `number`, `NaN` or `null` if the string is empty, when incremented/decremented or upon blur.
-The `onChange` event handler is called, when the user changes the input.
+- Keep the draft string in sync with `onChange`, including when `clamp` corrects it on blur.
+- Use `onNumberChange` to receive committed numbers, not to synchronize the draft. For example, if the last commit was `5` and a correction produces `5.0`, `onNumberChange` can report `5` again. If the correction produces `5`, only `onChange` reports the corrected draft.
 
 ### Custom parsers
 
@@ -72,8 +69,7 @@ By default the accepted characters must match a signed decimal numbers, eg. +23.
 
 ### Listening to changes
 
-The `onNumberChange` callback is called with either the parsed `number`, `NaN` or `null` if the string is empty, when incremented/decremented or upon blur.
-The `onChange` event handler is called, when the user changes the input value and can be used to create a controlled `NumberInput`.
+`onChange` reports changes to the input string, including corrections on blur. On increment, decrement, or blur, `onNumberChange` fires if the resulting input string differs from the last committed string. It reports the committed number, or `null` when there is no valid number to commit.
 
 ## Props
 
