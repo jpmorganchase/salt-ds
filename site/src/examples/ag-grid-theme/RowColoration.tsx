@@ -9,7 +9,7 @@ const columnDefs: ColDef<(typeof defaultData)[number]>[] = [
   { field: "population", type: "numericColumn" },
 ];
 
-const rowHighlight = "var(--salt-category-3-subtle-background)";
+const rowHighlight = "var(--salt-category-3-background)";
 
 export const RowColoration = () => {
   const { containerProps, agGridProps } = useAgGridHelpers();
