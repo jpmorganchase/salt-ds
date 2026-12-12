@@ -24,7 +24,7 @@ export const LabelLeft = () => {
 
   return (
     <FormField labelPlacement="left">
-      <FormFieldLabel>Form field label left</FormFieldLabel>
+      <FormFieldLabel>Find a page</FormFieldLabel>
       <Input
         inputRef={inputRef}
         startAdornment={<SearchIcon />}
@@ -43,7 +43,7 @@ export const LabelLeft = () => {
         onChange={handleChange}
         style={{ width: 200 }}
       />
-      <FormFieldHelperText>Helper Text</FormFieldHelperText>
+      <FormFieldHelperText>Enter part of a page title.</FormFieldHelperText>
     </FormField>
   );
 };

@@ -3,7 +3,7 @@ import { CloseIcon, SearchIcon } from "@salt-ds/icons";
 import { type ChangeEventHandler, useRef, useState } from "react";
 
 export const DefaultValue = () => {
-  const [value, setValue] = useState("default value");
+  const [value, setValue] = useState("cash");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
@@ -32,7 +32,6 @@ export const DefaultValue = () => {
           </Button>
         )
       }
-      defaultValue="default value"
       value={value}
       onChange={handleChange}
       style={{ width: 200 }}

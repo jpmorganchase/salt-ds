@@ -10,11 +10,13 @@ data:
 
 ## Open a suggestion or submit a query
 
-Type **cash**. Press Enter to open **Cash balances**, or use the Down arrow and Enter to open **Cash movements**. The preview shows which page would open.
+This example shows which page would open or which query would run. It keeps your text in the field so you can refine it.
 
-To search for **cash** instead, type it and choose **Search**. You can also press Tab to reach the button without selecting a suggestion. Try **pension**, which has no matches, and press Enter to submit the query.
+- **Open a page.** Type **cash** and press Enter to open **Cash balances**. To open **Cash movements**, press the Down arrow before pressing Enter.
+- **Search for the typed text.** Type **cash**, then press Tab to reach **Search** and Enter to submit. Tab leaves the highlighted suggestion unselected.
+- **Search without a match.** Type **pension** and press Enter. With no active suggestion, the form submits the query.
 
-Choosing a suggestion is a one-time action. The example keeps `selected` empty and preserves the query in `value` so you can refine it. See [choosing and submitting a result](/salt/patterns/search#choosing-and-submitting-a-result).
+The example stores the query in `value` and keeps `selected` empty because choosing a suggestion opens a page. See [Choosing and submitting a result](/salt/patterns/search#choosing-and-submitting-a-result).
 
 <LivePreview
   componentName="patterns/search"
@@ -23,7 +25,7 @@ Choosing a suggestion is a one-time action. The example keeps `selected` empty a
 
 ## Search with default icon
 
-The remaining examples use `Input` to show search field layouts without suggestions. Select the clear button to remove the text and return focus to the field.
+The remaining examples use `Input` to show field layouts. They don’t run a search. Type a query, then select **Clear input** to remove the text and return focus to the field.
 
 <LivePreview componentName="patterns/search" exampleName="DefaultIcon" />
 
@@ -44,6 +46,8 @@ The remaining examples use `Input` to show search field layouts without suggesti
 <LivePreview componentName="patterns/search" exampleName="CustomIcon" />
 
 ## Default value
+
+This field starts with a previous query, **cash**. Edit the query or select **Clear input** to start again.
 
 <LivePreview componentName="patterns/search" exampleName="DefaultValue" />
 
