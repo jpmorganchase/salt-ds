@@ -183,7 +183,7 @@
 /* Style applied to input if `disabled={true}` */
 .saltMultilineInput.saltMultilineInput-disabled,
 .saltMultilineInput.saltMultilineInput-disabled:hover {
-  background: var(--input-background-disabled);
+  background: var(--multilineInput-background-disabled);
   cursor: var(--salt-cursor-disabled);
   color: var(--salt-content-primary-foreground-disabled);
 }

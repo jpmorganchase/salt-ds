@@ -1,9 +1,7 @@
 /* Component class applied to the root element */
 .saltTabstrip {
   --tabs-tabstrip-height: var(--saltTabs-tabstrip-height, calc(var(--salt-size-base) + var(--salt-spacing-100)));
-  --tabs-tabstrip-dragging-display: none;
   --tabs-tabstrip-display: inline-flex;
-  --tabs-tabstrip-background: transparent;
 
   align-items: flex-start;
   align-self: var(--saltTabs-tabstrip-alignSelf, stretch);
@@ -21,9 +19,7 @@
   --saltTabs-activationIndicator-height: 1px;
   --saltTabs-activationIndicator-thumb-inset: -1px 0 0 0;
 
-  --tabs-activationIndicator-borderStyle: none none solid none;
   --tabs-activationIndicator-inset: auto 0px 0px 0px;
-  --tabs-activationIndicator-transitionProperty: left;
   --tabs-activationIndicator-thumb-height: 2px;
 }
 
@@ -32,9 +28,7 @@
   --saltTabs-activationIndicator-thumb-inset: 0 0 0 -1px;
 
   --tabs-activationIndicator-transition: top 0.3s ease;
-  --tabs-activationIndicator-borderStyle: none solid none none;
   --tabs-activationIndicator-inset: 0px 0px 0px auto;
-  --tabs-activationIndicator-transitionProperty: top;
   --tabs-activationIndicator-width: 1px;
   --tabs-activationIndicator-thumb-width: 2px;
 
@@ -98,7 +92,6 @@
 .saltDraggable[class*="tabstrip"] {
   --tabs-tabstrip-display: flex;
   --tabs-tabstrip-height: var(--saltTabs-tabstrip-height, calc(var(--salt-size-base) + var(--salt-spacing-100)));
-  --tabs-tabstrip-dragging-display: block;
 
   --tabs-tab-background: var(--salt-overlayable-background-hover);
   --tabs-tab-before-content: "";
