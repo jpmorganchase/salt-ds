@@ -15,7 +15,10 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import ts from "typescript";
 import { readManifest } from "../packages/cli/lib/agents-md.mjs";
-import { publishesDocs } from "../tooling/agent-docs/src/config.mjs";
+import {
+  containsSiteOnlyContent,
+  publishesDocs,
+} from "../tooling/agent-docs/src/config.mjs";
 
 const execFile = promisify(execFileCallback);
 const rootDir = path.resolve(
@@ -115,6 +118,19 @@ async function checkAgentDocs(manifest, directory) {
     }
   }
   if (errors.length === 0) {
+    const docs = path.join(directory, "docs");
+    for (const entry of await readdir(docs, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      if (!entry.isFile()) continue;
+      const file = path.join(entry.parentPath, entry.name);
+      if (containsSiteOnlyContent(await readFile(file, "utf8"))) {
+        errors.push(
+          `contains site-only content in ${path.relative(directory, file)}`,
+        );
+      }
+    }
     try {
       readManifest(directory, manifest.name.replace(/^@salt-ds\//, ""));
     } catch (error) {
@@ -142,8 +158,12 @@ async function checkAgentDocs(manifest, directory) {
   return errors;
 }
 
-async function checkCssPackage(pkg) {
-  const { directory, manifest } = pkg;
+async function checkCssPackage(pkg, temporaryDirectory) {
+  const { manifest } = pkg;
+  const { packageDirectory: directory, packedManifest } = await packPackage(
+    manifest,
+    temporaryDirectory,
+  );
   const targets = new Set([manifest.style, ...(manifest.files ?? [])]);
   const errors = [];
 
@@ -156,7 +176,7 @@ async function checkCssPackage(pkg) {
     }
   }
 
-  errors.push(...(await checkAgentDocs(manifest, directory)));
+  errors.push(...(await checkAgentDocs(packedManifest, directory)));
   return errors;
 }
 
@@ -380,7 +400,7 @@ try {
         ? await checkJavaScriptPackage(pkg, temporaryDirectory)
         : pkg.manifest.bin
           ? await checkBinPackage(pkg, temporaryDirectory)
-          : await checkCssPackage(pkg)),
+          : await checkCssPackage(pkg, temporaryDirectory)),
     ];
 
     errors.push(

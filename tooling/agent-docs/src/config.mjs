@@ -5,6 +5,14 @@ export const GENERATED_MARKER =
 
 export const DOCS_DIRECTORY = "docs";
 
+/** Single-label HTTP hosts rely on a local network or DNS search domain. */
+export function containsSiteOnlyContent(text) {
+  return (
+    /<\/?SiteOnly\b/.test(text) ||
+    /\bhttps?:\/\/[\w-]+\.?(?![\w.-])/i.test(text)
+  );
+}
+
 /** Whether a package.json `files` list publishes the generated docs folder. */
 export function publishesDocs(files = []) {
   return files.some((entry) => /^(?:\.?\/)?docs\/?$/.test(entry));

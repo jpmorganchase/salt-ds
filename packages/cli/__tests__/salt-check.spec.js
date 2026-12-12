@@ -1000,6 +1000,55 @@ export const App = () => <Toast>Saved</Toast>;
   });
 
   it.each([
+    ["another package", { name: "@salt-ds/core" }],
+    ["a stale version", { version: "1.9.0" }],
+    ["no package name", { name: undefined }],
+    ["no version", { version: undefined }],
+  ])(
+    "rejects check data with %s before using its rules",
+    (_label, identity) => {
+      const root = project(
+        { "src/a.css": ".a { color: var(--salt-size-border); }\n" },
+        { theme: { ...THEME, ...identity } },
+      );
+      const file = path.join(
+        root,
+        "node_modules/@salt-ds/theme/docs/salt-check.json",
+      );
+      expect(check(root)).toEqual({
+        code: 2,
+        log: [
+          `salt-check: Invalid check data ${realpathSync(file)}: expected @salt-ds/theme@2.0.0.`,
+        ],
+      });
+    },
+  );
+
+  it.each([
+    ["a different name", { name: "@salt-ds/core", version: "2.0.0" }],
+    ["no version", { name: "@salt-ds/theme" }],
+  ])("rejects an installed package with %s", (_label, manifest) => {
+    const root = project({ "src/a.css": ".a {}" });
+    const file = path.join(root, "node_modules/@salt-ds/theme/package.json");
+    writeFileSync(file, JSON.stringify(manifest));
+    expect(check(root)).toEqual({
+      code: 2,
+      log: [
+        `salt-check: Invalid ${realpathSync(file)}: expected @salt-ds/theme with a version.`,
+      ],
+    });
+  });
+
+  it("reports an unreadable package manifest instead of silently skipping its rules", () => {
+    const root = project({ "src/a.css": ".a {}" });
+    const file = path.join(root, "node_modules/@salt-ds/theme/package.json");
+    writeFileSync(file, "{");
+    const { code, log } = check(root);
+    expect(code).toBe(2);
+    expect(log[0]).toContain(`Cannot read ${realpathSync(file)}`);
+  });
+
+  it.each([
     ["no schemaVersion", { name: "@salt-ds/theme", version: "2.0.0" }],
     ["a string schemaVersion", { ...THEME, schemaVersion: "2" }],
     ["JSON that isn't an object", null],

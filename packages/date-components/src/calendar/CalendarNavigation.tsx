@@ -3,6 +3,7 @@ import {
   type ButtonProps,
   Dropdown,
   type DropdownProps,
+  FormFieldContext,
   makePrefixer,
   Option,
   type OptionProps,
@@ -25,6 +26,7 @@ import {
   type MouseEventHandler,
   type SyntheticEvent,
   useCallback,
+  useContext,
   useMemo,
 } from "react";
 import { useLocalization } from "../localization-provider";
@@ -268,6 +270,18 @@ export const CalendarNavigation = forwardRef<
     ...rest
   } = props;
 
+  const formField = useContext(FormFieldContext);
+  const navigationFormField = useMemo(() => {
+    if (!formField.a11yProps?.["aria-labelledby"]) {
+      return formField;
+    }
+    // The dropdowns own their names, but still inherit field state and descriptions.
+    return {
+      ...formField,
+      a11yProps: { ...formField.a11yProps, "aria-labelledby": undefined },
+    };
+  }, [formField]);
+
   const { dateAdapter } = useLocalization();
 
   const targetWindow = useWindow();
@@ -396,46 +410,50 @@ export const CalendarNavigation = forwardRef<
           <PreviousIcon aria-hidden />
         </Button>
       </ConditionalTooltip>
-      <div className={clsx({ [withBaseName("dropdowns")]: !hideYearDropdown })}>
-        <Dropdown
-          aria-label="Month Dropdown"
-          selected={selectedMonth ? [selectedMonth] : []}
-          value={formatMonth(selectedMonth)}
-          onSelectionChange={handleMonthSelect}
-          {...MonthDropdownProps}
+      <FormFieldContext.Provider value={navigationFormField}>
+        <div
+          className={clsx({ [withBaseName("dropdowns")]: !hideYearDropdown })}
         >
-          {months.map((month) => (
-            <OptionWithTooltip
-              key={formatMonth(month)}
-              value={month}
-              aria-label={formatMonth(month, "MMMM")}
-              disabled={isOutsideAllowedMonths(month)}
-              tooltipContent="This month is out of range"
-            >
-              {formatMonth(month)}
-            </OptionWithTooltip>
-          ))}
-        </Dropdown>
-        {!hideYearDropdown ? (
           <Dropdown
-            aria-label="Year Dropdown"
-            selected={selectedYear ? [selectedYear] : []}
-            value={formatYear(selectedYear)}
-            onSelectionChange={handleYearSelect}
-            {...YearDropdownProps}
-            className={clsx(
-              withBaseName("yearDropdown"),
-              YearDropdownProps?.className,
-            )}
+            aria-label="Month Dropdown"
+            selected={selectedMonth ? [selectedMonth] : []}
+            value={formatMonth(selectedMonth)}
+            onSelectionChange={handleMonthSelect}
+            {...MonthDropdownProps}
           >
-            {years.map((year) => (
-              <OptionWithTooltip key={formatYear(year)} value={year}>
-                {formatYear(year)}
+            {months.map((month) => (
+              <OptionWithTooltip
+                key={formatMonth(month)}
+                value={month}
+                aria-label={formatMonth(month, "MMMM")}
+                disabled={isOutsideAllowedMonths(month)}
+                tooltipContent="This month is out of range"
+              >
+                {formatMonth(month)}
               </OptionWithTooltip>
             ))}
           </Dropdown>
-        ) : null}
-      </div>
+          {!hideYearDropdown ? (
+            <Dropdown
+              aria-label="Year Dropdown"
+              selected={selectedYear ? [selectedYear] : []}
+              value={formatYear(selectedYear)}
+              onSelectionChange={handleYearSelect}
+              {...YearDropdownProps}
+              className={clsx(
+                withBaseName("yearDropdown"),
+                YearDropdownProps?.className,
+              )}
+            >
+              {years.map((year) => (
+                <OptionWithTooltip key={formatYear(year)} value={year}>
+                  {formatYear(year)}
+                </OptionWithTooltip>
+              ))}
+            </Dropdown>
+          ) : null}
+        </div>
+      </FormFieldContext.Provider>
       <ConditionalTooltip
         placement="top"
         disabled={!isNextMonthDisabled}

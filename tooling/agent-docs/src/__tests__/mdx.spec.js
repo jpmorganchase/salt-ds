@@ -45,6 +45,33 @@ describe("convertMdx", () => {
     expect(markdown).toBe("## Title\n\nSome **text**.\n");
   });
 
+  it("omits site-only blocks, sentences and bullets without dropping adjacent guidance", async () => {
+    const ctx = createContext();
+    const markdown = await toMarkdown(
+      `<SiteOnly>
+<Callout>
+See [member resources](https://members/guide).
+</Callout>
+</SiteOnly>
+
+Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
+
+<Callout>
+
+- Read [the public guide](https://members.example.org/guide).
+- <SiteOnly>Follow the member guide.</SiteOnly>
+
+</Callout>
+
+> <SiteOnly>Members only.</SiteOnly>`,
+      ctx,
+    );
+    expect(markdown).toBe(
+      "Install the font. Add the CSS.\n\n> - Read [the public guide](https://members.example.org/guide).\n",
+    );
+    expect(ctx.errors).toEqual([]);
+  });
+
   it("turns LivePreview into an example node for placement", async () => {
     const entry = { language: "tsx", code: "export const Accented = 1;\n" };
     const support = [{ kind: "asset", displayPath: "../assets/logo.svg" }];

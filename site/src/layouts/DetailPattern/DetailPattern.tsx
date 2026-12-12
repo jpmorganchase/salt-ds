@@ -12,14 +12,15 @@ import {
   Tabs,
   TabTrigger,
 } from "@salt-ds/core";
-import { useRouter } from "next/router";
-import type { FC, ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { type FC, type ReactNode, useCallback, useContext } from "react";
 import { LivePreviewProvider } from "../../components";
 import { ThemeControls } from "../../components/components/ThemeControls";
 import { CTALink } from "../../components/cta-link/CTALink";
 import { Image } from "../../components/mdx/image";
 import { PageNavigation } from "../../components/navigation/PageNavigation";
 import { TableOfContents } from "../../components/toc";
+import { TabNavigationContext } from "../../utils/tabNavigationContext";
 import { Base } from "../Base/index";
 import { PageHeading, type PageHeadingProps } from "../Base/PageHeading";
 import { PrimarySidebar } from "../Base/PrimarySidebar";
@@ -87,7 +88,13 @@ function PatternTabs({
 }) {
   const { route } = useRoute();
   const { push } = useRouter();
-  const examplesUrl = `${patternUrl}/examples`;
+  const tabNavigation = useContext(TabNavigationContext);
+  const registerTabBar = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (route) tabNavigation?.registerTabBar(route, element);
+    },
+    [route, tabNavigation],
+  );
   const currentTab = route?.replace(/\/$/, "").endsWith("/examples")
     ? "examples"
     : "guidance";
@@ -96,13 +103,17 @@ function PatternTabs({
     <Tabs
       className={styles.tabs}
       value={currentTab}
-      onChange={(_event, value) => {
-        void push(value === "examples" ? examplesUrl : patternUrl, undefined, {
-          scroll: false,
-        });
+      onChange={(event, value) => {
+        const destination = `${patternUrl}/${value === "examples" ? "examples" : "index"}`;
+        const trigger =
+          event?.target instanceof Element
+            ? event.target.closest('[role="tab"]')
+            : null;
+        if (trigger) tabNavigation?.requestFocus(destination, value, trigger);
+        push(destination, { scroll: false });
       }}
     >
-      <TabBar divider>
+      <TabBar divider ref={registerTabBar}>
         <TabList appearance="transparent" aria-label="Pattern documentation">
           <Tab value="guidance">
             <TabTrigger>Guidance</TabTrigger>

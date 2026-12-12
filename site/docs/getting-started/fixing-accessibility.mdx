@@ -28,14 +28,25 @@ its native control. Follow [FormField validation state](/salt/components/form-fi
 and [Form integration](./form-integration#validation-and-accessible-feedback)
 to connect the application's validation result, feedback and native attributes.
 
-For focus lost after closing a dialog, follow
-[Returning focus after an action](/salt/components/dialog/accessibility#returning-focus-after-an-action).
-Whether the trigger survives and where the user should continue are part of the
-application's workflow. Check the installed API before proposing a focus prop or
-callback. The [Deletion with focus example](/salt/components/dialog/examples#deletion-with-focus)
-coordinates a local removal with the dialog's closing lifecycle. Setting
-`open={false}` does not immediately make the background interactive; verify that
-the destination can receive focus instead of guessing a delay.
+### Returning focus after an action
+
+Check the [Dialog focus behavior](/salt/components/dialog/accessibility#focus)
+and whether the control that opened the dialog still exists. If a menu item
+disappears when the menu closes, return focus to the menu trigger on Cancel or
+Escape. If deletion removes the trigger too, choose a control that lets the user
+continue, such as the same action on a neighboring record or an Add button when
+the list is empty.
+
+Check the installed API before proposing a focus prop or callback. Setting
+`open={false}` does not immediately make the background interactive. Verify that
+the destination can receive focus after the dialog closes and the view updates.
+
+### Announcing an update
+
+When content changes away from the user's focus, call `announce` from
+`useAriaAnnouncer` once the outcome is known. Check that the user hears it
+only once. The [view switching example](/salt/components/toggle-button/examples#view-switching)
+shows how to announce a result count after the user pauses typing.
 
 ## Identify who owns the repair
 

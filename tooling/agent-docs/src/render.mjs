@@ -22,8 +22,12 @@ import {
 } from "./mdx.mjs";
 import { placeExamples } from "./placement.mjs";
 
+function normalizeSummary(text) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
 export function summarize(text, maxLength = SUMMARY_MAX_LENGTH) {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = normalizeSummary(text);
   if (clean.length <= maxLength) return clean;
   const window = clean.slice(0, maxLength);
   const sentenceEnd = window.lastIndexOf(". ");
@@ -32,8 +36,12 @@ export function summarize(text, maxLength = SUMMARY_MAX_LENGTH) {
   return `${window.slice(0, wordEnd > 0 ? wordEnd : maxLength)}…`;
 }
 
+function plainNodeText(node) {
+  return nodeText(node, { includeHtml: false });
+}
+
 function plainText(markdown) {
-  return nodeText(parseMarkdown(markdown));
+  return parseMarkdown(markdown).children.map(plainNodeText).join(" ");
 }
 
 /**
@@ -225,11 +233,11 @@ function firstParagraphText(nodes) {
     (node) => node.type === "paragraph" || node.type === "blockquote",
   );
   if (!first) return "";
-  if (first.type === "paragraph") return nodeText(first);
+  if (first.type === "paragraph") return plainNodeText(first);
   const paragraph = first.children.find(
     (child) => child.type === "paragraph" && !isLabelParagraph(child),
   );
-  return paragraph ? nodeText(paragraph) : "";
+  return paragraph ? plainNodeText(paragraph) : "";
 }
 
 /**
@@ -385,6 +393,7 @@ export function renderManifest({ packageName, version, entries }) {
       path: entry.docPath,
       title: entry.title,
       section: sectionFor(entry),
+      summary: normalizeSummary(entry.summary ?? "") || undefined,
       ...(entry.aliases?.length > 0 ? { aliases: entry.aliases } : {}),
     }))
     .sort((left, right) =>
@@ -400,11 +409,11 @@ export function renderIndex({ packageName, version, entries, otherPackages }) {
     "",
     `# ${packageName} ${version} documentation`,
     "",
-    `Generated from the Salt documentation site for \`${packageName}@${version}\`, the version installed with this file. Prefer these pages to prior knowledge of Salt: APIs and guidance change between versions.`,
+    `Generated from the Salt documentation site for \`${packageName}@${version}\`. Verify APIs against the installed version's public exports and type declarations.`,
     "",
     "- Read a component's page before using it. It covers usage guidance, props, accessibility and examples.",
     "- Use Salt components, their props and patterns before writing custom markup or CSS, and use Salt design tokens in any custom CSS.",
-    "- Links such as `@salt-ds/theme/docs/index.md` point to another Salt package's docs, found where packages are installed (usually `node_modules`). Only use Salt packages the project has installed.",
+    "- Resolve links like `@salt-ds/theme/docs/index.md` where packages are installed (usually `node_modules`). If a package is missing, explain why the project would need it before adding it.",
     "",
   ];
   for (const section of INDEX_SECTIONS) {

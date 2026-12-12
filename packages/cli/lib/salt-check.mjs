@@ -118,15 +118,24 @@ function installedPackages(project) {
     ) {
       continue;
     }
-    let version;
+    const file = path.join(packageDir, "package.json");
+    let installed;
     try {
-      ({ version } = JSON.parse(
-        readFileSync(path.join(packageDir, "package.json"), "utf8"),
-      ));
-    } catch {
-      continue;
+      installed = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+      throw new SetupError(`Cannot read ${file}: ${error.message}`);
     }
-    found.push({ name: `@salt-ds/${name}`, version, docsDir });
+    const packageName = `@salt-ds/${name}`;
+    if (
+      installed?.name !== packageName ||
+      typeof installed.version !== "string" ||
+      !installed.version.trim()
+    ) {
+      throw new SetupError(
+        `Invalid ${file}: expected ${packageName} with a version.`,
+      );
+    }
+    found.push({ name: packageName, version: installed.version, docsDir });
   }
   if (found.length === 0) {
     throw new SetupError(
@@ -171,6 +180,11 @@ function loadData(project) {
     if (schemaVersion !== SCHEMA_VERSION) {
       throw new SetupError(
         `Invalid check data ${file}: schemaVersion must be ${SCHEMA_VERSION}.`,
+      );
+    }
+    if (data.name !== manifest.name || data.version !== manifest.version) {
+      throw new SetupError(
+        `Invalid check data ${file}: expected ${manifest.name}@${manifest.version}.`,
       );
     }
     if (data.themeOnlyTokens !== undefined) {

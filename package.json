@@ -23,6 +23,7 @@
     "test": "vitest",
     "test:components": "vitest run --config vitest.browser.config.mts --browser.headless",
     "test:components:local": "vitest --config vitest.browser.config.mts",
+    "test:server-components": "yarn node ./scripts/checkServerComponents.mjs",
     "prettier": "prettier --write .",
     "prettier:ci": "prettier --check .",
     "lint": "biome check",
@@ -36,7 +37,6 @@
     "typecheck:site": "yarn workspace @salt-ds/site gen:css && yarn node ./scripts/typecheck.mjs --incremental false -p site/tsconfig.json",
     "typecheck:consumer": "yarn node ./scripts/checkConsumerTypes.mjs",
     "typecheck:react19": "yarn node ./scripts/typecheckReactTypes.mjs 19",
-    "typecheck:site": "yarn workspace @salt-ds/site gen:css && yarn node ./scripts/typecheck.mjs --incremental false -p site/tsconfig.json",
     "chromatic": "chromatic"
   },
   "dependencies": {
@@ -131,9 +131,9 @@
     "fast-glob": "^3.3.3",
     "get-tsconfig": "^4.7.5",
     "next": "^16.4.2",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "react-resizable-panels-v3": "npm:react-resizable-panels@^3.0.0",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "types-react-16": "npm:@types/react@^16.14.0",
     "types-react-17": "npm:@types/react@^17.0.0",
     "types-react-19": "npm:@types/react@^19.0.0",

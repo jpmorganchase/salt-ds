@@ -418,6 +418,10 @@ data:
     );
     expect(index.split("\n", 1)[0]).toBe(GENERATED_MARKER);
     expect(index).toContain(
+      "Verify APIs against the installed version's public exports and type declarations.",
+    );
+    expect(index).toContain("If a package is missing, explain why");
+    expect(index).toContain(
       "- [Button](components/button.md): Button triggers an action. See dialogs. Also known as: Action.",
     );
     expect(index).toContain("- `@salt-ds/theme/docs/index.md`");
@@ -437,6 +441,7 @@ data:
       path: "components/button.md",
       title: "Button",
       section: "components",
+      summary: "Button triggers an action. See dialogs.",
       aliases: ["Action"],
     });
     expect(manifest.pages.map((page) => page.path)).toEqual([
@@ -479,6 +484,47 @@ data:
     expect(tokens).not.toContain("alias of `--salt-color-blue-500`");
     expect(tokens).toContain(
       "These colour foundations are retained for theme implementation and debugging.",
+    );
+  });
+
+  it("keeps full plain-text summaries in the manifest and omits missing ones", async () => {
+    const first =
+      "Use a form to collect the information needed to complete an action.";
+    const second =
+      "Group related fields and provide clear instructions for each group.";
+    const repoRoot = await createFixture({
+      "site/docs/getting-started/forms.mdx": `---
+title: Form layout
+description: |
+  ${first}
+
+  <em>${second}</em>
+---
+`,
+      "site/docs/getting-started/empty.mdx": "---\ntitle: Empty\n---\n",
+    });
+    const { outputs } = await generateAgentDocs({
+      repoRoot,
+      propsProvider,
+      write: false,
+    });
+    const files = outputs.get("@salt-ds/core").files;
+    const { pages } = JSON.parse(files.get("manifest.json"));
+    expect(pages.find((page) => page.title === "Form layout").summary).toBe(
+      `${first} ${second}`,
+    );
+    expect(pages.find((page) => page.title === "Empty")).not.toHaveProperty(
+      "summary",
+    );
+    expect(files.get("index.md")).toContain(
+      `[Form layout](getting-started/forms.md): ${first}\n`,
+    );
+    const theme = outputs.get("@salt-ds/theme").files;
+    expect(JSON.parse(theme.get("manifest.json")).pages).toContainEqual(
+      expect.objectContaining({
+        path: "foundations/spacing.md",
+        summary: "Spacing positions elements.",
+      }),
     );
   });
 
@@ -573,6 +619,7 @@ Reproduce the problem before changing the component.
     expect(instructions).toContain(
       "node_modules/@salt-ds/core/docs/getting-started/fixing-accessibility.md",
     );
+    expect(instructions).not.toContain("Button triggers an action.");
     expect(result.agentsBlockBytes).toBe(
       Buffer.byteLength(instructions.trimEnd()),
     );
@@ -995,6 +1042,45 @@ layout: DetailPattern
       write: false,
     });
     expect(result.packages.get("@salt-ds/core").files).toBe(7);
+    expect(await pathExists(path.join(repoRoot, "packages/core/docs"))).toBe(
+      false,
+    );
+  });
+
+  it("rejects unmarked short links and leaked site-only markup before writing any files", async () => {
+    const repoRoot = await createFixture({
+      "site/docs/foundations/spacing.mdx": `---
+title: Spacing
+alsoKnownAs: ["<SiteOnly>Member alias</SiteOnly>"]
+---
+
+Read the [member guide][members].
+
+[members]: https://members/spacing
+`,
+      "site/src/examples/button/Primary.tsx":
+        'export const Primary = () => <a href="HTTP://preview:8000/start">Start</a>;\n',
+    });
+    const prop = {
+      name: "old",
+      description: "@deprecated See https://members/old",
+    };
+    await expect(
+      generateAgentDocs({
+        repoRoot,
+        propsProvider: {
+          ...propsProvider,
+          all: () => new Map([["Button", { props: { old: prop } }]]),
+        },
+      }),
+    ).rejects.toMatchObject({
+      errors: expect.arrayContaining([
+        expect.stringContaining("theme/docs/foundations/spacing.md:"),
+        expect.stringContaining("theme/docs/manifest.json:"),
+        expect.stringContaining("core/docs/components/button.md:"),
+        expect.stringContaining("core/docs/salt-check.json:"),
+      ]),
+    });
     expect(await pathExists(path.join(repoRoot, "packages/core/docs"))).toBe(
       false,
     );

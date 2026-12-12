@@ -90,9 +90,9 @@ handlers in `inputProps`; the ordinary ref targets the label, not the input.
 
 Bind `value` and `onChange`. Use `name`, or `startName` and
 `endName`, to submit numeric text from the native range inputs. From `FormField`,
-Slider and RangeSlider use only `aria-labelledby` and `disabled`; helper text is
-not linked, and `validationStatus` does not show an error state. The ordinary ref
-targets the track. Focus the appropriate input inside it when adapting a library's
+Slider and RangeSlider use the field label, helper text and disabled state. The
+helper text describes the focusable thumbs; `validationStatus` does not show an
+error state. The ordinary ref targets the track. Focus the appropriate input inside it when adapting a library's
 error-focus behavior.
 
 ### Rating

@@ -1232,12 +1232,27 @@ async function jsxNodes(node, ctx) {
 }
 
 /**
+ * Remove site-only guidance before handlers can read its text, links or
+ * examples. A removed paragraph may also empty a list item or quote.
+ */
+function keepForPackages(node) {
+  if (isJsx(node) && node.name === "SiteOnly") return false;
+  if (!node.children?.length) return true;
+  node.children = node.children.filter(keepForPackages);
+  return (
+    node.children.length > 0 ||
+    !["paragraph", "listItem", "list", "blockquote"].includes(node.type)
+  );
+}
+
+/**
  * Converts an MDX tree to plain Markdown nodes in place and returns its
  * top-level children. `ctx` supplies link, example and props resolution
  * plus `error`/`warn` reporters.
  */
 export async function convertMdx(source, ctx) {
   const tree = parseMdx(source);
+  keepForPackages(tree);
   return transformChildren(tree, ctx);
 }
 

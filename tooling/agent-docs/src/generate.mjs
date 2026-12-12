@@ -16,6 +16,7 @@ import {
   tokenCheckData,
 } from "./checkdata.mjs";
 import {
+  containsSiteOnlyContent,
   DOCS_DIRECTORY,
   GENERATED_MARKER,
   MAX_AGENTS_BLOCK_BYTES,
@@ -328,6 +329,23 @@ function resolveDeferredAnchors(outputs, deferred, anchorMaps) {
       );
     }
   }
+}
+
+/**
+ * Check the final output, including metadata and copied example code.
+ */
+function findSiteOnlyContent(outputs) {
+  const errors = [];
+  for (const [packageName, { files }] of outputs) {
+    for (const [docPath, content] of files) {
+      if (containsSiteOnlyContent(content)) {
+        errors.push(
+          `${packageName}/docs/${docPath}: site-only markup or a URL with a single-label host. Keep site-only instructions in <SiteOnly> in the MDX body and use public URLs in package content.`,
+        );
+      }
+    }
+  }
+  return errors;
 }
 
 /**
@@ -750,6 +768,7 @@ export async function generateAgentDocs({
   }
 
   resolveDeferredAnchors(outputs.outputs, deferredAnchors, anchorMaps);
+  errors.push(...findSiteOnlyContent(outputs.outputs));
   errors.push(...findBrokenLinks(outputs.outputs));
   if (errors.length > 0) throw new AgentDocsError(errors);
   if (write) {

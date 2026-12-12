@@ -263,7 +263,7 @@ export const WithDialog = () => {
                     startAdornment={
                       <FilterIcon color="secondary" aria-hidden="true" />
                     }
-                    inputProps={{ "aria-label": "Filter actions" }}
+                    aria-label="Filter actions"
                   />
                   {filteredShortcuts.length ? (
                     <StackLayout className={styles.tableScroll}>
