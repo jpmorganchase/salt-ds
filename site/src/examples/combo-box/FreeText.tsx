@@ -24,11 +24,13 @@ export const FreeText = (): ReactElement => {
     setValue("");
   };
 
+  const options = Array.from(new Set(shortColorData.concat(selectedValues)));
+
   return (
     <ComboBox
       multiselect
       onChange={handleChange}
-      inputProps={{ "aria-autocomplete": "list" }}
+      inputProps={{ "aria-label": "Colors", "aria-autocomplete": "list" }}
       onSelectionChange={handleSelectionChange}
       value={value}
       style={{ width: "266px" }}
@@ -36,14 +38,14 @@ export const FreeText = (): ReactElement => {
         setValue("");
       }}
     >
-      {Array.from(new Set(shortColorData.concat(selectedValues)))
-        .filter((state) =>
-          state.toLowerCase().includes(value.trim().toLowerCase()),
+      {options
+        .filter((color) =>
+          color.toLowerCase().includes(value.trim().toLowerCase()),
         )
-        .map((state) => (
-          <Option value={state} key={state} />
+        .map((color) => (
+          <Option value={color} key={color} />
         ))}
-      {value && !shortColorData.includes(value) && (
+      {value && !options.includes(value) && (
         <Option value={value} key={value}>
           Add &quot;{value}&quot;
         </Option>

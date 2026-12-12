@@ -14,6 +14,7 @@ export const CustomValue = (): ReactElement => {
 
   return (
     <Dropdown
+      aria-label="Color"
       selected={selected}
       value={
         selected.length < 2 ? selected[0] : `${selected.length} items selected`

@@ -10,29 +10,24 @@ data:
 
 ## Keyboard interactions
 
-The selection behavior of Tab and Shift+Tab depends on `selectOnTab`, which defaults to `true` for single-select and `false` for multi-select combo boxes. Set it to `false` when selection triggers navigation, so moving focus out of the field does not open a result.
+Tab and Shift + Tab can select an option when the list is open. The `selectOnTab` prop defaults to `true` for single selection and `false` for multiple selection. Set it to `false` when choosing a suggestion opens a page so users can leave the field without navigating.
 
 <KeyboardControls>
 <KeyboardControl keyOrCombos="Tab">
-  
-- If the combo box is single-select and if focus is above the combo box, Tab sets focus on the component. When focused, combo box has a visible text cursor and the list is opened.
-- If the combo box is multi-select and if the focus is above the combo box, Tab sets focus on the pill list if pills are present. If no pills are present then focus is set on the input. 
-- If the list is open, Tab moves focus to the next focusable element in the tab order. When `selectOnTab={true}`, it also selects the current active option.
+
+- Tab moves focus to the input without opening the list. In a multi-select combo box with selected values, focus moves to the pill list first.
+- From the input, Tab moves focus to the next focusable element. When the list is open and `selectOnTab` is enabled, Tab also selects the active option if it’s enabled and hasn’t already been selected.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Shift + Tab">
 
-- If the combo box is single-select and focus is below the combo box, this action sets focus on the input.
-- If the combo box is multi-select and focus is below the combo box, this action sets focus on the input.
-- If the combo box is multi-select and focus is on the input, this action sets focus on the pill list if pills are present. If no pills are present the previous focusable element in the tab order is focused.
-- If the list is open, Shift+Tab moves focus to the previous focusable element in the tab order. When `selectOnTab={true}`, it also selects the current active option.
+- Shift + Tab moves focus back to the input from the next focusable element.
+- From the input, Shift + Tab moves focus to the pill list if present, or to the previous focusable element. The same selection rules apply as for Tab.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Enter">
-  
-- If the list is open and focus is on a option that is not disabled, Enter makes a selection. 
-- If the combo box is single-select, the list closes.
-- If the combo box is multi-select, the list remains open.
+
+If the list is open, Enter selects the active option unless it’s disabled. The list closes for single selection and stays open for multiple selection.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Space">

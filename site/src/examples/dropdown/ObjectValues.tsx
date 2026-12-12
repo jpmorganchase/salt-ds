@@ -12,6 +12,7 @@ import { type LargeCity, largestCities } from "./exampleData";
 export const ObjectValues = (): ReactElement => {
   return (
     <Dropdown<LargeCity>
+      aria-label="City"
       style={{ width: "266px" }}
       valueToString={(city) => city.name}
     >

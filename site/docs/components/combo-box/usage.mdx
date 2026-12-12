@@ -17,7 +17,7 @@ data:
 
 ### When not to use
 
-- When users can find the options in a popup without typing, use [`Dropdown`](../dropdown).
+- When users can choose from a popup without filtering the list, use [`Dropdown`](../dropdown).
 - When the list should stay visible, use [`ListBox`](../list-box).
 - For commands such as Edit and Delete, use [`Menu`](../menu).
 
@@ -31,11 +31,13 @@ selection.
 
 Use `value` and `onChange` for the text in the input. Use `selected` and `onSelectionChange` for the chosen values. If you control the text, update it on selection too. Show the chosen label for a single selection or clear the search text after adding a pill.
 
+For [object values](./examples#object-values), use `valueToString` to define the label that represents each object.
+
 ### Submitting an identifier
 
-Two accounts can share the same name. Show the ID alongside each name so users can distinguish them. A named input submits the displayed text. If the server expects an ID, send the selected account's ID in a separate field. Clear the selection when the user edits the text so the form can't send the previous account's ID.
+A named input submits its text. If your form needs an identifier, read it from the selected option and submit it separately. For single selection, clear the previous selection if editing the text invalidates it. Otherwise the form could send an ID that no longer matches the displayed text.
 
-See the [object values example](./examples#object-values) and [Filtering and submitted values](../list-box/usage#filtering-and-submitted-values).
+See [Submit an account ID](./examples#submit-an-account-id) and [Filtering and submitted values](../list-box/usage#filtering-and-submitted-values).
 
 ## Import
 

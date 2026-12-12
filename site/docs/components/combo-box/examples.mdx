@@ -10,7 +10,7 @@ data:
 
 ## Single-select
 
-Type **bl** to narrow the list to matching colors. Choose a color to replace the search text with its name. The example uses the text from `onChange` to filter the options it renders.
+By default, users can select one option. This example filters the list as you type. Enter **blue** to see **Baby blue** and **Blue**, then choose a color to display its name in the field.
 
 ### Best practices
 
@@ -21,7 +21,7 @@ Type **bl** to narrow the list to matching colors. Choose a color to replace the
 
 ## Multi-select
 
-When `multiselect={true}`, users can select multiple items from the combo box options. Selected options are displayed as pills in the input field.
+Set `multiselect` to let users select more than one color. Each selection appears as a pill. This example clears the search text after each selection so you can find the next color.
 
 <LivePreview componentName="combo-box" exampleName="Multiselect" />
 
@@ -76,7 +76,7 @@ Use the `disabled` prop on the `Option` component to disable an option. Disabled
 
 ## Form field support
 
-Wrap `ComboBox` in a [`FormField`](/salt/components/form-field) to make it accessible within a form. This will provide the combo box with a visible label, help text and a status message for validation feedback. More information can be found [in the W3C form instructions](https://www.w3.org/WAI/tutorials/forms/instructions/).
+Use [`FormField`](/salt/components/form-field) to associate the combo box with its visible label and instructions. This example supplies both with `FormFieldLabel` and `FormFieldHelperText`.
 
 <LivePreview componentName="combo-box" exampleName="WithFormField" />
 
@@ -94,13 +94,11 @@ To display a message when there are no options available, pass your message as a
 
 ## Complex options
 
-You can supply static content as children to the `Option` component. This can be used to visually assist users, for example rendering the flag icons next to the name of countries or to provide descriptions for additional context as seen in this example.
+Each option shows a contact's name and email address. Type part of a name to filter the list. After selection, `valueToString` displays just the name in the field.
 
 ### Best practices
 
-- Users can benefit from seeing a particular visual with list items. Customize the display as you see fit. For example, if displaying a list of contacts, it may help to provide avatars alongside the option text.
-- Place any visual support such as icons, country symbols or avatars to the left of the option text.
-- Give users a quicker and easier experience when they’re choosing their options by changing the logic of the component’s typeahead filter.
+Keep the content inside an `Option` non-interactive. Include distinguishing details when two options could have the same label.
 
 <LivePreview componentName="combo-box" exampleName="ComplexOptions" />
 
@@ -117,25 +115,29 @@ You can supply static content as children to the `Option` component. This can be
 
 ## Custom filtering
 
-Open the list with the arrow button to see all colors, even after choosing one. Type to filter the list again. The example uses the `manual` reason from `onOpenChange` to switch between these behaviors.
+After selecting a color, use the arrow button to reopen the full list. Type to narrow it again. This example uses the `manual` reason from `onOpenChange` to recognize the button press.
 
 <LivePreview componentName="combo-box" exampleName="CustomFiltering" />
 
 ## Server side data
 
-You can use `ComboBox` to display data from a server. In this example, a list of states is fetched from a JSON file and filtered on the client side.
-
-Note that the data fetching in this example has been made intentionally slow to highlight the loading states.
+Type at least three characters to load a list of US states. This example delays the request so you can see the loading indicator, then filters the results in the browser.
 
 <LivePreview componentName="combo-box" exampleName="ServerSideData" />
 
 ## Object values
 
-Type **operating** and select **Operating account (A17)**. Submit the form to see the ID it sends. Edit the text, then press Tab. The form clears the previous ID and leaves Submit disabled until you select an account again.
-
-When an `Option` holds an object, provide `valueToString` to display it. Include the ID in the label to distinguish accounts with the same name. The hidden field submits only the selected account's ID. This example sets `selectOnTab={false}` so leaving the field can't select another account.
+An `Option` can hold an object. Pass `valueToString` to `ComboBox` to turn each object into its display label. Type **London** and choose **London (GB)** to see how the city name and country code appear together.
 
 <LivePreview componentName="combo-box" exampleName="ObjectValues" />
+
+## Submit an account ID
+
+The form displays the account name and ID together, but submits only the ID. Type **operating** and choose **Operating account (A17)**. Select **Submit** to see the value from the hidden field.
+
+Edit the name and press Tab. Editing clears the selection, and `selectOnTab={false}` prevents Tab from choosing another account. Submit stays disabled until you choose an account again. See [Submitting an identifier](./usage#submitting-an-identifier).
+
+<LivePreview componentName="combo-box" exampleName="SubmitAccountId" />
 
 ## Truncation
 
@@ -145,28 +147,17 @@ Use the `truncate` prop when you are limited on space and want to prevent the mu
 
 ## Select on Tab
 
-This multi-select example enables `selectOnTab`. Highlight an option and press Tab or Shift+Tab to add it as a pill and leave the field. By default, this behavior is on for single selection and off for multiple selection.
+By default, `selectOnTab` is on for single selection and off for multiple selection. This example enables it for multiple selection. Highlight an unselected color and press Tab to add it as a pill and move focus out of the field.
 
-Set `selectOnTab={false}` when choosing a result opens a page. Users can then tab away without navigating. After navigation, your application moves focus to the destination.
+When choosing a result opens a page, [turn off selection on Tab](/salt/patterns/search#choosing-and-submitting-a-result) so users can leave the field without navigating.
 
 <LivePreview componentName="combo-box" exampleName="SelectOnTab" />
 
 ## Clear Selection
 
-In order to clear all the selections, you can pass a [`Button`](../button) to the `endAdornment` prop of the `ComboBox`.
+Choose several colors, then select **Clear value**. The button in `endAdornment` clears both the search text and the selected colors.
 
 <LivePreview componentName="combo-box" exampleName="ClearSelection" />
-
-**Note:** To prevent the clear selection action from triggering a blur event, you can add `event.stopPropagation()` to your event handler. e.g.
-
-```tsx
-const handleClear = (event: any) => {
-  if (!event.currentTarget?.contains(event.relatedTarget)) {
-    event.stopPropagation();
-  }
-  ...
-}
-```
 
 ## Bordered
 
@@ -178,7 +169,7 @@ We recommend this styling when the field uses the same fill color as the backgro
 
 ## Free Text
 
-If users need to select an option not in a predefined list, use a controlled `ComboBox` and add an `Option` to the bottom of the list matching the typed-in text.
+Type **Teal** and choose **Add “Teal”** to add it as a pill. This example creates an extra `Option` for a new color. Leaving the field without choosing it discards the typed text.
 
 <LivePreview componentName="combo-box" exampleName="FreeText" />
 

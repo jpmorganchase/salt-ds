@@ -17,7 +17,7 @@ data:
 
 ### When not to use
 
-- When typing would help users find an option. Instead, use [`ComboBox`](../combo-box) and supply the filtering logic.
+- When users need to type to narrow the list, use [`ComboBox`](../combo-box) and supply the filtering logic. [Typing in a dropdown](./accessibility#keyboard-interactions) moves focus to a match while keeping all options available.
 - When users should compare a small set of mutually exclusive choices without opening a popup. Instead, use [`RadioButtonGroup`](../radio-button).
 - When multiple independent choices should remain visible together. Instead, use [`CheckboxGroup`](../checkbox).
 - When a selectable list should remain visible. Instead, use [`ListBox`](../list-box).

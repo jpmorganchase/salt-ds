@@ -13,27 +13,24 @@ data:
 <KeyboardControls>
 <KeyboardControl keyOrCombos="Tab">
 
-- If focus is above the dropdown, Tab sets focus on the component. When focused, dropdown has a visible text cursor and the list is opened.
-- If focus is on dropdown, Tab moves focus to the next focusable element in the tab order and selects the current active option.
+- Tab moves focus to the dropdown without opening the list.
+- When focus is on the dropdown, Tab moves to the next focusable element. If the list is open, Tab selects the active option in a single-select dropdown and leaves a multi-select dropdown’s selection unchanged.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Shift + Tab">
 
-- If focus is below the dropdown, this action sets focus on the component.
-- If focus is on dropdown, this action moves focus to the previous focusable element in the tab order and selects the current active option.
+Shift + Tab moves focus in the opposite direction. The same selection rules apply as for Tab.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Space / Enter">
 
-- If the list is open and focus is on a option that is not disabled, Enter makes a selection.
-- If the dropdown is single-select, the list closes.
-- If the dropdown is multi-select, the list remains open.
+- If the list is closed, opens it.
+- If the list is open, selects the active option unless it’s disabled. The list closes for single selection and stays open for multiple selection.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Escape">
 
-- If the list is open, closes the list without making a selection, existing text in input field remains. Focus remains on dropdown.
-- If the list is closed, does nothing. Focus remains on dropdown.
+Closes the list without changing the selection. Focus stays on the dropdown.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Up arrow">

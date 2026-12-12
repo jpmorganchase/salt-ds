@@ -16,7 +16,7 @@ export const SelectOnTab = (): ReactElement => {
   return (
     <ComboBox
       onChange={handleChange}
-      inputProps={{ "aria-autocomplete": "list" }}
+      inputProps={{ "aria-label": "Colors", "aria-autocomplete": "list" }}
       onSelectionChange={handleSelectionChange}
       value={value}
       multiselect

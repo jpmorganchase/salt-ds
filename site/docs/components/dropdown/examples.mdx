@@ -10,23 +10,19 @@ data:
 
 ## Single-select
 
-Users can select a single item from the dropdown options.
-
-### Best practices
-
-You can wrap `Dropdown` in a `FormField` when it’s displayed within a form context. This provides functionality built into `FormField` for increased accessibility. For more information, refer to the [`FormField`](../form-field) guidance.
+By default, users can select one option. Open the list and type **G** to move to **Green**. The other colors stay in the list. Press Enter to select the highlighted color.
 
 <LivePreview componentName="dropdown" exampleName="Default" />
 
 ## Multi-select
 
-When `multiSelect={true}`, users can select multiple items from the dropdown options.
+Set `multiselect` to let users select more than one option. Choose two colors, then close the list to see both names in the field.
 
 <LivePreview componentName="dropdown" exampleName="Multiselect" />
 
 ## Custom Value
 
-The `value` prop can be used to control the value of the dropdown. This is useful to show a different message when multiple options are selected.
+The `selected` prop controls which options are selected. The `value` prop overrides the text in the button. Select two colors to see the count in place of their names, then reopen the list to check which colors are selected.
 
 <LivePreview componentName="dropdown" exampleName="CustomValue" />
 
@@ -124,8 +120,7 @@ Start adornments are typically used to describe the purpose of the field (e.g., 
 
 ## Object values
 
-In order to support advanced use-cases, like where the options are fetched from a server. The `value` prop passed to `Option` can be an object.
-When the `value` prop is an object, the `valueToString` prop must be provided to `ComboBox` to specify how to display the option in the button.
+Each `Option` holds a city object. Pass `valueToString` to `Dropdown` to display the city name. Choose **Tokyo** to see the name in the button. The selected object still contains the country code.
 
 <LivePreview componentName="dropdown" exampleName="ObjectValues" />
 
