@@ -97,8 +97,20 @@ export const getClickedPosition = (
   if (!sliderRef.current) return;
 
   const sliderRect = sliderRef.current.getBoundingClientRect();
-  const rawValue =
-    ((clientX - sliderRect.left) / sliderRect.width) * (max - min) + min;
+  const thumbWidth =
+    sliderRef.current.querySelector(".saltSliderThumb")?.getBoundingClientRect()
+      .width ?? 0;
+  // The thumb's center moves between half a thumb width inside each rail edge.
+  const travelWidth = sliderRect.width - thumbWidth;
+  if (sliderRect.width <= 0) return;
+
+  // On an extremely narrow rail the inset leaves no travel. Map over the
+  // available rail instead of dropping pointer input altogether.
+  const fraction =
+    travelWidth > 0
+      ? (clientX - sliderRect.left - thumbWidth / 2) / travelWidth
+      : (clientX - sliderRect.left) / sliderRect.width;
+  const rawValue = fraction * (max - min) + min;
   const steppedValue = Math.round(rawValue / step) * step;
   return clamp(
     steppedValue,
