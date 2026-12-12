@@ -13,6 +13,8 @@ data:
 - When a toggle button has both an icon and text, use `aria-hidden` on the icon so that screen readers don't announce its text.
 - When a toggle button has an icon only and no text, pass an `aria-label` to the button that describes its purpose.
 
+A standalone toggle button exposes its state as `aria-pressed`. Within a toggle button group, each option is a radio with `aria-checked`. Give the group an accessible name. Arrow keys move focus within the group without changing selection; Space or Enter selects the focused option. On a standalone toggle button, Space or Enter toggles its pressed state.
+
 ## Keyboard interactions
 
 <KeyboardControls>

@@ -18,9 +18,12 @@ Use the segmented button group to display a set of related actions together, flu
 
 ### When not to use
 
-- When the buttons show which option is currently selected, such as switching between views. Instead, use [`ToggleButtonGroup`](../toggle-button).
+- When the buttons show which option is currently selected, such as switching between views. Instead, use [`ToggleButtonGroup`](../toggle-button/usage#view-switching).
 - When users make a decision or give feedback between two choices, such as Approve/Reject or Like/Dislike. Instead, use the [`Decision button group`](/salt/patterns/decision-button-group) pattern.
 - For the main actions at the end of a task or form, such as Submit and Cancel. Instead, use the [`Button bar`](/salt/patterns/button-bar) pattern.
+
+`SegmentedButtonGroup` supplies layout for related actions; it does not own a
+selected value or selection behavior.
 
 ## Import
 
