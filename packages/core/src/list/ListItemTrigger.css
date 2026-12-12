@@ -1,0 +1,44 @@
+.saltListItemTrigger {
+  appearance: none;
+  -webkit-appearance: none;
+  align-self: stretch;
+  background: var(--salt-selectable-background);
+  border: 0;
+  border-radius: var(--salt-palette-corner-weak, 0);
+  box-sizing: border-box;
+  color: var(--salt-content-primary-foreground);
+  cursor: var(--salt-cursor-hover);
+  display: flex;
+  align-items: flex-start;
+  font: inherit;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: start;
+  text-decoration: none;
+  width: 100%;
+}
+
+.saltListItemTrigger:hover,
+.saltListItemTrigger:focus-visible {
+  background: var(--salt-overlayable-background-hover);
+}
+
+.saltListItemTrigger:active {
+  background: var(--salt-navigable-accent-background-active);
+  outline: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) var(--salt-navigable-accent-borderColor-active);
+  outline-offset: calc(var(--salt-size-fixed-100) * -1);
+}
+
+.saltListItemTrigger:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: calc(var(--salt-size-fixed-100) * -2);
+}
+
+button.saltListItemTrigger:disabled {
+  background: var(--salt-selectable-background);
+  color: var(--salt-content-primary-foreground-disabled);
+  cursor: var(--salt-cursor-disabled);
+  outline: none;
+}
