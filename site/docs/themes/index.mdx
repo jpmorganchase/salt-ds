@@ -7,10 +7,14 @@ sidebar:
   groupPriority: 4
 ---
 
+<SiteOnly>
+
 <Callout>
   A pre-release of the new J.P. Morgan theme is available. [More information is
   available](https://go/saltds-themes) for J.P. Morgan employees.
 </Callout>
+
+</SiteOnly>
 
 A theme is a collection of [design tokens](/salt/themes/design-tokens) that define the overall look and feel of an interface. Themes allow you to quickly switch the visual style of components to match different brands or user preferences, ensuring consistency across your application.
 
@@ -26,12 +30,13 @@ In Salt, a theme is made up of tokens for colors, typography, shadows and corner
 
 ## Which theme to pick
 
-Salt offers four themes:
+Choose from the following themes.
 
+{/* prettier-ignore */}
 - **J.P. Morgan** (default)—_recommended for all new projects._
 - **Legacy (UITK)**—designed to support the migration of applications from Salt’s predecessor.
-- **Chase Consumer**—available exclusively to JPMorganChase employees for applications serving Chase customers.
-- **JPMorganChase**—available exclusively to JPMorganChase employees for applications representing the parent brand.
+- <SiteOnly>**Chase Consumer**—available exclusively to JPMorganChase employees for applications serving Chase customers.</SiteOnly>
+- <SiteOnly>**JPMorganChase**—available exclusively to JPMorganChase employees for applications representing the parent brand.</SiteOnly>
 
 The long-term goal for Legacy users remains transitioning to the J.P. Morgan theme.
 
@@ -41,7 +46,9 @@ The J.P. Morgan theme is Salt’s long-term visual style, designed to match the 
 
 ### Legacy (UITK) theme
 
-For a gradual move from the UITK system, Salt’s Legacy (UITK) theme can be used with UITK components to support different migration timelines and needs. J.P. Morgan employees can find more details on [migration options and system comparisons](https://go/saltds-migration).
+For a gradual move from the UITK system, Salt’s Legacy (UITK) theme can be used with UITK components to support different migration timelines and needs.<SiteOnly> J.P. Morgan employees can find more details on [migration options and system comparisons](https://go/saltds-migration).</SiteOnly>
+
+<SiteOnly>
 
 ### Chase theme
 
@@ -50,6 +57,8 @@ The Chase theme enables teams to build and deliver products within the Chase vis
 ### JPMorganChase theme
 
 The JPMorganChase theme enables teams to build and deliver products aligned to the JPMorganChase parent brand. JPMorganChase theme is available as a separate library in Figma and as a standalone package in code.
+
+</SiteOnly>
 
 ## How to use themes in code
 
@@ -74,7 +83,7 @@ import "@salt-ds/theme/css/theme-next.css";
 </SaltProviderNext>;
 ```
 
-The J.P. Morgan theme requires the **Amplitude** web font. JPMC employees can download the font files from [Salt internal resources](https://go/saltds/marketplace/index), then add the following `@font-face` declarations to your application CSS:
+The J.P. Morgan theme requires the **Amplitude** web font.<SiteOnly> JPMC employees can download the font files from [Salt internal resources](https://go/saltds/marketplace/index).</SiteOnly> Add the following `@font-face` declarations to your application CSS:
 
 <Disclosure
   id="amplitude-font-face"
@@ -127,7 +136,7 @@ The Legacy theme uses `<SaltProvider>` with the base theme CSS—no additional f
 
 ## How to use themes in Figma
 
-When using the Salt DS Figma libraries, you can use variable modes to change between ‘J.P. Morgan’ and ‘Legacy (UITK)’. All components, patterns and styles are compatible with each theme in Salt. The Chase and JPMorganChase themes are provided as extended collections for internal use only.
+When using the Salt DS Figma libraries, you can use variable modes to change between ‘J.P. Morgan’ and ‘Legacy (UITK)’. All components, patterns and styles are compatible with each theme in Salt.<SiteOnly> The Chase and JPMorganChase themes are provided as extended collections for internal use only.</SiteOnly>
 
 <Image
   src="/img/theming/figma-themes-light.png"

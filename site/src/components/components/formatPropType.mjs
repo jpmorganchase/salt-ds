@@ -1,3 +1,6 @@
+// Shared by PropsTable and the docs generated for coding agents
+// (tooling/agent-docs), so both show the same types.
+
 const MAX_ENUM_VALUES = 12;
 
 /**

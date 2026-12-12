@@ -182,3 +182,13 @@ Write each example in `site/src/examples/patterns/<pattern-name>/<ExampleName>.t
 Replace the template's `Default` example with the name you export. The website and generated Markdown use the same example source. Pattern Storybook stories should re-export these examples as well. Put code that several examples share in the file of the first example on the page that uses it, so that example's source is complete. Reference images from `site/public`, for example `/img/examples/avatar.png`, rather than importing them.
 
 Generation fails for an exported pattern example that no page shows. Include each supported example, or remove an obsolete export. Guidance-only patterns do not need an examples folder or an Examples page.
+
+## Docs for coding agents
+
+Pattern guidance and Examples pages are also published as Markdown in `@salt-ds/core/docs/patterns`, so coding agents read guidance that matches the installed version. The generator keeps one index entry per pattern and adds links between its guidance and Examples files. See the [component page guide](../component-pages/README.md#6-docs-for-coding-agents) and [tooling/agent-docs](../../tooling/agent-docs/README.md).
+
+Agents don't see images, so:
+
+- Name the components and tokens that the anatomy, layout and color images show in the text as well, for example "Use `--salt-spacing-300` between sections."
+- Write alt text for informative images, and use captions for extra explanation. Both are included in the Markdown.
+- Keep behavior and usage guidance in text on the Guidance page, and include example source through `LivePreview` on the Examples page. The generated documents preserve those links and previews without duplicating the pattern in the index.
