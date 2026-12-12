@@ -16,9 +16,11 @@ Fill in the `index.mdx` file's frontmatter.
 
 ### Description
 
-Use one to three sentences in double quotes. Start with the task and the detail that distinguishes this component from its closest alternative. The first sentence should make sense in a list of search results. Use Pascal case and backticks for component names.
+Describe what the component is and how users interact with it. The description appears above every tab. Make the first sentence clear on its own. Add a second sentence if it explains a useful behavior or distinction. Save recommendations and alternatives for the usage page.
 
-For example, “Use `ComboBox` when typing helps users find an option. Your app filters the list.”
+Wrap the description in double quotes. Use Pascal case and backticks for component names.
+
+> `ComboBox` combines an editable text field with a list of options. Your application controls which options appear as users type.
 
 ### sourceCodeUrl
 
@@ -99,9 +101,11 @@ Follow the structure as outlined in the template for examples. Each example need
 
 Write header titles in sentence case as always.
 
-Lead with the task a reader will try. Explain what to do and what should happen, including a surprising default or an edge case when relevant. Show any work the application needs to do in the copyable code. Use the [task review](../../content-style-guide.md#review-a-page-against-a-task) to check the result.
+Give each example one purpose. Start with the behavior it demonstrates. For an interaction, give readers something to try and tell them what to expect. A visual variant may only need a heading.
 
-Where relevant, include a "best practices" H3 section for the given example. While the main example section covers what the component does, this section covers how the component should be used. What mistake could a reader make when adapting the example?
+Separate a basic example from a longer workflow. For example, show how `valueToString` displays a label for an object before showing how a form submits its ID. Keep the code for each example complete enough to copy.
+
+Use a "Best practices" H3 for tips specific to the example. Link to the usage page for broader recommendations. Check the example against the [task review](../../content-style-guide.md#review-a-page-against-a-task).
 
 Use bullet points for each tip. Don't use any bullet points if there is only one tip.
 

@@ -92,7 +92,7 @@ When adding Figma links in the sidebar consider the below recommendations:
 
 Write the introduction in the guidance page's `description` frontmatter. The page heading displays it, so do not repeat it in the body or add a separate introduction header.
 
-Lead with the task and the condition that makes this pattern appropriate. A reader scanning a list of patterns should be able to choose a page from the first sentence. Keep component lists in the sidebar and implementation details in the body.
+Describe what users can do with the pattern and how its parts work together. Make the first sentence clear on its own. Explain when to choose the pattern in the next section.
 
 ### When to use
 
@@ -156,7 +156,9 @@ Keep this include at the end of `site/docs/patterns/<pattern-name>/index.mdx` to
 
 ## Examples page structure
 
-Put runnable examples in `examples.mdx`. Lead with the interaction that defines the pattern, then show visual variations. Give each example a descriptive H2 heading and tell readers what to try and what should happen. Link to these headings from the guidance in `index.mdx`. Check the guidance and example together using the [task review](../../content-style-guide.md#review-a-page-against-a-task).
+Put runnable examples in `examples.mdx`. Show the interaction that defines the pattern first. Explain what to try and how to recognize the result. State which parts the preview simulates, such as navigation or saving data.
+
+Give each example a descriptive H2 heading. Follow the main interaction with visual variations where useful. Link to the examples from the guidance in `index.mdx` and check both pages with the [task review](../../content-style-guide.md#review-a-page-against-a-task).
 
 Write each example in `site/src/examples/patterns/<pattern-name>/<ExampleName>.tsx` and export it from that folder's `index.ts`. Show each exported example with its own preview on the Examples page:
 

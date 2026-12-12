@@ -8,9 +8,10 @@ Use American English and follow general guidance for producing clear content—c
 
 Start with a question from a design review, support request or bug report. Pick one a reader could ask without knowing a Salt component name. For example, “How do I switch the same trades between a list and cards?”
 
-1. **Choose.** Read just the title and description. Can you tell which page to open? Change one requirement. Switching the same trades between views calls for `ToggleButtonGroup`. Switching between Details and History for a trade calls for `Tabs`. Explain what changes the choice.
-2. **Build.** Read the guidance and try the example. Identify what Salt does by default and what the application supplies. Check claims about defaults against the implementation. Give a reason for design recommendations and remove claims about speed or accuracy that you can't substantiate.
-3. **Check.** Describe an action and the observable result. Try the case most likely to go wrong, such as tabbing away from an active search suggestion. Can someone predict the result without seeing the screenshot or running the preview?
+1. **Identify.** Read the title and description. Can you picture what the component or pattern does?
+2. **Choose.** Check the usage guidance. Which requirement would change the recommendation? Use `ToggleButtonGroup` to switch the same trades between List and Cards. Use `Tabs` to switch between Details and History for one trade.
+3. **Build.** Read the guidance and try the example. Identify what Salt does by default and what the application supplies. Check claims about defaults against the implementation. Give a reason for design recommendations and remove claims about speed or accuracy that you can't substantiate.
+4. **Check.** Describe an action and the observable result. Try the case most likely to go wrong, such as tabbing away from an active search suggestion. Can someone predict the result without seeing the screenshot or running the preview?
 
 When reviewing with a coding agent, try this prompt with the changed pages and example source. Include the generated Markdown and index entry when available.
 
