@@ -1,3 +1,10 @@
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogHeader,
+} from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -136,7 +143,7 @@ describe("GIVEN a Dialog", () => {
     await renderAndOpen(<Default />);
     const content = document.querySelector(".saltDialogContent-inner");
     expect(content).not.toHaveAttribute("role");
-    expect(content).not.toHaveAttribute("tabindex");
+    expect(content).toHaveAttribute("tabindex", "-1");
     expect(content).not.toHaveAttribute("aria-labelledby");
   });
 
@@ -191,6 +198,36 @@ describe("GIVEN a Dialog", () => {
 });
 
 describe("GIVEN a Dialog with scrollable content", () => {
+  it("makes content with two pixels of overflow keyboard accessible", async () => {
+    await renderWithSalt(
+      <Dialog open>
+        <DialogHeader
+          header="Scrollable details"
+          actions={<Button aria-label="Close dialog">Close</Button>}
+        />
+        <DialogContent style={{ height: 20, minHeight: 0, flex: "0 0 auto" }}>
+          <div style={{ height: 20 }}>Details</div>
+        </DialogContent>
+        <DialogActions>
+          <Button>Continue</Button>
+        </DialogActions>
+      </Dialog>,
+    );
+
+    const region = page.getByRole("region", { name: "Scrollable details" });
+    await expect
+      .element(page.getByRole("button", { name: "Close dialog" }))
+      .toHaveFocus();
+    await userEvent.tab();
+    await expect.element(region).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(() => region.element().scrollTop).toBeGreaterThan(0);
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
+  });
+
   it("makes the content an accessible focusable region", async () => {
     await renderAndOpen(<LongContent />);
     const region = page.getByRole("region", {

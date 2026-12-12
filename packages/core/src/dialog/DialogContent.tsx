@@ -57,10 +57,13 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     });
 
     const checkOverflow = useCallback(() => {
-      if (!divRef.current) return;
+      const container = divRef.current;
+      if (!container) return;
+      // Use the viewport inside the borders and the same one-pixel tolerance
+      // as the scroll boundary check.
       setIsOverflowing(
-        divRef.current.scrollWidth > divRef.current.offsetWidth ||
-          divRef.current.scrollHeight > divRef.current.offsetHeight,
+        container.scrollWidth - container.clientWidth > 1 ||
+          container.scrollHeight - container.clientHeight > 1,
       );
     }, []);
 
@@ -78,7 +81,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
           tabIndex: 0,
           "aria-labelledby": headerId ?? dialogId,
         }
-      : {};
+      : { tabIndex: -1 };
 
     return (
       <div className={clsx(withBaseName(), className)} {...rest} ref={ref}>
