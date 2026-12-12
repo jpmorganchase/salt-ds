@@ -19,6 +19,48 @@ For accessibility purposes, we recommend you use the `emptyReadOnlyMarker` prop 
 
 <LivePreview componentName="date-input" exampleName="EmptyReadOnlyMarker" />
 
+## Accessible names
+
+`DateInputSingle` uses the text referenced by `aria-labelledby`, including its `FormFieldLabel`, for its accessible name. When none of those references resolves to an element, it uses the `aria-label` from `inputProps`, then the top-level `aria-label`, then the default "date input".
+
+`DateInputRange` names each input with the `FormFieldLabel`, when present, followed by that input's own label. The default labels are "Start date" and "End date". A top-level `aria-label` is appended to those defaults, for example "Start date Period". An `aria-label` in `startInputProps` or `endInputProps` replaces that input's own label. Its `aria-labelledby` can add further text after the input's own label.
+
+To add context without changing a name, use `aria-describedby` or `FormFieldHelperText`. To add words to a name, reference their element with `aria-labelledby`. Keep the visible label in the name so that users can identify the control from the text they see.
+
+### Update name-based tests
+
+From `@salt-ds/date-components` 1.2.0, setting `aria-label` no longer removes the `FormFieldLabel` or other `aria-labelledby` references from the name. These examples show the resulting changes:
+
+| Configuration                                                                                                                      | Previous accessible name            | Accessible name from 1.2.0                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
+| `DateInputSingle` with a `FormFieldLabel` of "Trade date" and `aria-label="Custom label"`                                          | Custom label                        | Trade date                                                    |
+| `DateInputSingle` with `aria-label="Custom label"` and `aria-labelledby` referencing "Settlement date", outside a `FormField`      | Custom label                        | Settlement date                                               |
+| `DateInputRange` with a `FormFieldLabel` of "Trade period" and `startInputProps={{ "aria-label": "Trade date" }}`                  | Trade date                          | Trade period Trade date                                       |
+| `DateInputRange` with a `FormFieldLabel` of "Trade period" and `endInputProps={{ "aria-label": "Settlement date" }}`               | Settlement date                     | Trade period Settlement date                                  |
+| `DateInputRange` with a `FormFieldLabel` of "Trade period" and `aria-label="Period"`                                               | Start date Period / End date Period | Trade period Start date Period / Trade period End date Period |
+| `DateInputRange` with `aria-label="Period"` and `startInputProps["aria-labelledby"]` referencing "External", outside a `FormField` | Start date Period                   | Start date Period External                                    |
+
+Remove redundant labels when the visible field label already supplies the intended name:
+
+```diff
+ <FormField>
+   <FormFieldLabel>Trade date</FormFieldLabel>
+-  <DateInputSingle aria-label="Custom label" />
++  <DateInputSingle />
+ </FormField>
+```
+
+Update assertions to use the computed name:
+
+```diff
+-getByRole("textbox", { name: "Custom label" });
++getByRole("textbox", { name: "Trade date" });
+```
+
+For a range, keep distinct per-input labels such as "Trade date" and "Settlement date", and include the field label in the expected names. For example, query the first input with `getByRole("textbox", { name: "Trade period Trade date" })`.
+
+These changes also apply outside a `FormField` when you supply both `aria-label` and `aria-labelledby`. If there is no resolving label reference, a single input keeps its `aria-label` or default name. A range keeps its own start and end labels when external label references are absent or do not resolve.
+
 ## Keyboard interactions
 
 <KeyboardControls>

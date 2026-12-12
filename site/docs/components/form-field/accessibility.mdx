@@ -10,8 +10,39 @@ data:
 
 ## Best practices
 
-- `FormField` names the form control with `FormFieldLabel` and describes it with `FormFieldHelperText`. Pass `aria-labelledby` and `aria-describedby` to the form control itself, not through props such as `inputProps`. These values are added after the `FormField` ones, so the visible label stays in the accessible name.
+- `FormField` names the form control with `FormFieldLabel` and describes it with `FormFieldHelperText`. Pass additional `aria-labelledby` and `aria-describedby` values to the form control itself. These values are added after the `FormField` ones, so the visible label stays in the accessible name.
 - For controls such as `Input`, a rendered `FormFieldLabel` takes precedence over the control's `aria-label`. Composite controls can also retain labels for their individual inputs, such as the start and end labels in `DateInputRange`. To add words to the name, use `aria-labelledby`. Its text is added after the label, so the name still starts with the visible label text ([WCAG 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). To add context, use `aria-describedby`.
+
+## Label and description props
+
+From `@salt-ds/core` 1.78.0, `Input`, `MultilineInput`, `NumberInput`, `ComboBox`, `Checkbox`, `RadioButton` and `Switch` apply a top-level `aria-label`, `aria-labelledby` or `aria-describedby` to their native `input` or `textarea`. You can pass these props directly to the control. Existing values in `inputProps` or `textAreaProps` remain supported, so you can migrate them when you next update the control.
+
+```diff
+ <Input
+-  inputProps={{
+-    "aria-label": "Search",
+-    "aria-describedby": "search-help",
+-  }}
++  aria-label="Search"
++  aria-describedby="search-help"
+ />
+```
+
+This change applies to those three ARIA props. Keep other native props in `inputProps` or `textAreaProps` where required by the component's API.
+
+When a control receives labels or descriptions from more than one source:
+
+| Prop               | How values combine                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `aria-label`       | A value in `inputProps` or `textAreaProps` takes precedence over the top-level value.                |
+| `aria-labelledby`  | IDs are merged in this order: `FormField`, `inputProps` or `textAreaProps`, then the top-level prop. |
+| `aria-describedby` | IDs are merged in the same order as `aria-labelledby`.                                               |
+
+Repeated IDs are included once, in their original order. Different IDs that refer to the same text can still repeat that text. When an `aria-labelledby` reference resolves to an element, its text provides the name instead of `aria-label`. For example, a rendered `FormFieldLabel` names an `Input` even if `inputProps` contains an `aria-label`.
+
+Review any top-level ARIA props when upgrading: values that previously applied to the wrapper now affect the focusable control's name or description. The wrapper no longer has those attributes. Update selectors that depend on them, and check the computed name and description in tests. Refer to the [date input guidance](/salt/components/date-input/accessibility#accessible-names) for changes to `DateInputSingle` and `DateInputRange` names.
+
+If the control is a `Tooltip` trigger, review [explicit trigger descriptions](/salt/components/tooltip/accessibility#explicit-trigger-descriptions) before moving `aria-describedby` out of `inputProps` or `textAreaProps`.
 
 ## Keyboard interactions
 
