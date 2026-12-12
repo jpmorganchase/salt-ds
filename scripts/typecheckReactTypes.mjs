@@ -7,7 +7,8 @@ import { runTypeScript } from "./typescript.mjs";
 // Type checks the repo against another major version of the React types, e.g.
 // `yarn typecheck:react19`. The default `yarn typecheck` uses the React types
 // installed as `@types/react`; other majors are installed as `types-react-<major>`
-// aliases and swapped in through `paths`, so both can be checked from one install.
+// aliases. Pin the selected version through `paths` so imported website
+// examples do not mix their React types with those of the Storybook workspace.
 
 const rootDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -15,9 +16,9 @@ const rootDir = path.resolve(
 );
 const [version, ...typescriptArgs] = process.argv.slice(2);
 
-if (!/^\d+$/.test(version ?? "")) {
+if (version !== "default" && !/^\d+$/.test(version ?? "")) {
   console.error(
-    "Usage: yarn node ./scripts/typecheckReactTypes.mjs <react major> [tsc args]",
+    "Usage: yarn node ./scripts/typecheckReactTypes.mjs <default|react major> [tsc args]",
   );
   process.exit(1);
 }
@@ -36,8 +37,14 @@ const paths = Object.fromEntries(
     ],
   ),
 );
-const reactTypes = path.join(nodeModules, `types-react-${version}`);
-const reactDomTypes = path.join(nodeModules, `types-react-dom-${version}`);
+const reactTypes = path.join(
+  nodeModules,
+  version === "default" ? "@types/react" : `types-react-${version}`,
+);
+const reactDomTypes = path.join(
+  nodeModules,
+  version === "default" ? "@types/react-dom" : `types-react-dom-${version}`,
+);
 // TypeScript falls back to `@types/react` if a version isn't installed, which
 // would silently check the wrong version.
 const missingTypes = [reactTypes, reactDomTypes].filter(
