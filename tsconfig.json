@@ -41,6 +41,7 @@
   "include": [
     "./declarations.d.ts",
     "packages",
+    "site/src/examples/patterns",
     ".storybook/decorators",
     "docs",
     "tooling",

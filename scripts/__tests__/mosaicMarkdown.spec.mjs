@@ -45,6 +45,22 @@ describe("Mosaic Markdown exports", () => {
     );
   });
 
+  it("includes the source and supporting files link for a pattern example", async () => {
+    const { examplesDir, components } = await fixture();
+    const componentName = "patterns/selectable-card";
+    const folder = path.join(examplesDir, componentName);
+    await mkdir(folder, { recursive: true });
+    await writeFile(
+      path.join(folder, "SingleSelection.tsx"),
+      "export const SingleSelection = () => null;",
+    );
+    const markdown = await components.LivePreview({
+      attributes: { componentName, exampleName: "SingleSelection" },
+    });
+    expect(markdown).toContain("export const SingleSelection");
+    expect(markdown).toContain("/site/src/examples/patterns/selectable-card)");
+  });
+
   it("keeps example backticks inside the code fence", async () => {
     const { examplesDir, components } = await fixture();
     await writeFile(
@@ -106,10 +122,19 @@ describe("Mosaic Markdown exports", () => {
 
   it("requires literal names within the example and props directories", async () => {
     const { components } = await fixture();
+    for (const componentName of [
+      "../private",
+      "patterns/../private",
+      "button/data",
+    ]) {
+      await expect(
+        components.LivePreview({
+          attributes: { componentName, exampleName: "Default" },
+        }),
+      ).rejects.toThrow("Expected a literal componentName");
+    }
     await expect(
-      components.LivePreview({
-        attributes: { componentName: "../private", exampleName: "Default" },
-      }),
+      components.PropsTable({ attributes: { componentName: "patterns/one" } }),
     ).rejects.toThrow("Expected a literal componentName");
     await expect(
       components.PropsTable({

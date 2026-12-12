@@ -1,12 +1,26 @@
 import type { LayoutProps } from "@jpmorganchase/mosaic-layouts";
-import { type SiteState, useStore } from "@jpmorganchase/mosaic-store";
-import type { FC } from "react";
+import {
+  type SiteState,
+  useRoute,
+  useStore,
+} from "@jpmorganchase/mosaic-store";
+import {
+  Tab,
+  TabBar,
+  TabList,
+  TabPanel,
+  Tabs,
+  TabTrigger,
+} from "@salt-ds/core";
+import { useRouter } from "next/navigation";
+import { type FC, type ReactNode, useCallback, useContext } from "react";
 import { LivePreviewProvider } from "../../components";
 import { ThemeControls } from "../../components/components/ThemeControls";
 import { CTALink } from "../../components/cta-link/CTALink";
 import { Image } from "../../components/mdx/image";
 import { PageNavigation } from "../../components/navigation/PageNavigation";
 import { TableOfContents } from "../../components/toc";
+import { TabNavigationContext } from "../../utils/tabNavigationContext";
 import { Base } from "../Base/index";
 import { PageHeading, type PageHeadingProps } from "../Base/PageHeading";
 import { PrimarySidebar } from "../Base/PrimarySidebar";
@@ -25,6 +39,7 @@ type ResourcesArray = {
 type Data = {
   resources: ResourcesArray;
   showThemeControl?: boolean;
+  patternUrl?: string;
 };
 
 type CustomSiteState = SiteState & { data?: Data };
@@ -64,7 +79,63 @@ function PatternPageHeading({ title, description, id }: PageHeadingProps) {
   );
 }
 
+function PatternTabs({
+  patternUrl,
+  children,
+}: {
+  patternUrl: string;
+  children: ReactNode;
+}) {
+  const { route } = useRoute();
+  const { push } = useRouter();
+  const tabNavigation = useContext(TabNavigationContext);
+  const registerTabBar = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (route) tabNavigation?.registerTabBar(route, element);
+    },
+    [route, tabNavigation],
+  );
+  const currentTab = route?.replace(/\/$/, "").endsWith("/examples")
+    ? "examples"
+    : "guidance";
+
+  return (
+    <Tabs
+      className={styles.tabs}
+      value={currentTab}
+      onChange={(event, value) => {
+        const destination = `${patternUrl}/${value === "examples" ? "examples" : "index"}`;
+        const trigger =
+          event?.target instanceof Element
+            ? event.target.closest('[role="tab"]')
+            : null;
+        if (trigger) tabNavigation?.requestFocus(destination, value, trigger);
+        push(destination, { scroll: false });
+      }}
+    >
+      <TabBar divider ref={registerTabBar}>
+        <TabList appearance="transparent" aria-label="Pattern documentation">
+          <Tab value="guidance">
+            <TabTrigger>Guidance</TabTrigger>
+          </Tab>
+          <Tab value="examples">
+            <TabTrigger>Examples</TabTrigger>
+          </Tab>
+        </TabList>
+      </TabBar>
+      {["guidance", "examples"].map((value) => (
+        <TabPanel className={styles.tabPanel} key={value} value={value}>
+          {value === currentTab ? children : null}
+        </TabPanel>
+      ))}
+    </Tabs>
+  );
+}
+
 export const DetailPattern: FC<LayoutProps> = ({ children }) => {
+  const patternUrl = useStore(
+    (state: CustomSiteState) => state.data?.patternUrl,
+  );
   const LeftSidebar = (
     <PrimarySidebar>
       <PageNavigation />
@@ -87,7 +158,11 @@ export const DetailPattern: FC<LayoutProps> = ({ children }) => {
         RightSidebar={RightSidebar}
         Heading={PatternPageHeading}
       >
-        {children}
+        {patternUrl ? (
+          <PatternTabs patternUrl={patternUrl}>{children}</PatternTabs>
+        ) : (
+          children
+        )}
       </Base>
     </LivePreviewProvider>
   );
