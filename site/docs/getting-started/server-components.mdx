@@ -9,6 +9,8 @@ Salt components can be imported directly from React Server Components, such as p
 
 Salt marks its modules that use React with the `"use client"` directive, so its components render as Client Components. A Server Component can render them and pass them props that can be serialized, such as strings, numbers and JSX elements.
 
+Client Components can also render on the server. For example, Next.js can render their initial HTML on the server, then hydrate them in the browser for interactivity.
+
 ```tsx
 import { Button, StackLayout, Text } from "@salt-ds/core";
 import { AddIcon } from "@salt-ds/icons";
@@ -25,6 +27,28 @@ export default function Page() {
 }
 ```
 
+## Upgrade existing client wrappers
+
+Existing wrappers marked with `"use client"` continue to work. If a wrapper only re-exports Salt components, you can replace imports from that wrapper with imports from the Salt package.
+
+For example, an application might have this wrapper:
+
+```tsx
+// salt-client.ts
+"use client";
+
+export { Button, StackLayout, Text } from "@salt-ds/core";
+```
+
+Its Server Components can import directly from Salt instead:
+
+```diff
+-import { Button, StackLayout, Text } from "./salt-client";
++import { Button, StackLayout, Text } from "@salt-ds/core";
+```
+
+Keep an application Client Component when it defines event handlers, calls hooks, sets up values such as a date adapter, or uses browser APIs.
+
 ## Pass functions from a Client Component
 
 Server Components can’t pass ordinary functions or classes to Client Components. This includes event handlers, such as `onClick`, render prop callbacks and the `DateAdapter` prop of `LocalizationProvider`. Pass these from your own Client Component, marked with `"use client"`.
@@ -39,8 +63,20 @@ A server and a browser can disagree about which day it is if they use different 
 
 ## Use utilities and constants
 
-Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can be called from Server Components. Utilities that access browser APIs still require a browser environment.
+Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can be called from Server Components. Import these utilities from `@salt-ds/core` to use their unmarked modules. A deep import from the `useResponsiveProp` module reaches a module that contains hooks and is client-only.
 
-Utilities and constants that are defined alongside components or hooks can only be used in Client Components. These include `DEFAULT_ICON_SIZE` and `countryToComponentMap`. To use them, move the code that uses them into a Client Component.
+Utilities that access browser APIs, such as `ownerDocument` and `ownerWindow`, still require a browser environment even if their modules are unmarked.
+
+Utilities and constants that are defined alongside components or hooks are also client-only. Examples include:
+
+| Package                    | Client-only runtime exports                                          |
+| -------------------------- | -------------------------------------------------------------------- |
+| `@salt-ds/core`            | `DEFAULT_DENSITY`, `ButtonAppearanceValues`, `ButtonSentimentValues` |
+| `@salt-ds/icons`           | `DEFAULT_ICON_SIZE`                                                  |
+| `@salt-ds/countries`       | `DEFAULT_COUNTRY_SYMBOL_SIZE`, `countryToComponentMap`               |
+| `@salt-ds/date-components` | `DateParserField`, `isDateRangeSelection`                            |
+| `@salt-ds/styles`          | `registerClassInjector`                                              |
+
+Keep code that reads these constants or calls these utilities in a Client Component. Types imported with `import type` are erased and can be used from either Server or Client Components.
 
 To show a country symbol from a country code in a Server Component, see [Country symbol](../components/country-symbol/usage#use-in-react-server-components).
