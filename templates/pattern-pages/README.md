@@ -1,8 +1,6 @@
 # How to use the pattern page MDX templates
 
-Patterns are guides that help teams build design solutions for their project. The goal of the guide is to give teams the information that they can use to build a design solution.
-
-This document outlines how to structure a pattern to best meet this goal. The structure is designed to be as flexible as possible to cover the wide variety of patterns.
+Start with a task that requires several parts to work together. For example, a search field can open a suggestion or submit a query. Explain how users choose between those actions and how the application handles each one.
 
 Follow these steps to add a pattern with Guidance and Examples pages to the Salt website. Patterns without runnable examples can use a guidance page on its own.
 
@@ -94,21 +92,13 @@ When adding Figma links in the sidebar consider the below recommendations:
 
 Write the introduction in the guidance page's `description` frontmatter. The page heading displays it, so do not repeat it in the body or add a separate introduction header.
 
-Describe what the design solution sets out to achieve. What is the end result? In broad terms, what does it look like? What is its function? What problem does it solve?
-
-Aim for around 50 words, or three to four sentences. Avoid more than 100 words: it’s likely that some information could move to another section.
-
-No need to list components here—we already listed them in the sidebar.
+Lead with the task and the condition that makes this pattern appropriate. A reader scanning a list of patterns should be able to choose a page from the first sentence. Keep component lists in the sidebar and implementation details in the body.
 
 ### When to use
 
 H2 header: When to use
 
-Explain the situation in which a team would likely use the pattern. Describe the use case clearly. Make sure you use enough detail that a team would understand whether it’s useful for them.
-
-This section has the same name as the component documentation, but the style is not the same.
-
-Use bullet points if you are describing more than one use case. Ensure bullet points don’t run longer than three sentences, ideally shorter.
+Describe a realistic use case and the requirement that would lead to a different solution. Link to that alternative. Use bullet points for several distinct cases.
 
 ### How to build
 
@@ -166,7 +156,7 @@ Keep this include at the end of `site/docs/patterns/<pattern-name>/index.mdx` to
 
 ## Examples page structure
 
-Put runnable examples in `examples.mdx`. Give each one a descriptive H2 heading and add instructions when users need to perform an action to see the behavior. Keep design guidance on `index.mdx`, with links to the relevant example headings, rather than repeating it beside every preview.
+Put runnable examples in `examples.mdx`. Lead with the interaction that defines the pattern, then show visual variations. Give each example a descriptive H2 heading and tell readers what to try and what should happen. Link to these headings from the guidance in `index.mdx`. Check the guidance and example together using the [task review](../../content-style-guide.md#review-a-page-against-a-task).
 
 Write each example in `site/src/examples/patterns/<pattern-name>/<ExampleName>.tsx` and export it from that folder's `index.ts`. Show each exported example with its own preview on the Examples page:
 

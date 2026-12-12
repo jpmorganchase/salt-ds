@@ -4,6 +4,20 @@ Content written for Salt should follow this style guide. This includes component
 
 Use American English and follow general guidance for producing clear content—concise, active voice, second person, present tense.
 
+## Review a page against a task
+
+Start with a question from a design review, support request or bug report. Pick one a reader could ask without knowing a Salt component name. For example, “How do I switch the same trades between a list and cards?”
+
+1. **Choose.** Read just the title and description. Can you tell which page to open? Change one requirement. Switching the same trades between views calls for `ToggleButtonGroup`. Switching between Details and History for a trade calls for `Tabs`. Explain what changes the choice.
+2. **Build.** Read the guidance and try the example. Identify what Salt does by default and what the application supplies. Check claims about defaults against the implementation. Give a reason for design recommendations and remove claims about speed or accuracy that you can't substantiate.
+3. **Check.** Describe an action and the observable result. Try the case most likely to go wrong, such as tabbing away from an active search suggestion. Can someone predict the result without seeing the screenshot or running the preview?
+
+When reviewing with a coding agent, try this prompt with the changed pages and example source. Include the generated Markdown and index entry when available.
+
+> What is the first plausible mistake someone could make by following this page? Show the passage or example that could lead to it. Check the behavior against the implementation or a test. Distinguish a Salt default from an application responsibility or design recommendation. Suggest the smallest edit that would prevent the mistake. If the evidence is missing, ask a specific question for the maintainer. If you find no issue, say so.
+
+The maintainer or designer who knows the decision should confirm the rationale. Keep the answer in the website source so it reaches everyone who reads the page.
+
 ## Guidance
 
 Entries are listed in alphabetical order.
