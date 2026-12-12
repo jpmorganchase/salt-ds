@@ -75,9 +75,15 @@ You can also pair chosen editor with provided [column filters types](https://www
 
 ## Coloration
 
-You can apply custom color to cells with `cellStyle` or `cellClass`. Custom colors fill the whole cell, including the 1px gap on its right, so neighboring colored cells read as one area. Set the color with `backgroundColor` rather than the `background` shorthand, which would hide the range selection color.
+Use `cellStyle` or `cellClass` to color individual cells. The fill follows the cell's Salt corners. Use `backgroundColor` rather than the `background` shorthand so the range selection color remains visible.
 
 <LivePreview componentName="ag-grid-theme" exampleName="Coloration" />
+
+For a continuous color across a row, style the row instead of each cell. Set AG Grid's `--ag-data-background-color` and `--ag-odd-row-background-color` to the same color on that row. This fills the row without changing cell corners or covering the row selection color.
+
+The example uses [`getRowStyle`](https://www.ag-grid.com/react-data-grid/row-styles/#row-style). If you already assign a row class with `rowClassRules`, set the same properties in that class instead. For changing conditions, prefer `rowClassRules` so AG Grid removes the style when a row no longer matches.
+
+<LivePreview componentName="ag-grid-theme" exampleName="RowColoration" />
 
 ## Column group
 
