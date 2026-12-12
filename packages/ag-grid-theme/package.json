@@ -14,7 +14,8 @@
     "/salt-ag-theme.css"
   ],
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./src/dependencies/setupAgGrid.ts"
   ],
   "scripts": {
     "build": "node ./scripts/build.mjs",

@@ -1,14 +1,12 @@
 import { Button, FlowLayout, StackLayout } from "@salt-ds/core";
-import type { FilterModel, GridApi } from "ag-grid-community";
+import type { GridApi } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { useState } from "react";
 // refer to https://github.com/jpmorganchase/salt-ds/tree/main/site/src/examples/ag-grid-theme/data
 import { customFilterColumns, defaultData } from "./data";
 
 export const CustomFilter = () => {
-  const [savedFilterModel, setSavedFilterModel] = useState<FilterModel | null>(
-    null,
-  );
+  const [savedFilters, setSavedFilters] = useState<string | null>(null);
   const [api, setApi] = useState<GridApi>();
 
   const handlePopGt100kClick = async () => {
@@ -43,13 +41,14 @@ export const CustomFilter = () => {
 
   const saveFilters = () => {
     if (api) {
-      setSavedFilterModel(structuredClone(api.getFilterModel()));
+      // This example only uses built-in, JSON-serializable filter models.
+      setSavedFilters(JSON.stringify(api.getFilterModel()));
     }
   };
 
   const restoreFilters = () => {
-    if (savedFilterModel !== null) {
-      api?.setFilterModel(structuredClone(savedFilterModel));
+    if (savedFilters !== null) {
+      api?.setFilterModel(JSON.parse(savedFilters));
     }
   };
 
@@ -57,8 +56,8 @@ export const CustomFilter = () => {
     api?.setFilterModel(null);
   };
 
-  const clearStoredFilter = () => {
-    setSavedFilterModel(null);
+  const discardSavedFilters = () => {
+    setSavedFilters(null);
   };
 
   return (
@@ -77,7 +76,7 @@ export const CustomFilter = () => {
           Save Filters
         </Button>
         <Button
-          disabled={!api || savedFilterModel === null}
+          disabled={!api || savedFilters === null}
           onClick={restoreFilters}
         >
           Restore Saved Filters
@@ -85,11 +84,8 @@ export const CustomFilter = () => {
         <Button disabled={!api} onClick={clearFilters}>
           Clear Filters
         </Button>
-        <Button
-          disabled={savedFilterModel === null}
-          onClick={clearStoredFilter}
-        >
-          Clear Stored Filter
+        <Button disabled={savedFilters === null} onClick={discardSavedFilters}>
+          Discard Saved Filters
         </Button>
       </FlowLayout>
 

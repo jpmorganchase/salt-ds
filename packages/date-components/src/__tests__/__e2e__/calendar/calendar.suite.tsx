@@ -1,3 +1,4 @@
+import { FormField, FormFieldHelperText, FormFieldLabel } from "@salt-ds/core";
 import type { SaltDateAdapter } from "@salt-ds/date-adapters";
 import { AdapterMoment } from "@salt-ds/date-adapters/moment";
 import {
@@ -276,6 +277,65 @@ export function registerAdapterTests(
       await expect
         .element(month)
         .toHaveTextContent(adapter.format(nextQuarter, "MMM"));
+    });
+
+    it("SHOULD keep the month and year dropdown names inside a FormField", async () => {
+      await render(
+        <FormField>
+          <FormFieldLabel>Trade date</FormFieldLabel>
+          <Calendar selectionVariant="single" defaultVisibleMonth={testDate}>
+            <CalendarNavigation />
+            <CalendarGrid />
+          </Calendar>
+        </FormField>,
+      );
+      await expect
+        .element(page.getByRole("combobox", { name: "Month Dropdown" }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("combobox", { name: "Year Dropdown" }))
+        .toBeInTheDocument();
+    });
+
+    it("SHOULD keep the FormField disabled state on both navigation dropdowns", async () => {
+      await render(
+        <FormField disabled>
+          <FormFieldLabel>Trade date</FormFieldLabel>
+          <Calendar selectionVariant="single" defaultVisibleMonth={testDate}>
+            <CalendarNavigation />
+            <CalendarGrid />
+          </Calendar>
+        </FormField>,
+      );
+      for (const name of ["Month Dropdown", "Year Dropdown"]) {
+        await expect
+          .element(page.getByRole("combobox", { name }))
+          .toBeDisabled();
+      }
+    });
+
+    it("SHOULD keep the FormField read-only state and description on both navigation dropdowns", async () => {
+      await render(
+        <FormField readOnly>
+          <FormFieldLabel>Trade date</FormFieldLabel>
+          <Calendar selectionVariant="single" defaultVisibleMonth={testDate}>
+            <CalendarNavigation />
+            <CalendarGrid />
+          </Calendar>
+          <FormFieldHelperText>Reporting period</FormFieldHelperText>
+        </FormField>,
+      );
+      for (const name of ["Month Dropdown", "Year Dropdown"]) {
+        const dropdown = page.getByRole("combobox", { name });
+        await expect.element(dropdown).toHaveAttribute("aria-readonly", "true");
+        await expect
+          .element(dropdown)
+          .toHaveAccessibleDescription("Reporting period");
+        await dropdown.click();
+        await expect
+          .element(dropdown)
+          .toHaveAttribute("aria-expanded", "false");
+      }
     });
 
     it("SHOULD render custom headers", async () => {

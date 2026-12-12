@@ -33,4 +33,6 @@ For action results, call `announce` after the action succeeds:
  }
 ```
 
-Pass the existing `ariaLive`, `duration`, and `target` options as the second argument to `announce`. For announcements driven by external state, use the hook in an effect and explicitly decide whether to announce the initial state and repeated outcomes. Keep persistent status information visible on the page as well.
+Pass the existing `ariaLive`, `duration`, and `target` options as the second argument to `announce`. To replace the legacy `delay` prop, schedule the call with a timer and cancel that timer if the message changes or the component unmounts. `duration` controls how long the announced message stays in the live region; it does not delay the announcement.
+
+For announcements driven by external state, use the hook in an effect and explicitly decide whether to announce the initial state and repeated outcomes. Keep persistent status information visible on the page as well.

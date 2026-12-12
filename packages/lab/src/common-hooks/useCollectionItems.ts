@@ -28,6 +28,9 @@ import {
 
 const defaultCollectionOptions = {};
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const useCollectionItems = <Item>({
   children,
   id: idRoot,

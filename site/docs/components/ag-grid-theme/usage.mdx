@@ -168,6 +168,12 @@ The theme's visual options are class names:
 | `warning-cell`, `success-cell`, `error-cell`                                                      | A column's `cellClass` or `cellClassRules` | Shows a validation state on a cell; with `editable-cell`, the editable border reflects it too. See [Cell validation](./examples#cell-validation). |
 | `warning-row`, `success-row`, `error-row`                                                         | The grid's `rowClass` or `rowClassRules`   | Shows a validation state on a row. See [Row validation](./examples#row-validation).                                                               |
 
+### Numeric columns
+
+Add `numeric-cell` to a column's `cellClass` to keep its values on the right in both left-to-right and right-to-left grids. Set `type: "numericColumn"` to align the header. Validation icons appear opposite the value, and an editor's value stays aligned with the cell when its input loses focus.
+
+AG Grid's `rightAligned` and `numericColumn` types align values to the end of the row by adding `ag-right-aligned-cell`. A column's own `cellClass` replaces that class. To keep the column type's alignment, include `"ag-right-aligned-cell"` in the `cellClass` array or add your other classes with `cellClassRules`.
+
 ## Migration and compatibility
 
 The theme supports AG Grid v28 to v36.
