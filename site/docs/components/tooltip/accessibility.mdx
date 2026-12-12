@@ -17,6 +17,26 @@ data:
 - Avoid rich content such as bold text, italics, headings, icons, etc. as these will not be conveyed through `aria-describedby`.
 - Do not use a timeout to hide the tooltip.
 
+## Explicit trigger descriptions
+
+`Tooltip` supplies an `aria-describedby` reference to its trigger while open. If the trigger sets its own top-level `aria-describedby`, that value takes precedence over the generated reference; the two values are not merged by `Tooltip`.
+
+For Salt controls such as `Input`, keep additional description IDs in `inputProps` or `textAreaProps` when they need to combine with the tooltip description:
+
+```tsx
+<>
+  <Tooltip content="Search account names or numbers">
+    <Input
+      aria-label="Search"
+      inputProps={{ "aria-describedby": "search-scope" }}
+    />
+  </Tooltip>
+  <span id="search-scope">Searches active accounts only.</span>
+</>
+```
+
+While the tooltip is open, this input is described by the scope text followed by the tooltip text. Moving `aria-describedby="search-scope"` to the top level of `Input` would replace the tooltip's generated reference. Use the top-level prop when you intend to supply the trigger's description yourself. Use `FormFieldHelperText` for instructions that should always describe a field.
+
 ## Anti-Pattern
 
 Avoid applying a tooltip to non-interactive elements. As a rule, non-operable elements should not receive keyboard focus to avoid confusion and unnecessary navigation steps.
