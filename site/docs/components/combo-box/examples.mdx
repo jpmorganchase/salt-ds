@@ -10,11 +10,11 @@ data:
 
 ## Single-select
 
-By default, a single item can be selected from the combo box options. The selected option is displayed in the input field.
+Type **bl** to narrow the list to matching colors. Choose a color to replace the search text with its name. The example uses the text from `onChange` to filter the options it renders.
 
 ### Best practices
 
-- You can wrap `ComboBox` in a `FormField` when it’s displayed within a form context. This provides functionality built into Form Field for increased accessibility. For more information, refer to the [`FormField`](../form-field) guidance.
+- Give the field a label. In a form, use [`FormField` and `FormFieldLabel`](#form-field-support).
 - When you filter suggestions as the user types, set `inputProps={{ "aria-autocomplete": "list" }}`. Use `"none"` when the available options do not depend on the typed text. `ComboBox` leaves filtering to the application, so it cannot determine this mode automatically.
 
 <LivePreview componentName="combo-box" exampleName="Default" />
@@ -117,7 +117,7 @@ You can supply static content as children to the `Option` component. This can be
 
 ## Custom filtering
 
-Due to its flexible API, you can customize the filtering logic `ComboBox` uses to suit your needs. In this example it displays the entire list of options when the combo box opens due to a mouse click.
+Open the list with the arrow button to see all colors, even after choosing one. Type to filter the list again. The example uses the `manual` reason from `onOpenChange` to switch between these behaviors.
 
 <LivePreview componentName="combo-box" exampleName="CustomFiltering" />
 
@@ -131,8 +131,9 @@ Note that the data fetching in this example has been made intentionally slow to 
 
 ## Object values
 
-In order to support advanced use-cases, like where the options are fetched from a server, the `value` prop passed to `Option` can be an object.
-When the `value` prop is an object, the `valueToString` prop must be provided to `ComboBox` to specify how to display the option in the input field.
+Type **operating** and select **Operating account (A17)**. Submit the form to see the ID it sends. Edit the text, then press Tab. The form clears the previous ID and leaves Submit disabled until you select an account again.
+
+When an `Option` holds an object, provide `valueToString` to display it. Include the ID in the label to distinguish accounts with the same name. The hidden field submits only the selected account's ID. This example sets `selectOnTab={false}` so leaving the field can't select another account.
 
 <LivePreview componentName="combo-box" exampleName="ObjectValues" />
 
@@ -144,9 +145,9 @@ Use the `truncate` prop when you are limited on space and want to prevent the mu
 
 ## Select on Tab
 
-Use the `selectOnTab` prop to select the active option from the list when pressing Tab or Shift+Tab. It defaults to `true` for single-select and `false` for multi-select combo boxes.
+This multi-select example enables `selectOnTab`. Highlight an option and press Tab or Shift+Tab to add it as a pill and leave the field. By default, this behavior is on for single selection and off for multiple selection.
 
-Set `selectOnTab={false}` when selection navigates to a page or section. This lets users leave the search field with Tab or Shift+Tab and activate a result explicitly with Enter or a pointer. The application is responsible for moving focus to the destination after navigation.
+Set `selectOnTab={false}` when choosing a result opens a page. Users can then tab away without navigating. After navigation, your application moves focus to the destination.
 
 <LivePreview componentName="combo-box" exampleName="SelectOnTab" />
 
@@ -178,8 +179,6 @@ We recommend this styling when the field uses the same fill color as the backgro
 ## Free Text
 
 If users need to select an option not in a predefined list, use a controlled `ComboBox` and add an `Option` to the bottom of the list matching the typed-in text.
-
-This functionality allows users to input information that might not be covered by the provided choices, offering flexibility and accommodating diverse responses.
 
 <LivePreview componentName="combo-box" exampleName="FreeText" />
 
