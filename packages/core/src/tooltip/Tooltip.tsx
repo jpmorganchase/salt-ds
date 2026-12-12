@@ -7,7 +7,6 @@ import {
   isValidElement,
   type ReactNode,
   type Ref,
-  useState,
 } from "react";
 import {
   type FormFieldValidationStatus,
@@ -21,74 +20,18 @@ import {
   type UseFloatingUIProps,
   useFloatingComponent,
   useForkRef,
-  useIsomorphicLayoutEffect,
 } from "../utils";
 import { TooltipBase } from "./TooltipBase";
 import { type UseTooltipProps, useTooltip } from "./useTooltip";
 
 const withBaseName = makePrefixer("saltTooltip");
 
-function useOwnedHelperTextId(
-  helperTextId: string | undefined,
-  open: boolean,
-  referenceElement: Element | null,
-  floatingElement: HTMLElement | null,
-) {
-  const [ownedHelperTextId, setOwnedHelperTextId] = useState<string>();
-
-  useIsomorphicLayoutEffect(() => {
-    if (!open || !helperTextId || !referenceElement || !floatingElement) {
-      setOwnedHelperTextId(undefined);
-      return;
-    }
-
-    // ID references resolve in the trigger's document or shadow root. A real
-    // FormFieldHelperText or another tooltip can own the same helper ID.
-    const root = referenceElement.getRootNode() as Document | ShadowRoot;
-    if (typeof root.getElementById !== "function") {
-      setOwnedHelperTextId(undefined);
-      return;
-    }
-    const updateHelperTextId = () => {
-      const helper = root.getElementById(helperTextId);
-      const content = floatingElement.querySelector(
-        `.${withBaseName("content")}`,
-      );
-      setOwnedHelperTextId(
-        helper && helper === content ? helperTextId : undefined,
-      );
-    };
-    updateHelperTextId();
-
-    const mutationObserverCtor = (
-      referenceElement.ownerDocument.defaultView as
-        | (Window & { MutationObserver?: typeof MutationObserver })
-        | null
-    )?.MutationObserver;
-    const observer = mutationObserverCtor
-      ? new mutationObserverCtor(updateHelperTextId)
-      : undefined;
-    // An open tooltip may remain mounted while a sibling helper or another
-    // tooltip is added, removed or given a different ID.
-    observer?.observe(root, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["id"],
-    });
-    return () => observer?.disconnect();
-  }, [helperTextId, open, referenceElement, floatingElement]);
-
-  return open && ownedHelperTextId === helperTextId
-    ? ownedHelperTextId
-    : undefined;
-}
-
 export interface TooltipProps
   extends Pick<UseFloatingUIProps, "open" | "onOpenChange" | "placement">,
     Omit<HTMLAttributes<HTMLDivElement>, "content"> {
   /**
-   * The children will be the Tooltip's trigger.
+   * The children will be the Tooltip's trigger. Custom triggers must forward
+   * the injected props and ref to the element that triggers the tooltip.
    */
   children: ReactNode;
   /**
@@ -167,7 +110,6 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
     } = finalProps;
 
     const {
-      a11yProps: { "aria-describedby": formFieldDescribedBy } = {},
       disabled: formFieldDisabled,
       validationStatus: formFieldValidationStatus,
     } = useFormFieldProps();
@@ -200,22 +142,11 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
     const floatingRef = useForkRef<HTMLDivElement>(floating, ref);
     const hasContent = content != null && content !== "";
     const isOpen = open && !disabled && hasContent;
-    // useTooltip exposes the floating context through arrowProps.
-    const { domReference, floating: floatingElement } =
-      arrowProps.context.elements;
-    const ownedHelperTextId = useOwnedHelperTextId(
-      formFieldDescribedBy,
-      isOpen,
-      domReference,
-      floatingElement,
-    );
     const generatedTriggerProps = getTriggerProps();
-    // Reuse the FormField reference only when it resolves to this tooltip's
-    // helper span; otherwise preserve the tooltip's own generated reference.
     const triggerProps = {
       ...generatedTriggerProps,
       "aria-describedby": isOpen
-        ? (ownedHelperTextId ?? generatedTriggerProps["aria-describedby"])
+        ? generatedTriggerProps["aria-describedby"]
         : undefined,
     };
 
