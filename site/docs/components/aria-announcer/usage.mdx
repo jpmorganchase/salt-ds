@@ -19,6 +19,15 @@ on the page as well.
 The root `SaltProvider` or `SaltProviderNext` already includes an
 `AriaAnnouncerProvider`, so most applications don't add one.
 
+### Use in React Server Components
+
+For the Next.js App Router or another framework that uses React Server
+Components, call `useAriaAnnouncer` from a Client Component. Mark the component's
+module with `"use client"`, then call `announce` from an event handler or effect.
+A Server Component can render that Client Component. See
+[React Server Components](/salt/getting-started/server-components) for more about
+the boundary.
+
 ### When to use
 
 - When content changes away from the user's focus, such as a result count or a list that updates after an action.
