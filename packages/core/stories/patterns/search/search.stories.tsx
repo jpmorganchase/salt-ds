@@ -6,6 +6,7 @@ import {
   DefaultValueNoIcon,
   LabelLeft,
   LabelNoIcon,
+  SearchWithSuggestions,
   WithFormField,
 } from "../../../../../site/src/examples/patterns/search";
 
@@ -16,6 +17,7 @@ export {
   DefaultValueNoIcon,
   LabelLeft,
   LabelNoIcon,
+  SearchWithSuggestions,
   WithFormField,
 };
 

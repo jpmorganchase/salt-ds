@@ -1,15 +1,15 @@
 ---
 title: Search
-description: "The Search pattern offers users an intuitive way to explore content quickly by using keywords. Search is essential to discover information in apps that support large amounts of information. This pattern supports a basic menu driven search behavior, with optional free text behavior and configurable search result items."
+description: "Use search to find a destination or run a query. To narrow rows already on screen, use filters."
 layout: DetailPattern
 tags:
   - pattern
 data:
   patternUrl: /salt/patterns/search
-  components: ["Combo box"]
+  components: ["Combo box", "Button", "Input"]
 ---
 
-The search pattern delivers a robust and versatile search experience, supporting functionalities such as search history, suggested results, and autocompletion. It accommodates various result types, including search result values, secondary labels, icons, and avatars, offering rich and informative content.
+When a user types **cash** and **Cash balances** is highlighted, Enter opens that page. A separate Search button lets them find every match for **cash** without opening the highlighted page.
 
 <Diagram
   src="/img/patterns/search/search-pattern-1.png"
@@ -20,41 +20,39 @@ The search pattern delivers a robust and versatile search experience, supporting
 
 ## When to use
 
-Use this pattern to help users
-
-- Locate information in applications with large amounts of data.
-- Look through a catalog of items, like a product catalog or a library.
-- Navigate to a page or resource.
+- To find a page or resource by name and open it directly from a list of suggestions.
+- To search across a collection, such as a catalog, and explore a page of results.
 
 ## When not to use
 
-- When users already know the destination and only need a direct navigation control, use a link, button, or navigation item instead.
-- When the task is filtering a visible data set in place, use filters or a data grid instead of Search.
-- When the scope is a small, fixed set of options, use [Dropdown](/salt/components/dropdown) or [Combo box](/salt/components/combo-box) instead of Search. See [Choosing a selection control](/salt/components/list-box/usage#choosing-a-selection-control).
+- If users already know the destination, provide a [link](/salt/components/link) or [navigation item](/salt/components/navigation-item).
+- To narrow an existing list, follow [List filtering](/salt/patterns/list-filtering).
+- To choose a value for a form, see [Choosing a selection control](/salt/components/list-box/usage#choosing-a-selection-control).
 
 ## How to build
 
 ### Choosing and submitting a result
 
-Choosing a suggestion and submitting a free-text query are separate actions:
+Use a single-select [`ComboBox`](/salt/components/combo-box) for suggestions. Your application supplies the matching options and handles two actions.
 
-- When the suggestion list is open and an enabled suggestion is active, **Enter** chooses that active suggestion. As the user types, `ComboBox` makes the first matching suggestion active, so **Enter** chooses it unless the user moves to another suggestion with the arrow keys or chooses a result directly.
-- If free-text search is supported, **Enter** submits the typed query only when no suggestion is active, such as when no suggestions match. Provide a dedicated **Search** button, or a "Search for" option at the top of the suggestions, so users can always submit the text they typed.
-- The host application owns navigation and query submission. Selecting a suggestion must not also submit the text query or trigger a second navigation.
+- **Open a result.** When the list is open, Enter selects the active, enabled suggestion. Typing usually highlights the first match. Users can move to another suggestion with the arrow keys or select it directly with a pointer. Open the destination from `onSelectionChange` and move focus to the new content.
+- **Search for the typed text.** If you support free-text search, handle the form's submit event. Enter submits the query when no suggestion is active. Provide a Search button or a “Search for” option so users can also submit their query while a suggestion is highlighted.
 
-Use [`ComboBox`](/salt/components/combo-box) selection callbacks for choosing a suggestion, and keep query submission separate. Follow [List filtering](/salt/patterns/list-filtering#focus-and-result-updates) for focus, asynchronous updates, and result feedback.
+Set `selectOnTab={false}` when selection opens a page. By default, tabbing out of a single-select combo box can select the active option. Users should be able to leave the field without navigating.
+
+Submitting the query on every press of Enter can trigger both actions. Let the combo box handle selection and the form handle submission. Try [opening a suggestion or submitting a query](./examples#open-a-suggestion-or-submit-a-query). For focus and asynchronous updates, see [List filtering](/salt/patterns/list-filtering#focus-and-result-updates).
 
 ### Anatomy
 
-A search pattern can be present in an application as a global or focused search, depending on the scope of the search functionality. Independently of how a search is presented, the following elements are present in a search pattern:
+Label the search field so users know what they can search. Choose the remaining elements to fit the task.
 
-1. **Search input field:** A single input field where users type their queries.
-2. **Search icon:** The magnifying glass icon indicates search.
-3. **Placeholder text:** Hints to users what information can be searched for. Placeholder text should be clear and tell the user exactly what can be searched for if results are limited. For example, if only page titles can be searched, placeholder text should read “Search page titles.”
-4. **Close button:** A close button that appears within the search input field, allowing users to quickly clear their current query and start a new search.
-5. **Expand button:** A chevron icon button typically used to indicate that a dropdown menu can be expanded or collapsed.
-6. **Section header:** A label used to organize search results into distinct categories within the dropdown list. It helps users quickly identify and navigate different types of results, such as recent searches, suggestions, pages, and people.
-7. **Result item:** An individual entry within the search results dropdown. It can include various elements such as secondary labels, icons, or avatars.
+1. **Search input field:** Users type a query here.
+2. **Search icon:** Identifies the field visually.
+3. **Placeholder text:** Shows an example query. Keep scope and instructions visible when users start typing.
+4. **Clear button:** Clears the query and returns focus to the input.
+5. **Expand button:** Opens or closes the suggestions.
+6. **Section header:** Groups related options, such as recent searches or people.
+7. **Result item:** Identifies a destination. Include a secondary label if two results have the same name.
 
 <Diagram
   src="/img/patterns/search/search-pattern-2.png"
@@ -65,9 +63,7 @@ A search pattern can be present in an application as a global or focused search,
 
 ### Layout
 
-- Use [`Combo box`](/salt/components/combo-box) to display the search field.
-- Use Option Group to group the search results.
-- Use Option to display a search result.
+For a text query without suggestions, use [`Input`](/salt/components/input). When offering suggestions, render each as an `Option` inside `ComboBox`. Use `OptionGroup` to group related matches.
 
 <Diagram
   src="/img/patterns/search/search-pattern-3.png"
@@ -84,7 +80,7 @@ A search field can have a label above it or to its left. It can use a default se
 
 ### 1. Initial interaction
 
-Search field displays with "Search" text, inviting the user to begin their search.
+Show the scope of the search in the field label, for example “Find a page”.
 
 <Diagram
   src="/img/patterns/search/search-pattern-4.png"
@@ -95,7 +91,7 @@ Search field displays with "Search" text, inviting the user to begin their searc
 
 ### 2. Activating the search
 
-When the user clicks the search field, a search button appears and a dropdown emerges.
+In this layout, opening the list reveals recent searches and a Search button.
 
 <Diagrams>
 
@@ -227,7 +223,7 @@ Users can move through suggestions with the arrow keys and press **Enter** to ch
 
 ### Optional search button
 
-A search button can also be added as an optional element, providing a clear call to action and visual cue for more explicit search experiences.
+A Search button lets users submit exactly what they typed, even when the list highlights a suggestion. You can omit the button if the list includes an explicit “Search for” option.
 
 <Diagram
   src="/img/patterns/search/search-pattern-13.png"
@@ -261,7 +257,7 @@ The following are examples of the types of results items you can create.
 
 ## Loading results
 
-Indicates that search results are being fetched, typically shown with a spinner used when there is a delay in retrieving results to inform users that processing is ongoing.
+If fetching results takes time, show a [spinner](/salt/components/spinner) with a label such as “Loading search results”. When the query changes, ignore responses for earlier queries so the active suggestion matches the current text.
 
 <Diagram
   src="/img/patterns/search/search-pattern-15.png"
@@ -272,7 +268,7 @@ Indicates that search results are being fetched, typically shown with a spinner 
 
 ## Search result groups
 
-Organizes search results into clear categories, such as recent searches, suggestions, pages, and people. This structure helps users quickly find and identify relevant information, making navigation easier and more efficient. By grouping results, users can access all necessary information in a straightforward and user-friendly way, effectively managing complex search scenarios. Within these categories, consider ordering items alphabetically, chronologically, or by relevance, depending on what makes the most sense for the content type. This approach helps users quickly identify and navigate to the type of result they are looking for.
+Group results when the same query can lead to different kinds of destinations. For example, a name could match both a person and a page. Label the groups **People** and **Pages** so users can tell which result will open.
 
 <Diagram
   src="/img/patterns/search/search-pattern-16.png"
@@ -283,23 +279,11 @@ Organizes search results into clear categories, such as recent searches, suggest
 
 ## Search result order
 
-This section provides guidelines for organizing and prioritizing search results in a dropdown menu.
-
-1. **Relevance first:** Prioritize results based on relevance to the user's query, showing the most closely matching items at the top. Context is determined using user preferences, application section, keyword analysis, and session data, helping tailor results to better match user intent.
-
-2. **Recent searches:** If applicable, display recent searches at the top. This allows users to quickly access queries they've made before.
-
-3. **Suggestions:** Provide suggested search terms or autocomplete options that are closely related to the input string. These can help guide users to popular or common searches.
-
-4. **Data source priority:** If results are pulled from multiple data sources, consider prioritizing sources based on user behavior or business goals. For example, prioritize internal data over external sources if it aligns with user needs.
+Before users type, show recent searches if available. Once they type, put the closest matches first. In a single-select combo box, the first match may be the one Enter opens. Check the order with a query that matches several destinations.
 
 <Callout title="Large data sets in search results">
-  The Combo Box has limitations in efficiently handling large numbers of search
-  results. For large data sets, consider methods like limiting the results or
-  directing users to a separate search results page to enhance the user
-  experience. This behavior is not currently supported. Contact the Salt team
-  through the [support and contributions](/salt/support-and-contributions) page
-  if it is important to your workflow.
+  `ComboBox` renders the options your application supplies. Limit suggestions to
+  the most relevant matches and provide a way to open the full results page.
 </Callout>
 
 ## Search placement
