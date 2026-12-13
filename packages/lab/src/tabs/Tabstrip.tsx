@@ -512,6 +512,7 @@ export const Tabstrip = forwardRef(function Tabstrip(
       onMouseLeave={handleMouseLeave}
       ref={root}
       role="tablist"
+      aria-orientation={orientation}
     >
       <div className={withBaseName("inner")} ref={innerContainerRef}>
         {renderContent()}

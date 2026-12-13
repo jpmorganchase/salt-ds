@@ -33,6 +33,9 @@ export const Tooltray = (props: TooltrayProps) => {
     overflowButtonIcon,
     overflowButtonLabel,
     orientation = "horizontal",
+    role = props["aria-label"] || props["aria-labelledby"]
+      ? "group"
+      : undefined,
     ...rest
   } = props;
 
@@ -94,7 +97,7 @@ export const Tooltray = (props: TooltrayProps) => {
   };
 
   return (
-    <div {...rest} {...tooltrayProps} id={tooltrayId}>
+    <div {...rest} {...tooltrayProps} id={tooltrayId} role={role}>
       <div className={clsx("Responsive-inner")} ref={innerContainerRef}>
         {renderTrayTools(
           collectionHook,

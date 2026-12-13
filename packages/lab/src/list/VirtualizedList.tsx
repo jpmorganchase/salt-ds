@@ -244,7 +244,8 @@ export const VirtualizedList = forwardRef(function List<
   }
 
   const renderContent = () => {
-    if (data.length) {
+    // Virtual rows are empty until the viewport is measured, including on the server.
+    if (collectionHook.data.length) {
       return renderItems(data);
     }
     return renderEmpty();
