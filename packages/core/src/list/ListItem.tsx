@@ -7,7 +7,7 @@ import listItemCss from "./ListItem.css";
 
 export interface ListItemProps extends ComponentPropsWithoutRef<"li"> {}
 
-const withBaseName = makePrefixer("saltListItem");
+const withBaseName = makePrefixer("saltCoreListItem");
 
 /**
  * A structural list row. Interaction belongs to its action children.
@@ -16,7 +16,7 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
   function ListItem({ children, className, ...rest }, ref) {
     const targetWindow = useWindow();
     useComponentCssInjection({
-      testId: "salt-list-item",
+      testId: "salt-core-list-item",
       css: listItemCss,
       window: targetWindow,
     });

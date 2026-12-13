@@ -31,7 +31,7 @@ interface ListComponent {
   (props: ListProps & RefAttributes<ListElement>): ReactElement | null;
 }
 
-const withBaseName = makePrefixer("saltList");
+const withBaseName = makePrefixer("saltCoreList");
 
 /**
  * A structural list for static and independently actionable rows.
@@ -42,7 +42,7 @@ export const List = forwardRef<ListElement, ListProps>(function List(
 ) {
   const targetWindow = useWindow();
   useComponentCssInjection({
-    testId: "salt-list",
+    testId: "salt-core-list",
     css: listCss,
     window: targetWindow,
   });

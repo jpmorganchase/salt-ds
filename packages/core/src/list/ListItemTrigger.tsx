@@ -54,7 +54,7 @@ interface ListItemTriggerComponent {
   ): ReactElement | null;
 }
 
-const withBaseName = makePrefixer("saltListItemTrigger");
+const withBaseName = makePrefixer("saltCoreListItemTrigger");
 
 function ListItemTriggerImpl(
   props: ListItemTriggerProps,
@@ -62,7 +62,7 @@ function ListItemTriggerImpl(
 ) {
   const targetWindow = useWindow();
   useComponentCssInjection({
-    testId: "salt-list-item-trigger",
+    testId: "salt-core-list-item-trigger",
     css: listItemTriggerCss,
     window: targetWindow,
   });

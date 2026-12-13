@@ -7,7 +7,7 @@ import listItemActionsCss from "./ListItemActions.css";
 
 export interface ListItemActionsProps extends ComponentPropsWithoutRef<"div"> {}
 
-const withBaseName = makePrefixer("saltListItemActions");
+const withBaseName = makePrefixer("saltCoreListItemActions");
 
 /**
  * A trailing region for controls that are independent from the primary row
@@ -17,7 +17,7 @@ export const ListItemActions = forwardRef<HTMLDivElement, ListItemActionsProps>(
   function ListItemActions({ children, className, ...rest }, ref) {
     const targetWindow = useWindow();
     useComponentCssInjection({
-      testId: "salt-list-item-actions",
+      testId: "salt-core-list-item-actions",
       css: listItemActionsCss,
       window: targetWindow,
     });

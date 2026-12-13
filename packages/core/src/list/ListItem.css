@@ -1,4 +1,4 @@
-.saltListItem {
+.saltCoreListItem {
   box-sizing: border-box;
   color: var(--salt-content-primary-foreground);
   display: grid;

@@ -8,7 +8,7 @@ import listItemContentCss from "./ListItemContent.css";
 export interface ListItemContentProps
   extends ComponentPropsWithoutRef<"span"> {}
 
-const withBaseName = makePrefixer("saltListItemContent");
+const withBaseName = makePrefixer("saltCoreListItemContent");
 
 /**
  * The static content and first-line alignment area of a list row.
@@ -19,7 +19,7 @@ export const ListItemContent = forwardRef<
 >(function ListItemContent({ children, className, ...rest }, ref) {
   const targetWindow = useWindow();
   useComponentCssInjection({
-    testId: "salt-list-item-content",
+    testId: "salt-core-list-item-content",
     css: listItemContentCss,
     window: targetWindow,
   });
