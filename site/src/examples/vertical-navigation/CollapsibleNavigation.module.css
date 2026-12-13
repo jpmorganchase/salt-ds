@@ -1,9 +1,17 @@
 .nav {
   --collapsibleNavigation-expandedWidth: 30ch;
-  --collapsibleNavigation-collapsedWidth: calc(var(--salt-size-icon) + var(--salt-spacing-100) * 2 + var(--salt-size-fixed-100) * 2);
+  /* Icon renders at least 12px, even when --salt-size-icon is smaller. */
+  --collapsibleNavigation-iconSize: max(var(--salt-size-icon), 12px);
+  /* Icon plus the item's padding and border. */
+  --collapsibleNavigation-collapsedWidth: calc(var(--salt-size-fixed-100) + var(--salt-spacing-100) + var(--collapsibleNavigation-iconSize) + var(--salt-spacing-100) + var(--salt-size-fixed-100));
   width: var(--collapsibleNavigation-expandedWidth);
   overflow-x: hidden;
   transition: width var(--salt-duration-perceptible) var(--salt-animation-timing-function);
+}
+
+/* Indicator items have no border and wider left padding. */
+.nav:global(.saltVerticalNavigation-indicator) {
+  --collapsibleNavigation-collapsedWidth: calc(var(--salt-spacing-150) + var(--salt-size-indicator) + var(--collapsibleNavigation-iconSize) + var(--salt-spacing-100));
 }
 
 .nav.collapsed {

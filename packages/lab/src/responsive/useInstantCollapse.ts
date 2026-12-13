@@ -65,6 +65,9 @@ const uncollapseItems = (items: OverflowItem[], containerSize: number) => {
   return result;
 };
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const useInstantCollapse = ({
   collectionHook,
   hasOverflowedItems,

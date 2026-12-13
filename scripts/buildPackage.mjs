@@ -6,6 +6,7 @@ import { getTsconfig } from "get-tsconfig";
 import { build } from "tsdown";
 import { rolldownCssBaseline } from "./cssBaseline.mjs";
 import { makeTypings } from "./makeTypings.mjs";
+import { markClientModules } from "./markClientModules.mjs";
 import { preserveDynamicEntryNamespaces } from "./preserveDynamicEntryNamespaces.mjs";
 import { emptyDir } from "./utils.mjs";
 
@@ -70,7 +71,11 @@ function createBuildOptions(
     hash: false,
     cjsDefault: preserveModules,
     treeshake: { propertyReadSideEffects: false },
-    plugins: [rolldownCssBaseline(), preserveDynamicEntryNamespaces()],
+    plugins: [
+      markClientModules({ cwd }),
+      rolldownCssBaseline(),
+      preserveDynamicEntryNamespaces(),
+    ],
     deps: {
       alwaysBundle: [/^@oxc-project\/runtime(?:\/|$)/],
       neverBundle: isExternal,

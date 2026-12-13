@@ -8,6 +8,9 @@ import {
 
 const NONE: string[] = [];
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export function useWidth<Element extends HTMLElement>(
   responsive: boolean,
 ): [MutableRefObject<Element | null>, number] {

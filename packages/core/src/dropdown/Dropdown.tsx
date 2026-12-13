@@ -53,6 +53,7 @@ import {
   useForkRef,
   useId,
 } from "../utils";
+import { mergeAriaIds } from "../utils/mergeAriaIds";
 import dropdownCss from "./Dropdown.css";
 
 export interface DropdownProps<Item = string>
@@ -482,10 +483,8 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
         aria-required={required ? "true" : undefined}
         aria-expanded={popupOpen}
         aria-activedescendant={popupOpen ? activeState?.id : undefined}
-        aria-labelledby={clsx(formFieldLabelledBy, ariaLabelledBy) || undefined}
-        aria-describedby={
-          clsx(formFieldDescribedBy, ariaDescribedBy) || undefined
-        }
+        aria-labelledby={mergeAriaIds(formFieldLabelledBy, ariaLabelledBy)}
+        aria-describedby={mergeAriaIds(formFieldDescribedBy, ariaDescribedBy)}
         aria-controls={popupOpen ? listId : undefined}
         {...getReferenceProps({
           onKeyDown: handleKeyDown,

@@ -8,6 +8,9 @@ import { useClickAway } from "./useClickAway";
 
 const NO_OBSERVER: string[] = [];
 
+/**
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
+ */
 export const useDropdownBase = ({
   ariaLabelledBy: ariaLabelledByProp,
   defaultIsOpen,
