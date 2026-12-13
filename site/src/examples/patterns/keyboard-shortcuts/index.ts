@@ -1,2 +1,2 @@
-export * from "./Default";
-export * from "./WithDialog";
+export { Default } from "./Default";
+export { WithDialog } from "./WithDialog";

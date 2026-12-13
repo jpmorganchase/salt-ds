@@ -1,0 +1,118 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { Currency } from "../../site/src/examples/patterns/formatted-input/Currency";
+import {
+  Default as Shortcuts,
+  WithDialog,
+} from "../../site/src/examples/patterns/keyboard-shortcuts";
+import { CollapsedPreferencesDialog } from "../../site/src/examples/patterns/preferences-dialog";
+import { renderWithSalt } from "./render";
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await page.viewport(1280, 1024);
+});
+
+it("rejects excess currency precision and keeps valid amounts on refocus", async () => {
+  await renderWithSalt(
+    <>
+      <Currency />
+      <button type="button">After</button>
+    </>,
+  );
+  const amount = page.getByRole("textbox", { name: "Amount" });
+  await amount.fill("12.349");
+  await userEvent.tab();
+  await expect.element(amount).toHaveValue("12.349");
+  await expect.element(amount).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(page.getByText(/Value for submission/))
+    .not.toBeInTheDocument();
+
+  await amount.fill("1234.56");
+  await userEvent.tab();
+  await expect.element(amount).toHaveValue("1,234.56");
+  await expect.element(page.getByText("1234.56")).toBeVisible();
+  await amount.click();
+  await expect.element(amount).toHaveValue("1234.56");
+  await amount.fill("1234.567");
+  await userEvent.tab();
+  await amount.click();
+  await expect.element(amount).toHaveValue("1234.567");
+  await expect
+    .element(page.getByText(/Value for submission/))
+    .not.toBeInTheDocument();
+});
+
+it("filters literal punctuation in both previews and limits shortcuts to the focused preview", async () => {
+  const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+  await renderWithSalt(
+    <>
+      <WithDialog />
+      <Shortcuts />
+      <button type="button">Outside</button>
+    </>,
+  );
+  const trigger = page.getByRole("button", {
+    name: "Keyboard shortcuts panel",
+  });
+  const dialog = page.getByRole("dialog");
+  const filter = page.getByRole("textbox", { name: "Filter actions" });
+  const toggle = page.getByRole("switch");
+  await toggle.click();
+  await filter.fill("+");
+  await expect
+    .element(page.getByRole("cell", { name: /Try the test action/ }))
+    .toBeVisible();
+
+  await trigger.click();
+  await dialog.getByRole("switch").click();
+  await dialog.getByRole("textbox").fill("(");
+  await expect
+    .element(dialog.getByRole("cell", { name: /Try the test action/ }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeInTheDocument();
+
+  const actionKey = navigator.userAgent.includes("Mac") ? "Meta" : "Control";
+  const openPanel = `{${actionKey}>}{Shift>}k{/Shift}{/${actionKey}}`;
+  await page.getByRole("button", { name: "Outside" }).click();
+  await userEvent.keyboard(openPanel);
+  await expect.element(dialog).not.toBeInTheDocument();
+  // Use focus rather than a click, which would open the dialog by itself.
+  (await trigger.element()).focus();
+  await userEvent.keyboard(openPanel);
+  await expect.element(dialog).toBeVisible();
+  await expect.element(dialog.getByRole("textbox")).toHaveValue("");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeInTheDocument();
+  (await toggle.element()).focus();
+  await userEvent.keyboard(`{${actionKey}>}b{/${actionKey}}`);
+  expect(alert).toHaveBeenCalledExactlyOnceWith(
+    "Set direction to buy triggered",
+  );
+});
+
+it("shows one preferences pane on wide screens in the collapsed example and stacks XS actions", async () => {
+  await renderWithSalt(<CollapsedPreferencesDialog />);
+  await page.getByRole("button", { name: "Open preferences" }).click();
+  const section = page.getByRole("button", { name: "General" });
+  await section.click();
+  await expect
+    .element(page.getByRole("heading", { name: "General" }))
+    .toHaveFocus();
+  await page.viewport(400, 800);
+  const save = page.getByRole("button", { name: "Save" });
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  const back = page.getByRole("button", { name: "Back" });
+  await expect
+    .poll(() => {
+      const rows = [save, cancel, back].map((button) =>
+        button.element().getBoundingClientRect(),
+      );
+      return rows[0].bottom <= rows[1].top && rows[1].bottom <= rows[2].top;
+    })
+    .toBe(true);
+  await back.click();
+  await expect.element(section).toHaveFocus();
+});

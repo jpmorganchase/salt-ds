@@ -12,12 +12,14 @@ import {
   Input,
   NumberInput,
   ParentChildLayout,
+  type ParentChildLayoutProps,
   RadioButton,
   RadioButtonGroup,
   SplitLayout,
   StackLayout,
   Switch,
   Text,
+  useResponsiveProp,
   VerticalNavigation,
   VerticalNavigationItem,
   VerticalNavigationItemContent,
@@ -212,13 +214,17 @@ function PreferencesContent({
   );
 }
 
-export const PreferencesDialog = () => {
+export const PreferencesDialog = ({
+  collapseAtBreakpoint = "sm",
+}: Pick<ParentChildLayoutProps, "collapseAtBreakpoint">) => {
   const sections = ["Account", "General", "Grid", "Export"];
   const [open, setOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState(sections[0]);
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"parent" | "child">("parent");
   const pendingFocus = useRef<"settings" | "category" | null>(null);
+
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   // Only move focus for an explicit collapsed-view navigation action, after
   // its destination mounts. Ordinary renders and resizing do not request focus.
@@ -246,22 +252,55 @@ export const PreferencesDialog = () => {
     setView("parent");
   };
 
+  const handleOpen = () => {
+    pendingFocus.current = null;
+    setView("parent");
+    setOpen(true);
+  };
+
+  const handleClose = () => setOpen(false);
+
+  const backButton = collapsed && view === "child" && (
+    <Button
+      sentiment="accented"
+      appearance="transparent"
+      onClick={handleBack}
+      style={{ width: stackActions ? "100%" : undefined }}
+    >
+      Back
+    </Button>
+  );
+  const cancelButton = (
+    <Button
+      sentiment="accented"
+      appearance="bordered"
+      onClick={handleClose}
+      style={{ width: stackActions ? "100%" : undefined }}
+    >
+      Cancel
+    </Button>
+  );
+  const saveButton = (
+    <Button
+      sentiment="accented"
+      appearance="solid"
+      onClick={handleClose}
+      style={{ width: stackActions ? "100%" : undefined }}
+    >
+      Save
+    </Button>
+  );
+
   return (
     <>
-      <Button
-        onClick={() => {
-          setView("parent");
-          setOpen(true);
-        }}
-      >
-        Open preferences
-      </Button>
+      <Button onClick={handleOpen}>Open preferences</Button>
       <Dialog style={{ minHeight: "60%" }} open={open} onOpenChange={setOpen}>
         <DialogHeader header="Preferences" />
         <DialogContent>
           <ParentChildLayout
             gap={3}
-            onCollapseChange={(newCollapsed) => setCollapsed(newCollapsed)}
+            collapseAtBreakpoint={collapseAtBreakpoint}
+            onCollapseChange={setCollapsed}
             visibleView={view}
             parent={
               <PreferencesNavigation
@@ -280,37 +319,23 @@ export const PreferencesDialog = () => {
           />
         </DialogContent>
         <DialogActions>
-          <SplitLayout
-            startItem={
-              collapsed && view === "child" ? (
-                <Button
-                  sentiment="accented"
-                  appearance="transparent"
-                  onClick={handleBack}
-                >
-                  Back
-                </Button>
-              ) : undefined
-            }
-            endItem={
-              <StackLayout direction="row" gap={1}>
-                <Button
-                  sentiment="accented"
-                  appearance="bordered"
-                  onClick={() => setOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  sentiment="accented"
-                  appearance="solid"
-                  onClick={() => setOpen(false)}
-                >
-                  Save
-                </Button>
-              </StackLayout>
-            }
-          />
+          {stackActions ? (
+            <StackLayout gap={1} style={{ width: "100%" }}>
+              {saveButton}
+              {cancelButton}
+              {backButton}
+            </StackLayout>
+          ) : (
+            <SplitLayout
+              startItem={backButton}
+              endItem={
+                <StackLayout direction="row" gap={1}>
+                  {cancelButton}
+                  {saveButton}
+                </StackLayout>
+              }
+            />
+          )}
         </DialogActions>
       </Dialog>
     </>
