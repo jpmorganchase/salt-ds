@@ -79,7 +79,7 @@ Use `cellStyle` or `cellClass` to color individual cells. The fill follows the c
 
 <LivePreview componentName="ag-grid-theme" exampleName="Coloration" />
 
-For a continuous color across a row, style the row instead of each cell. Set AG Grid's `--ag-data-background-color` and `--ag-odd-row-background-color` to the same color on that row. This fills the row without changing cell corners or covering the row selection color.
+For a continuous color across a row, style the row instead of each cell. Set `--ag-background-color`, `--ag-data-background-color` and `--ag-odd-row-background-color` to the same color on that row so that both even and odd rows work across AG Grid versions. This fills the row without changing cell corners or covering the row selection color.
 
 The example uses [`getRowStyle`](https://www.ag-grid.com/react-data-grid/row-styles/#row-style). If you already assign a row class with `rowClassRules`, set the same properties in that class instead. For changing conditions, prefer `rowClassRules` so AG Grid removes the style when a row no longer matches.
 

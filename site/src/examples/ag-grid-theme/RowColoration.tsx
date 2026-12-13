@@ -1,7 +1,7 @@
+import { useTheme } from "@salt-ds/core";
 import type { ColDef } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { defaultData } from "./data";
-import { useAgGridHelpers } from "./useAgGridHelpers";
 
 const columnDefs: ColDef<(typeof defaultData)[number]>[] = [
   { field: "name", pinned: "left" },
@@ -12,18 +12,23 @@ const columnDefs: ColDef<(typeof defaultData)[number]>[] = [
 const rowHighlight = "var(--salt-category-3-background)";
 
 export const RowColoration = () => {
-  const { containerProps, agGridProps } = useAgGridHelpers();
+  const { mode } = useTheme();
 
   return (
-    <div {...containerProps}>
+    <div
+      className={`ag-theme-salt-${mode}`}
+      style={{ height: 500, width: "100%" }}
+    >
       <AgGridReact
-        {...agGridProps}
+        theme="legacy"
+        autoSizeStrategy={{ type: "fitGridWidth" }}
         columnDefs={columnDefs}
         rowData={defaultData}
         rowSelection={{ mode: "multiRow", enableClickSelection: true }}
         getRowStyle={({ data }) =>
           data?.code === "AK" || data?.code === "AZ"
             ? {
+                "--ag-background-color": rowHighlight,
                 "--ag-data-background-color": rowHighlight,
                 "--ag-odd-row-background-color": rowHighlight,
               }
