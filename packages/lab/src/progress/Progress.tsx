@@ -8,12 +8,14 @@ import {
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
+import { computeAccessibleName } from "dom-accessibility-api";
 import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
   forwardRef,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -193,7 +195,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       status = "active",
       size = "medium",
       delay = 0,
-      completionAnnouncement: completionAnnouncementProp,
+      completionAnnouncement,
       disableAnnouncer = false,
       className,
       id: idProp,
@@ -251,12 +253,18 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       bufferFraction > shownFraction &&
       bufferFraction < 1;
 
-    const labelText =
-      typeof label === "string" ? label : (ariaLabel ?? "loading");
-    const completionAnnouncement =
-      completionAnnouncementProp === undefined
-        ? `finished ${labelText}`
-        : completionAnnouncementProp;
+    // Resolve rich labels and external references after React has committed the DOM.
+    // Keep the interval stable when a parent recreates the same label element.
+    const plainLabel = typeof label === "string" ? label : undefined;
+    const getAnnouncementLabel = useCallback(() => {
+      const bar = progressbarRef.current;
+      return (
+        plainLabel ||
+        (bar && computeAccessibleName(bar).trim()) ||
+        ariaLabel ||
+        "loading"
+      );
+    }, [plainLabel, ariaLabel]);
     const [visible, setVisible] = useState(delay <= 0 || outcome !== undefined);
     useEffect(() => {
       if (visible) return;
@@ -276,9 +284,10 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
     useEffect(() => {
       if (!loops || disableAnnouncer) return;
 
-      announce(labelText);
+      announce(getAnnouncementLabel());
       const startTime = Date.now();
       const interval = setInterval(() => {
+        const labelText = getAnnouncementLabel();
         if (Date.now() - startTime > ANNOUNCER_TIMEOUT) {
           announce(
             `${labelText} is still in progress, but will no longer announce.`,
@@ -290,7 +299,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       }, ANNOUNCER_INTERVAL);
 
       return () => clearInterval(interval);
-    }, [loops, disableAnnouncer, announce, labelText]);
+    }, [loops, disableAnnouncer, announce, getAnnouncementLabel]);
 
     // Screen readers read a progress bar's value themselves, so only the outcome is announced, once.
     const handledOutcome = useRef<string | undefined>(undefined);
@@ -307,7 +316,9 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       if (!visible || handledOutcome.current === outcome) return;
       handledOutcome.current = outcome;
       if (outcome === "error") {
-        announce(`${labelText}, error`);
+        announce(`${getAnnouncementLabel()}, error`);
+      } else if (completionAnnouncement === undefined) {
+        announce(`finished ${getAnnouncementLabel()}`);
       } else if (completionAnnouncement) {
         announce(completionAnnouncement);
       }
@@ -316,7 +327,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       outcome,
       disableAnnouncer,
       announce,
-      labelText,
+      getAnnouncementLabel,
       completionAnnouncement,
     ]);
 

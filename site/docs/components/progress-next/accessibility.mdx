@@ -10,7 +10,7 @@ data:
 
 ## Best practices
 
-- Give every progress indicator an accessible name. Use `label`, which is shown and names the progress bar, or `aria-label` when there's no visible label, such as in a button.
+- Give every progress indicator an accessible name. Use `label` for text shown with the progress bar or `aria-labelledby` to reference text elsewhere on the page. Use `aria-label` when there's no visible label, such as in a button. Use distinct names for tasks that run at the same time so their announcements are easy to tell apart.
 - `Progress` has `role="progressbar"`. When it has a value, it sets `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, and the value text as `aria-valuetext`. Screen readers read the value from the progress bar, so changes of value aren't announced.
 - Indeterminate progress announces its label when it appears, and repeats it every 5 seconds for up to 20 seconds, like [`Spinner`](../spinner).
 - Progress announces when its `status` becomes `"success"` or `"error"`. Change the success message with `completionAnnouncement`, or set it to `null` to turn it off. Removing progress isn't announced, as it could mean the task was cancelled.

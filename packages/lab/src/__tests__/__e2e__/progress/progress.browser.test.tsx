@@ -424,6 +424,37 @@ describe("GIVEN a Progress", () => {
         .toBeInTheDocument();
     });
 
+    it("THEN concurrent tasks announce their rich and external labels", async () => {
+      const announce = vi.fn();
+      const announcer = { announce };
+      const tasks = (done: boolean) => (
+        <AriaAnnouncerContext.Provider value={announcer}>
+          <Progress
+            label={<strong>Uploading report</strong>}
+            status={done ? "success" : "active"}
+          />
+          <span id="task-name">Downloading</span>
+          <span id="task-file">summary</span>
+          <Progress
+            aria-labelledby="task-name task-file"
+            status={done ? "error" : "active"}
+          />
+        </AriaAnnouncerContext.Provider>
+      );
+
+      const rendered = await renderWithSalt(tasks(false));
+      expect(announce).toHaveBeenCalledWith("Uploading report", {});
+      expect(announce).toHaveBeenCalledWith("Downloading summary", {});
+
+      announce.mockClear();
+      await rendered.rerender(tasks(false));
+      expect(announce).not.toHaveBeenCalled();
+
+      await rendered.rerender(tasks(true));
+      expect(announce).toHaveBeenCalledWith("finished Uploading report", {});
+      expect(announce).toHaveBeenCalledWith("Downloading summary, error", {});
+    });
+
     it("THEN it announces its label", async () => {
       await renderWithSalt(<Progress delay={0} label="Loading accounts" />);
 
