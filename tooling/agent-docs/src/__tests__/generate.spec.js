@@ -339,7 +339,7 @@ data:
     const page = files.get("components/button.md");
     // Examples use ButtonIcon but not ButtonInternal.
     expect(page).toContain(
-      "**`ButtonIcon`**, exported with `Button`:\n\n`ButtonIcon` has no props of its own. It accepts HTML attributes.",
+      "**`ButtonIcon`**, exported with `Button`:\n\n`ButtonIcon` has no props of its own. It accepts `id`.",
     );
     expect(page).not.toContain("ButtonInternal");
   });

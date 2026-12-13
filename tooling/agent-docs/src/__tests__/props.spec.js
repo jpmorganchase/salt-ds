@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
+import { convertMdx, stringifyMarkdown } from "../mdx.mjs";
 import { createPropsProvider } from "../props.mjs";
 
 const roots = [];
@@ -31,7 +32,8 @@ it("resolves inherited props from another package's source before a build", asyn
     }`,
     "packages/controls/src/index.ts": 'export { Control } from "./Control";',
     "packages/controls/src/Control.tsx": `import type { BaseProps } from "@salt-ds/base";
-    export interface ControlProps extends BaseProps {
+    import type { ComponentPropsWithoutRef } from "react";
+    export interface ControlProps extends BaseProps, Pick<ComponentPropsWithoutRef<"button">, "className" | "onClick"> {
       /** Number of items. */
       count: number;
     }
@@ -50,9 +52,10 @@ it("resolves inherited props from another package's source before a build", asyn
     "junction",
   );
 
-  const props = createPropsProvider({
+  const provider = createPropsProvider({
     packagesDir: path.join(root, "packages"),
-  }).get("controls", "Control").props;
+  });
+  const { props } = provider.get("controls", "Control");
   expect(props.tone).toMatchObject({
     required: false,
     description: "The visual emphasis.",
@@ -62,4 +65,14 @@ it("resolves inherited props from another package's source before a build", asyn
     required: true,
     type: { name: "number" },
   });
+
+  const markdown = stringifyMarkdown({
+    type: "root",
+    children: await convertMdx(
+      '<PropsTable packageName="controls" componentName="Control" />',
+      { props: provider },
+    ),
+  });
+  expect(markdown).toContain("It also accepts `className` and `onClick`");
+  expect(markdown).not.toContain("`<button>` attributes");
 });

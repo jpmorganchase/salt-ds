@@ -172,6 +172,9 @@ it("finds the elements a component's props extend", async () => {
     "core/src/trigger/Trigger.tsx": `import type { ComponentPropsWithoutRef } from "react";
       export type TriggerProps = ComponentPropsWithoutRef<"button">;
       export const Trigger = (props: TriggerProps) => null;`,
+    "core/src/checkbox/Checkbox.tsx": `import type { InputHTMLAttributes } from "react";
+      export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLLabelElement>, "onChange"> {}
+      export const Checkbox = (props: CheckboxProps) => null;`,
     "core/src/field/Field.tsx": `import type { ComponentPropsWithoutRef } from "react";
       export interface FieldProps extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue">,
         Pick<ComponentPropsWithoutRef<"textarea">, "value"> {}
@@ -180,6 +183,7 @@ it("finds the elements a component's props extend", async () => {
   const index = createTypeIndex({ packagesDir: root });
   const elements = (name, file) =>
     index.elementsOf(name, path.join(root, "core/src", file));
+  expect(elements("Checkbox", "checkbox/Checkbox.tsx")).toEqual([]);
   expect(elements("Cell", "cell/Cell.tsx")).toEqual(["td"]);
   expect(elements("CloseButton", "close/CloseButton.tsx")).toEqual(["button"]);
   expect(elements("Trigger", "trigger/Trigger.tsx")).toEqual(["button"]);

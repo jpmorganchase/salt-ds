@@ -473,49 +473,45 @@ function codeList(names) {
 }
 
 /**
- * What a component inherits from React's types, which tables leave out:
- * "`<td>` attributes, such as `colSpan`, and `ref`". docgen credits an
- * attribute several elements declare to one of them, such as
- * ButtonHTMLAttributes for a textarea's value or SVGAttributes for a link's
- * href, so the element is named only from the props interface: `elements`,
- * such as ["td"]. Every element-specific name docgen reports is listed.
+ * Use docgen's filtered prop names for short lists, including Picks. For
+ * larger sets, show examples instead of promising all attributes (a type
+ * can omit any of them). Shared props can be credited to an unrelated React
+ * interface, so only the component's declaration can identify the element.
  */
 function inheritedPhrasing(inherited = {}, elements = []) {
-  const svg = elements.length === 1 && elements[0] === "svg";
-  const specific = [
-    ...new Set(
-      Object.entries(inherited)
-        .filter(
-          ([name]) =>
-            (/^\w+HTMLAttributes$/.test(name) &&
-              name !== "HTMLAttributes" &&
-              name !== "AllHTMLAttributes") ||
-            (name === "SVGAttributes" && !svg),
-        )
-        .flatMap(([, names]) => names),
-    ),
-  ];
-  const general = Boolean(
-    inherited.HTMLAttributes ||
-      inherited.AllHTMLAttributes ||
-      inherited.AriaAttributes ||
-      inherited.DOMAttributes ||
-      (svg && inherited.SVGAttributes),
-  );
-  const groups = [];
-  if (specific.length > 0 || general) {
-    const names = specific.slice(0, MAX_INHERITED_NAMES);
-    groups.push([
-      ...(elements.length === 1
-        ? [u.inlineCode(`<${elements[0]}>`), u.text(" attributes")]
-        : [u.text("HTML attributes")]),
-      ...(names.length > 0 ? [u.text(", such as "), ...codeList(names)] : []),
-    ]);
+  const names = new Set();
+  const specific = new Set();
+  for (const [type, props] of Object.entries(inherited)) {
+    if (type === "Attributes" || type === "RefAttributes") continue;
+    for (const name of props) {
+      names.add(name);
+      if (
+        (/^\w+HTMLAttributes$/.test(type) && type !== "AllHTMLAttributes") ||
+        (type === "SVGAttributes" && elements[0] !== "svg")
+      )
+        specific.add(name);
+    }
   }
+  if (names.size <= MAX_INHERITED_NAMES) {
+    if (inherited.RefAttributes) names.add("ref");
+    return names.size ? codeList([...names]) : undefined;
+  }
+  const examples = [...specific].slice(0, MAX_INHERITED_NAMES);
+  const groups = [
+    [
+      ...(elements.length === 1
+        ? [
+            u.text("some "),
+            u.inlineCode(`<${elements[0]}>`),
+            u.text(" attributes"),
+          ]
+        : [u.text("some HTML attributes")]),
+      ...(examples.length ? [u.text(", such as "), ...codeList(examples)] : []),
+    ],
+  ];
   if (inherited.RefAttributes) groups.push([u.inlineCode("ref")]);
-  if (groups.length === 0) return undefined;
   // "…, such as `a` and `b`, and `ref`": a comma before ref after a list.
-  return groups.length === 2 && specific.length > 0
+  return groups.length === 2 && examples.length > 0
     ? [...groups[0], u.text(", and "), ...groups[1]]
     : joinPhrasing(groups);
 }

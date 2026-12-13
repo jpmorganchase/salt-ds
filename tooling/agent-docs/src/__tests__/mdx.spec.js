@@ -336,7 +336,14 @@ Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
         inherited: {
           TdHTMLAttributes: ["colSpan", "rowSpan"],
           ImgHTMLAttributes: ["width"],
-          HTMLAttributes: ["className"],
+          HTMLAttributes: [
+            "className",
+            "title",
+            "style",
+            "id",
+            "tabIndex",
+            "role",
+          ],
           AriaAttributes: ["aria-label"],
           DOMAttributes: ["onClick"],
           RefAttributes: ["ref"],
@@ -355,7 +362,14 @@ Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
         inherited: {
           // docgen credits a textarea's value to ButtonHTMLAttributes.
           ButtonHTMLAttributes: ["value"],
-          HTMLAttributes: ["className"],
+          HTMLAttributes: [
+            "className",
+            "title",
+            "style",
+            "id",
+            "tabIndex",
+            "role",
+          ],
         },
       },
       Row: {
@@ -412,7 +426,7 @@ Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
           "| - | - | - | - |",
           "| `value` | `Value` | - | - |",
           "",
-          "It also accepts `<td>` attributes, such as `colSpan`, `rowSpan` and `width`, and `ref`, which the table leaves out. Types in this table: `Value` is `string | number`; `Item` is a type parameter (`extends object`) inferred from the props you pass; `Big<T>` is in the type declarations of `@salt-ds/core`.",
+          "It also accepts some `<td>` attributes, such as `colSpan`, `rowSpan` and `width`, and `ref`, which the table leaves out. Types in this table: `Value` is `string | number`; `Item` is a type parameter (`extends object`) inferred from the props you pass; `Big<T>` is in the type declarations of `@salt-ds/core`.",
           "",
           "**`CellIcon`**, exported with `Cell`:",
           "",
@@ -420,9 +434,9 @@ Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
           "| - | - | - | - |",
           "| `value` | `Value` | - | - |",
           "",
-          "It also accepts HTML attributes, such as `value`, which the table leaves out.",
+          "It also accepts some HTML attributes, such as `value`, which the table leaves out.",
           "",
-          "`Row` has no props of its own. It accepts HTML attributes and `ref`.",
+          "`Row` has no props of its own. It accepts `id` and `ref`.",
           "",
         ].join("\n"),
       );

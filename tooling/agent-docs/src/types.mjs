@@ -4,25 +4,6 @@ import ts from "typescript";
 
 // Definitions longer than this aren't shown; agents read the declarations.
 const MAX_DEFINITION_LENGTH = 200;
-// DOM element types, as in HTMLAttributes<HTMLDivElement>, by tag.
-const ELEMENT_TAGS = {
-  HTMLAnchorElement: "a",
-  HTMLButtonElement: "button",
-  HTMLDivElement: "div",
-  HTMLFieldSetElement: "fieldset",
-  HTMLFormElement: "form",
-  HTMLImageElement: "img",
-  HTMLInputElement: "input",
-  HTMLLabelElement: "label",
-  HTMLLIElement: "li",
-  HTMLOListElement: "ol",
-  HTMLParagraphElement: "p",
-  HTMLSpanElement: "span",
-  HTMLTableElement: "table",
-  HTMLTextAreaElement: "textarea",
-  HTMLUListElement: "ul",
-};
-
 // At most this many new definitions under one props table: the types it
 // names, then the types their definitions name.
 const MAX_DEFINITIONS = 6;
@@ -390,11 +371,8 @@ export function createTypeIndex({ packagesDir }) {
         )) {
           elements.add(tag);
         }
-        for (const [, type] of heritage.matchAll(
-          /HTMLAttributes<\s*(HTML\w*Element)\s*>/g,
-        )) {
-          if (ELEMENT_TAGS[type]) elements.add(ELEMENT_TAGS[type]);
-        }
+        // HTMLAttributes<T> and its subtypes use T for the event target.
+        // InputHTMLAttributes<HTMLLabelElement> does not imply label props.
         for (const [other] of heritage.matchAll(/\b[A-Z]\w*Props\b/g)) {
           visit(resolve(other, declaration.file), depth + 1);
         }
