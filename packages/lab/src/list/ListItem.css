@@ -2,7 +2,6 @@
   /* Color */
   --list-item-text-color: var(--salt-content-primary-foreground);
   --list-item-background: var(--saltList-item-background, var(--salt-selectable-background));
-  /* --list-item-selected-focus-outlineColor: var(--salt-color-white); */
   --list-item-text-color-active: var(--salt-content-primary-foreground);
   --list-item-background-active: var(--salt-selectable-background-selected);
   --list-item-alignItems: center;
@@ -72,10 +71,6 @@
 
 .saltListItem.saltFocusVisible:after {
   content: none;
-}
-
-.saltListItem[aria-selected="true"]:not(.saltListItem-checkbox).saltFocusVisible {
-  outline-color: var(--list-item-selected-focus-outlineColor);
 }
 
 .saltListItem-textWrapper {

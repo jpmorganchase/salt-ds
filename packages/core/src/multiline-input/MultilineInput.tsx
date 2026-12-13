@@ -25,6 +25,7 @@ import {
   useForkRef,
   useIsomorphicLayoutEffect,
 } from "../utils";
+import { mergeAriaIds } from "../utils/mergeAriaIds";
 
 import multilineInputCss from "./MultilineInput.css";
 
@@ -37,11 +38,11 @@ export interface MultilineInputProps
       "disabled" | "value" | "defaultValue" | "placeholder"
     > {
   /**
-   * Styling variant with full border. Defaults to false
+   * If `true`, the multiline input has a full border.
    */
   bordered?: boolean;
   /**
-   * End adornment component
+   * End adornment component.
    */
   endAdornment?: ReactNode;
   /**
@@ -53,20 +54,21 @@ export interface MultilineInputProps
    */
   readOnly?: boolean;
   /**
-   * The default minimum number of rows. Defaults to 3
+   * The minimum number of rows.
+   * @default 3
    */
   rows?: number;
   /**
-   * Start adornment component
+   * Start adornment component.
    */
   startAdornment?: ReactNode;
   /**
-   * [Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#Attributes) applied to the `textarea` element.
+   * Props applied to the `textarea` element, such as its [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#Attributes).
    */
   textAreaProps?: Partial<TextareaHTMLAttributes<HTMLTextAreaElement>> &
     DataAttributes;
   /**
-   * Optional ref for the textarea component
+   * Optional ref for the textarea component.
    */
   textAreaRef?: Ref<HTMLTextAreaElement>;
   /**
@@ -74,7 +76,8 @@ export interface MultilineInputProps
    */
   validationStatus?: FormFieldValidationStatus;
   /**
-   * Styling variant. Defaults to "primary".
+   * Styling variant.
+   * @default "primary"
    */
   variant?: "primary" | "secondary" | "tertiary";
 }
@@ -83,7 +86,10 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
   function MultilineInput(
     {
       "aria-activedescendant": ariaActiveDescendant,
+      "aria-describedby": ariaDescribedBy,
       "aria-expanded": ariaExpanded,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
       "aria-owns": ariaOwns,
       bordered = false,
       className: classNameProp,
@@ -127,6 +133,7 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
     const restA11yProps = {
       "aria-activedescendant": ariaActiveDescendant,
       "aria-expanded": ariaExpanded,
+      "aria-label": ariaLabel,
       "aria-owns": ariaOwns,
     };
 
@@ -244,12 +251,16 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
         )}
         <div className={withBaseName("wrapper")}>
           <textarea
-            aria-describedby={
-              clsx(formFieldDescribedBy, textAreaDescribedBy) || undefined
-            }
-            aria-labelledby={
-              clsx(formFieldLabelledBy, textAreaLabelledBy) || undefined
-            }
+            aria-describedby={mergeAriaIds(
+              formFieldDescribedBy,
+              textAreaDescribedBy,
+              ariaDescribedBy,
+            )}
+            aria-labelledby={mergeAriaIds(
+              formFieldLabelledBy,
+              textAreaLabelledBy,
+              ariaLabelledBy,
+            )}
             className={clsx(withBaseName("textarea"), textAreaProps?.className)}
             disabled={isDisabled}
             id={id}

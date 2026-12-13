@@ -3,6 +3,9 @@ import { FormFieldLegacy as FormField } from "../../form-field-legacy";
 import type { ToolbarFieldProps } from "./toolbarFieldTypes";
 import { useToolbarField } from "./useToolbarField";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export const ToolbarField = forwardRef(function ToolbarField(
   props: ToolbarFieldProps,
   forwardedRef?: ForwardedRef<HTMLDivElement>,
