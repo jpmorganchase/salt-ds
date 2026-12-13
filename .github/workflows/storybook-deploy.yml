@@ -206,13 +206,13 @@ jobs:
           # it does not change which stories TurboSnap selects.
           traceChanged: ${{ needs.context.outputs.isMainPush == 'true' && 'expanded' || '' }}
           storybookBuildDir: ${{ runner.temp }}/storybook-static
+          # workflow_run belongs to the base repository, even for a fork.
+          # The action sets CHROMATIC_SLUG from its repositorySlug input.
+          repositorySlug: ${{ needs.context.outputs.headRepository }}
+          chromaticSha: ${{ needs.context.outputs.headSha }}
           branchName: ${{ needs.context.outputs.branchName }}
           debug: true
         env:
-          # Attribute the prebuilt artifact to its source, not the trusted checkout.
-          CHROMATIC_SHA: ${{ needs.context.outputs.headSha }}
-          CHROMATIC_BRANCH: ${{ needs.context.outputs.branchName }}
-          CHROMATIC_SLUG: ${{ needs.context.outputs.headRepository }}
           LOG_LEVEL: "debug"
 
   remove-chromatic-label:
