@@ -233,7 +233,10 @@ export const conversionFunnelOptions: Options = {
                 inside: false,
                 crop: false,
                 overflow: "allow",
-                style: { color: "var(--salt-content-primary-foreground)" },
+                style: {
+                  color: "var(--salt-content-primary-foreground)",
+                  textOutline: "none",
+                },
               },
             },
           },

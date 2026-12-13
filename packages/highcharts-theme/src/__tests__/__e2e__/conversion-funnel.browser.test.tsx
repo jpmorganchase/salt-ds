@@ -238,6 +238,7 @@ describe("Conversion funnel examples", () => {
       chart.series[0].points[0].name,
     );
     expect(firstDataLabelBounds.width).toBeGreaterThan(0);
+    expect(firstDataLabel.querySelector(".highcharts-text-outline")).toBeNull();
     expect(getComputedStyle(firstDataLabel).visibility).not.toBe("hidden");
     expect(firstDataLabelBounds.left).toBeGreaterThanOrEqual(
       pointBounds(chart.series[0].points[0]).right - 2,
