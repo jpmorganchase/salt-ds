@@ -3,6 +3,5 @@
 }
 
 .saltCascadingMenuList-popper {
-  --list-box-content: content-box;
   --list-boxShadow: var(--salt-overlayable-shadow-popout);
 }

@@ -49,6 +49,9 @@ export interface FormLabelProps
   tooltipText?: string;
 }
 
+/**
+ * @deprecated Use `FormFieldLabel` from `@salt-ds/core` instead.
+ */
 export const FormLabel = ({
   label,
   NecessityIndicator = DefaultNecessityIndicator,
