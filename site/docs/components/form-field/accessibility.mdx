@@ -40,6 +40,8 @@ When a control receives labels or descriptions from more than one source:
 
 Repeated IDs are included once, in their original order. Different IDs that refer to the same text can still repeat that text. When an `aria-labelledby` reference resolves to an element, its text provides the name instead of `aria-label`. For example, a rendered `FormFieldLabel` names an `Input` even if `inputProps` contains an `aria-label`.
 
+For a `CheckboxGroup` or `RadioButtonGroup` inside a `FormField`, the group receives the field's label and description IDs. Individual options keep their own labels and descriptions. For example, in a field labelled “Delivery method”, the group is named “Delivery method” and its radio buttons are named “Standard” and “Express”.
+
 Review any top-level ARIA props when upgrading: values that previously applied to the wrapper now affect the focusable control's name or description. The wrapper no longer has those attributes. Update selectors that depend on them, and check the computed name and description in tests. Refer to the [date input guidance](/salt/components/date-input/accessibility#accessible-names) for changes to `DateInputSingle` and `DateInputRange` names.
 
 If the control is a `Tooltip` trigger, review [explicit trigger descriptions](/salt/components/tooltip/accessibility#explicit-trigger-descriptions) before moving `aria-describedby` out of `inputProps` or `textAreaProps`.
