@@ -63,7 +63,10 @@ const handleSave = async () => {
 | `target`   |            | Sends the message to the `AriaAnnouncerProvider` with the same `target`, or to the nearest provider if none is mounted; see [Content in another window](#content-in-another-window). |
 
 `useAriaAnnouncer({ debounce })` waits until calls to `announce` have stopped for
-`debounce` milliseconds, then announces only the last message.
+`debounce` milliseconds, then announces only the last message. A pending call
+can still reach the provider after the calling component unmounts. If the message
+only applies while the component is present, use a timer with cleanup as in the
+[result count example](/salt/components/aria-announcer/examples#result-count).
 
 ## Announcing from state
 

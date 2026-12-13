@@ -18,6 +18,7 @@ updates text away from the button, which screen readers don't read on their own.
 ## Result count
 
 Announce the number of matches once typing pauses, rather than after every
-keystroke. `debounce` announces only the last message.
+keystroke. The example cancels its timer when the query changes or the list
+unmounts, so users only hear the latest result while the list is present.
 
 <LivePreview componentName="aria-announcer" exampleName="ResultCount" />

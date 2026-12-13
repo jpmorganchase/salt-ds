@@ -6,7 +6,7 @@ import {
   Text,
   useAriaAnnouncer,
 } from "@salt-ds/core";
-import { type ChangeEvent, type ReactElement, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 
 const currencies = [
   "Australian dollar",
@@ -35,22 +35,29 @@ const describeCount = (count: number) => {
 };
 
 export const ResultCount = (): ReactElement => {
-  const [query, setQuery] = useState("");
-  // Announce once typing pauses, not after every keystroke.
-  const { announce } = useAriaAnnouncer({ debounce: 500 });
-  const matches = filterCurrencies(query);
+  // Keep the initial list silent. Clearing a previous query is an update.
+  const [query, setQuery] = useState<string>();
+  const { announce } = useAriaAnnouncer();
+  const matches = filterCurrencies(query ?? "");
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    setQuery(value);
-    announce(describeCount(filterCurrencies(value).length));
-  };
+  useEffect(() => {
+    if (query === undefined) return;
+    const timeout = window.setTimeout(() => {
+      announce(describeCount(matches.length));
+    }, 500);
+    return () => window.clearTimeout(timeout);
+  }, [announce, matches.length, query]);
 
   return (
     <StackLayout gap={1} style={{ width: 256 }}>
       <FormField>
         <FormFieldLabel>Filter currencies</FormFieldLabel>
-        <Input value={query} onChange={handleChange} />
+        <Input
+          value={query ?? ""}
+          inputProps={{
+            onChange: (event) => setQuery(event.currentTarget.value),
+          }}
+        />
       </FormField>
       <Text color="secondary">{describeCount(matches.length)}</Text>
       {matches.length > 0 && (
