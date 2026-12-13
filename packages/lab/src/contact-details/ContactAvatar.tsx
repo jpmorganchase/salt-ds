@@ -5,11 +5,17 @@ import { useContactDetailsContext } from "./internal";
 
 const withBaseName = makePrefixer("saltContactAvatar");
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export type ContactAvatarProps = Omit<
   AvatarProps,
   "size" | "aria-hidden" | "children"
 >;
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export const ContactAvatar = forwardRef<HTMLDivElement, ContactAvatarProps>(
   function ContactAvatar(props, ref) {
     const { className, ...restProps } = props;

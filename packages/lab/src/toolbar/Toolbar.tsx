@@ -27,6 +27,7 @@ const classBase = "saltToolbar";
 
 /**
  * The core Toolbar implementation, without the external wrapper provided by Toolbar.js
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
   function Toolbar(props, ref) {

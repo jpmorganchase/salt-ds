@@ -1,5 +1,34 @@
 # @salt-ds/ag-grid-theme
 
+## 2.12.1
+
+### Patch Changes
+
+- c10f435: Fixed custom cell backgrounds and the areas around the scrollbars.
+
+  - Custom cell backgrounds, such as those set with `cellStyle` or `cellClass`, now fill the 1px gap on the right of the cell, so neighboring colored cells no longer show the row background as a line between columns. Validation and inline editing backgrounds still stay inside the gap, unless a `cellStyle` color replaces them.
+  - When the vertical scrollbar takes up space, the header above it now uses the header background, so scrolled columns no longer show past the last pinned column, or past where the body cells end when there are no right-pinned columns. The last pinned column's separator and the header's bottom border stay visible.
+  - Overlay scrollbars no longer paint a background over the cells, which hid the right end of each row (including its border and the last column's content) and the bottom of the last visible row. The last right-pinned column's header menu button can now be clicked under an overlay scrollbar.
+
+- Updated dependencies [1f74e5d]
+- Updated dependencies [d82eef2]
+  - @salt-ds/theme@1.50.0
+
+## 2.12.0
+
+### Minor Changes
+
+- a7e7ef0: Added Salt icons for the AG Grid `search`, `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `document`, `edit`, `pdf`, `settings`, `column-arrow`, `filter-add`, `pinned-top`, `pinned-bottom`, `un-pin`, `fx` and `values-as` icon names. These icons were previously blank, for example the search icon in column filters.
+
+### Patch Changes
+
+- Updated dependencies [520e189]
+- Updated dependencies [ff895b8]
+- Updated dependencies [d44aefd]
+- Updated dependencies [ff895b8]
+- Updated dependencies [ea6b309]
+  - @salt-ds/theme@1.49.0
+
 ## 2.11.0
 
 ### Minor Changes

@@ -2,6 +2,9 @@ import { type ComponentType, useEffect } from "react";
 import type { AnnounceFnOptions } from "./AriaAnnouncerContext";
 import { useAriaAnnouncer } from "./useAriaAnnouncer";
 
+/**
+ * @deprecated Use `useAriaAnnouncer` instead. Its announcement options use `AnnounceFnOptions`.
+ */
 export interface AriaAnnounceProps extends AnnounceFnOptions {
   /**
    * String to be announced by screenreader.
@@ -9,12 +12,14 @@ export interface AriaAnnounceProps extends AnnounceFnOptions {
   announcement?: string;
   /**
    * Legacy option, precede the announcement with a delay.
-   * @deprecated
-   * useAriaAnnouncer `delay` arg is deprecated, use your own `setTimeout` or consider using `duration` through `AnnounceFnOptions` instead.
+   * @deprecated since 1.60.0. Use your own `setTimeout`, or use `duration` instead.
    */
   delay?: number;
 }
 
+/**
+ * @deprecated Use `useAriaAnnouncer` to announce from event handlers or effects instead.
+ */
 export const AriaAnnounce: ComponentType<AriaAnnounceProps> = ({
   announcement,
   delay,

@@ -27,6 +27,9 @@ const defaultEmptyMessage = "No data to display";
 
 const withBaseName = makePrefixer("saltList");
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export type VirtualizedListProps<
   Item = string,
   Selection extends SelectionStrategy = "default",
@@ -40,6 +43,9 @@ export type VirtualizedListProps<
   | "ListPlaceholder"
 >;
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export const VirtualizedList = forwardRef(function List<
   Item,
   Selection extends SelectionStrategy = "default",

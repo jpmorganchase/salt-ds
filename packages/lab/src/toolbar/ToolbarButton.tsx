@@ -6,10 +6,16 @@ import { forwardRef } from "react";
 
 import toolbarButtonCss from "./ToolbarButton.css";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export type ToolbarButtonProps = ButtonProps & {
   label?: string;
 };
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
   function ToolbarButton({ className, label, ...props }, forwardedRef) {
     const targetWindow = useWindow();

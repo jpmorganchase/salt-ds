@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useFormFieldProps } from "../form-field-context";
 import { capitalize, makePrefixer, useControlled, useId } from "../utils";
+import { mergeAriaIds } from "../utils/mergeAriaIds";
 import ratingCss from "./Rating.css";
 import { RatingItem } from "./RatingItem";
 
@@ -27,16 +28,18 @@ export interface RatingProps
    */
   defaultValue?: number;
   /**
-   * Callback function for rating change.
+   * Callback fired when the user selects a rating.
    * The first parameter is the event, and the second is the selected rating value.
    */
   onChange?: (event: ChangeEvent<HTMLInputElement>, value: number) => void;
   /**
-   * If true, the rating component will be in a read-only state.
+   * If `true`, the rating is read-only. The rating is also read-only when the
+   * surrounding `FormField` is read-only.
    */
   readOnly?: boolean;
   /**
-   * If true, the rating component will be in a disabled state.
+   * If `true`, the rating is disabled. The rating is also disabled when the
+   * surrounding `FormField` is disabled.
    */
   disabled?: boolean;
   /**
@@ -145,10 +148,8 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
         className={withBaseName("container")}
         aria-readonly={readOnly || undefined}
         aria-label={ariaLabel}
-        aria-labelledby={clsx(formFieldLabelledBy, ariaLabelledBy) || undefined}
-        aria-describedby={
-          clsx(formFieldDescribedBy, ariaDescribedBy) || undefined
-        }
+        aria-labelledby={mergeAriaIds(formFieldLabelledBy, ariaLabelledBy)}
+        aria-describedby={mergeAriaIds(formFieldDescribedBy, ariaDescribedBy)}
         onMouseLeave={() => setHoveredValue(0)}
       >
         {Array.from({ length: max }, (_, index) => {

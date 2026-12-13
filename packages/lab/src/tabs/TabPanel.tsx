@@ -8,12 +8,18 @@ import tabPanelCss from "./TabPanel.css";
 
 const withBaseName = makePrefixer("saltTabPanel");
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export interface TabPanelProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "role" | "tabIndex"> {
   enableClose?: boolean;
   label: string;
 }
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export const TabPanel = forwardRef(function TabPanel(
   {
     children,

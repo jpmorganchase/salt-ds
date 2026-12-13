@@ -10,6 +10,7 @@ import {
 import { useFormFieldProps } from "../form-field-context";
 import type { AdornmentValidationStatus } from "../status-adornment";
 import { makePrefixer, useControlled } from "../utils";
+import { mergeAriaIds } from "../utils/mergeAriaIds";
 import checkboxGroupCss from "./CheckboxGroup.css";
 import { CheckboxGroupContext } from "./internal/CheckboxGroupContext";
 
@@ -28,7 +29,8 @@ export interface CheckboxGroupProps
    */
   direction?: "horizontal" | "vertical";
   /**
-   * Disable the Checkbox group
+   * If `true`, the checkbox group is disabled. The group is also disabled when
+   * the surrounding `FormField` is disabled.
    */
   disabled?: boolean;
   /**
@@ -45,7 +47,9 @@ export interface CheckboxGroupProps
    */
   readOnly?: boolean;
   /**
-   * Only for horizontal direction. When `true` the text in radio button label will wrap to fit within the container. Otherwise, the checkboxes will wrap onto the next line.
+   * If `true`, the checkboxes wrap onto the next line. Otherwise, the text in
+   * each checkbox's label wraps to fit within the container. Only applies when
+   * `direction` is `"horizontal"`.
    */
   wrap?: boolean;
   /**
@@ -118,12 +122,14 @@ export const CheckboxGroup = forwardRef<
 
   return (
     <fieldset
-      aria-labelledby={
-        clsx(a11yProps?.["aria-labelledby"], ariaLabelledBy) || undefined
-      }
-      aria-describedby={
-        clsx(a11yProps?.["aria-describedby"], ariaDescribedBy) || undefined
-      }
+      aria-labelledby={mergeAriaIds(
+        a11yProps?.["aria-labelledby"],
+        ariaLabelledBy,
+      )}
+      aria-describedby={mergeAriaIds(
+        a11yProps?.["aria-describedby"],
+        ariaDescribedBy,
+      )}
       className={clsx(
         withBaseName(),
         withBaseName(direction),

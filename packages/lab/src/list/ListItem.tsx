@@ -14,7 +14,7 @@ const withBaseName = makePrefixer("saltListItem");
 // case of runtime density switch). This allows ListItem height to
 // be controlled purely through CSS.
 /**
- * @deprecated since 1.0.0-alpha.109. It's internal and will be removed in a future release.
+ * @deprecated since 1.0.0-alpha.109. It's internal and will be removed in a future release. Use `ListBox` from `@salt-ds/core` instead.
  */
 export const ListItemProxy = forwardRef(function ListItemProxy(
   _props: HTMLAttributes<HTMLDivElement>,
@@ -32,6 +32,9 @@ export const ListItemProxy = forwardRef(function ListItemProxy(
 // Note: the memo is effective if List label is passed as simple string
 // If children are used, it is the responsibility of caller to memoise
 // these if performance on highlight is perceived to be an issue.
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(
   function ListItem(
     {

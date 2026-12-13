@@ -69,6 +69,8 @@ Added `IconNameIcon`.
 
 Document every prop in a component's props interface with JSDoc. Editors show the JSDoc in tooltips, and `site/propsGen.js` uses `react-docgen-typescript` to build the props tables on the site. The tables render the description as Markdown and show the default in a code cell.
 
+Run `yarn lint:jsdoc` to check props against these standards. CI runs it too. It checks the props of core, date-components, embla-carousel and the other stable packages, but not lab. It checks the format, phrasing, defaults and spelling of each prop's JSDoc, and that the props tables don't show a prop with no description. It can't check that a description is accurate. When a rule doesn't apply, put a comment above the JSDoc with the rule's name and the reason, for example `// jsdoc-lint-ignore default: <reason>`.
+
 #### Format
 
 - Use a `/** */` block directly above the prop. Editors and the props tables ignore `/* */` and `//` comments.
@@ -201,6 +203,12 @@ When adding `render` support to a component:
 
 Consumer-facing guidance should stay in the [render prop guide](./site/docs/getting-started/render-prop.mdx).
 
+### React Server Components
+
+Salt components can be imported from React Server Components. The build adds the `"use client"` directive to every module that uses React, so don't add it to source files. Server-safe utilities in unmarked modules, like `makePrefixer`, stay usable on the server. Utilities that access browser APIs still require a browser environment. Everything a marked module exports is client-only, so put utilities and constants that should work on the server in their own modules, not alongside components or hooks.
+
+To check that the built packages work in React Server Components, run `yarn test:server-components` after `yarn build`. It builds a Next.js App Router app whose pages are Server Components, then uses Chrome to check Calendar hydration across server and browser time zones.
+
 ### Theming
 
 Additions and updates to the theme come from our designers. Any changes to the theme should have solid reasoning, be well-documented and follow clear steps for any necessary deprecation. All Salt theme tokens are prefixed with `--salt-`, followed by `-<characteristic | foundation>-`, and then the intent of the token: for example `--salt-actionable-cta-background`. For more information on tokens, see our [Theme docs](https://storybook.saltdesignsystem.com/?path=/docs/theme-about-the-salt-theme--docs). Tokens should align 100% with Figma to ensure ease of communication between designers and developers.
@@ -253,6 +261,7 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 - Most pull requests should have a related issue. This helps us track the changes, agree scope and ensures that the pull request is addressing a specific problem or feature.
 - Small pull requests are preferred, as they are easier to review and test. If you have a large change, consider breaking it down into smaller pull requests.
 - Pull requests should include tests for any new functionality or changes to existing functionality. These can either be behavioral tests using Vitest browser mode or visual tests using Chromatic.
+- Follow the [testing strategy](./TESTING.md) for behavior-focused tests and accessible interactions.
 - Browser tests run with React 16, 17, 18 and 19 in CI, using Strict Mode from React 18, and fail if React logs a warning about an API that is deprecated or behaves differently in other versions.
 - Browser tests run in Chrome by default. They also run nightly in Firefox and WebKit. To run them locally in another browser, install it with `yarn playwright install <browser>` and set `TEST_BROWSER`, e.g. `TEST_BROWSER=webkit yarn test:components`.
 - Pull request titles and commits should be written in the present tense, e.g. "Add new icon" or "Fix bug in component".

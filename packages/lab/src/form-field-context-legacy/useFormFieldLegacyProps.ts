@@ -9,6 +9,9 @@ interface useFormFieldLegacyPropsProps {
   focusVisible?: boolean;
 }
 
+/**
+ * @deprecated Use `useFormFieldProps` from `@salt-ds/core` instead.
+ */
 export function useFormFieldLegacyProps({
   focusVisible,
 }: useFormFieldLegacyPropsProps = {}): Partial<FormFieldLegacyContextValue> {

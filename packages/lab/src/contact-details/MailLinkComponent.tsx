@@ -3,6 +3,9 @@ import { Link, Text } from "@salt-ds/core";
 import { isEmail } from "../utils";
 import type { ValueComponentProps } from "./types";
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export const MailLinkComponent = (props: ValueComponentProps) => {
   const { value, ...restProps } = props;
 

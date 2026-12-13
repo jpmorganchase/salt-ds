@@ -23,19 +23,19 @@ export type OpenChangeReason = "input" | "manual";
 
 export type ListControlProps<Item> = {
   /**
-   * If true, the control will be disabled.
+   * If `true`, the control is disabled.
    */
   disabled?: boolean;
   /**
-   * If true, the control will be read-only.
+   * If `true`, the control is read-only.
    */
   readOnly?: boolean;
   /**
-   * If true, the list will be open by default.
+   * If `true`, the list is open initially. Use when the component is uncontrolled.
    */
   defaultOpen?: boolean;
   /**
-   * If true, the list will be open. Useful for controlling the component.
+   * If `true`, the list is open. Use with `onOpenChange` to control it.
    */
   open?: boolean;
   /**
@@ -55,7 +55,7 @@ export type ListControlProps<Item> = {
    */
   onSelectionChange?: (event: SyntheticEvent, newSelected: Item[]) => void;
   /**
-   * If true, multiple options can be selected.
+   * If `true`, multiple options can be selected.
    */
   multiselect?: boolean;
   /**
@@ -248,6 +248,18 @@ export function useListControl<Item>(props: ListControlProps<Item>) {
   }
   const registry = registryRef.current;
   const scheduleRebuildRef = useRef<(() => void) | undefined>(undefined);
+  const [optionChangeListeners] = useState(() => new Set<() => void>());
+
+  // Notifies after the options change and the active option is reconciled.
+  const subscribeToOptionChanges = useCallback(
+    (listener: () => void) => {
+      optionChangeListeners.add(listener);
+      return () => {
+        optionChangeListeners.delete(listener);
+      };
+    },
+    [optionChangeListeners],
+  );
 
   // React state (including controlled props) is authoritative. The store only
   // publishes committed state to the affected Options.
@@ -294,6 +306,9 @@ export function useListControl<Item>(props: ListControlProps<Item>) {
       setActive((active) =>
         active ? registry.findById(active.id)?.data : undefined,
       );
+      for (const listener of optionChangeListeners) {
+        listener();
+      }
     };
     const coalescedRebuild = createCoalescedRebuild(rebuild);
     scheduleRebuildRef.current = coalescedRebuild.schedule;
@@ -326,7 +341,7 @@ export function useListControl<Item>(props: ListControlProps<Item>) {
       coalescedRebuild.cancel();
       mutationObserver.disconnect();
     };
-  }, [listElement, registry]);
+  }, [listElement, optionChangeListeners, registry]);
 
   const getOptionAtIndex = useCallback(
     (
@@ -477,6 +492,7 @@ export function useListControl<Item>(props: ListControlProps<Item>) {
     setListRef,
     listRef,
     register,
+    subscribeToOptionChanges,
     getOptionAtIndex,
     getIndexOfOption,
     getOptionsMatching,

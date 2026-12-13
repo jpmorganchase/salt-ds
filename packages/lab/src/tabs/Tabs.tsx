@@ -15,6 +15,9 @@ import { useTabs } from "./useTabs";
 
 const withBaseName = makePrefixer("saltTabs");
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export interface TabsProps
   extends Omit<TabstripProps, "defaultSource" | "source"> {
   /**
@@ -23,6 +26,9 @@ export interface TabsProps
   id?: string;
 }
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export const Tabs = forwardRef(function Tabs(
   {
     activeTabIndex: activeTabIndexProp,

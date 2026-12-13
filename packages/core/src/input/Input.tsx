@@ -21,6 +21,7 @@ import {
 import { StatusAdornment } from "../status-adornment";
 import type { DataAttributes } from "../types";
 import { makePrefixer, useControlled } from "../utils";
+import { mergeAriaIds } from "../utils/mergeAriaIds";
 
 import inputCss from "./Input.css";
 
@@ -33,20 +34,21 @@ export interface InputProps
       "disabled" | "value" | "defaultValue" | "placeholder"
     > {
   /**
-   * The marker to use in an empty read only Input.
-   * Use `''` to disable this feature. Defaults to '—'.
+   * The text shown when the input is read-only and has no value. Use `""` to
+   * show nothing.
+   * @default "—"
    */
   emptyReadOnlyMarker?: string;
   /**
-   * End adornment component
+   * End adornment component.
    */
   endAdornment?: ReactNode;
   /**
-   * [Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#Attributes) applied to the `input` element.
+   * Props applied to the `input` element, such as its [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#Attributes).
    */
   inputProps?: Partial<InputHTMLAttributes<HTMLInputElement>> & DataAttributes;
   /**
-   * Optional ref for the input component
+   * Optional ref for the input component.
    */
   inputRef?: Ref<HTMLInputElement>;
   /**
@@ -58,11 +60,12 @@ export interface InputProps
    */
   readOnly?: boolean;
   /**
-   * Start adornment component
+   * Start adornment component.
    */
   startAdornment?: ReactNode;
   /**
-   * Alignment of text within container. Defaults to "left"
+   * Alignment of text within the container.
+   * @default "left"
    */
   textAlign?: "left" | "center" | "right";
   /**
@@ -70,10 +73,12 @@ export interface InputProps
    */
   validationStatus?: FormFieldValidationStatus;
   /**
-   * Styling variant. Defaults to "primary".
+   * Styling variant.
+   * @default "primary"
    */
   variant?: "primary" | "secondary" | "tertiary";
-  /** Styling variant with full border. Defaults to false
+  /**
+   * If `true`, the input has a full border.
    */
   bordered?: boolean;
 }
@@ -96,7 +101,10 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
     );
     const {
       "aria-activedescendant": ariaActiveDescendant,
+      "aria-describedby": ariaDescribedBy,
       "aria-expanded": ariaExpanded,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
       "aria-owns": ariaOwns,
       disabled,
       emptyReadOnlyMarker = "—",
@@ -140,6 +148,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
     const restA11yProps = {
       "aria-activedescendant": ariaActiveDescendant,
       "aria-expanded": ariaExpanded,
+      "aria-label": ariaLabel,
       "aria-owns": ariaOwns,
     };
 
@@ -228,12 +237,16 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
           </div>
         )}
         <input
-          aria-describedby={
-            clsx(formFieldDescribedBy, inputDescribedBy) || undefined
-          }
-          aria-labelledby={
-            clsx(formFieldLabelledBy, inputLabelledBy) || undefined
-          }
+          aria-describedby={mergeAriaIds(
+            formFieldDescribedBy,
+            inputDescribedBy,
+            ariaDescribedBy,
+          )}
+          aria-labelledby={mergeAriaIds(
+            formFieldLabelledBy,
+            inputLabelledBy,
+            ariaLabelledBy,
+          )}
           className={clsx(withBaseName("input"), inputProps?.className)}
           disabled={isDisabled}
           id={id}

@@ -12,6 +12,7 @@ import {
 import { useFormFieldProps } from "../form-field-context";
 import type { DataAttributes } from "../types";
 import { makePrefixer, useControlled } from "../utils";
+import { mergeAriaIds } from "../utils/mergeAriaIds";
 
 import switchCss from "./Switch.css";
 
@@ -25,8 +26,8 @@ export interface SwitchProps
    */
   checked?: boolean;
   /**
-   * Whether the switch component is checked by default
-   * This will be disregarded if checked is already set.
+   * If `true`, the switch is checked initially. Use when the component is uncontrolled.
+   * This is ignored if `checked` is set.
    */
   defaultChecked?: boolean;
   /**
@@ -34,7 +35,7 @@ export interface SwitchProps
    */
   disabled?: boolean;
   /**
-   * Properties applied to the input element.
+   * Props applied to the `input` element.
    */
   inputProps?: Partial<ComponentPropsWithoutRef<"input">> & DataAttributes;
   /**
@@ -46,15 +47,15 @@ export interface SwitchProps
    */
   name?: string;
   /**
-   * Callback when switch loses focus.
+   * Callback fired when the switch loses focus.
    */
   onBlur?: FocusEventHandler<HTMLInputElement>;
   /**
-   * Callback when checked state is changed.
+   * Callback fired when the checked state changes.
    */
   onChange?: ChangeEventHandler<HTMLInputElement>;
   /**
-   * Callback when switch gains focus.
+   * Callback fired when the switch gains focus.
    */
   onFocus?: FocusEventHandler<HTMLInputElement>;
   /**
@@ -72,6 +73,9 @@ const withBaseName = makePrefixer("saltSwitch");
 export const Switch = forwardRef<HTMLLabelElement, SwitchProps>(
   function Switch(props, ref) {
     const {
+      "aria-describedby": ariaDescribedBy,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
       checked: checkedProp,
       className,
       defaultChecked,
@@ -145,15 +149,18 @@ export const Switch = forwardRef<HTMLLabelElement, SwitchProps>(
         {...rest}
       >
         <input
+          aria-label={ariaLabel}
           aria-readonly={readOnly || undefined}
-          aria-describedby={
-            clsx(formFieldA11yProps?.["aria-describedby"], inputDescribedBy) ||
-            undefined
-          }
-          aria-labelledby={
-            clsx(formFieldA11yProps?.["aria-labelledby"], inputLabelledBy) ||
-            undefined
-          }
+          aria-describedby={mergeAriaIds(
+            formFieldA11yProps?.["aria-describedby"],
+            inputDescribedBy,
+            ariaDescribedBy,
+          )}
+          aria-labelledby={mergeAriaIds(
+            formFieldA11yProps?.["aria-labelledby"],
+            inputLabelledBy,
+            ariaLabelledBy,
+          )}
           name={name}
           value={value}
           checked={checked}

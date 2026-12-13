@@ -5,8 +5,14 @@ import {
   useContext,
 } from "react";
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export type WindowProps = ComponentPropsWithoutRef<"div">;
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const Window = forwardRef<HTMLDivElement, WindowProps>(function Window(
   { children, ...props },
   ref,
@@ -18,9 +24,18 @@ export const Window = forwardRef<HTMLDivElement, WindowProps>(function Window(
   );
 });
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const WindowContext = createContext<typeof Window>(Window);
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const useWindow = () => useContext(WindowContext);
 
 const globalObject = typeof global === "undefined" ? window : global;
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const isDesktop: boolean = (globalObject as any).isDesktop;
