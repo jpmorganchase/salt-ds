@@ -1,18 +1,20 @@
-import { AriaAnnouncerContext } from "@salt-ds/core";
+import { type AriaAnnouncer, AriaAnnouncerContext } from "@salt-ds/core";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
 import { ClampBehavior } from "../../../../../../site/src/examples/number-input/ClampBehavior";
 
 async function renderExample() {
-  const announce = vi.fn<(message: string) => void>();
-  await renderWithSalt(
+  const announce = vi.fn<AriaAnnouncer["announce"]>();
+  const rendered = await renderWithSalt(
     <AriaAnnouncerContext.Provider value={{ announce }}>
       <ClampBehavior />
       <button type="button">After</button>
     </AriaAnnouncerContext.Provider>,
   );
   return {
+    announce,
+    rendered,
     corrections: () =>
       announce.mock.calls
         .map(([message]) => message)
@@ -23,6 +25,39 @@ async function renderExample() {
 }
 
 describe("Number Input clamp example", () => {
+  it("only announces typing feedback for the current draft after a pause", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { announce, input, after, rendered } = await renderExample();
+
+      await input.fill("9");
+      await vi.advanceTimersByTimeAsync(500);
+      await input.fill("8");
+      await vi.advanceTimersByTimeAsync(500);
+      expect(announce).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(500);
+      expect(announce).toHaveBeenCalledExactlyOnceWith(
+        "8 is greater than the maximum value",
+        { duration: 1000 },
+      );
+
+      // Blurring corrects the draft immediately. The pending typing feedback
+      // must not follow the correction.
+      await input.fill("7");
+      await after.click();
+      announce.mockClear();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(announce).not.toHaveBeenCalled();
+
+      await input.fill("9");
+      await rendered.unmount();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(announce).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each([
     { boundary: "5", outside: "9" },
     { boundary: "0", outside: "-1" },
