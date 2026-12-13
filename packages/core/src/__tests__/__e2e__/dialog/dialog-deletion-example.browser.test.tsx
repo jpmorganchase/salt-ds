@@ -11,6 +11,9 @@ async function openDeletion(record: string) {
   await deleteButton(record).click();
   await expect.element(dialog()).toBeVisible();
   await expect
+    .element(dialog())
+    .toHaveAccessibleDescription(`Delete ${record}? This cannot be undone.`);
+  await expect
     .element(dialog().getByRole("button", { name: "Cancel" }))
     .toHaveFocus();
 }
