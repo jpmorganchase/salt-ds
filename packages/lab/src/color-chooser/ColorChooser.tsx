@@ -52,6 +52,9 @@ function getActiveTab(
   return 0;
 }
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export interface ColorChooserProps {
   color: Color | undefined;
   defaultAlpha?: number;
@@ -72,6 +75,9 @@ export interface ColorChooserProps {
   readOnly?: boolean;
 }
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const ColorChooser = ({
   onClear,
   onSelect,

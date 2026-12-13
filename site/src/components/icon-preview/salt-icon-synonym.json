@@ -560,7 +560,7 @@
   },
   {
     "iconName": "filter-clear",
-    "synonym": ["funnel", "data", "x"],
+    "synonym": ["remove", "cancel", "reset", "x", "funnel", "unfilter", "data"],
     "category": "organize"
   },
   {
@@ -1075,6 +1075,11 @@
     "category": "actions"
   },
   {
+    "iconName": "progress-active",
+    "synonym": ["progress", "circle fill", "status", "work in progress", "wip"],
+    "category": "indicators"
+  },
+  {
     "iconName": "progress-cancelled",
     "synonym": ["dismiss", "x", "status", "cancel", "shut", "minus", "exit"],
     "category": "indicators"
@@ -1359,16 +1364,6 @@
     "category": "logos"
   },
   {
-    "iconName": "step-active",
-    "synonym": ["progress", "circle fill", "status", "work in progress", "wip"],
-    "category": "indicators"
-  },
-  {
-    "iconName": "step-default",
-    "synonym": ["progress", "circle", "status", "incomplete", "pending"],
-    "category": "indicators"
-  },
-  {
     "iconName": "stethoscope",
     "synonym": ["healthcare", "medicine", "medical", "clinic", "doctor"],
     "category": "objects"
@@ -1436,11 +1431,14 @@
     "iconName": "tag-clear",
     "synonym": [
       "remove",
-      "x label",
+      "cancel",
+      "reset",
+      "x",
+      "label",
+      "unfilter",
       "metadata",
-      "filter",
       "category",
-      "cancel"
+      "untag"
     ],
     "category": "actions"
   },
@@ -2311,5 +2309,25 @@
     "iconName": "rotate-left",
     "synonym": ["turn", "arrow", "organize", "spin", "counterclockwise"],
     "category": "organize"
+  },
+  {
+    "iconName": "pin-clear",
+    "synonym": ["remove", "cancel", "reset", "push pin", "tack", "x", "unmark"],
+    "category": "actions"
+  },
+  {
+    "iconName": "function",
+    "synonym": [
+      "calculate",
+      "fx",
+      "calculation",
+      "equation",
+      "expression",
+      "formula",
+      "rule",
+      "math",
+      "maths"
+    ],
+    "category": "data"
   }
 ]

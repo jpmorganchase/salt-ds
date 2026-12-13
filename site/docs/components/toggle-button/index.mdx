@@ -9,12 +9,13 @@ data:
     ["Button group", "Toggle button group", "Toggle group", "Segmented control"]
   relatedComponents:
     [
+      { name: "Button", relationship: "similarTo" },
       { name: "Checkbox", relationship: "similarTo" },
       { name: "Radio button", relationship: "similarTo" },
+      { name: "Segmented button group", relationship: "similarTo" },
       { name: "Switch", relationship: "similarTo" },
     ]
-keywords:
-  $ref: "#/data/alsoKnownAs"
+  relatedPatterns: ["Decision button group"]
 layout: DetailComponent
 ---
 

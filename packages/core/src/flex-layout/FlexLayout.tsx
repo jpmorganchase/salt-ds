@@ -43,37 +43,44 @@ export type FlexLayoutProps<T extends ElementType> =
     T,
     {
       /**
-       * Defines the default behavior for how flex items are laid out along the cross axis on the current line, default is "stretch".
+       * Defines the default behavior for how flex items are laid out along the cross axis on the current line.
+       * @default "stretch"
        */
       align?: FlexAlignment | "stretch" | "baseline";
       /**
-       * Establishes the main-axis, defining the direction children are placed. Default is "row".
+       * Establishes the main axis, defining the direction children are placed.
+       * @default "row"
        */
       direction?: ResponsiveProp<LayoutDirection>;
       /**
-       * Controls the space between items, default is 3.
+       * Controls the space between items.
+       * @default 3
        */
       gap?: ResponsiveProp<number | string>;
       /**
-       * Defines the alignment along the main axis, default is "start".
+       * Defines the alignment along the main axis.
+       * @default "start"
        */
       justify?: FlexContentAlignment;
       /**
-       * **Deprecated:** For separators see `StackLayout` component instead.
-       *
-       * Adds a separator between elements if wrap is not active, default is false.
+       * Adds a separator between elements, aligned to the `"start"`,
+       * `"center"` or `"end"` of the gap. `true` aligns it to the center. Only
+       * applies when `wrap` is `false`.
+       * @deprecated since 1.1.0. Use `StackLayout` for separators instead.
        */
       separators?: LayoutSeparator | true;
       /**
-       * Allow the items to wrap as needed, default is false.
+       * Allows the items to wrap as needed.
        */
       wrap?: ResponsiveProp<boolean>;
       /**
-       * Defines the margin around the component. It can be specified as a number (which acts as a multiplier) or a string representing the margin value. Default is `0`.
+       * Defines the margin around the component. It can be specified as a number (which acts as a multiplier) or a string representing the margin value.
+       * @default 0
        */
       margin?: ResponsiveProp<number | string>;
       /**
-       * Defines the padding within the component. It can be specified as a number (which acts as a multiplier) or a string representing the padding value. Default is `0`.
+       * Defines the padding within the component. It can be specified as a number (which acts as a multiplier) or a string representing the padding value.
+       * @default 0
        */
       padding?: ResponsiveProp<number | string>;
     }
@@ -118,10 +125,12 @@ export const FlexLayout: FlexLayoutComponent = forwardRef(function FlexLayout<
   const separatorAlignment = separators === true ? "center" : separators;
 
   const { matchedBreakpoints } = useBreakpoint();
-  const flexGap = resolveResponsiveValue(gap, matchedBreakpoints);
+  // An object without a value for the current breakpoint uses the default.
+  const flexGap = resolveResponsiveValue(gap, matchedBreakpoints) ?? 3;
   const flexMargin = resolveResponsiveValue(margin, matchedBreakpoints);
   const flexPadding = resolveResponsiveValue(padding, matchedBreakpoints);
-  const flexDirection = resolveResponsiveValue(direction, matchedBreakpoints);
+  const flexDirection =
+    resolveResponsiveValue(direction, matchedBreakpoints) ?? "row";
   const flexWrap = resolveResponsiveValue(wrap, matchedBreakpoints);
   const flexLayoutStyles = {
     ...style,
@@ -141,11 +150,9 @@ export const FlexLayout: FlexLayoutComponent = forwardRef(function FlexLayout<
         {
           [withBaseName("separator")]: separatorAlignment && !wrap,
           [withBaseName(
-            `separator-${flexDirection ?? "row"}-${
-              separatorAlignment ?? "center"
-            }`,
+            `separator-${flexDirection}-${separatorAlignment ?? "center"}`,
           )]: separatorAlignment && !wrap,
-          [withBaseName(`separator-${flexDirection ?? "row"}`)]:
+          [withBaseName(`separator-${flexDirection}`)]:
             separatorAlignment && !wrap,
         },
         className,

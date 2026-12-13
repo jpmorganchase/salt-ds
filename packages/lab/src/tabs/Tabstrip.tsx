@@ -45,7 +45,6 @@ import type {
   TabstripProps,
 } from "./TabsTypes";
 import tabstripCss from "./Tabstrip.css";
-import themeTabstripCss from "./ThemeTabstrip.css";
 import { useTabstrip } from "./useTabstrip";
 
 const withBaseName = makePrefixer("saltTabstrip");
@@ -60,6 +59,9 @@ const tabDescriptors = (
     typeof tab === "string" ? { label: tab } : tab,
   );
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export const Tabstrip = forwardRef(function Tabstrip(
   {
     activeTabIndex: activeTabIndexProp,
@@ -97,11 +99,6 @@ export const Tabstrip = forwardRef(function Tabstrip(
   useComponentCssInjection({
     testId: "salt-tab-strip",
     css: tabstripCss,
-    window: targetWindow,
-  });
-  useComponentCssInjection({
-    testId: "salt-theme-tab-strip",
-    css: themeTabstripCss,
     window: targetWindow,
   });
 

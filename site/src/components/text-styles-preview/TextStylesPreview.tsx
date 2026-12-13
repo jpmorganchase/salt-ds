@@ -1,11 +1,14 @@
 import { useColorMode } from "@jpmorganchase/mosaic-store";
 import {
   Code,
-  type Density,
   Display1,
   Display2,
   Display3,
   Display4,
+  Display5,
+  Display6,
+  Display7,
+  Display8,
   Editorial1,
   Editorial2,
   Editorial3,
@@ -20,6 +23,7 @@ import {
   TextNotation,
   type TextProps,
 } from "@salt-ds/core";
+import { clsx } from "clsx";
 import {
   type ComponentType,
   type ReactNode,
@@ -29,6 +33,10 @@ import {
 } from "react";
 import {
   getDensityDisplayName,
+  type PreviewDensity,
+  usePreviewDensity,
+} from "../components/previewDensity";
+import {
   type PreviewMode,
   ThemeSettingsOverlay,
 } from "../components/ThemeSettingsOverlay";
@@ -61,6 +69,10 @@ const textStyles: Array<{ name: string; Sample: ComponentType<SampleProps> }> =
     { name: "Display2", Sample: Display2 },
     { name: "Display3", Sample: Display3 },
     { name: "Display4", Sample: Display4 },
+    { name: "Display5", Sample: Display5 },
+    { name: "Display6", Sample: Display6 },
+    { name: "Display7", Sample: Display7 },
+    { name: "Display8", Sample: Display8 },
     { name: "H1", Sample: textSample("h1") },
     { name: "H2", Sample: textSample("h2") },
     { name: "H3", Sample: textSample("h3") },
@@ -81,16 +93,18 @@ const themeOptions = themes.map(({ displayName, value }) => ({
 }));
 
 const defaultTheme: ThemeType = "next";
-const defaultDensity: Density = "medium";
+const defaultDensity: PreviewDensity = "medium";
 const defaultMode: PreviewMode = "system";
 
 export const TextStylesPreview = () => {
   const siteMode = useColorMode();
   const [theme, setTheme] = useState<ThemeType>(defaultTheme);
-  const [density, setDensity] = useState<Density>(defaultDensity);
+  const [density, setDensity] = useState<PreviewDensity>(defaultDensity);
   const [mode, setMode] = useState<PreviewMode>(defaultMode);
   const [metrics, setMetrics] = useState<Record<string, Metrics>>({});
   const listRef = useRef<HTMLUListElement>(null);
+  const { density: saltDensity, themeClassName: densityThemeClassName } =
+    usePreviewDensity(density);
 
   // Sizes are read from the rendered samples so they always match the selected theme and density.
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the theme or density changes
@@ -164,8 +178,8 @@ export const TextStylesPreview = () => {
       {theme === "next" ? (
         <SaltProviderNext
           applyClassesTo="scope"
-          theme=""
-          density={density}
+          theme={densityThemeClassName ?? ""}
+          density={saltDensity}
           mode={previewMode}
           headingFont="Amplitude"
           actionFont="Amplitude"
@@ -175,8 +189,11 @@ export const TextStylesPreview = () => {
       ) : (
         <SaltProvider
           applyClassesTo="scope"
-          theme={theme === "salt-interim" ? "salt-interim" : ""}
-          density={density}
+          theme={clsx(
+            theme === "salt-interim" && "salt-interim",
+            densityThemeClassName,
+          )}
+          density={saltDensity}
           mode={previewMode}
         >
           {preview}
