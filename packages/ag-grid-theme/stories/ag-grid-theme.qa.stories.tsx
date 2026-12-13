@@ -610,6 +610,54 @@ ContextMenu.play = async ({ canvasElement }) => {
   }
 };
 
+export const IndependentSavedFilters: StoryObj<typeof AgGridReact> = {
+  render: () => (
+    <>
+      <section aria-label="First grid">
+        <CustomFilter animateRows={false} />
+      </section>
+      <section aria-label="Second grid">
+        <CustomFilter animateRows={false} />
+      </section>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = within(canvas.getByRole("region", { name: "First grid" }));
+    const second = within(canvas.getByRole("region", { name: "Second grid" }));
+
+    await first.findByText("Arkansas");
+    await second.findByText("Alabama");
+    await userEvent.click(first.getByRole("button", { name: "Pop > 100k" }));
+    await userEvent.click(second.getByRole("button", { name: "Pop < 100k" }));
+    await waitFor(async () => {
+      await expect(first.queryByText("Arkansas")).not.toBeInTheDocument();
+      await expect(second.queryByText("Alabama")).not.toBeInTheDocument();
+    });
+
+    for (const grid of [first, second]) {
+      await userEvent.click(grid.getByRole("button", { name: "Save Filters" }));
+      await userEvent.click(
+        grid.getByRole("button", { name: "Clear Filters" }),
+      );
+    }
+    await first.findByText("Arkansas");
+    await second.findByText("Alabama");
+
+    for (const grid of [first, second]) {
+      await userEvent.click(
+        grid.getByRole("button", { name: "Restore Saved Filters" }),
+      );
+    }
+    await waitFor(async () => {
+      await expect(first.getByText("Alabama")).toBeInTheDocument();
+      await expect(first.queryByText("Arkansas")).not.toBeInTheDocument();
+      await expect(second.getByText("Arkansas")).toBeInTheDocument();
+      await expect(second.queryByText("Alabama")).not.toBeInTheDocument();
+    });
+  },
+};
+
 export const FloatingFilterFocus: StoryObj<typeof AgGridReact> = () => {
   return <CustomFilter />;
 };
