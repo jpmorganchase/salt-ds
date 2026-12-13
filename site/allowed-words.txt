@@ -4,6 +4,7 @@ Armaan
 Blaise
 Brailescu
 Cathrine
+columnrange
 dataviz
 Embla
 EMEA
@@ -61,4 +62,3 @@ Priya
 Mateus
 Oliveira
 recalibrated
-columnrange
