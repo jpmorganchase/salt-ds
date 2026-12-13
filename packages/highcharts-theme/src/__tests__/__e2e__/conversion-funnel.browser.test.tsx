@@ -199,11 +199,17 @@ describe("Conversion funnel examples", () => {
     );
     const chart = getChart(container);
     await expect.poll(() => visibleConnectors(chart)).toHaveLength(2);
-    const [missing, zero] = chart.series[0].points.slice(1, 3);
+    const [lead, missing, zero] = chart.series[0].points;
     const describePoint =
       conversionFunnelOptions.accessibility?.point?.descriptionFormatter;
-    expect(describePoint?.(missing)).toContain("count unavailable");
-    expect(describePoint?.(zero)).toContain("0 leads, 0.0%");
+    expect(describePoint?.(lead)).toContain("Lead, ");
+    expect(describePoint?.(missing)).toContain(
+      "Opportunity, count unavailable",
+    );
+    expect(describePoint?.(zero)).toContain("Qualified, 0 leads, 0.0%");
+    expect(
+      chart.container.querySelector(".highcharts-data-label text")?.textContent,
+    ).toContain("Lead");
   });
 
   it("keeps decorations aligned on resize and removes stale decorations after data changes", async () => {

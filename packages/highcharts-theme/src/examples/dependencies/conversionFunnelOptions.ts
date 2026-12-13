@@ -177,11 +177,12 @@ export const conversionFunnelOptions: Options = {
       "Counts at successive stages for the same group of leads. Bar widths show counts; percentages are relative to the initial Lead stage.",
     point: {
       descriptionFormatter: (point) => {
+        const name = point.name ?? point.category;
         const stage = `Stage ${point.index + 1} of ${point.series.points.length}.`;
         if (typeof point.y !== "number") {
-          return `${point.name}, count unavailable. ${stage}`;
+          return `${name}, count unavailable. ${stage}`;
         }
-        return `${point.name}, ${Highcharts.numberFormat(point.y, 0)} leads, ${percentageOfInitial(point)} of initial leads. ${stage}`;
+        return `${name}, ${Highcharts.numberFormat(point.y, 0)} leads, ${percentageOfInitial(point)} of initial leads. ${stage}`;
       },
     },
   },
@@ -214,7 +215,7 @@ export const conversionFunnelOptions: Options = {
         enabled: true,
         inside: true,
         align: "left",
-        format: "{point.name}<br/>{point.y:,.0f}",
+        format: "{key}<br/>{point.y:,.0f}",
         style: { color: "contrast" },
       },
     },
