@@ -9,18 +9,11 @@ import {
 import { useFormattedInput } from "./useFormattedInput";
 
 export const Currency = () => {
+  const normalizeCurrency = (value: string) => value.replace(/,/g, "");
   const formatCurrency = (cleaned: string) => {
     const parts = cleaned.split(".");
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return parts.length > 1 ? `${parts[0]}.${parts[1].slice(0, 2)}` : parts[0];
-  };
-
-  const validateCurrency = (cleaned: string) => {
-    const parts = cleaned.split(".");
-    if (parts.length > 2) return false;
-    if (parts[0].length === 0) return false;
-    // Reject a trailing dot with no fractional digits (e.g. "123.").
-    return !(parts.length === 2 && parts[1].length === 0);
+    return parts.join(".");
   };
 
   const {
@@ -33,14 +26,18 @@ export const Currency = () => {
     handleFocus,
   } = useFormattedInput({
     formatValue: formatCurrency,
-    normalizedValue: (value: string) => value.replace(/[^\d.]/g, ""),
-    validateNormalized: validateCurrency,
+    normalizedValue: normalizeCurrency,
+    validateNormalized: (value) => /^\d+(?:\.\d{1,2})?$/.test(value),
     hasInvalidChars: (value: string) => /[^\d.,]/.test(value),
     invalidCharMessage: "Only numbers, periods, and commas are allowed.",
     invalidCharBlurMessage:
       "Remove invalid characters—Only numbers, periods, and commas are allowed.",
-    invalidFormatMessage: "Please enter a valid amount.",
+    invalidFormatMessage: "Enter an amount with up to two decimal places.",
   });
+
+  // Only show the last valid amount while it matches the current entry.
+  const showSubmission =
+    inputValue.length > 0 && normalizeCurrency(displayValue) === inputValue;
 
   return (
     <StackLayout gap={2} style={{ width: "300px" }}>
@@ -59,10 +56,11 @@ export const Currency = () => {
           }}
         />
         <FormFieldHelperText>
-          {validationMessage || "Enter an amount in US dollars (numbers only)."}
+          {validationMessage ||
+            "Enter an amount in US dollars with up to two decimal places."}
         </FormFieldHelperText>
       </FormField>
-      {inputValue.length > 0 && (
+      {showSubmission && (
         <Text color="secondary" styleAs="label">
           Value for submission: <b>{inputValue}</b>
         </Text>

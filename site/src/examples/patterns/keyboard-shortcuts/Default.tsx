@@ -14,99 +14,125 @@ import {
   TR,
 } from "@salt-ds/core";
 import { FilterIcon } from "@salt-ds/icons";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, type ReactNode, type Ref, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import styles from "./example.module.css";
-import {
-  displayKeyName,
-  highlightTextMatch,
-  type Shortcut,
-  shortcutList,
-} from "./WithDialog";
 
-export const Default = () => {
-  const [shortcutsEnabled, setShortcutsEnabled] = useState<boolean>(false);
-  const [filter, setFilter] = useState<string>("");
+type Shortcut = {
+  label: string;
+  keys: string[];
+  description?: string;
+};
 
-  useHotkeys(
-    "meta+option+p",
-    (e) => {
-      e.preventDefault();
-      alert("Open command palette triggered");
-    },
-    { enabled: shortcutsEnabled },
+const shortcutList: Shortcut[] = [
+  {
+    label: "Open command palette",
+    keys: ["mod+alt+p"],
+  },
+  {
+    label: "Next",
+    keys: ["mod+shift+e"],
+  },
+  {
+    label: "Previous",
+    keys: ["mod+e"],
+  },
+  {
+    label: "Duplicate ticket",
+    keys: ["mod+d"],
+    description: "Make a copy of your ticket",
+  },
+  {
+    label: "Set direction to buy",
+    keys: ["mod+b"],
+  },
+  {
+    label: "Set direction to sell",
+    keys: ["mod+s"],
+  },
+  {
+    label: "Bottom of list",
+    keys: ["mod+end"],
+  },
+  {
+    label: "Top of list",
+    keys: ["mod+home"],
+  },
+  {
+    label: "Test",
+    keys: ["mod+u", "mod+y"],
+    description:
+      "Try the test action with either key combination (Ctrl/Cmd + U or Y)",
+  },
+];
+
+export function displayKeyName(key: string): string {
+  const isMac = navigator.userAgent.toUpperCase().includes("MAC");
+
+  const keyMap: Record<string, string> = {
+    mod: isMac ? "cmd" : "ctrl",
+    alt: isMac ? "option" : "alt",
+    shift: "shift",
+  };
+
+  return keyMap[key] ?? key;
+}
+
+function highlightTextMatch(text: string, query: string): ReactNode {
+  if (!query) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`(${escaped})`, "gi");
+  return text.split(regex).map((part, i) =>
+    part.toLowerCase() === query.toLowerCase() ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: In this case, using index as key is acceptable
+      <strong key={i}>{part}</strong>
+    ) : (
+      part
+    ),
   );
-  useHotkeys(
-    "meta+shift+e",
-    (e) => {
-      e.preventDefault();
-      alert("Next triggered");
+}
+
+const bindings = new Map(
+  shortcutList.flatMap(({ keys, label }) =>
+    keys.map((key) => [key, label] as const),
+  ),
+);
+
+export const ShortcutList = ({
+  shortcutsEnabled,
+  setShortcutsEnabled,
+}: {
+  shortcutsEnabled: boolean;
+  setShortcutsEnabled: (enabled: boolean) => void;
+}) => {
+  const [filter, setFilter] = useState("");
+
+  // Bind shortcuts only while focus is in this example. Let the text field
+  // keep its native editing shortcuts.
+  const shortcutsRef = useHotkeys<HTMLDivElement>(
+    [...bindings.keys()],
+    (event, { alt, shift, keys }) => {
+      const combination = [
+        "mod",
+        alt && "alt",
+        shift && "shift",
+        ...(keys ?? []),
+      ]
+        .filter(Boolean)
+        .join("+");
+      const action = bindings.get(combination);
+      if (action) {
+        event.preventDefault();
+        alert(`${action} triggered`);
+      }
     },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+e",
-    (e) => {
-      e.preventDefault();
-      alert("Previous triggered");
+    {
+      enabled: shortcutsEnabled,
+      enableOnFormTags: ["input"],
+      ignoreEventWhen: (event) =>
+        event.target instanceof HTMLInputElement &&
+        event.target.type !== "checkbox",
     },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+d",
-    (e) => {
-      e.preventDefault();
-      alert("Duplicate ticket triggered");
-    },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+b",
-    (e) => {
-      e.preventDefault();
-      alert("Set direction to buy triggered");
-    },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+s",
-    (e) => {
-      e.preventDefault();
-      alert("Set direction to sell triggered");
-    },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+end",
-    (e) => {
-      e.preventDefault();
-      alert("Bottom of list triggered");
-    },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+home",
-    (e) => {
-      e.preventDefault();
-      alert("Top of list triggered");
-    },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+u",
-    (e) => {
-      e.preventDefault();
-      alert("Test shortcut triggered");
-    },
-    { enabled: shortcutsEnabled },
-  );
-  useHotkeys(
-    "meta+y",
-    (e) => {
-      e.preventDefault();
-      alert("Test shortcut triggered");
-    },
-    { enabled: shortcutsEnabled },
   );
 
   const filteredShortcuts: Shortcut[] = shortcutList.filter((s) => {
@@ -123,7 +149,7 @@ export const Default = () => {
     setFilter(event.target.value);
 
   return (
-    <StackLayout gap={3}>
+    <StackLayout ref={shortcutsRef as Ref<HTMLDivElement>} gap={3}>
       <Switch
         checked={shortcutsEnabled}
         onChange={handleSwitchChange}
@@ -161,11 +187,17 @@ export const Default = () => {
                         <TD className={styles.tableCell}>
                           <StackLayout gap={0.5} className={styles.shortcuts}>
                             <Text>
-                              {highlightTextMatch(shortcut.label, filter)}
+                              {highlightTextMatch(
+                                shortcut.label,
+                                filter.trim(),
+                              )}
                             </Text>
                             {shortcut.description && (
                               <Text color="secondary">
-                                {shortcut.description}
+                                {highlightTextMatch(
+                                  shortcut.description,
+                                  filter.trim(),
+                                )}
                               </Text>
                             )}
                           </StackLayout>
@@ -219,5 +251,15 @@ export const Default = () => {
         </StackLayout>
       )}
     </StackLayout>
+  );
+};
+
+export const Default = () => {
+  const [shortcutsEnabled, setShortcutsEnabled] = useState(false);
+  return (
+    <ShortcutList
+      shortcutsEnabled={shortcutsEnabled}
+      setShortcutsEnabled={setShortcutsEnabled}
+    />
   );
 };

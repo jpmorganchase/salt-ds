@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatPropType } from "../components/components/formatPropType.mjs";
 
 const sourceRoot = new URL("../", import.meta.url);
 const repositoryExamples =
@@ -97,7 +98,7 @@ export function createMarkdownComponents({
         "| --- | --- | --- | --- | --- |",
         ...Object.values(component.props).map(
           ({ name, type, required, description, defaultValue }) =>
-            `| ${inlineCode(name)} | ${inlineCode(type.name)} | ${required ? "Yes" : "No"} | ${tableCell(description)} | ${defaultValue ? inlineCode(defaultValue.value) : "—"} |`,
+            `| ${inlineCode(name)} | ${inlineCode(formatPropType(type))} | ${required ? "Yes" : "No"} | ${tableCell(description)} | ${defaultValue ? inlineCode(defaultValue.value) : "—"} |`,
         ),
       ].join("\n");
     },

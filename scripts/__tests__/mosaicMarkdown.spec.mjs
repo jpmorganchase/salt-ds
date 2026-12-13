@@ -79,6 +79,15 @@ describe("Mosaic Markdown exports", () => {
       {
         displayName: "Button",
         props: {
+          sentiment: {
+            name: "sentiment",
+            type: {
+              name: "enum",
+              raw: "ButtonSentiment",
+              value: [{ value: '"neutral"' }, { value: '"accented"' }],
+            },
+            required: false,
+          },
           appearance: {
             name: "appearance",
             type: { name: '"solid" | "bordered"' },
@@ -98,6 +107,9 @@ describe("Mosaic Markdown exports", () => {
     });
     expect(markdown).toContain(
       '| ` appearance ` | ` "solid" \\| "bordered" ` | Yes |',
+    );
+    expect(markdown).toContain(
+      '| ` sentiment ` | ` "neutral" \\| "accented" ` | No |',
     );
     expect(markdown).toContain("First line<br />Second line with \\| a pipe");
     expect(markdown).toContain('` "solid" `');
