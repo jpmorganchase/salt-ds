@@ -281,10 +281,20 @@ export function discoverManifests(project, outputDir = project) {
 export function upsertBlock(content, block) {
   const eol = content.includes("\r\n") ? "\r\n" : "\n";
   const start = content.indexOf(BEGIN_MARKER);
-  const end = start === -1 ? -1 : content.indexOf(END_MARKER, start);
-  if (end === -1 && (start !== -1 || content.includes(END_MARKER))) {
+  const end = content.indexOf(END_MARKER);
+  if ((start === -1) !== (end === -1)) {
     throw new Error(
       `Found an incomplete Salt block. Restore both ${BEGIN_MARKER} and ${END_MARKER}, or remove them, then run again.`,
+    );
+  }
+  // Never guess which instructions belong to Salt after a partial edit or merge.
+  if (
+    start > end ||
+    start !== content.lastIndexOf(BEGIN_MARKER) ||
+    end !== content.lastIndexOf(END_MARKER)
+  ) {
+    throw new Error(
+      `Found ambiguous Salt markers. Keep just one ${BEGIN_MARKER} followed by one ${END_MARKER}, or remove the markers, then run again.`,
     );
   }
   const previous = end === -1 ? "" : content.slice(start, end);

@@ -128,6 +128,30 @@ function check(root, args = ["src"], options = {}) {
 }
 
 describe("salt-check", () => {
+  it("matches complete token names in CSS and JSX, ignoring class names", () => {
+    const root = project({
+      "src/panel.css": `.panel--salt-compact, .panel---salt-large, .panel_--salt-dark {
+        color: var(--salt-content-primary-forground);
+        padding: var(--salt-size-border_extra);
+      }`,
+      "src/App.tsx": '<div className="panel--salt-compact" />',
+    });
+    const { code, log } = check(root, ["src", "--json"]);
+    expect(code).toBe(1);
+    expect(JSON.parse(log[0]).problems).toMatchObject([
+      {
+        rule: "unknown-token",
+        line: 2,
+        message: expect.stringContaining("--salt-content-primary-forground"),
+      },
+      {
+        rule: "unknown-token",
+        line: 3,
+        message: expect.stringContaining("--salt-size-border_extra"),
+      },
+    ]);
+  });
+
   it("reports deprecated, unknown and palette tokens in CSS, ignores comments, and reports declarations as overrides", () => {
     const root = project({
       "src/app.css": `/* --salt-size-border in a comment */

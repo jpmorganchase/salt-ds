@@ -12,6 +12,8 @@ npx salt-ds init
 
 Both read the docs and check data that each installed Salt package ships in its `docs` folder, so they match the installed Salt versions. They need Salt packages that ship agent docs; a package whose check data is newer than the CLI reads is skipped with a notice to upgrade the CLI. See [AI coding agents](https://www.saltdesignsystem.com/salt/getting-started/ai-coding-agents) for the options and client support.
 
+Prop and part checks use the JavaScript compiler API exposed by TypeScript 6. If the application has no TypeScript or uses a package without that API, such as TypeScript 7, token checks still run. The CLI reports the skipped checks in the output and in JSON `notices`.
+
 For color, prefer a component's API, or a semantic characteristic token for custom styling. Raw color foundations, including RGB and alpha variants, and color palettes are theme implementation details. The check warns about their direct use when the installed package supplies that metadata; documented non-color foundations, such as spacing, remain available. Categorical chart colors use semantic category tokens.
 
 Scripts added by `init --script` use the package manager's application context, so an earlier `cd` in the script does not change which application is checked. Running `salt-ds check` manually still uses the current directory unless you pass `--project`.

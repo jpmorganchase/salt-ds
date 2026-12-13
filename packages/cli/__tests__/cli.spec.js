@@ -6,11 +6,14 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BEGIN_MARKER, END_MARKER } from "../lib/agents-md.mjs";
 import { run } from "../lib/cli.mjs";
 
 const roots = [];
@@ -117,6 +120,46 @@ function installCli(root) {
 }
 
 describe("salt-ds init", () => {
+  it.each([
+    ["AGENTS.md", [BEGIN_MARKER, BEGIN_MARKER, END_MARKER]],
+    ["AGENTS.md", [BEGIN_MARKER, END_MARKER, END_MARKER]],
+    ["AGENTS.md", [END_MARKER, BEGIN_MARKER]],
+    ["AGENTS.md", [BEGIN_MARKER, BEGIN_MARKER, END_MARKER, END_MARKER]],
+    [
+      ".github/copilot-instructions.md",
+      [BEGIN_MARKER, END_MARKER, BEGIN_MARKER, END_MARKER],
+    ],
+  ])(
+    "rejects ambiguous markers in %s before writing any file (%j)",
+    async (file, markers) => {
+      const root = project();
+      const files = {
+        "AGENTS.md": "# Team rules\n",
+        "CLAUDE.md": "# Project rules\n",
+        ".github/copilot-instructions.md": "# Copilot rules\n",
+        [file]: markers.join("\r\nPreserve this instruction.\r\n"),
+      };
+      for (const [name, content] of Object.entries(files))
+        write(root, name, content);
+      const paths = [...Object.keys(files), "package.json"];
+      const snapshot = () =>
+        paths.map((name) => readFileSync(path.join(root, name)));
+      const before = snapshot();
+      for (const mode of [[], ["--check"]]) {
+        const { code, log } = await salt(root, [
+          "init",
+          "--copilot",
+          "--script",
+          "typecheck",
+          ...mode,
+        ]);
+        expect(code).toBe(2);
+        expect(log[0]).toContain(`${file}: Found ambiguous Salt markers`);
+        expect(snapshot()).toEqual(before);
+      }
+    },
+  );
+
   it("sets up AGENTS.md with the check command and suggests --script", async () => {
     const root = project();
     const { code, log } = await salt(root, ["init", "--project", root]);
@@ -414,6 +457,47 @@ describe("salt-ds check", () => {
     ).toBe(2);
     expect((await salt(root, ["check", "--script-project"])).code).toBe(0);
   });
+
+  it.each([
+    ["TypeScript 6", "typescript", true],
+    ["TypeScript 7", "@typescript/native", false],
+    ["no TypeScript", undefined, false],
+  ])(
+    "reports the available checks as JSON with %s",
+    (_, dependency, canCheckProps) => {
+      const root = project();
+      installCli(root);
+      const require = createRequire(import.meta.url);
+      if (dependency)
+        symlinkSync(
+          path.dirname(require.resolve(`${dependency}/package.json`)),
+          path.join(root, "node_modules/typescript"),
+          "junction",
+        );
+      write(
+        root,
+        "src/button.tsx",
+        `import { Button } from "@salt-ds/core";
+      export const App = () => <Button variant="cta" style={{padding:"var(--salt-size-border)"}} />;`,
+      );
+      const result = spawnSync(
+        process.execPath,
+        ["node_modules/@salt-ds/cli/bin/salt-ds.mjs", "check", "src", "--json"],
+        { cwd: root, encoding: "utf8" },
+      );
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(1);
+      expect(JSON.parse(result.stdout)).toMatchObject({
+        errors: canCheckProps ? 2 : 1,
+        problems: canCheckProps
+          ? [{ rule: "deprecated-prop" }, { rule: "deprecated-token" }]
+          : [{ rule: "deprecated-token" }],
+        notices: canCheckProps
+          ? []
+          : [expect.stringContaining("prop and part checks are skipped")],
+      });
+    },
+  );
 
   it("checks the application against the installed packages' data", async () => {
     const root = project();

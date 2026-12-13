@@ -29,7 +29,8 @@ const SKIPPED_DIRECTORIES = new Set([
   "node_modules",
   "out",
 ]);
-const TOKEN = /--salt-[A-Za-z0-9-]+/g;
+// Match a whole CSS identifier, never a fragment of e.g. panel--salt-compact.
+const TOKEN = /(?<![\w\u0080-\uFFFF-])--salt-[\w\u0080-\uFFFF-]+/g;
 
 const USAGE = `Usage: salt-ds check [options] [paths...]
 
@@ -1223,11 +1224,25 @@ export function run(
       }
       data.notices.push("No changed script or style files to check.");
     }
-    const ts = typescript ?? loadTypeScript(project, cwd);
-    if (!ts)
+    // TypeScript 7 resolves successfully but exposes only version metadata at
+    // the package root. The token checks can still run without a compiler.
+    let ts = typescript ?? loadTypeScript(project, cwd);
+    if (!ts) {
       data.notices.push(
         "TypeScript isn't installed for this application, so prop and part checks are skipped.",
       );
+    } else if (
+      typeof ts.createSourceFile !== "function" ||
+      typeof ts.createCompilerHost !== "function" ||
+      typeof ts.createProgram !== "function" ||
+      ts.ScriptTarget?.Latest === undefined ||
+      !ts.ScriptKind
+    ) {
+      data.notices.push(
+        "The installed TypeScript package lacks the required compiler API, so prop and part checks are skipped.",
+      );
+      ts = undefined;
+    }
     const page = (docPath, packageName = "@salt-ds/theme") => {
       if (!docPath) return undefined;
       const qualified = /^(@salt-ds\/[\w-]+)\/docs\/(.+)$/.exec(docPath);

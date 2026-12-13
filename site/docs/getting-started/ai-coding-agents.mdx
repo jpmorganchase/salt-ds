@@ -186,8 +186,10 @@ uses the installed CLI or downloads it.
 Without file or folder paths, it checks the files Git tracks or would add. Add
 `--changed` to check only files changed since the last commit, or `--json` for
 machine-readable results. It exits with 1 when it finds errors, and 2 when it
-can't run. Checking props and parts needs the application's `typescript`
-package.
+can't run. Checking props and parts needs the JavaScript compiler API that
+TypeScript 6 provides. If TypeScript is missing or the installed package lacks
+that API, as in TypeScript 7, the CLI still checks tokens and reports the skipped
+checks in its output and in JSON `notices`.
 
 ## Review what agents build
 
