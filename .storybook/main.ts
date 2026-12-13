@@ -55,9 +55,6 @@ const config: StorybookConfig = {
 
     const customConfig: UserConfig = {
       plugins: [cssInline()],
-      css: {
-        postcss: { plugins: [postcssCssBaseline()] },
-      },
       resolve: {
         alias: {
           "@salt-ds/ag-grid-theme/salt-ag-theme.css": join(
@@ -86,6 +83,9 @@ const config: StorybookConfig = {
           ),
         },
         tsconfigPaths: true,
+      },
+      css: {
+        postcss: { plugins: [postcssCssBaseline()] },
       },
       server: {
         watch: {
