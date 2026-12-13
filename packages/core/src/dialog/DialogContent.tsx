@@ -35,20 +35,6 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
 
     const divRef = useRef<HTMLDivElement>(null);
 
-    const handleScroll = () => {
-      targetWindow?.requestAnimationFrame(() => {
-        const container = divRef.current;
-        if (!container) return;
-        setCanScrollUp(container.scrollTop > 0);
-        setCanScrollDown(
-          container.scrollHeight -
-            container.scrollTop -
-            container.clientHeight >
-            1,
-        );
-      });
-    };
-
     const targetWindow = useWindow();
     useComponentCssInjection({
       testId: "salt-dialog-content",
@@ -59,18 +45,32 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     const checkOverflow = useCallback(() => {
       const container = divRef.current;
       if (!container) return;
-      // Use the viewport inside the borders and the same one-pixel tolerance
-      // as the scroll boundary check.
+      // Exclude the borders and allow one pixel for rounding.
+      const overflow = container.scrollHeight - container.clientHeight;
       setIsOverflowing(
-        container.scrollWidth - container.clientWidth > 1 ||
-          container.scrollHeight - container.clientHeight > 1,
+        container.scrollWidth - container.clientWidth > 1 || overflow > 1,
       );
+      setCanScrollUp(container.scrollTop > 0);
+      setCanScrollDown(overflow - container.scrollTop > 1);
     }, []);
 
     useResizeObserver({ ref: divRef, onResize: checkOverflow });
 
     useIsomorphicLayoutEffect(() => {
       checkOverflow();
+      const container = divRef.current;
+      const win = container?.ownerDocument.defaultView;
+      if (!container || !win) return;
+
+      // Text and children can change without resizing the scroll viewport.
+      const observer = new win.MutationObserver(checkOverflow);
+      observer.observe(container, {
+        attributeFilter: ["class", "hidden", "style"],
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+      return () => observer.disconnect();
     }, [checkOverflow]);
 
     const { dialogId, id: headerId } = useDialogContext();
@@ -86,7 +86,10 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     return (
       <div className={clsx(withBaseName(), className)} {...rest} ref={ref}>
         <div
-          onScrollCapture={handleScroll}
+          onLoadCapture={checkOverflow}
+          onScrollCapture={() =>
+            targetWindow?.requestAnimationFrame(checkOverflow)
+          }
           ref={divRef}
           className={clsx(withBaseName("inner"), {
             [withBaseName("overflow")]: isOverflowing,

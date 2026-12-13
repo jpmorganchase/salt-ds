@@ -6,7 +6,7 @@ import {
   DialogHeader,
 } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -198,6 +198,77 @@ describe("GIVEN a Dialog", () => {
 });
 
 describe("GIVEN a Dialog with scrollable content", () => {
+  it("updates the tab order when text changes in a fixed-height dialog", async () => {
+    function Details() {
+      const [expanded, setExpanded] = useState(false);
+      return (
+        <Dialog open>
+          <DialogHeader
+            header="Report"
+            actions={
+              <Button onClick={() => setExpanded((current) => !current)}>
+                Toggle details
+              </Button>
+            }
+          />
+          <DialogContent style={{ height: 100, flex: "0 0 auto" }}>
+            {expanded ? "Report details. ".repeat(100) : "Summary"}
+          </DialogContent>
+          <DialogActions>
+            <Button>Continue</Button>
+          </DialogActions>
+        </Dialog>
+      );
+    }
+
+    await renderWithSalt(<Details />);
+    const toggle = page.getByRole("button", { name: "Toggle details" });
+    const next = page.getByRole("button", { name: "Continue" });
+    const region = page.getByRole("region", { name: "Report" });
+
+    await expect.element(toggle).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(next).toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    await expect.element(toggle).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(region).toBeVisible();
+    await userEvent.tab();
+    await expect.element(region).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(() => region.element().scrollTop).toBeGreaterThan(0);
+
+    await userEvent.tab({ shift: true });
+    await expect.element(toggle).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(region).not.toBeInTheDocument();
+    await userEvent.tab();
+    await expect.element(next).toHaveFocus();
+  });
+
+  it("skips a single pixel of overflow when tabbing", async () => {
+    await renderWithSalt(
+      <Dialog open>
+        <DialogHeader header="Details" actions={<Button>Close</Button>} />
+        <DialogContent style={{ height: 100, flex: "0 0 auto" }}>
+          <div style={{ height: 99 }}>Details</div>
+        </DialogContent>
+        <DialogActions>
+          <Button>Continue</Button>
+        </DialogActions>
+      </Dialog>,
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: "Close" }))
+      .toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
+  });
+
   it("makes content with two pixels of overflow keyboard accessible", async () => {
     await renderWithSalt(
       <Dialog open>
