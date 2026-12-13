@@ -6,7 +6,7 @@ import {
   Text,
   useAriaAnnouncer,
 } from "@salt-ds/core";
-import { type ReactElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const currencies = [
   "Australian dollar",
@@ -34,7 +34,7 @@ const describeCount = (count: number) => {
   return count === 1 ? "1 currency" : `${count} currencies`;
 };
 
-export const ResultCount = (): ReactElement => {
+export const ResultCount = () => {
   // Keep the initial list silent. Clearing a previous query is an update.
   const [query, setQuery] = useState<string>();
   const { announce } = useAriaAnnouncer();
