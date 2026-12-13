@@ -353,6 +353,34 @@ describe("Given a Slider", () => {
       await expect.element(page.getByText(text)).toBeInTheDocument();
   });
 
+  it("only constrains endpoint labels when nearby marks round to the same position", async () => {
+    await renderWithSalt(
+      <Default
+        min={0}
+        max={100000}
+        marks={[
+          { value: 0, label: "Minimum" },
+          { value: 1, label: "First" },
+          { value: 99999, label: "Last" },
+          { value: 100000, label: "Maximum" },
+        ]}
+      />,
+    );
+
+    await expect
+      .element(page.getByText("Minimum"))
+      .toHaveClass("saltSliderTrack-markLabelMin");
+    await expect
+      .element(page.getByText("First"))
+      .not.toHaveClass("saltSliderTrack-markLabelMin");
+    await expect
+      .element(page.getByText("Last"))
+      .not.toHaveClass("saltSliderTrack-markLabelMax");
+    await expect
+      .element(page.getByText("Maximum"))
+      .toHaveClass("saltSliderTrack-markLabelMax");
+  });
+
   it("does not move or fire callbacks beyond its bounds", async () => {
     const onChange = vi.fn();
     const onChangeEnd = vi.fn();

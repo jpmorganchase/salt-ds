@@ -178,10 +178,8 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(
                     data-testid="mark"
                     key={`${value}-mark`}
                     className={clsx(withBaseName("markLabel"), {
-                      [withBaseName("markLabelMin")]:
-                        calculateMarkPosition(value, max, min) === 0,
-                      [withBaseName("markLabelMax")]:
-                        calculateMarkPosition(value, max, min) === 100,
+                      [withBaseName("markLabelMin")]: value === min,
+                      [withBaseName("markLabelMax")]: value === max,
                     })}
                     style={getMarkPositionStyle(value)}
                   >
