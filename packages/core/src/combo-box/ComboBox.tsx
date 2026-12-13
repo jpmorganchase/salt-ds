@@ -88,6 +88,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   const {
     children,
     disabled: disabledProp,
+    emptyReadOnlyMarker,
     endAdornment: endAdornmentProp,
     readOnly: readOnlyProp,
     multiselect,
@@ -476,6 +477,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const showOptionsButton = (
     <Button
+      id={buttonId}
       aria-labelledby={clsx(buttonId, formFieldLabelledBy)}
       aria-label="Show options"
       aria-expanded={popupOpen}
@@ -546,7 +548,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         onPillRemove={handlePillRemove}
         hidePillClose={!focusedState || readOnly}
         emptyReadOnlyMarker={
-          readOnly && selectedState.length > 0 ? "" : undefined
+          readOnly && selectedState.length > 0 ? "" : emptyReadOnlyMarker
         }
       />
       <OptionList

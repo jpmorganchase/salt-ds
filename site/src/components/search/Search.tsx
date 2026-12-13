@@ -182,10 +182,8 @@ export function Search(props: ComponentPropsWithoutRef<"search">) {
     <search {...props} className={clsx(styles.root, props.className)}>
       <ComboBox
         inputRef={inputRef}
-        inputProps={{
-          "aria-label": "Site Search",
-          "aria-autocomplete": "list",
-        }}
+        aria-label="Site Search"
+        inputProps={{ "aria-autocomplete": "list" }}
         OverlayProps={{ "aria-label": "Search results" }}
         open={open}
         onOpenChange={setOpen}
