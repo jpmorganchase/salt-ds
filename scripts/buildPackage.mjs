@@ -105,7 +105,7 @@ function createBuildOptions(
       strict: true,
     },
     // Salt owns injection, including CSP nonces and the destination window.
-    // Loading CSS as text preserves the exact authored stylesheet strings.
+    // Keep lowered CSS as text so the runtime can inject the stylesheet.
     css: false,
     loader: { ".css": "text" },
     exports: false,

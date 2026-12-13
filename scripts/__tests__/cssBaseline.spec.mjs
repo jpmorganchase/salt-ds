@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   esbuildCssBaseline,
   postcssCssBaseline,
+  rolldownCssBaseline,
   transformCss,
   transformCssFile,
 } from "../cssBaseline.mjs";
@@ -87,6 +88,26 @@ describe("bundler plugins", () => {
     });
     expect(salt.css).not.toMatch(/\binset:/);
     expect(vendor.css).toBe(css);
+  });
+
+  it.each([
+    "/app/node_modules/vendor/a.css",
+    "C:\\app\\node_modules\\vendor\\a.css",
+  ])("leaves vendor CSS untouched in all three plugins (%s)", async (file) => {
+    const css = ".vendor { inset: 0 }";
+    const result = await postcss([postcssCssBaseline()]).process(css, {
+      from: file,
+    });
+    expect(result.css).toBe(css);
+    expect(await rolldownCssBaseline().load(file)).toBeUndefined();
+
+    let load;
+    esbuildCssBaseline().setup({
+      onLoad(_options, callback) {
+        load = callback;
+      },
+    });
+    expect(await load({ path: file })).toBeUndefined();
   });
 
   it("the esbuild plugin lowers each imported file", async () => {

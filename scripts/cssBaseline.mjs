@@ -18,6 +18,7 @@ const targets = browserslistToTargets(
 // language, which breaks layouts whose direction comes from `dir`. Keep them as authored instead.
 const directionalProperty =
   /(?<=[{;\s])(inset-inline(?:-start|-end)?|border-(?:start|end)-(?:start|end)-radius)(?=\s*:)/g;
+const vendorPath = /(?:^|[\\/])node_modules[\\/]/;
 const keepPrefix = "--salt-css-baseline-keep-";
 
 /**
@@ -57,8 +58,7 @@ export async function transformCssFile(from, to = from) {
 
 /**
  * PostCSS plugin that lowers the whole stylesheet once any `@import`s have been inlined. Used by
- * Vite so that Storybook and the browser tests
- * render the CSS that Salt publishes.
+ * Vite so that Storybook and the browser tests render the CSS that Salt publishes.
  *
  * @returns {import("postcss").Plugin}
  */
@@ -67,7 +67,7 @@ export function postcssCssBaseline() {
     postcssPlugin: "salt-css-baseline",
     OnceExit(root, { postcss }) {
       const filename = root.source?.input.file ?? "unknown.css";
-      if (filename.includes("/node_modules/")) return;
+      if (vendorPath.test(filename)) return;
       const lowered = postcss.parse(transformCss(root.toString(), filename), {
         from: filename,
       });
@@ -88,7 +88,7 @@ export function esbuildCssBaseline() {
     name: "salt-css-baseline",
     setup(build) {
       build.onLoad({ filter: /\.css$/ }, async (args) => {
-        if (args.path.includes("/node_modules/")) return undefined;
+        if (vendorPath.test(args.path)) return undefined;
         return {
           contents: transformCss(await readFile(args.path, "utf8"), args.path),
           loader: "css",
@@ -104,7 +104,7 @@ export function rolldownCssBaseline() {
   return {
     name: "salt-css-baseline",
     async load(id) {
-      if (!id.endsWith(".css") || id.includes("/node_modules/")) return;
+      if (!id.endsWith(".css") || vendorPath.test(id)) return;
       return {
         code: transformCss(await readFile(id, "utf8"), id),
         moduleType: "text",

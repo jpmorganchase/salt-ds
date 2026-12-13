@@ -43,7 +43,7 @@ describe("package builds", () => {
     await rm(cwd, { recursive: true, force: true });
   });
 
-  it("lowers CSS while preserving module paths, module paths, external imports and consumer environment checks", async () => {
+  it("lowers CSS while preserving module paths, external imports and consumer environment checks", async () => {
     const css =
       '/* keep this comment */\n.Button { --label: "exact"; inset: 0; color: red; }\n';
     await write("src/Button.css", css);
