@@ -24,7 +24,13 @@ it("does not suppress a clone ref diagnostic because a different clone preserves
       `cloneElement(child, {});
 cloneElement(child, { ref: getRefFromChildren(child) });
 cloneElement(child, { ref: getRefFromChildren(otherChild) });
-React.cloneElement(child, { ref });`,
+React.cloneElement(child, { ref });
+const handleRef = useForkRef(getRefFromChildren(child), ref);
+cloneElement(child, {
+  // biome-ignore lint/plugin/clone-element-child-ref: handleRef merges this child's ref.
+  ref: handleRef
+});
+cloneElement(otherChild, { ref: handleRef });`,
     );
     const result = spawnSync(
       process.execPath,
@@ -47,6 +53,7 @@ React.cloneElement(child, { ref });`,
     ).toEqual([
       [3, "warning"],
       [4, "warning"],
+      [10, "warning"],
     ]);
   } finally {
     rmSync(fixture, { force: true, recursive: true });

@@ -56,6 +56,7 @@ export const CollapsibleTrigger = forwardRef<
       },
       children.props,
     ),
+    // biome-ignore lint/plugin/clone-element-child-ref: handleRef merges this child's ref with the forwarded ref.
     ref: handleRef,
   });
 });

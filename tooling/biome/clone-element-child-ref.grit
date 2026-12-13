@@ -7,6 +7,9 @@ language js
 // Only exempt a ref explicitly read from this child. A lookup on a different
 // child or elsewhere in the file does not prove that the ref was kept. The
 // rule is advisory because it cannot trace local variables or helper calls.
+// When a local variable already merges this child's ref, put a suppression
+// immediately above the ref property and identify the merged ref:
+// biome-ignore lint/plugin/clone-element-child-ref: handleRef merges this child's ref.
 JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[
   $child, $props, ...
 ])) where {
