@@ -408,6 +408,26 @@ describe("Given a Carousel with custom props", () => {
     await expect.element(slides).not.toHaveClass("saltCarouselSlides-dragging");
   });
 
+  it("indexes rendered slides when conditional slides are removed", async () => {
+    const carousel = (includeFirst: boolean) => (
+      <Carousel aria-label="Test carousel" id="test-carousel">
+        <CarouselSlides>
+          {includeFirst && <CarouselCard>First</CarouselCard>}
+          <CarouselCard data-testid="remaining">Remaining</CarouselCard>
+        </CarouselSlides>
+      </Carousel>
+    );
+    const { rerender } = await renderWithSalt(carousel(true));
+    await rerender(carousel(false));
+    const slide = page.getByTestId("remaining");
+    await expect.element(slide).toHaveAttribute("id", "test-carousel-slide1");
+    await expect.element(slide).toHaveAttribute("tabindex", "0");
+    await expect.element(slide).toHaveAttribute("aria-hidden", "false");
+    slide.element().focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(slide).toHaveFocus();
+  });
+
   it("should forward refs set on slides", async () => {
     const objectRef = createRef<HTMLDivElement>();
     const callbackRef = vi.fn();

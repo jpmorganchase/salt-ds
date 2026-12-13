@@ -59,9 +59,9 @@ export const FormFieldLabel = forwardRef<HTMLLabelElement, FormFieldLabelProps>(
     const id = idProp ?? a11yProps?.["aria-labelledby"];
 
     const handleClick = (event: MouseEvent<HTMLLabelElement>) => {
-      if (formFieldRef?.current) {
+      if (id && formFieldRef?.current) {
         const element = formFieldRef.current.querySelector<HTMLElement>(
-          `[aria-labelledby*="${id}"]`,
+          `[aria-labelledby~="${CSS.escape(id)}"]`,
         );
         element?.focus();
         element?.click();

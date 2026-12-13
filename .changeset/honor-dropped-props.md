@@ -13,7 +13,7 @@ Fixed props that components dropped, replaced with their own, or put on the wron
 - `ListBox` calls `onFocus`, `onMouseDown` and `onMouseOver` as well as its own handlers, and `Option` calls `onMouseOver`.
 - `Dialog`, `Drawer` and `MenuPanel` combine your event handlers with their own, so passing one such as `onKeyDown` no longer breaks Escape or arrow key handling. `Dialog` also calls `onAnimationEnd`.
 - `OverlayPanelContent` calls `onScrollCapture` and still updates its scroll dividers.
-- `FormFieldLabel` and `FormFieldHelperText` forward their refs, so `DatePickerHelperText`'s ref also works. `FormFieldHelperText`'s props and ref are now typed for the `div` it renders. Inside a `FormField`, their `id` is always the one the form field generates, so the control stays labelled. Set `id` on the `FormField` to change it.
+- `FormFieldLabel` and `FormFieldHelperText` forward their refs, so `DatePickerHelperText`'s ref also works. `FormFieldHelperText`'s props and ref are now typed for the `div` it renders. Inside a `FormField`, the control uses the label and helper text IDs when provided. Otherwise the form field generates them from its own `id`.
 - Components with a `render` prop keep the ref of the `render` element as well as their own, and `CollapsibleTrigger` keeps its child's ref. Ref cleanup is independent for each mounted component.
 - `GoToInput`'s `inputRef` and `CompactInput`'s ref are set to the input element rather than its wrapper.
 - `Accordion` applies `id` to its root element.

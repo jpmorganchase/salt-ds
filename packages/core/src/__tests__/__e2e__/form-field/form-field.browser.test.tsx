@@ -86,6 +86,23 @@ describe("GIVEN a FormField", () => {
     });
   });
 
+  it.each(["name", 'a"b'])(
+    "focuses the control referencing the whole label id %s",
+    async (id) => {
+      await renderWithSalt(
+        <FormField>
+          <FormFieldLabel id={id}>Full name</FormFieldLabel>
+          <button type="button" aria-labelledby={`user${id}`}>
+            Other action
+          </button>
+          <Input aria-labelledby="extra" />
+        </FormField>,
+      );
+      await page.getByText("Full name").click();
+      await expect.element(page.getByRole("textbox")).toHaveFocus();
+    },
+  );
+
   describe("WHEN an id is provided", () => {
     it("THEN the label and helper text should have the corresponding ids", async () => {
       await renderWithSalt(

@@ -56,6 +56,10 @@ function renderElement<Type extends ElementType>(
     const renderRef = getRefFromChildren(render) as Ref<unknown> | null;
     if (componentRef && renderRef && componentRef !== renderRef) {
       mergedProps.ref = mergeRef(componentRef, renderRef);
+    } else if (componentRef || renderRef) {
+      // Before React 19 the child's ref isn't enumerable in render.props.
+      // A null ref on either side mustn't overwrite the other ref.
+      mergedProps.ref = componentRef ?? renderRef;
     }
     return cloneElement(render, mergedProps);
   }
