@@ -116,6 +116,39 @@ describe("renderProps function", () => {
     expect(style).toContain("padding");
   });
 
+  it("preserves the only ref when the other ref is null", async () => {
+    const childRef = createRef<HTMLAnchorElement>();
+    const componentRef = createRef<HTMLAnchorElement>();
+    const { unmount } = await renderWithSalt(
+      <>
+        <Link
+          render={
+            <a href="#first" ref={childRef}>
+              First
+            </a>
+          }
+        />
+        <Link
+          ref={componentRef}
+          render={
+            <a href="#second" ref={null}>
+              Second
+            </a>
+          }
+        />
+      </>,
+    );
+    expect(childRef.current).toBe(
+      page.getByRole("link", { name: "First" }).element(),
+    );
+    expect(componentRef.current).toBe(
+      page.getByRole("link", { name: "Second" }).element(),
+    );
+    await unmount();
+    expect(childRef.current).toBeNull();
+    expect(componentRef.current).toBeNull();
+  });
+
   it("sets both the component's ref and the render element's ref", async () => {
     const RenderButton = forwardRef<
       HTMLButtonElement,

@@ -86,4 +86,6 @@ For variants add additional CSS class names:
 
 For editable fields, add the class name `.editable-cell` to the `cellClass` array in your column definition.
 
-For fields displaying numeric values, add the class name `.numeric-cell` to the `cellClass` array in your column definition.
+For fields displaying numeric values, add the class name `.numeric-cell` to the `cellClass` array in your column definition, and set `type: "numericColumn"` to right-align the header. Validation icons appear on the opposite side from the value, and an editor's value stays aligned with the cell when its input loses focus.
+
+AG Grid's `rightAligned` and `numericColumn` column types align values by adding the `ag-right-aligned-cell` class through `cellClass`, so a `cellClass` in your column definition replaces it. To rely on the column type alone, include `"ag-right-aligned-cell"` in your `cellClass` array, or add your other classes with `cellClassRules`.

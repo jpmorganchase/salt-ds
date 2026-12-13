@@ -135,7 +135,14 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
       containerRef,
     );
 
+    // Embla indexes the rendered elements, skipping empty conditional children.
+    const slides = Children.toArray(children).filter(
+      (child): child is ReactElement<SlideProps> => isValidElement(child),
+    );
     const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+    useIsomorphicLayoutEffect(() => {
+      slideRefs.current.length = slides.length;
+    }, [slides.length]);
     const [focusedSlideIndex, setFocusedSlideIndex] = useState<number>(-1);
     const [dragging, setDragging] = useState(false);
     const isPointerDown = useRef<boolean>(false);
@@ -360,21 +367,18 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
           className={withBaseName("container")}
           id={id ?? `${carouselId}-slides`}
         >
-          {Children.map(children, (child, index) =>
-            isValidElement<SlideProps>(child) ? (
-              <CarouselSlide
-                element={child}
-                id={`${carouselId}-slide${index + 1}`}
-                index={index}
-                isFocused={focusedSlideIndex === index}
-                isVisible={visibleSlideIndexes.includes(index + 1)}
-                onFocus={setFocusedSlideIndex}
-                slideRefs={slideRefs}
-              />
-            ) : (
-              child
-            ),
-          )}
+          {slides.map((child, index) => (
+            <CarouselSlide
+              key={child.key}
+              element={child}
+              id={`${carouselId}-slide${index + 1}`}
+              index={index}
+              isFocused={focusedSlideIndex === index}
+              isVisible={visibleSlideIndexes.includes(index + 1)}
+              onFocus={setFocusedSlideIndex}
+              slideRefs={slideRefs}
+            />
+          ))}
         </div>
       </div>
     );

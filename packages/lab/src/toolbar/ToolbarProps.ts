@@ -6,14 +6,23 @@ import type {
   ReactNode,
 } from "react";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export type OrientationShape = "vertical" | "horizontal";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export interface ToolbarAlignmentProps {
   alignCenter?: true | undefined;
   alignEnd?: true | undefined;
   alignStart?: true | undefined;
 }
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Used by custom elements to render a custom tooltip

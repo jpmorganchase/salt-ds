@@ -137,4 +137,7 @@ const Window = forwardRef<HTMLDivElement, WindowProps>(function ElectronWindow(
     : null;
 });
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const ElectronWindow = isDesktop ? Window : SaltWindow;

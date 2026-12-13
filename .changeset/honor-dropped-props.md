@@ -9,11 +9,11 @@ Fixed props that components dropped, replaced with their own, or put on the wron
 - `Tooltip` applies HTML attributes, such as `id`, `className`, `style`, `aria-label` and `data-*` attributes, to the tooltip. A custom `id` is also used for the trigger's `aria-describedby`.
 - `NumberInput` applies `id` to its input. It calls `inputProps.onChange` as well as its own change handler, and calls `inputProps.onKeyDown` when it's read-only.
 - `Input`, `MultilineInput` and `ComboBox` keep their own class on the input when `inputProps.className` or `textAreaProps.className` is set.
-- `ComboBox` calls `inputProps.onKeyDown` and the `OverlayProps` event handlers as well as its own handlers, and shows `emptyReadOnlyMarker` when it's read-only with nothing selected.
+- `ComboBox` calls `inputProps.onKeyDown` and the `OverlayProps` event handlers as well as its own handlers.
 - `ListBox` calls `onFocus`, `onMouseDown` and `onMouseOver` as well as its own handlers, and `Option` calls `onMouseOver`.
 - `Dialog`, `Drawer` and `MenuPanel` combine your event handlers with their own, so passing one such as `onKeyDown` no longer breaks Escape or arrow key handling. `Dialog` also calls `onAnimationEnd`.
 - `OverlayPanelContent` calls `onScrollCapture` and still updates its scroll dividers.
-- `FormFieldLabel` and `FormFieldHelperText` forward their refs, so `DatePickerHelperText`'s ref also works. `FormFieldHelperText`'s props and ref are now typed for the `div` it renders. Inside a `FormField`, their `id` is always the one the form field generates, so the control stays labelled. Set `id` on the `FormField` to change it.
+- `FormFieldLabel` and `FormFieldHelperText` forward their refs, so `DatePickerHelperText`'s ref also works. `FormFieldHelperText`'s props and ref are now typed for the `div` it renders. Inside a `FormField`, the control uses the label and helper text IDs when provided. Otherwise the form field generates them from its own `id`.
 - Components with a `render` prop keep the ref of the `render` element as well as their own, and `CollapsibleTrigger` keeps its child's ref. Ref cleanup is independent for each mounted component.
 - `GoToInput`'s `inputRef` and `CompactInput`'s ref are set to the input element rather than its wrapper.
 - `Accordion` applies `id` to its root element.

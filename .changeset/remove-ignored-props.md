@@ -7,7 +7,7 @@
 Removed props that components ignored, always replaced, or put on the wrong element from their types, so they no longer appear in editors or the props tables. Passing them never had an effect, or broke the component.
 
 - `Checkbox` no longer accepts input attributes, such as `required`, `type`, `placeholder` and `pattern`, which were applied to its `label` element. Pass them in `inputProps`. It now accepts `label` attributes, such as `htmlFor`.
-- `FormField`: `labelId` and `helperTextId`. The IDs are always generated from `id`.
+- `FormField`: `labelId` and `helperTextId`. Pass `id` to `FormFieldLabel` and `FormFieldHelperText` to override the generated IDs.
 - `ListBox`: `open`, `defaultOpen` and `readOnly`.
 - `StatusAdornment`: `size`.
 - `Toolbar`: `role` and `aria-orientation`. `Tooltip`: `role`, which is always `"tooltip"`.
