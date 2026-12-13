@@ -8,6 +8,7 @@ import {
   H3,
   StackLayout,
   Text,
+  useId,
 } from "@salt-ds/core";
 import { useEffect, useRef, useState } from "react";
 
@@ -36,6 +37,7 @@ export const DeletionWithFocus = () => {
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const closeDecision = useRef<CloseDecision | null>(null);
+  const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -170,12 +172,13 @@ export const DeletionWithFocus = () => {
         onOpenChange={(nextOpen) => {
           if (!nextOpen) close("cancel");
         }}
+        aria-describedby={descriptionId}
         initialFocus={cancelRef}
         disableDismiss
         size="small"
       >
         <DialogHeader header="Delete record?" />
-        <DialogContent>
+        <DialogContent id={descriptionId}>
           Delete {selectedRecord?.name}? This cannot be undone.
         </DialogContent>
         <DialogActions>
