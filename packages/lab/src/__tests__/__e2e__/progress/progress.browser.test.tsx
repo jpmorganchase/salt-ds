@@ -433,6 +433,10 @@ describe("GIVEN a Progress", () => {
             label={<strong>Uploading report</strong>}
             status={done ? "success" : "active"}
           />
+          <Progress
+            label={<strong>Saving settings</strong>}
+            status={done ? "success" : "active"}
+          />
           <span id="task-name">Downloading</span>
           <span id="task-file">summary</span>
           <Progress
@@ -444,6 +448,7 @@ describe("GIVEN a Progress", () => {
 
       const rendered = await renderWithSalt(tasks(false));
       expect(announce).toHaveBeenCalledWith("Uploading report", {});
+      expect(announce).toHaveBeenCalledWith("Saving settings", {});
       expect(announce).toHaveBeenCalledWith("Downloading summary", {});
 
       announce.mockClear();

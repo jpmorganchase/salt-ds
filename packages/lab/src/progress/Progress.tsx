@@ -214,8 +214,8 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
     });
 
     const id = useId(idProp);
-    const labelId = `${id}-label`;
-    const descriptionId = `${id}-description`;
+    const labelId = id === undefined ? undefined : `${id}-label`;
+    const descriptionId = id === undefined ? undefined : `${id}-description`;
     const { announce } = useAriaAnnouncer();
 
     const paused = status === "paused";
@@ -280,7 +280,10 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
     }, [delay, outcome, visible]);
 
     // Indeterminate progress repeats its announcement while it loops, like Spinner.
-    const loops = visible && indeterminate && status === "active";
+    // React 16 and 17 assign generated IDs after mount. Wait for the label
+    // reference before announcing a task that has a visible label.
+    const readyToAnnounce = visible && (!label || labelId !== undefined);
+    const loops = readyToAnnounce && indeterminate && status === "active";
     useEffect(() => {
       if (!loops || disableAnnouncer) return;
 
@@ -313,7 +316,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         handledOutcome.current = outcome;
         return;
       }
-      if (!visible || handledOutcome.current === outcome) return;
+      if (!readyToAnnounce || handledOutcome.current === outcome) return;
       handledOutcome.current = outcome;
       if (outcome === "error") {
         announce(`${getAnnouncementLabel()}, error`);
@@ -323,7 +326,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         announce(completionAnnouncement);
       }
     }, [
-      visible,
+      readyToAnnounce,
       outcome,
       disableAnnouncer,
       announce,
