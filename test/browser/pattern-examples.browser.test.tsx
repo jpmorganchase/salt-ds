@@ -1,11 +1,16 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { CreditCard } from "../../site/src/examples/patterns/formatted-input/CreditCard";
 import { Currency } from "../../site/src/examples/patterns/formatted-input/Currency";
+import { PhoneNumber } from "../../site/src/examples/patterns/formatted-input/PhoneNumber";
+import { PhoneNumberWithPreview } from "../../site/src/examples/patterns/formatted-input/PhoneNumberWithPreview";
+import { PostalCode } from "../../site/src/examples/patterns/formatted-input/PostalCode";
 import {
   Default as Shortcuts,
   WithDialog,
 } from "../../site/src/examples/patterns/keyboard-shortcuts";
 import { CollapsedPreferencesDialog } from "../../site/src/examples/patterns/preferences-dialog";
+import { SecondaryNavigation } from "../../site/src/examples/patterns/vertical-navigation/SecondaryNavigation";
 import { renderWithSalt } from "./render";
 
 afterEach(async () => {
@@ -115,4 +120,57 @@ it("shows one preferences pane on wide screens in the collapsed example and stac
     .toBe(true);
   await back.click();
   await expect.element(section).toHaveFocus();
+});
+
+it.each([
+  {
+    name: "card",
+    Example: CreditCard,
+    valid: "5555555555554444",
+    invalid: "2",
+  },
+  { name: "postal code", Example: PostalCode, valid: "12345", invalid: "2" },
+  {
+    name: "phone",
+    Example: PhoneNumber,
+    valid: "15551234567",
+    invalid: "25551234567",
+  },
+  {
+    name: "phone preview",
+    Example: PhoneNumberWithPreview,
+    valid: "15551234567",
+    invalid: "25551234567",
+  },
+])(
+  "clears the $name submission value on invalid edits and refocus",
+  async ({ Example, valid, invalid }) => {
+    await renderWithSalt(
+      <>
+        <Example />
+        <button type="button">After</button>
+      </>,
+    );
+    const field = page.getByRole("textbox").first();
+    await field.fill(valid);
+    await userEvent.tab();
+    await expect.element(page.getByText(valid, { exact: true })).toBeVisible();
+    await field.fill(invalid);
+    await userEvent.tab();
+    await expect.element(field).toHaveAttribute("aria-invalid", "true");
+    await field.click();
+    await expect
+      .element(page.getByText(/Value for submission/))
+      .not.toBeInTheDocument();
+  },
+);
+
+it("moves keyboard focus to the section selected in secondary navigation", async () => {
+  await renderWithSalt(<SecondaryNavigation />);
+  const limits = page.getByRole("link", { name: "Limits" });
+  limits.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(page.getByRole("region", { name: "Limits" }))
+    .toHaveFocus();
 });

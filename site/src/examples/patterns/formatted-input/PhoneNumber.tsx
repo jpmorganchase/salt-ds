@@ -13,7 +13,7 @@ type Status = "error" | "warning" | "success" | undefined;
 
 const INVALID_CHARACTERS = /[^0-9()\s+-]/;
 const digitsOf = (value: string) => value.replace(/\D/g, "");
-const isValid = (digits: string) => digits.length === 11;
+const isValid = (digits: string) => /^1\d{10}$/.test(digits);
 const hasUnusualAreaCode = (digits: string) =>
   Number.parseInt(digits.slice(1, 4), 10) < 100;
 const formatPhoneNumber = (digits: string) =>
@@ -45,6 +45,7 @@ export const PhoneNumber = () => {
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setTyped(value);
+    setSubmitValue("");
     setDisplayValue(value);
     if (INVALID_CHARACTERS.test(value)) {
       showStatus("error", "Only numbers and () + - are allowed.");
@@ -93,8 +94,6 @@ export const PhoneNumber = () => {
     showStatus(undefined, "");
     if (typed.length > 0) {
       setDisplayValue(typed);
-    } else if (submitValue.length > 0) {
-      setDisplayValue(formatPhoneNumber(submitValue));
     }
   };
 

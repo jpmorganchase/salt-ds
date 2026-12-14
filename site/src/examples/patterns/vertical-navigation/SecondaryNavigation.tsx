@@ -4,6 +4,7 @@ import {
   Link,
   StackLayout,
   Text,
+  useId,
   VerticalNavigation,
   VerticalNavigationItem,
   VerticalNavigationItemContent,
@@ -14,6 +15,7 @@ import { useState } from "react";
 import { Header } from "./SingleLevel";
 
 export const SecondaryNavigation = () => {
+  const id = useId();
   const navigationData = [
     { id: "overview", name: "Overview" },
     { id: "exposure", name: "Exposure" },
@@ -31,7 +33,9 @@ export const SecondaryNavigation = () => {
         <StackLayout gap={4} style={{ padding: "var(--salt-spacing-400)" }}>
           {navigationData.map((item) => (
             <section
-              id={item.id}
+              id={`${id}-${item.id}`}
+              aria-label={item.name}
+              tabIndex={-1}
               key={item.name}
               style={{
                 minHeight: "160px",
@@ -62,11 +66,8 @@ export const SecondaryNavigation = () => {
               >
                 <VerticalNavigationItemContent>
                   <VerticalNavigationItemTrigger
-                    render={<Link href={`#${item.id}`} />}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      setActive(item.name);
-                    }}
+                    render={<Link href={`#${id}-${item.id}`} />}
+                    onClick={() => setActive(item.name)}
                   >
                     <VerticalNavigationItemLabel>
                       {item.name}

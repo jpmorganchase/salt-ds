@@ -68,9 +68,8 @@ export function useFormattedInput(options: UseFormattedInputOptions) {
       ? transformOnChange(e.target.value)
       : e.target.value;
     setDisplayValue(value);
-    // Preserve the user's raw editing value so we can restore it on re-focus
-    // (spec: "revert the input to the original value the user typed").
     setEditingValue(value);
+    setInputValue("");
 
     if (hasInvalidChars(value)) {
       setPreview("");
@@ -84,20 +83,12 @@ export function useFormattedInput(options: UseFormattedInputOptions) {
   const handleBlur = () => {
     setPreview("");
 
-    // Validate the user's raw input, not the formatted display value, so
-    // characters that formatValue itself introduces (e.g. spaces, hyphens,
-    // parentheses) can never cause a previously accepted value to fail
-    // hasInvalidChars on a subsequent blur.
-    const valueToCheck = editingValue || displayValue;
-
-    if (hasInvalidChars(valueToCheck)) {
-      // Do NOT overwrite inputValue with the invalid raw value; inputValue is
-      // the canonical submission value and should only reflect a valid entry.
+    if (hasInvalidChars(editingValue)) {
       handleValidation("error", invalidCharBlurMessage);
       return;
     }
 
-    const normalized = normalizedValue(valueToCheck);
+    const normalized = normalizedValue(editingValue);
 
     if (normalized.length === 0) {
       setInputValue("");
@@ -127,13 +118,6 @@ export function useFormattedInput(options: UseFormattedInputOptions) {
     if (editingValue.length > 0) {
       setDisplayValue(editingValue);
       setPreview(generatePreview ? generatePreview(editingValue) : "");
-    } else if (inputValue.length > 0) {
-      // Fallback when the field was hydrated externally (e.g. server-rendered
-      // canonical value) without an editing value: surface the formatted form
-      // so the user sees a readable string, not the raw normalized value.
-      const formatted = formatValue(inputValue);
-      setDisplayValue(formatted);
-      setPreview(generatePreview ? generatePreview(formatted) : "");
     }
   };
 
