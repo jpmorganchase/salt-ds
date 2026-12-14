@@ -17,10 +17,8 @@ data:
 import { LocalizationProvider } from "@salt-ds/date-components";
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 
-const adapter = new AdapterLuxon({ locale: "en-US" });
-
 return (
-  <LocalizationProvider dateAdapter={adapter}>
+  <LocalizationProvider DateAdapter={AdapterLuxon} locale="en-US">
     <App />
   </LocalizationProvider>
 );
