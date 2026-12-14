@@ -48,6 +48,7 @@ import { StatusAdornment } from "../status-adornment";
 import type { DataAttributes } from "../types";
 import {
   makePrefixer,
+  mergeProps,
   type UseFloatingUIProps,
   useFloatingUI,
   useForkRef,
@@ -514,12 +515,16 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
       <OptionList
         aria-multiselectable={multiselect}
         open={(openState || focusedState) && !readOnly && hasValidChildren}
-        {...getFloatingProps({
-          onMouseOver: handleListMouseOver,
-          onFocus: handleFocusButton,
-          onClick: handleFocusButton,
-          ...OverlayProps,
-        })}
+        {...getFloatingProps(
+          mergeProps(
+            {
+              onMouseOver: handleListMouseOver,
+              onFocus: handleFocusButton,
+              onClick: handleFocusButton,
+            },
+            OverlayProps ?? {},
+          ),
+        )}
         left={x ?? 0}
         top={y ?? 0}
         position={strategy}
