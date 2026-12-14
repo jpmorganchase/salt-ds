@@ -1,4 +1,7 @@
 import {
+  Accordion,
+  AccordionHeader,
+  AccordionPanel,
   Button,
   Dialog,
   DialogActions,
@@ -318,3 +321,45 @@ describe("GIVEN a Dialog with scrollable content", () => {
       .toBeVisible();
   });
 });
+
+it.each(["Accordion", "details"])(
+  "updates dialog tab stops when %s opens and closes",
+  async (kind) => {
+    const report = <div style={{ height: 400 }}>Quarterly results</div>;
+    await renderWithSalt(
+      <Dialog open>
+        <DialogHeader header="Report" actions={<Button>Close</Button>} />
+        <DialogContent style={{ height: 100, flex: "0 0 auto" }}>
+          {kind === "Accordion" ? (
+            <Accordion>
+              <AccordionHeader>Show results</AccordionHeader>
+              <AccordionPanel>{report}</AccordionPanel>
+            </Accordion>
+          ) : (
+            <details>
+              <summary>Show results</summary>
+              {report}
+            </details>
+          )}
+        </DialogContent>
+      </Dialog>,
+    );
+    const close = page.getByRole("button", { name: "Close" });
+    const region = page.getByRole("region", { name: "Report" });
+    const toggle = page.getByText("Show results");
+    await expect.element(close).toHaveFocus();
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(region).toBeVisible();
+    await close.click();
+    await userEvent.tab();
+    await expect.element(region).toHaveFocus();
+    await toggle.click();
+    await expect.element(region).not.toBeInTheDocument();
+    await close.click();
+    await userEvent.tab();
+    await expect.element(region).not.toBeInTheDocument();
+    await userEvent.tab({ shift: true });
+    await expect.element(close).toHaveFocus();
+  },
+);

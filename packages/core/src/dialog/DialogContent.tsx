@@ -65,12 +65,22 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
       // Text and children can change without resizing the scroll viewport.
       const observer = new win.MutationObserver(checkOverflow);
       observer.observe(container, {
-        attributeFilter: ["class", "hidden", "style"],
+        attributeFilter: ["class", "hidden", "open", "style"],
         characterData: true,
         childList: true,
         subtree: true,
       });
-      return () => observer.disconnect();
+      // A disclosure can finish changing size after its class changes,
+      // without resizing the scroll viewport itself.
+      container.addEventListener("transitionend", checkOverflow);
+      container.addEventListener("transitioncancel", checkOverflow);
+      container.addEventListener("animationend", checkOverflow);
+      return () => {
+        observer.disconnect();
+        container.removeEventListener("transitionend", checkOverflow);
+        container.removeEventListener("transitioncancel", checkOverflow);
+        container.removeEventListener("animationend", checkOverflow);
+      };
     }, [checkOverflow]);
 
     const { dialogId, id: headerId } = useDialogContext();
