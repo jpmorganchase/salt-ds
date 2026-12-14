@@ -11,7 +11,7 @@ import {
 import { composeStories } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, server, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
 import * as dialogStories from "~stories/dialog/dialog.stories";
 
@@ -27,6 +27,21 @@ async function renderAndOpen(children: ReactNode) {
   await renderWithSalt(children);
   await page.getByRole("button", { name: "Open dialog" }).click();
   await expect.element(page.getByRole("dialog")).toBeVisible();
+}
+
+async function tabToScrollableRegion(region: Locator) {
+  // Initial focus can settle before the content has been measured.
+  await expect.element(region).toHaveAttribute("tabindex", "0");
+  await userEvent.tab();
+  await expect.element(region).toHaveFocus();
+
+  // Playwright WebKit doesn't scroll focused regions with ArrowDown.
+  if (server.browser === "webkit") {
+    region.element().scrollBy(0, 1);
+  } else {
+    await userEvent.keyboard("{ArrowDown}");
+  }
+  await expect.poll(() => region.element().scrollTop).toBeGreaterThan(0);
 }
 
 function dismissViaScrim() {
@@ -236,11 +251,7 @@ describe("GIVEN a Dialog with scrollable content", () => {
     await userEvent.tab({ shift: true });
     await expect.element(toggle).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect.element(region).toBeVisible();
-    await userEvent.tab();
-    await expect.element(region).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.poll(() => region.element().scrollTop).toBeGreaterThan(0);
+    await tabToScrollableRegion(region);
 
     await userEvent.tab({ shift: true });
     await expect.element(toggle).toHaveFocus();
@@ -292,10 +303,7 @@ describe("GIVEN a Dialog with scrollable content", () => {
     await expect
       .element(page.getByRole("button", { name: "Close dialog" }))
       .toHaveFocus();
-    await userEvent.tab();
-    await expect.element(region).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.poll(() => region.element().scrollTop).toBeGreaterThan(0);
+    await tabToScrollableRegion(region);
     await userEvent.tab();
     await expect
       .element(page.getByRole("button", { name: "Continue" }))

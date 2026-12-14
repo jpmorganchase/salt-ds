@@ -326,14 +326,16 @@ describe("GIVEN a SidePanel component", () => {
   it("sets scrollable body focusability only when needed", async () => {
     await renderWithSalt(<Default />);
     await page.getByRole("button", { name: "Open right panel" }).click();
-    let body = document.querySelector(".saltSidePanelContent-body");
+    const body = document.querySelector(".saltSidePanelContent-body");
     expect(body).toHaveAttribute("tabindex", "-1");
+    expect(body).not.toHaveAttribute("data-salt-original-tabindex");
     await renderWithSalt(<Scrollable />);
     await page.getByRole("button", { name: "Toggle right panel" }).click();
-    body = document.querySelector(".saltSidePanelContent-body");
-    await expect.poll(() => body?.getAttribute("tabindex")).toBe("-1");
-    expect(body).toHaveAttribute("data-salt-original-tabindex", "0");
-    expect(body).toHaveAttribute("role", "region");
+    const region = page.getByRole("region", { name: "Section Title content" });
+    await expect
+      .element(region)
+      .toHaveAttribute("data-salt-original-tabindex", "0");
+    await expect.element(region).toHaveAttribute("tabindex", "-1");
   });
 
   it("updates focusability when content becomes scrollable", async () => {
