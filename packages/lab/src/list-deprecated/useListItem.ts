@@ -35,6 +35,9 @@ export interface IndexedListItemProps<Item> extends ListItemProps<Item> {
   itemHeight?: number | string;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export function useListItem<Item>(
   props: IndexedListItemProps<Item>,
 ): UseItemHookReturnType<Item> {

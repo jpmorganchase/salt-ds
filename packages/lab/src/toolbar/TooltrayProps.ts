@@ -5,6 +5,9 @@ import type { OrientationShape, ToolbarAlignmentProps } from "./ToolbarProps";
 type collapsibleType = "dynamic" | "instant";
 type booleanAttribute = "true" | "false";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export interface TooltrayProps
   extends ToolbarAlignmentProps,
     HTMLAttributes<HTMLDivElement> {

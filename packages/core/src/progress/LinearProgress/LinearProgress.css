@@ -3,7 +3,6 @@
   color: var(--salt-content-primary-foreground);
   display: flex;
   min-width: 400px;
-  font-size: var(--linearProgress-fontSize);
   box-sizing: border-box;
 }
 

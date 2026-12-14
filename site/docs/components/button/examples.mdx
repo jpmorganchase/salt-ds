@@ -32,12 +32,12 @@ Button has three other sentiments available—positive, caution and negative. Us
 
 ## Icon and text
 
-Button can display both an icon and text to visually reinforce the meaning of the action. Position the icon on either the left or right of the text depending on its purpose.
+Button can display both an icon and text to visually reinforce the meaning of the action. Position the icon at either the start or end of the text depending on its purpose.
 
 ### Best practices
 
-- **Left of the Text**: Place an icon to the left of the text to further describe the action, such as “upload”, “print”, or “share”. This additional description can make it easier for users to identify actions.
-- **Right of the Text**: Place an icon to the right of the text to suggest direction or movement, such as opening a menu overlay, expanding a panel, or exporting a document. When the user activates the button, there's typically an immediate visual change.
+- **Leading icon (start)**: Use an icon that depicts the action, such as Upload, Print, Share, Download, Send or Log out.
+- **Trailing icon (end)**: Use an indicator that shows what happens next or where the user goes, such as a chevron for a menu or expansion, an arrow for the next step, or a down chevron to show more options. Directional arrows sit on the side they point to.
 
 <LivePreview componentName="button" exampleName="IconAndText" />
 
@@ -48,7 +48,7 @@ Use an icon-only button without text when screen space is limited, and the icon 
 ### Best practices
 
 - **Self-Explanatory Icons**: An icon-only button should use well-known symbols that are self-explanatory. If the icon's purpose isn't clear on its own, include a text description.
-- **Tooltips**: Add a [`Tooltip`](../tooltip) to an icon-only button to describe the action, such as “Edit this form”, “Print this document”, or “Lock document state”.
+- **Tooltips**: Add a [`Tooltip`](/salt/components/tooltip) to an icon-only button to describe the action, such as “Edit this form”, “Print this document”, or “Lock document state”.
 
 <LivePreview componentName="button" exampleName="IconOnly" />
 

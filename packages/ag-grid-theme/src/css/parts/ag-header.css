@@ -113,16 +113,44 @@
 }
 
 /*
-  [VERSION DIVERGENCE]: From v36, the vertical scrollbar spacer overlays the end
-  of the pinned-right header. Let the header backing show through so the final
-  cell's border and column separator remain visible, matching pre-v36.
+  [VERSION DIVERGENCE]: From v36, header cells run under the vertical scrollbar spacer. AG Grid only paints the spacer
+  when there are right-pinned columns, so otherwise scrolled header cells show above the scrollbar, past where the body
+  cells end. Paint it with the header background whenever the scrollbar takes up space, continuing the header's bottom
+  border across it, and keep pointer events off the header cells it hides, matching pre-v36.
 */
-.ag-theme-salt-light .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll-start-spacer,
-.ag-theme-salt-dark .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll-start-spacer,
-.ag-theme-salt-compact-light .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll-start-spacer,
-.ag-theme-salt-compact-dark .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll-start-spacer {
+.ag-theme-salt-light .ag-ltr .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-dark .ag-ltr .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-compact-light .ag-ltr .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-compact-dark .ag-ltr .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer {
+  background-color: var(--ag-header-background-color);
+  border-bottom: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) var(--salt-separable-primary-borderColor);
+  opacity: 1;
+  pointer-events: all;
+}
+
+/*
+  [VERSION DIVERGENCE]: From v36, the pinned-right header extends 1px under the vertical scrollbar spacer, so start the
+  spacer after it to keep the final cell's column separator visible, matching pre-v36.
+*/
+.ag-theme-salt-light .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-dark .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-compact-light .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-compact-dark .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll:not(.ag-scrollbar-invisible) .ag-body-vertical-scroll-start-spacer {
+  margin-left: var(--salt-size-fixed-100);
+}
+
+/*
+  [VERSION DIVERGENCE]: From v36, invisible (overlay) scrollbars don't offset the pinned-right columns, so the spacer
+  overlays the end of the pinned-right header rather than scrolled columns. Let the header show through, and receive
+  pointer events, so the final cell's menu button and column separator remain visible and usable, matching pre-v36.
+*/
+.ag-theme-salt-light .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll.ag-scrollbar-invisible .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-dark .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll.ag-scrollbar-invisible .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-compact-light .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll.ag-scrollbar-invisible .ag-body-vertical-scroll-start-spacer,
+.ag-theme-salt-compact-dark .ag-ltr .ag-has-right-pinned-cols .ag-body-vertical-scroll.ag-scrollbar-invisible .ag-body-vertical-scroll-start-spacer {
   background-color: transparent;
   background-image: none;
+  pointer-events: none;
 }
 
 .ag-theme-salt-light .ag-header-row:not(:first-child) .ag-header-cell:not(.ag-header-span-height.ag-header-span-total),
