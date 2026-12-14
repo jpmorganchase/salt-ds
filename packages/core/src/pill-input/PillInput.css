@@ -197,6 +197,8 @@
 .saltPillInput-endAdornmentContainer {
   align-items: center;
   display: inline-flex;
+  box-sizing: content-box;
+  min-height: calc(var(--salt-size-base) - var(--salt-spacing-100));
   padding-left: var(--salt-spacing-50);
   padding-top: var(--salt-spacing-50);
   column-gap: var(--salt-spacing-100);
@@ -252,6 +254,10 @@
 
 .saltPillInput-bordered > .saltPillInput-endAdornmentContainer {
   padding-top: calc(var(--salt-spacing-50) - var(--pillInput-borderWidth));
+}
+
+.saltPillInput-bordered > .saltPillInput-statusAdornmentContainer {
+  height: calc(var(--salt-size-base) - 2 * var(--pillInput-borderWidth));
 }
 
 .saltPillInput-bordered > .saltPillInput-inputWrapper {
