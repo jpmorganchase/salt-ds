@@ -49,6 +49,12 @@ jobs:
             const workflowRun = context.payload.workflow_run;
             const owner = context.repo.owner;
             const repo = context.repo.repo;
+            const headRepository = workflowRun.head_repository?.full_name;
+            const matchesRun = ({ state, head }) =>
+              state === "open" &&
+              head.sha === workflowRun.head_sha &&
+              head.ref === workflowRun.head_branch &&
+              head.repo?.full_name === headRepository;
 
             async function getPullRequest() {
               if (workflowRun.event !== "pull_request") {
@@ -73,10 +79,7 @@ jobs:
                 commit_sha: workflowRun.head_sha,
               });
 
-              const pullRequest = associatedPullRequests.data.find(({ head }) => (
-                head.sha === workflowRun.head_sha &&
-                head.repo?.full_name === workflowRun.head_repository.full_name
-              ));
+              const pullRequest = associatedPullRequests.data.find(matchesRun);
 
               if (!pullRequest) {
                 throw new Error(`Could not resolve a pull request for workflow run ${workflowRun.id}`);
@@ -92,13 +95,7 @@ jobs:
             }
 
             const pullRequest = await getPullRequest();
-            const headRepository = workflowRun.head_repository?.full_name;
-            if (pullRequest && (
-              pullRequest.state !== "open" ||
-              pullRequest.head.sha !== workflowRun.head_sha ||
-              pullRequest.head.repo?.full_name !== headRepository ||
-              pullRequest.head.ref !== workflowRun.head_branch
-            )) {
+            if (pullRequest && !matchesRun(pullRequest)) {
               core.notice("Skipping a Storybook build that no longer matches the open pull request.");
               return;
             }
