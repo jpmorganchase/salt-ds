@@ -15,6 +15,7 @@ data:
 - Only one tooltip should be displayed at a time.
 - Keep the text for a tooltip short and concise.
 - Avoid rich content such as bold text, italics, headings, icons, etc. as these will not be conveyed through `aria-describedby`.
+- If you wrap the trigger in a custom component, forward Tooltip's props and ref to the same interactive element. This keeps the tooltip description on that element, not on other controls in the wrapper.
 - Do not use a timeout to hide the tooltip.
 
 ## Anti-Pattern
