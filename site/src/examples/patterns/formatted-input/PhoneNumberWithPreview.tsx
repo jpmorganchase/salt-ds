@@ -64,7 +64,7 @@ export const PhoneNumberWithPreview = () => {
     formatValue: (cleaned: string) =>
       cleaned.length === 11 ? formatPhoneNumber(cleaned) : cleaned,
     normalizedValue: (value: string) => value.replace(/\D/g, ""),
-    validateNormalized: (normalized: string) => normalized.length === 11,
+    validateNormalized: (normalized: string) => /^1\d{10}$/.test(normalized),
     hasInvalidChars: (value: string) => /[^0-9()\s+-]/.test(value),
     invalidCharMessage: "Only numbers and () + - are allowed.",
     invalidCharBlurMessage:

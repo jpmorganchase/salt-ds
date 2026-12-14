@@ -35,10 +35,6 @@ export const Currency = () => {
     invalidFormatMessage: "Enter an amount with up to two decimal places.",
   });
 
-  // Only show the last valid amount while it matches the current entry.
-  const showSubmission =
-    inputValue.length > 0 && normalizeCurrency(displayValue) === inputValue;
-
   return (
     <StackLayout gap={2} style={{ width: "300px" }}>
       <FormField validationStatus={validationStatus}>
@@ -60,7 +56,7 @@ export const Currency = () => {
             "Enter an amount in US dollars with up to two decimal places."}
         </FormFieldHelperText>
       </FormField>
-      {showSubmission && (
+      {inputValue.length > 0 && (
         <Text color="secondary" styleAs="label">
           Value for submission: <b>{inputValue}</b>
         </Text>
