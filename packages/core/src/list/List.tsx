@@ -7,7 +7,8 @@ import {
   type ReactElement,
   type RefAttributes,
 } from "react";
-import { makePrefixer, type RenderPropsType, renderProps } from "../utils";
+import { makePrefixer, type RenderPropsType } from "../utils";
+import { useRenderProps } from "../utils/renderElement";
 import listCss from "./List.css";
 
 export interface ListProps extends ComponentPropsWithoutRef<"ul"> {
@@ -47,7 +48,7 @@ export const List = forwardRef<ListElement, ListProps>(function List(
     window: targetWindow,
   });
 
-  return renderProps("ul", {
+  return useRenderProps("ul", {
     // Safari needs an explicit role to preserve lists without markers.
     role: "list",
     ...rest,

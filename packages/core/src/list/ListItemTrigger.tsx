@@ -8,7 +8,8 @@ import {
   type ReactElement,
   type RefAttributes,
 } from "react";
-import { makePrefixer, type RenderPropsType, renderProps } from "../utils";
+import { makePrefixer, type RenderPropsType } from "../utils";
+import { useRenderProps } from "../utils/renderElement";
 import listItemTriggerCss from "./ListItemTrigger.css";
 
 export interface ListItemTriggerButtonProps
@@ -67,35 +68,17 @@ function ListItemTriggerImpl(
     window: targetWindow,
   });
 
-  if (props.href !== undefined) {
-    const { children, className, href, render, ...rest } = props;
-
-    return renderProps("a", {
-      ...rest,
-      className: clsx(withBaseName(), className),
-      href,
-      ref: ref as ForwardedRef<HTMLAnchorElement>,
-      render,
-      children,
-    });
-  }
-
-  const {
-    children,
-    className,
-    href: _href,
-    render,
-    type = "button",
-    ...rest
-  } = props;
-
-  return renderProps("button", {
-    ...rest,
-    className: clsx(withBaseName(), className),
-    ref: ref as ForwardedRef<HTMLButtonElement>,
-    render,
-    type,
-    children,
+  const trigger =
+    props.href === undefined
+      ? {
+          ...props,
+          type: props.type ?? "button",
+          ref: ref as ForwardedRef<HTMLButtonElement>,
+        }
+      : { ...props, ref: ref as ForwardedRef<HTMLAnchorElement> };
+  return useRenderProps(props.href === undefined ? "button" : "a", {
+    ...trigger,
+    className: clsx(withBaseName(), props.className),
   });
 }
 

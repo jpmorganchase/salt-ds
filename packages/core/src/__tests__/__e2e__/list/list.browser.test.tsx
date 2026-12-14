@@ -6,7 +6,12 @@ import {
   ListItemContent,
   ListItemTrigger,
 } from "@salt-ds/core";
-import { type ComponentPropsWithoutRef, forwardRef, useState } from "react";
+import {
+  type ComponentPropsWithoutRef,
+  createRef,
+  forwardRef,
+  useState,
+} from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { runAxeScan } from "~browser-test-utils/accessibility";
@@ -299,4 +304,41 @@ describe("List", () => {
 
     await runAxeScan(container);
   }, 30_000);
+});
+
+it("keeps both list and trigger refs attached while their content changes", async () => {
+  const listRef = vi.fn<(node: HTMLUListElement | null) => void>();
+  const triggerRef = vi.fn<(node: HTMLButtonElement | null) => void>();
+  const innerList = createRef<HTMLUListElement>();
+  const innerTrigger = createRef<HTMLButtonElement>();
+  const reports = (label: string) => (
+    <List ref={listRef} render={<ul ref={innerList} />}>
+      <ListItem>
+        <ListItemTrigger
+          ref={triggerRef}
+          render={<button type="button" ref={innerTrigger} />}
+        >
+          {label}
+        </ListItemTrigger>
+      </ListItem>
+    </List>
+  );
+  const view = await renderWithSalt(reports("Report"));
+  expect(innerList.current).toBe(page.getByRole("list").element());
+  expect(innerTrigger.current).toBe(page.getByRole("button").element());
+  expect(listRef).toHaveBeenLastCalledWith(innerList.current);
+  expect(triggerRef).toHaveBeenLastCalledWith(innerTrigger.current);
+  listRef.mockClear();
+  triggerRef.mockClear();
+  await view.rerender(reports("Annual report"));
+  await expect
+    .element(page.getByRole("button", { name: "Annual report" }))
+    .toBeVisible();
+  expect(listRef).not.toHaveBeenCalled();
+  expect(triggerRef).not.toHaveBeenCalled();
+  await view.unmount();
+  expect(innerList.current).toBeNull();
+  expect(innerTrigger.current).toBeNull();
+  expect(listRef).toHaveBeenLastCalledWith(null);
+  expect(triggerRef).toHaveBeenLastCalledWith(null);
 });
