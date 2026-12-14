@@ -1,4 +1,4 @@
-import { AriaAnnouncerContext } from "@salt-ds/core";
+import { AriaAnnouncerContext, useId } from "@salt-ds/core";
 import { Progress, type ProgressProps, type ProgressShape } from "@salt-ds/lab";
 import { composeStories } from "@storybook/react-vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1096,4 +1096,29 @@ describe("GIVEN a Progress", () => {
       vi.useRealTimers();
     }
   });
+});
+
+it("announces each initial error using its externally generated label", async () => {
+  const announce = vi.fn();
+  function Tasks() {
+    const first = useId();
+    const second = useId();
+    return (
+      <AriaAnnouncerContext.Provider value={{ announce }}>
+        <span id={first}>Uploading finance</span>
+        <Progress aria-labelledby={first} status="error" />
+        <span id={second}>Saving settings</span>
+        <Progress
+          id="settings-progress"
+          aria-labelledby={second}
+          status="error"
+        />
+      </AriaAnnouncerContext.Provider>
+    );
+  }
+  await renderWithSalt(<Tasks />);
+  expect(announce.mock.calls.map(([message]) => message)).toEqual([
+    "Uploading finance, error",
+    "Saving settings, error",
+  ]);
 });
