@@ -1,19 +1,9 @@
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
-import {
-  type ComponentPropsWithoutRef,
-  forwardRef,
-  type UIEventHandler,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
-import {
-  makePrefixer,
-  useIsomorphicLayoutEffect,
-  useResizeObserver,
-} from "../utils";
+import { type ComponentPropsWithoutRef, forwardRef, useRef } from "react";
+import { makePrefixer } from "../utils";
+import { useScrollState } from "../utils/useScrollState";
 import drawerContentCss from "./DrawerContent.css";
 import { useDrawerContext } from "./DrawerContext";
 
@@ -35,38 +25,9 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
     const { drawerId, headerId } = useDrawerContext();
 
     const scrollRef = useRef<HTMLDivElement>(null);
-    const [isOverflowing, setIsOverflowing] = useState(false);
-    const [canScrollUp, setCanScrollUp] = useState(false);
-    const [canScrollDown, setCanScrollDown] = useState(false);
-
-    const readScrollPosition = useCallback(() => {
-      const container = scrollRef.current;
-      if (!container) return;
-
-      const overflowingY = container.scrollHeight > container.clientHeight;
-      setIsOverflowing(
-        overflowingY || container.scrollWidth > container.clientWidth,
-      );
-      setCanScrollUp(overflowingY && container.scrollTop > 0);
-      setCanScrollDown(
-        overflowingY &&
-          container.scrollHeight -
-            container.scrollTop -
-            container.clientHeight >
-            1,
-      );
-    }, []);
-
-    const handleScrollCapture: UIEventHandler<HTMLDivElement> = (event) => {
-      targetWindow?.requestAnimationFrame(readScrollPosition);
-      onScrollCapture?.(event);
-    };
-
-    useResizeObserver({ ref: scrollRef, onResize: readScrollPosition });
-
-    useIsomorphicLayoutEffect(() => {
-      readScrollPosition();
-    }, [readScrollPosition]);
+    const { scrollableX, scrollableY, canScrollUp, canScrollDown } =
+      useScrollState(scrollRef);
+    const isOverflowing = scrollableX || scrollableY;
 
     return (
       <div ref={ref} className={clsx(withBaseName(), className)} {...rest}>
@@ -77,12 +38,14 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
             [withBaseName("scrollBottom")]: canScrollDown,
           })}
           onScroll={onScroll}
-          onScrollCapture={handleScrollCapture}
-          {...(isOverflowing && {
-            tabIndex: 0,
-            role: "region",
-            "aria-labelledby": headerId ?? drawerId,
-          })}
+          onScrollCapture={onScrollCapture}
+          {...(isOverflowing
+            ? {
+                tabIndex: 0,
+                role: "region",
+                "aria-labelledby": headerId ?? drawerId,
+              }
+            : { tabIndex: -1 })}
         >
           {children}
         </div>

@@ -4,16 +4,12 @@ import { clsx } from "clsx";
 import {
   type ComponentPropsWithoutRef,
   forwardRef,
-  useCallback,
   useMemo,
   useRef,
   useState,
 } from "react";
-import {
-  useForkRef,
-  useIsomorphicLayoutEffect,
-  useResizeObserver,
-} from "../utils";
+import { useForkRef } from "../utils";
+import { useScrollState } from "../utils/useScrollState";
 import { withTableBaseName } from "./Table";
 import tableCss from "./Table.css";
 import { TableContext } from "./TableContext";
@@ -26,7 +22,6 @@ export interface TableContainerProps
 
 export const TableContainer = forwardRef<HTMLDivElement, TableContainerProps>(
   function TableContainer(props, ref) {
-    const [isOverflowing, setIsOverflowing] = useState(false);
     const [tableId, setTableId] = useState<string | undefined>();
     const [labelledBy, setLabelledBy] = useState<string | undefined>();
 
@@ -55,21 +50,8 @@ export const TableContainer = forwardRef<HTMLDivElement, TableContainerProps>(
 
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const handleRef = useForkRef<HTMLDivElement>(ref, scrollRef);
-
-    const checkOverflow = useCallback(() => {
-      const element = scrollRef.current;
-      if (!element) return;
-      const overflowing =
-        element.scrollHeight > element.clientHeight ||
-        element.scrollWidth > element.clientWidth;
-      setIsOverflowing(overflowing);
-    }, []);
-
-    useResizeObserver({ ref: scrollRef, onResize: checkOverflow });
-
-    useIsomorphicLayoutEffect(() => {
-      checkOverflow();
-    }, [checkOverflow]);
+    const { scrollableX, scrollableY } = useScrollState(scrollRef);
+    const isOverflowing = scrollableX || scrollableY;
 
     const overflowProps = isOverflowing
       ? {
@@ -86,7 +68,7 @@ export const TableContainer = forwardRef<HTMLDivElement, TableContainerProps>(
         }
       : {
           role,
-          tabIndex,
+          tabIndex: tabIndex ?? -1,
           "aria-labelledby": ariaLabelledBy,
           "aria-label": ariaLabel,
         };

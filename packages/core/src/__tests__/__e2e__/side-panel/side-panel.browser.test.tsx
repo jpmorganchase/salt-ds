@@ -1,4 +1,7 @@
 import {
+  Accordion,
+  AccordionHeader,
+  AccordionPanel,
   Button,
   Input,
   SidePanel,
@@ -324,7 +327,7 @@ describe("GIVEN a SidePanel component", () => {
     await renderWithSalt(<Default />);
     await page.getByRole("button", { name: "Open right panel" }).click();
     let body = document.querySelector(".saltSidePanelContent-body");
-    expect(body).not.toHaveAttribute("tabindex");
+    expect(body).toHaveAttribute("tabindex", "-1");
     await renderWithSalt(<Scrollable />);
     await page.getByRole("button", { name: "Toggle right panel" }).click();
     body = document.querySelector(".saltSidePanelContent-body");
@@ -336,8 +339,36 @@ describe("GIVEN a SidePanel component", () => {
   it("updates focusability when content becomes scrollable", async () => {
     await renderWithSalt(<DynamicScrollablePanel />);
     const body = document.querySelector(".saltSidePanelContent-body");
-    expect(body).not.toHaveAttribute("tabindex");
+    expect(body).toHaveAttribute("tabindex", "-1");
     await page.getByRole("button", { name: "Expand content" }).click();
+    await expect.poll(() => body?.getAttribute("tabindex")).toBe("0");
+    expect(body).toHaveAttribute("role", "region");
+  });
+
+  it("updates focusability after an Accordion finishes expanding", async () => {
+    await renderWithSalt(
+      <SidePanelProvider defaultOpen>
+        <div style={{ display: "flex", height: 240 }}>
+          <SidePanel disableAnimation>
+            <SidePanelHeader>
+              <SidePanelTitle>Report</SidePanelTitle>
+            </SidePanelHeader>
+            <SidePanelContent>
+              <Accordion>
+                <AccordionHeader>Show results</AccordionHeader>
+                <AccordionPanel>
+                  <div style={{ height: 400 }}>Quarterly results</div>
+                </AccordionPanel>
+              </Accordion>
+            </SidePanelContent>
+          </SidePanel>
+        </div>
+      </SidePanelProvider>,
+    );
+    const body = document.querySelector(".saltSidePanelContent-body");
+    expect(body).toHaveAttribute("tabindex", "-1");
+
+    await page.getByRole("button", { name: "Show results" }).click();
     await expect.poll(() => body?.getAttribute("tabindex")).toBe("0");
     expect(body).toHaveAttribute("role", "region");
   });

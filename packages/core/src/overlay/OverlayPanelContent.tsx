@@ -5,16 +5,11 @@ import {
   type ComponentPropsWithoutRef,
   forwardRef,
   type ReactNode,
-  useCallback,
   useRef,
-  useState,
 } from "react";
-import {
-  makePrefixer,
-  useForkRef,
-  useIsomorphicLayoutEffect,
-  useResizeObserver,
-} from "../utils";
+import { makePrefixer, useForkRef } from "../utils";
+import { useScrollState } from "../utils/useScrollState";
+import { useOverlayContext } from "./OverlayContext";
 import overlayPanelContentCss from "./OverlayPanelContent.css";
 
 const withBaseName = makePrefixer("saltOverlayPanelContent");
@@ -39,44 +34,31 @@ export const OverlayPanelContent = forwardRef<
   });
 
   const { children, className, ...rest } = props;
-  const [scrollBarTop, setScrollBarTop] = useState(false);
-  const [scrollBarBottom, setScrollBarBottom] = useState(true);
-  const [isOverflowing, setIsOverflowing] = useState(false);
   const divRef = useRef<HTMLDivElement>(null);
   const containerRef = useForkRef(divRef, ref);
-
-  const updateScrollState = useCallback(() => {
-    const container = divRef.current;
-    if (!container) return;
-
-    const remainingScroll =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-    setIsOverflowing(
-      container.scrollHeight > container.offsetHeight + 1, // var(--salt-size-thickness-100)
-    );
-    setScrollBarTop(container.scrollTop > 0);
-    setScrollBarBottom(remainingScroll > 1);
-  }, []);
-
-  const handleScroll = () => {
-    targetWindow?.requestAnimationFrame(updateScrollState);
-  };
-
-  useResizeObserver({ ref: divRef, onResize: updateScrollState });
-
-  useIsomorphicLayoutEffect(() => {
-    updateScrollState();
-  }, [updateScrollState]);
+  const { headerId, context } = useOverlayContext();
+  // The container only becomes a scroll container when it overflows vertically.
+  const {
+    scrollableY: isOverflowing,
+    canScrollUp,
+    canScrollDown,
+  } = useScrollState(divRef);
 
   return (
     <div className={clsx(withBaseName(), className)}>
       <div
         className={clsx(withBaseName("container"), {
           [withBaseName("overflow")]: isOverflowing,
-          [withBaseName("scroll-top")]: isOverflowing && scrollBarTop,
-          [withBaseName("scroll-bottom")]: isOverflowing && scrollBarBottom,
+          [withBaseName("scroll-top")]: canScrollUp,
+          [withBaseName("scroll-bottom")]: canScrollDown,
         })}
-        onScrollCapture={handleScroll}
+        {...(isOverflowing
+          ? {
+              role: "region",
+              tabIndex: 0,
+              "aria-labelledby": headerId ?? context.floatingId,
+            }
+          : { tabIndex: -1 })}
         {...rest}
         ref={containerRef}
       >

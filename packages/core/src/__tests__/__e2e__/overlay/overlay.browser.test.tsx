@@ -233,6 +233,28 @@ describe("GIVEN an Overlay", () => {
   });
 
   describe("WHEN overflowing content is detected", () => {
+    it("THEN it should make the content a named focusable region", async () => {
+      await renderWithSalt(
+        <Overlay open>
+          <OverlayTrigger>
+            <Button>Show Overlay</Button>
+          </OverlayTrigger>
+          <OverlayPanel style={{ width: 300, maxHeight: 150 }}>
+            <OverlayHeader header="Notes" actions={<Button>Close</Button>} />
+            <OverlayPanelContent>
+              <Text>{"Meeting notes. ".repeat(100)}</Text>
+            </OverlayPanelContent>
+          </OverlayPanel>
+        </Overlay>,
+      );
+
+      const region = page.getByRole("region", { name: "Notes" });
+      await expect.element(region).toHaveAttribute("tabindex", "0");
+      await page.getByRole("button", { name: "Close" }).click();
+      await userEvent.tab();
+      await expect.element(region).toHaveFocus();
+    });
+
     it("THEN it should add padding to the right of the scroll bar", async () => {
       await renderWithSalt(<LongContent />);
       await trigger().click();
