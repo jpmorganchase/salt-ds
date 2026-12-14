@@ -27,33 +27,11 @@ export default function Page() {
 }
 ```
 
-## Upgrade existing client wrappers
-
-Existing wrappers marked with `"use client"` continue to work. If a wrapper only re-exports Salt components, you can replace imports from that wrapper with imports from the Salt package.
-
-For example, an application might have this wrapper:
-
-```tsx
-// salt-client.ts
-"use client";
-
-export { Button, StackLayout, Text } from "@salt-ds/core";
-```
-
-Its Server Components can import directly from Salt instead:
-
-```diff
--import { Button, StackLayout, Text } from "./salt-client";
-+import { Button, StackLayout, Text } from "@salt-ds/core";
-```
-
-Keep an application Client Component when it defines event handlers, calls hooks, sets up values such as a date adapter, or uses browser APIs.
-
 ## Pass functions from a Client Component
 
 Server Components can’t pass ordinary functions or classes to Client Components. This includes event handlers, such as `onClick`, render prop callbacks and the `DateAdapter` prop of `LocalizationProvider`. Pass these from your own Client Component, marked with `"use client"`.
 
-Server Functions marked with `"use server"` are an exception: they can be passed to Client Components and called to run code on the server.
+You can pass a Server Function marked with `"use server"` to a Client Component to run code on the server.
 
 For example, the date components need `LocalizationProvider` to be set up in a Client Component. See [Localization provider](../components/localization-provider/usage#use-in-react-server-components).
 
