@@ -26,6 +26,9 @@ import type {
   ListHookResult,
 } from "./listTypes";
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export const useList = <Item, Selection extends SelectionStrategy = "default">({
   collapsibleHeaders,
   collectionHook: dataHook,
