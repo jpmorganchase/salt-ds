@@ -195,10 +195,18 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       open,
       floating,
       reference,
-      getTriggerProps,
+      getTriggerProps: getReferenceProps,
       getTooltipProps,
       getTooltipPosition,
     } = useTooltip(hookProps);
+
+    // Floating UI can retain the first ID while the tooltip stays open.
+    // The trigger must reference the ID currently rendered on the tooltip.
+    const getTriggerProps = () => {
+      const props = getReferenceProps();
+      if (rest.id) props["aria-describedby"] = rest.id;
+      return props;
+    };
 
     const triggerRef = useForkRef(getRefFromChildren(children), reference);
 
