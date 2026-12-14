@@ -1,14 +1,28 @@
 import type { TooltipProps } from "@salt-ds/core";
-import type { ComponentType, HTMLAttributes, ReactNode } from "react";
+import type {
+  ComponentType,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
+} from "react";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export type OrientationShape = "vertical" | "horizontal";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export interface ToolbarAlignmentProps {
   alignCenter?: true | undefined;
   alignEnd?: true | undefined;
   alignStart?: true | undefined;
 }
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Used by custom elements to render a custom tooltip
@@ -29,7 +43,7 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Overflow menu icon
    */
-  overflowButtonIcon?: JSX.Element;
+  overflowButtonIcon?: ReactElement;
   /**
    * Text to display next to overflow menu icon
    */

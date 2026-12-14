@@ -33,6 +33,11 @@ export default {
   title: "Date Components/Date Input",
   component: DateInputSingle,
   decorators: [withDateMock],
+  argTypes: {
+    disabled: {
+      control: { type: "boolean" },
+    },
+  },
 } as Meta<typeof DateInputSingle>;
 
 const DateInputSingleTemplate: StoryFn<DateInputSingleProps> = (args) => {
@@ -391,6 +396,18 @@ RangeBordered.args = {
   onDateValueChange: fn(),
 };
 
+export const SingleDisabled = DateInputSingleTemplate.bind({});
+SingleDisabled.args = {
+  disabled: true,
+  onDateValueChange: fn(),
+};
+
+export const RangeDisabled = DateInputRangeTemplate.bind({});
+RangeDisabled.args = {
+  disabled: true,
+  onDateValueChange: fn(),
+};
+
 export const EmptyReadOnlyMarker = DateInputSingleTemplate.bind({});
 EmptyReadOnlyMarker.args = {
   emptyReadOnlyMarker: "-",
@@ -513,7 +530,6 @@ export const SingleWithTimezone: StoryFn<typeof DateInputSingle> = (args) => {
         <FormField>
           <FormFieldLabel>Enter a timezone</FormFieldLabel>
           <Dropdown
-            aria-label="timezone dropdown"
             selected={[selectedTimezone]}
             onSelectionChange={handleTimezoneSelect}
           >
@@ -728,7 +744,6 @@ export const RangeWithTimezone: StoryFn<typeof DateInputRange> = (args) => {
         <FormField>
           <FormFieldLabel>Select a Timezone</FormFieldLabel>
           <Dropdown
-            aria-label="timezone dropdown"
             selected={[selectedTimezone]}
             onSelectionChange={handleTimezoneSelect}
             style={{ minWidth: "120px", width: "min-content" }}

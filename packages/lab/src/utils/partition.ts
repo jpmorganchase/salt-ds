@@ -1,3 +1,6 @@
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export function partition<T = unknown>(
   array: T[],
   predicate: (value: T) => boolean,

@@ -11,6 +11,44 @@ describe("GIVEN a Checkbox", () => {
     await expect.element(page.getByTestId("customInput")).toBeChecked();
   });
 
+  it("applies aria-label to the input element", async () => {
+    await renderWithSalt(<Checkbox aria-label="Select row" />);
+    await expect
+      .element(page.getByRole("checkbox"))
+      .toHaveAccessibleName("Select row");
+    expect(
+      document.querySelector(".saltCheckbox")?.hasAttribute("aria-label"),
+    ).toBe(false);
+  });
+
+  it("prefers aria-label from inputProps over aria-label", async () => {
+    await renderWithSalt(
+      <Checkbox aria-label="Outer" inputProps={{ "aria-label": "Inner" }} />,
+    );
+    await expect
+      .element(page.getByRole("checkbox"))
+      .toHaveAccessibleName("Inner");
+  });
+
+  it("applies aria-labelledby and aria-describedby to the input element", async () => {
+    await renderWithSalt(
+      <>
+        <span id="external-label">Select row</span>
+        <span id="external-description">Row 1</span>
+        <Checkbox
+          aria-labelledby="external-label"
+          aria-describedby="external-description"
+        />
+      </>,
+    );
+    const checkbox = page.getByRole("checkbox");
+    await expect.element(checkbox).toHaveAccessibleName("Select row");
+    await expect.element(checkbox).toHaveAccessibleDescription("Row 1");
+    const root = document.querySelector(".saltCheckbox");
+    expect(root?.hasAttribute("aria-labelledby")).toBe(false);
+    expect(root?.hasAttribute("aria-describedby")).toBe(false);
+  });
+
   it("sets the indeterminate property", async () => {
     await renderWithSalt(<Checkbox indeterminate />);
     expect(
@@ -98,5 +136,87 @@ describe("GIVEN a Checkbox", () => {
     await expect
       .element(page.getByRole("checkbox"))
       .toHaveAttribute("name", "accept");
+  });
+});
+
+function appearanceOf(name: string) {
+  const icon = page
+    .getByRole("checkbox", { name })
+    .element()
+    .closest("label")
+    ?.querySelector(".saltCheckboxIcon");
+  if (!(icon instanceof HTMLElement)) {
+    throw new Error(`Expected the "${name}" checkbox to render an icon`);
+  }
+  const { borderTopColor, color } = getComputedStyle(icon);
+  return { borderTopColor, color };
+}
+
+describe("GIVEN a Checkbox the user cannot change", () => {
+  it("looks interactive on hover when it is enabled", async () => {
+    await renderWithSalt(<Checkbox label="Enabled" />);
+    const resting = appearanceOf("Enabled");
+
+    await userEvent.hover(page.getByText("Enabled"));
+
+    expect(appearanceOf("Enabled")).not.toEqual(resting);
+  });
+
+  it.each([
+    ["unchecked", {}],
+    ["checked", { checked: true }],
+    ["indeterminate", { checked: true, indeterminate: true }],
+  ] as const)(
+    "keeps its resting appearance on hover when disabled and %s",
+    async (_, props) => {
+      await renderWithSalt(<Checkbox label="Disabled" disabled {...props} />);
+      const resting = appearanceOf("Disabled");
+
+      await userEvent.hover(page.getByText("Disabled"));
+
+      expect(appearanceOf("Disabled")).toEqual(resting);
+    },
+  );
+
+  it("still shows which of the disabled checkboxes is checked", async () => {
+    await renderWithSalt(
+      <>
+        <Checkbox label="Checked" checked disabled />
+        <Checkbox label="Unchecked" disabled />
+      </>,
+    );
+
+    expect(appearanceOf("Checked")).not.toEqual(appearanceOf("Unchecked"));
+
+    await userEvent.hover(page.getByText("Checked"));
+
+    expect(appearanceOf("Checked")).not.toEqual(appearanceOf("Unchecked"));
+  });
+
+  it.each(["error", "warning"] as const)(
+    "keeps its %s appearance on hover",
+    async (validationStatus) => {
+      await renderWithSalt(
+        <Checkbox
+          label="Validated"
+          checked
+          validationStatus={validationStatus}
+        />,
+      );
+      const resting = appearanceOf("Validated");
+
+      await userEvent.hover(page.getByText("Validated"));
+
+      expect(appearanceOf("Validated")).toEqual(resting);
+    },
+  );
+
+  it("keeps its read-only appearance on hover", async () => {
+    await renderWithSalt(<Checkbox label="Read only" checked readOnly />);
+    const resting = appearanceOf("Read only");
+
+    await userEvent.hover(page.getByText("Read only"));
+
+    expect(appearanceOf("Read only")).toEqual(resting);
   });
 });

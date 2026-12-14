@@ -8,8 +8,14 @@ import { ContactDetailsContext, useComponentSize } from "./internal";
 
 const withBaseName = makePrefixer("saltContactDetails");
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export type ContactDetailsVariant = "default" | "compact" | "mini";
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export interface ContactDetailsProps extends HTMLAttributes<HTMLDivElement> {
   variant?: ContactDetailsVariant;
   stackAtBreakpoint?: number;
@@ -20,6 +26,9 @@ function getClassName(variant: ContactDetailsVariant, isStacked?: boolean) {
   return withBaseName(`${variant}${isStacked ? "-stacked" : ""}`);
 }
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export const ContactDetails = forwardRef<HTMLDivElement, ContactDetailsProps>(
   function ContactDetails(props, externalRef) {
     const {
@@ -52,10 +61,6 @@ export const ContactDetails = forwardRef<HTMLDivElement, ContactDetailsProps>(
       useComponentSize<HTMLDivElement>(stackAtBreakpoint);
 
     const isStacked = componentSize && componentSize.width < stackAtBreakpoint;
-
-    variant === "compact" &&
-      isStacked &&
-      console.log("componentSize", componentSize.width, containerRef.current);
 
     const ref = useForkRef(externalRef, containerRef);
 

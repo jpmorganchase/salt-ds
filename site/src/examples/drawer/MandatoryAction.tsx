@@ -3,15 +3,15 @@ import {
   Checkbox,
   ComboBox,
   Drawer,
-  FlexItem,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
-  H2,
   Input,
   Option,
   StackLayout,
-  useId,
 } from "@salt-ds/core";
 import {
   type ChangeEvent,
@@ -23,17 +23,8 @@ import {
 export const MandatoryAction = (): ReactElement => {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
-  const id = useId();
 
   const postcodes = ["05011", "01050", "03040", "11050"];
-
-  const handleRequestOpen = () => {
-    setOpen(true);
-  };
-
-  const onOpenChange = (newOpen: boolean) => {
-    setOpen(newOpen);
-  };
 
   const handleClose = () => {
     setOpen(false);
@@ -53,17 +44,18 @@ export const MandatoryAction = (): ReactElement => {
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Open Mandatory Action Drawer</Button>
+      <Button onClick={() => setOpen(true)}>
+        Open Mandatory Action Drawer
+      </Button>
       <Drawer
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={setOpen}
         position="right"
         style={{ width: 500 }}
         disableDismiss
-        aria-labelledby={id}
       >
-        <StackLayout gap={2}>
-          <H2 id={id}>Add your delivery details</H2>
+        <DrawerHeader header="Add your delivery details" />
+        <DrawerContent>
           <StackLayout>
             <FormField>
               <FormFieldLabel>House no.</FormFieldLabel>
@@ -100,11 +92,13 @@ export const MandatoryAction = (): ReactElement => {
             <FormField>
               <Checkbox label="Dog(s) present at my property" />
             </FormField>
-            <FlexItem align="end">
-              <Button onClick={handleClose}>Submit</Button>
-            </FlexItem>
           </StackLayout>
-        </StackLayout>
+        </DrawerContent>
+        <DrawerFooter>
+          <Button sentiment="accented" onClick={handleClose}>
+            Submit
+          </Button>
+        </DrawerFooter>
       </Drawer>
     </>
   );

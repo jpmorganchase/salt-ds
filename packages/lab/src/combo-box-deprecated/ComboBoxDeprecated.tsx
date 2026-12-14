@@ -47,6 +47,9 @@ const validateProps = ({
   }
 };
 
+/**
+ * @deprecated Use `ComboBox` from `@salt-ds/core` instead.
+ */
 export type ComboBoxDeprecatedProps = Omit<
   DefaultComboBoxProps<any> | MultiSelectComboBoxProps<any>,
   "rootRef"
@@ -55,10 +58,13 @@ export type ComboBoxDeprecatedProps = Omit<
   delimiter?: string | string[];
 };
 
+/**
+ * @deprecated Use `ComboBox` from `@salt-ds/core` instead.
+ */
 export const ComboBoxDeprecated = forwardRef<
   HTMLDivElement,
   ComboBoxDeprecatedProps
->(function ComboBox(props, ref) {
+>(function ComboBoxDeprecated(props, ref) {
   const targetWindow = useWindow();
   useComponentCssInjection({
     testId: "salt-combo-box-deprecated",

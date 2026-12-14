@@ -12,12 +12,11 @@ import formFieldLabelCss from "./FormFieldLabel.css";
 const withBaseName = makePrefixer("saltFormFieldLabel");
 
 export interface FormFieldLabelProps
-  extends Omit<TextProps<"label">, "variant" | "styleAs"> {
+  extends Omit<TextProps<"label">, "variant" | "styleAs" | "fontWeight"> {
   /**
-   * Intent for the label.
-   *
-   * Defaults to "label"
-   * Using "sentence" gives more prominent styling
+   * The intent of the label. `"sentence"` gives the label more prominent
+   * styling.
+   * @default "label"
    */
   intent?: "label" | "sentence";
 }
@@ -61,7 +60,7 @@ export const FormFieldLabel = ({
       className={clsx(withBaseName(), withBaseName(intent), className)}
       id={id}
       disabled={disabled}
-      variant="secondary"
+      color={intent === "sentence" ? "primary" : "secondary"}
       onClick={handleClick}
       {...restProps}
     >

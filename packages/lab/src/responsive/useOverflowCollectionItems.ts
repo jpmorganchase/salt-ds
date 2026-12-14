@@ -11,8 +11,6 @@ import {
 
 import {
   type OverflowAction,
-  type OverflowReducer,
-  type OverflowReducerInitialisationProps,
   overflowReducer,
   reducerInitialiser,
 } from "./OverflowReducer";
@@ -67,6 +65,9 @@ type OverflowCollectionHook = (
   props: OverflowCollectionHookProps,
 ) => OverflowCollectionHookResult;
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const useOverflowCollectionItems: OverflowCollectionHook = ({
   children,
   defaultSource,
@@ -90,10 +91,7 @@ export const useOverflowCollectionItems: OverflowCollectionHook = ({
     );
   }
 
-  const [data, dispatch] = useReducer<
-    OverflowReducer,
-    OverflowReducerInitialisationProps
-  >(
+  const [data, dispatch] = useReducer(
     overflowReducer,
     {
       children,
@@ -152,7 +150,9 @@ export const useOverflowCollectionItems: OverflowCollectionHook = ({
     }
 
     measure().catch((err) => {
-      console.warn("error occurred measuring Overflow Items", err);
+      if (process.env.NODE_ENV !== "production") {
+        console.warn("error occurred measuring Overflow Items", err);
+      }
     });
   }, [measureManagedItems]);
 

@@ -8,7 +8,14 @@ import {
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
-import { Children, cloneElement, forwardRef, useRef, useState } from "react";
+import {
+  Children,
+  cloneElement,
+  forwardRef,
+  type ReactElement,
+  useRef,
+  useState,
+} from "react";
 import { Portal } from "../portal";
 import { forwardCallbackProps } from "../utils";
 import { isDesktop, useWindow as usePortalWindow } from "../window";
@@ -18,6 +25,9 @@ import { useDropdownBase } from "./useDropdownBase";
 // Any component may be passed as our trigger or popup component.
 // Define the common props that we will act on, if present,
 // so we can type them.
+/**
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
+ */
 export type MaybeChildProps = {
   className?: string;
   id?: string;
@@ -27,8 +37,11 @@ export type MaybeChildProps = {
 
 const withBaseName = makePrefixer("saltDropdownBase");
 
+/**
+ * @deprecated Use `Dropdown` from `@salt-ds/core` instead.
+ */
 export const DropdownBase = forwardRef<HTMLDivElement, DropdownBaseProps>(
-  function Dropdown(
+  function DropdownBase(
     {
       "aria-labelledby": ariaLabelledByProp,
       children,
@@ -64,7 +77,7 @@ export const DropdownBase = forwardRef<HTMLDivElement, DropdownBaseProps>(
     });
     const [trigger, popupComponent] = Children.toArray(
       children,
-    ) as JSX.Element[];
+    ) as ReactElement<MaybeChildProps>[];
     const id = useId(idProp);
     const Window = usePortalWindow();
 

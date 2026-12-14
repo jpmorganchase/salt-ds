@@ -5,7 +5,14 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import ReactDOM from "react-dom";
 import { useWindowParentContext, WindowParentContext } from "./desktop-utils";
 import electronWindowCss from "./ElectronWindow.css";
@@ -15,10 +22,11 @@ import {
   type WindowProps,
 } from "./WindowContext";
 
+// biome-ignore lint/plugin/named-component-functions: exported as ElectronWindow on desktop.
 const Window = forwardRef<HTMLDivElement, WindowProps>(function ElectronWindow(
   { className, children, id = "dialog", open = true, style = {}, ...rest },
   forwardedRef,
-): JSX.Element | null {
+): ReactElement | null {
   const { top, left, position, ...styleRest } = style;
 
   const targetWindow = useWindow();
@@ -129,4 +137,7 @@ const Window = forwardRef<HTMLDivElement, WindowProps>(function ElectronWindow(
     : null;
 });
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const ElectronWindow = isDesktop ? Window : SaltWindow;

@@ -29,25 +29,25 @@ import { CalendarMonth } from "./internal/CalendarMonth";
  */
 export interface CalendarGridProps extends ComponentPropsWithoutRef<"div"> {
   /**
-   * Number of columns
+   * Number of columns.
    */
   columns?: ResponsiveProp<number | string>;
   /**
-   * Props for `CalendarWeekHeader`
+   * Props applied to the `CalendarWeekHeader` component.
    */
   CalendarWeekHeaderProps?: Partial<CalendarWeekHeaderProps>;
   /**
-   * Props for `CalendarMonthHeader`
+   * Props applied to the `CalendarMonthHeader` component. The month header is only shown when more than one month is visible.
    */
   CalendarMonthHeaderProps?: Partial<CalendarMonthHeaderProps>;
   /**
-   * Props for `CalendarDay`
+   * Props applied to each `CalendarDay` component.
    */
   CalendarDayProps?: Partial<CalendarDayProps>;
 }
 
 export const CalendarGrid = forwardRef<HTMLDivElement, CalendarGridProps>(
-  (props: CalendarGridProps, ref: React.Ref<HTMLDivElement>) => {
+  function CalendarGrid(props, ref) {
     const {
       CalendarDayProps,
       CalendarWeekHeaderProps,

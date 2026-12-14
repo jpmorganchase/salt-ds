@@ -26,10 +26,8 @@ const InfoToast = () => {
   return open ? (
     <Toast>
       <ToastContent>
-        <Text>
-          <strong>File update</strong>
-        </Text>
-        <div>A new version of this file is available with 37 updates. </div>
+        <Text fontWeight="bolder">File update</Text>
+        <Text>A new version of this file is available with 37 updates. </Text>
       </ToastContent>
       <Button variant="secondary" onClick={closeToast}>
         <CloseIcon />
@@ -47,12 +45,10 @@ const ErrorToast = () => {
     <Toast status="error">
       <ToastContent>
         <StackLayout gap={1}>
-          <div>
-            <Text>
-              <strong>System error</strong>
-            </Text>
-            <div>Connection timed out. Failed to retrieve data. </div>
-          </div>
+          <StackLayout gap={0}>
+            <Text fontWeight="bolder">System error</Text>
+            <Text>Connection timed out. Failed to retrieve data. </Text>
+          </StackLayout>
           <FlowLayout gap={1} justify="end">
             <Button onClick={closeToast}>Dismiss</Button>
             <Button variant="cta">Try again</Button>
@@ -72,12 +68,10 @@ const WarningToast = () => {
     <Toast status="warning">
       <ToastContent>
         <StackLayout gap={1}>
-          <div>
-            <Text>
-              <strong>File access</strong>
-            </Text>
-            <div>Viewers of this file can see comments and suggestions. </div>
-          </div>
+          <StackLayout gap={0}>
+            <Text fontWeight="bolder">File access</Text>
+            <Text>Viewers of this file can see comments and suggestions. </Text>
+          </StackLayout>
           <FlowLayout gap={1}>
             <Button variant="cta" style={{ width: "100%" }}>
               Edit permissions
@@ -100,10 +94,10 @@ const SuccessToast = () => {
   return open ? (
     <Toast status="success">
       <ToastContent>
+        <Text fontWeight="bolder">Project file upload</Text>
         <Text>
-          <strong>Project file upload</strong>
+          Project file has successfully uploaded to the shared drive.{" "}
         </Text>
-        <div>Project file has successfully uploaded to the shared drive. </div>
       </ToastContent>
       <Button variant="secondary" onClick={closeToast}>
         <CloseIcon />

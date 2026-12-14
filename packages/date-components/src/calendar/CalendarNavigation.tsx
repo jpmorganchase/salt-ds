@@ -3,6 +3,7 @@ import {
   type ButtonProps,
   Dropdown,
   type DropdownProps,
+  FormFieldContext,
   makePrefixer,
   Option,
   type OptionProps,
@@ -25,6 +26,7 @@ import {
   type MouseEventHandler,
   type SyntheticEvent,
   useCallback,
+  useContext,
   useMemo,
 } from "react";
 import { useLocalization } from "../localization-provider";
@@ -37,19 +39,19 @@ import { generateMonthsForYear, monthDiff } from "./internal/utils";
  */
 export interface CalendarNavigationProps extends ComponentPropsWithRef<"div"> {
   /**
-   * Props for the month dropdown component.
+   * Props applied to the month `Dropdown` component.
    */
   MonthDropdownProps?: DropdownProps<DateFrameworkType>;
   /**
-   * Props for the year dropdown component.
+   * Props applied to the year `Dropdown` component.
    */
   YearDropdownProps?: DropdownProps<DateFrameworkType>;
   /**
-   * Additional props for Previous button.
+   * Props applied to the previous month `Button` component.
    */
   PreviousButtonProps?: ButtonProps;
   /**
-   * Additional props for Next button.
+   * Props applied to the next month `Button` component.
    */
   NextButtonProps?: ButtonProps;
   /**
@@ -57,17 +59,18 @@ export interface CalendarNavigationProps extends ComponentPropsWithRef<"div"> {
    */
   hideYearDropdown?: boolean;
   /**
-   * The step value for navigation. Defaults to 1.
+   * The number of months to move by when navigating with the previous and next buttons.
+   * @default 1
    */
   step?: number;
   /**
-   * Format the month dropdown values
-   * @param date
+   * The format of the months in the month dropdown, passed to the date adapter's `format` method.
+   * @default "MMM"
    */
   formatMonth?: string;
   /**
-   * Format the year dropdown values
-   * @param date
+   * The format of the years in the year dropdown, passed to the date adapter's `format` method.
+   * @default "YYYY"
    */
   formatYear?: string;
 }
@@ -253,7 +256,7 @@ function OptionWithTooltip({
 export const CalendarNavigation = forwardRef<
   HTMLDivElement,
   CalendarNavigationProps
->((props: CalendarNavigationProps, ref: React.Ref<HTMLDivElement>) => {
+>(function CalendarNavigation(props, ref) {
   const {
     className,
     formatMonth: formatMonthProp,
@@ -266,6 +269,18 @@ export const CalendarNavigation = forwardRef<
     step = 1,
     ...rest
   } = props;
+
+  const formField = useContext(FormFieldContext);
+  const navigationFormField = useMemo(() => {
+    if (!formField.a11yProps?.["aria-labelledby"]) {
+      return formField;
+    }
+    // The dropdowns own their names, but still inherit field state and descriptions.
+    return {
+      ...formField,
+      a11yProps: { ...formField.a11yProps, "aria-labelledby": undefined },
+    };
+  }, [formField]);
 
   const { dateAdapter } = useLocalization();
 
@@ -395,46 +410,50 @@ export const CalendarNavigation = forwardRef<
           <PreviousIcon aria-hidden />
         </Button>
       </ConditionalTooltip>
-      <div className={clsx({ [withBaseName("dropdowns")]: !hideYearDropdown })}>
-        <Dropdown
-          aria-label="Month Dropdown"
-          selected={selectedMonth ? [selectedMonth] : []}
-          value={formatMonth(selectedMonth)}
-          onSelectionChange={handleMonthSelect}
-          {...MonthDropdownProps}
+      <FormFieldContext.Provider value={navigationFormField}>
+        <div
+          className={clsx({ [withBaseName("dropdowns")]: !hideYearDropdown })}
         >
-          {months.map((month) => (
-            <OptionWithTooltip
-              key={formatMonth(month)}
-              value={month}
-              aria-label={formatMonth(month, "MMMM")}
-              disabled={isOutsideAllowedMonths(month)}
-              tooltipContent="This month is out of range"
-            >
-              {formatMonth(month)}
-            </OptionWithTooltip>
-          ))}
-        </Dropdown>
-        {!hideYearDropdown ? (
           <Dropdown
-            aria-label="Year Dropdown"
-            selected={selectedYear ? [selectedYear] : []}
-            value={formatYear(selectedYear)}
-            onSelectionChange={handleYearSelect}
-            {...YearDropdownProps}
-            className={clsx(
-              withBaseName("yearDropdown"),
-              YearDropdownProps?.className,
-            )}
+            aria-label="Month Dropdown"
+            selected={selectedMonth ? [selectedMonth] : []}
+            value={formatMonth(selectedMonth)}
+            onSelectionChange={handleMonthSelect}
+            {...MonthDropdownProps}
           >
-            {years.map((year) => (
-              <OptionWithTooltip key={formatYear(year)} value={year}>
-                {formatYear(year)}
+            {months.map((month) => (
+              <OptionWithTooltip
+                key={formatMonth(month)}
+                value={month}
+                aria-label={formatMonth(month, "MMMM")}
+                disabled={isOutsideAllowedMonths(month)}
+                tooltipContent="This month is out of range"
+              >
+                {formatMonth(month)}
               </OptionWithTooltip>
             ))}
           </Dropdown>
-        ) : null}
-      </div>
+          {!hideYearDropdown ? (
+            <Dropdown
+              aria-label="Year Dropdown"
+              selected={selectedYear ? [selectedYear] : []}
+              value={formatYear(selectedYear)}
+              onSelectionChange={handleYearSelect}
+              {...YearDropdownProps}
+              className={clsx(
+                withBaseName("yearDropdown"),
+                YearDropdownProps?.className,
+              )}
+            >
+              {years.map((year) => (
+                <OptionWithTooltip key={formatYear(year)} value={year}>
+                  {formatYear(year)}
+                </OptionWithTooltip>
+              ))}
+            </Dropdown>
+          ) : null}
+        </div>
+      </FormFieldContext.Provider>
       <ConditionalTooltip
         placement="top"
         disabled={!isNextMonthDisabled}

@@ -15,24 +15,32 @@ export interface CardProps extends ComponentPropsWithoutRef<"div"> {
    */
   accent?: "bottom" | "top" | "left" | "right";
   /**
-   * **Deprecated:** Use the InteractableCard component instead
-   *
+   * Visual elevation.
+   */
+  elevation?: "flat" | "raised";
+  /**
+   * Border color strength.
+   */
+  borderColor?: "strong" | "subtle" | "none";
+  /**
    * If `true`, the card will be disabled.
+   * @deprecated since 1.5.0. Use `InteractableCard` instead.
    */
   disabled?: boolean;
   /**
-   * If `true` the card will have hover styling.
+   * If `true`, the card has hover styling.
+   * @deprecated since 1.71.0. Remove this prop from `Card`. Use `LinkCard` or `InteractableCard` when the entire card is interactive.
    */
   hoverable?: boolean;
   /**
-   * **Deprecated:** Use the InteractableCard component instead
-   *
    * If `true`, interactive styles will be applied to `Card`. These styles give prominence to certain content
    * on the page.
+   * @deprecated since 1.5.0. Use `InteractableCard` instead.
    */
   interactable?: boolean;
   /**
-   * Styling variant. Defaults to "primary".
+   * Styling variant.
+   * @default "primary"
    */
   variant?: "primary" | "secondary" | "tertiary" | "ghost";
 }
@@ -41,9 +49,11 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
   function Card(props, ref) {
     const {
       accent,
+      borderColor,
       children,
       className,
       disabled,
+      elevation = "raised",
       interactable,
       hoverable,
       variant = "primary",
@@ -64,9 +74,11 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         className={clsx(
           withBaseName(),
           withBaseName(variant),
+          borderColor && withBaseName(`borderColor${capitalize(borderColor)}`),
           {
             [withBaseName("accent")]: accent,
             [withBaseName(`accent${capitalize(accent || "")}`)]: accent,
+            [withBaseName(elevation || "")]: elevation,
             [withBaseName("hoverable")]: hoverable,
             /* **Deprecated:** InteractableCard should be used instead for these features */
             [withBaseName("disabled")]: disabled,

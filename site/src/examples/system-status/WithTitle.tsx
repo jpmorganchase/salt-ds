@@ -1,13 +1,17 @@
-import { StackLayout, Text } from "@salt-ds/core";
-import { SystemStatus, SystemStatusContent } from "@salt-ds/lab";
+import {
+  StackLayout,
+  SystemStatus,
+  SystemStatusContent,
+  Text,
+} from "@salt-ds/core";
 import type { ReactElement } from "react";
 
 export const WithTitle = (): ReactElement => (
   <SystemStatus status="error">
     <SystemStatusContent>
       <StackLayout gap={0.5}>
-        <Text color="inherit">
-          <strong>Connection interrupted</strong>
+        <Text color="inherit" fontWeight="bolder">
+          Connection interrupted
         </Text>
         <Text color="inherit">Please refresh the page.</Text>
       </StackLayout>

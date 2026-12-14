@@ -6,9 +6,12 @@ import type {
   SetStateAction,
 } from "react";
 import type { useA11yValueValue } from "../form-field-legacy";
+/**
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
+ */
 export interface FormFieldLegacyContextValue {
   inFormField: true;
-  ref: RefObject<HTMLDivElement>;
+  ref: RefObject<HTMLDivElement | null>;
   a11yProps: useA11yValueValue;
   focused: boolean;
   setFocused: Dispatch<SetStateAction<boolean>>;
@@ -16,6 +19,9 @@ export interface FormFieldLegacyContextValue {
   onFocus: FocusEventHandler<HTMLElement>;
 }
 
+/**
+ * @deprecated Use `FormField` from `@salt-ds/core` instead.
+ */
 export const FormFieldLegacyContext = createContext(
   "FormFieldContext",
   {} as FormFieldLegacyContextValue,

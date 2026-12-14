@@ -4,10 +4,16 @@ import { useContactDetailsContext } from "./internal";
 
 const withBaseName = makePrefixer("saltContactActions");
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export interface ContactActionsProps extends HTMLAttributes<HTMLDivElement> {}
 
+/**
+ * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
+ */
 export const ContactActions = forwardRef<HTMLDivElement, ContactActionsProps>(
-  (props, ref) => {
+  function ContactActions(props, ref) {
     const { children, ...restProps } = props;
     const { variant } = useContactDetailsContext();
     if (variant === "mini") {

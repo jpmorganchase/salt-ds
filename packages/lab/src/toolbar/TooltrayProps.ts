@@ -1,10 +1,13 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactElement } from "react";
 
 import type { OrientationShape, ToolbarAlignmentProps } from "./ToolbarProps";
 
 type collapsibleType = "dynamic" | "instant";
 type booleanAttribute = "true" | "false";
 
+/**
+ * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
+ */
 export interface TooltrayProps
   extends ToolbarAlignmentProps,
     HTMLAttributes<HTMLDivElement> {
@@ -15,7 +18,7 @@ export interface TooltrayProps
   "data-collapsible"?: collapsibleType;
   "data-collapsed"?: booleanAttribute;
   isInsidePanel?: boolean;
-  overflowButtonIcon?: JSX.Element;
+  overflowButtonIcon?: ReactElement;
   overflowButtonLabel?: string;
   orientation?: OrientationShape;
 }
