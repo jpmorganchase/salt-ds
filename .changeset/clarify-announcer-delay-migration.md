@@ -2,4 +2,4 @@
 "@salt-ds/core": patch
 ---
 
-Corrected the migration guidance for the legacy `AriaAnnounce` `delay` prop and numeric delay argument to `announce`. Schedule delayed announcements with a timer and cancel it if the message changes or the component unmounts. The `duration` option controls how long a message stays in the live region after it is announced.
+Clarified how to replace the deprecated `AriaAnnounce` delay prop and the numeric delay argument to `announce`. To preserve that timing, schedule `announce(message)` with `setTimeout` and cancel the timer when the message changes or the component unmounts. The `duration` option controls how long an announced message stays in the live region.

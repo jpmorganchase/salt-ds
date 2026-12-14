@@ -43,7 +43,7 @@ export const useAriaAnnouncer: useAriaAnnouncerHook = ({
       if (process.env.NODE_ENV !== "production") {
         if (legacyDelay !== undefined && !warnedLegacyOnce) {
           console.warn(
-            "The numeric `delay` argument to `announce` is deprecated. Schedule the call with your own `setTimeout` and cancel it if the message changes or the component unmounts. `duration` controls how long the message stays in the live region after it is announced.",
+            "The numeric `delay` argument to `announce` is deprecated. Schedule the call with your own `setTimeout` and cancel it if the message changes or the component unmounts.",
           );
           warnedLegacyOnce = true;
         }
