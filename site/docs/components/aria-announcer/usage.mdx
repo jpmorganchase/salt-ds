@@ -107,16 +107,10 @@ To announce into that provider from code outside it, give the provider a
 A nested provider unmounts with its content, so a message sent as that content
 closes may not be read. Send it from outside the provider instead.
 
-## Deprecations and migrations
+## Delaying an announcement
 
-`AriaAnnounce` is deprecated. Use `useAriaAnnouncer` instead; see the
-[migration guidance](#ariaannounce).
-
-`delay` is deprecated, both as `AriaAnnounce`'s `delay` prop and as a number
-passed as `announce`'s second argument. If you need to keep the delay, schedule
-the call and cancel it if the message changes or the component unmounts.
-`duration` controls how long a message stays in the live region after it is
-announced; it does not delay the announcement.
+To wait before announcing a message, schedule the call in an effect. Cancel
+the timer if the message changes or the component unmounts.
 
 ```tsx
 const { announce } = useAriaAnnouncer();
@@ -144,14 +138,7 @@ import { AriaAnnouncerProvider, useAriaAnnouncer } from "@salt-ds/core";
 
 ### AriaAnnounce
 
-**Deprecated.** Use `useAriaAnnouncer` instead. `AriaAnnounce` remains exported
-for existing consumers.
-
-Replace `<AriaAnnounce announcement={message} />` with an
-`announce(message, options)` call from the relevant action handler or completion
-callback. For externally driven changes, follow [Announcing from state](#announcing-from-state)
-to handle initial and repeated announcements deliberately.
-
-Pass the component's `ariaLive`, `duration` and `target` props in the options
-object described in [Announcing from an event](#announcing-from-an-event).
-For `delay`, follow [Deprecations and migrations](#deprecations-and-migrations).
+**Deprecated.** Use `useAriaAnnouncer`. Call `announce(message, options)` from
+the action handler or completion callback. For updates driven by state, see
+[Announcing from state](#announcing-from-state). To replace the `delay` prop,
+see [Delaying an announcement](#delaying-an-announcement).
