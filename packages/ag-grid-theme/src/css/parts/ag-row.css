@@ -44,7 +44,8 @@ div[class*="ag-theme-salt"]:not(.ag-styled-root).ag-theme-salt-variant-tertiary.
   --ag-data-background-color: var(--zebraRow-background, inherit);
 }
 
-/* Chrome and Edge before 88 ignore :where(). Keep validation rules later so they still take precedence. */
+/* Chrome and Edge before 88 ignore :where(). Keep validation rules later.
+   Custom highlights can use [class*="ag-theme-salt"] .ag-row.important-row. */
 @supports not selector(:where(*)) {
   .ag-theme-salt-variant-zebra .ag-row-even {
     --ag-background-color: var(--zebraRow-background, inherit);

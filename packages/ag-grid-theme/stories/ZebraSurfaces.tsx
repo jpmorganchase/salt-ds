@@ -4,6 +4,8 @@ import { clsx } from "clsx";
 import dataGridExampleColumns from "../src/dependencies/dataGridExampleColumns";
 import dataGridExampleData from "../src/dependencies/dataGridExampleData";
 
+import "./ZebraSurfaces.css";
+
 const zebraSurfacesSideBar = {
   toolPanels: ["columns", "filters"],
   defaultToolPanel: "columns",
@@ -30,6 +32,9 @@ const ZebraSurfacesGrid = ({
         theme="legacy"
         autoSizeStrategy={{ type: "fitGridWidth" }}
         rowData={rowData}
+        rowClassRules={{
+          "important-row": ({ data }) => data?.code === "AZ",
+        }}
         columnDefs={dataGridExampleColumns}
         defaultColDef={{
           // Text filters have editable floating filter inputs, unlike the read-only set filter
