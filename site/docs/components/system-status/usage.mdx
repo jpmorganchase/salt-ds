@@ -10,25 +10,31 @@ data:
 
 ## Using the component
 
-Use system status for essential information that affects the application or platform as a whole, such as maintenance, outages, or service disruption. Position it at the top of the application, spanning its width, and explain the impact and any necessary action. See the [placement example](/salt/components/system-status/examples#placement).
+Use system status for essential information that affects the application or platform as a whole, such as maintenance, outages, or service disruption. Explain the impact and any necessary action.
+
+Position the system status at the top of the screen, spanning the full width of the page, and keep it visible while users scroll. See the [placement example](/salt/components/system-status/examples#placement).
 
 The host application controls the message lifecycle. Keep information about an ongoing condition accessible, and update it when the condition changes. Remove it when the condition resolves or the information is no longer relevant, such as when service is restored or scheduled maintenance finishes. Do not remove essential ongoing information on a timer.
 
-We advise against adding too much content to a system status because of potential color contrast issues. To add actions, such as dismiss, use [`OnSolidButton`](/salt/components/button/examples#on-solid) within `SystemStatusActions`. If you add other components, it's the application team's responsibility to make sure they're accessible.
+To add actions, such as dismiss, use [`OnSolidButton`](/salt/components/button/examples#on-solid) within `SystemStatusActions`. If you add other components, it's the application team's responsibility to make sure they're accessible and meet color contrast requirements.
 
 ### When to use
 
 - To inform users about critical system-wide issues, security updates or vulnerabilities that require immediate attention.
-- To explain important platform-wide changes that affect how users access or use the application.
+- To explain important platform-wide changes, such as new features that affect how users access or use the application.
 - To alert users about planned maintenance schedules and potential service disruptions affecting the entire platform.
 
 ### When not to use
 
 - For an issue limited to a page, form, or content region with useful content still available. Use [`Banner`](../banner) within the affected area.
-- For a brief, non-blocking event update or confirmation that does not need to stay visible. Consider [`Toast`](../toast), with essential information and recovery actions available elsewhere.
+- For a brief confirmation or low-priority update from a peripheral application or workflow. Consider [`Toast`](../toast), with essential information and recovery actions available elsewhere.
 - For loading, empty, or failure states within a bounded content region when no useful previous content is available. Use the [Content status pattern](/salt/patterns/content-status).
 - For the current health of an individual service or item. Use [`StatusIndicator`](../status-indicator) with explanatory text in the relevant view.
-- When the user must make a decision before continuing. Consider [`Dialog`](../dialog) only when interrupting the workflow is necessary; a routine failure does not automatically require a dialog.
+- When the user must make an immediate decision about their current task. Consider [`Dialog`](../dialog) only when you need to interrupt the workflow. A routine failure does not automatically require a dialog.
+
+### Stacking
+
+Aim to display one system status at a time. If several system statuses are about the same event, such as a partial outage affecting several services, combine them into a single message with concise links to more detail. If system statuses about different events need to appear at the same time, stack them vertically in order of severity, from top to bottom: error, then warning, then info and success. Keep the stack as short as possible, so critical issues, such as a partial outage, aren't lost among less important ones. See the [responsive behavior guidance](/salt/components/system-status/accessibility#responsive-behavior) for stacks on small screens.
 
 ## Content
 

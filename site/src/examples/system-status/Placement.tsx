@@ -17,7 +17,7 @@ export const Placement = (): ReactElement => (
     <SystemStatus role="region" aria-label="System status">
       <SystemStatusContent>
         <Text color="inherit">
-          All users will sign in through the company portal on their next visit.
+          New features are available. Refresh the page to start using them.
         </Text>
       </SystemStatusContent>
       <SystemStatusActions>
