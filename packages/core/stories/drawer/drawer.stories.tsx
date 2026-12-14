@@ -24,6 +24,7 @@ import { CloseIcon } from "@salt-ds/icons";
 import type { Meta, StoryFn } from "@storybook/react-vite";
 import {
   type ChangeEvent,
+  type CSSProperties,
   type MouseEventHandler,
   type SyntheticEvent,
   useEffect,
@@ -469,7 +470,7 @@ export const InitialFocusIndex: StoryFn<DrawerProps> = (args) => {
           <StackLayout>
             <Button>First</Button>
             <Button>Second</Button>
-            <Input inputProps={{ "aria-label": "Third" }} />
+            <Input aria-label="Third" />
             <Button>Fourth</Button>
           </StackLayout>
         </DrawerContent>
@@ -496,7 +497,7 @@ export const InitialFocusRef: StoryFn<DrawerProps> = (args) => {
           <StackLayout>
             <Button>First</Button>
             <Button>Second</Button>
-            <Input inputRef={inputRef} inputProps={{ "aria-label": "Third" }} />
+            <Input inputRef={inputRef} aria-label="Third" />
             <Button>Fourth</Button>
           </StackLayout>
         </DrawerContent>
@@ -550,6 +551,78 @@ export const HeaderAndFooter: StoryFn<DrawerProps> = (args) => {
             Cancel
           </Button>
           <Button sentiment="accented" onClick={handleClose}>
+            Save
+          </Button>
+        </DrawerFooter>
+      </Drawer>
+    </>
+  );
+};
+
+export const Resizable: StoryFn<DrawerProps> = ({
+  open: openProp = false,
+  position = "left",
+  resizable = true,
+  style,
+  ...args
+}) => {
+  const [open, setOpen] = useState(openProp);
+
+  useEffect(() => {
+    setOpen(openProp);
+  }, [openProp]);
+
+  const isHorizontal = position === "left" || position === "right";
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open Drawer</Button>
+      <Drawer
+        {...args}
+        resizable={resizable}
+        position={position}
+        open={open}
+        onOpenChange={setOpen}
+        style={{
+          ...(isHorizontal ? { width: 320 } : { height: 280 }),
+          ...({
+            "--saltDrawer-minResize": isHorizontal ? "200px" : "160px",
+            "--saltDrawer-maxResize": isHorizontal ? "640px" : "520px",
+          } as CSSProperties),
+          ...style,
+        }}
+      >
+        <DrawerHeader
+          header={`Resizable ${position} drawer`}
+          description="Drag the edge, click the edge and then click its new position, or focus the edge and use the arrow keys."
+          actions={<CloseButton onClick={() => setOpen(false)} />}
+        />
+        <DrawerContent>
+          <StackLayout>
+            <Text>
+              Limits come from the drawer's CSS variables:{" "}
+              {isHorizontal
+                ? "minimum width 200px, maximum width 640px."
+                : "minimum height 160px, maximum height 520px."}{" "}
+              The drawer never exceeds the viewport.
+            </Text>
+            <Text>
+              While you place the edge by click, clicking content such as this{" "}
+              <Link href="#resizable-drawer-example">example link</Link> only
+              moves the edge.
+            </Text>
+            <Text>{loremText.repeat(4)}</Text>
+          </StackLayout>
+        </DrawerContent>
+        <DrawerFooter>
+          <Button
+            sentiment="accented"
+            appearance="bordered"
+            onClick={() => setOpen(false)}
+          >
+            Cancel
+          </Button>
+          <Button sentiment="accented" onClick={() => setOpen(false)}>
             Save
           </Button>
         </DrawerFooter>

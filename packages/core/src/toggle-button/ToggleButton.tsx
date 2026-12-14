@@ -22,10 +22,12 @@ import {
 
 import toggleButtonCss from "./ToggleButton.css";
 
-export interface ToggleButtonProps extends ComponentPropsWithoutRef<"button"> {
+export interface ToggleButtonProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "onChange"> {
   /**
-   * The appearance of the toggle button when `selected` is true.
-   * @default solid
+   * The appearance of the toggle button when `selected` is `true`. Inside a
+   * `ToggleButtonGroup`, it defaults to the group's `appearance`.
+   * @default "solid"
    */
   appearance?: Extract<ButtonAppearance, "bordered" | "solid">;
   /**
@@ -37,17 +39,19 @@ export interface ToggleButtonProps extends ComponentPropsWithoutRef<"button"> {
    */
   readOnly?: boolean;
   /**
-   * The sentiment of the toggle button.
-   * @default neutral
+   * The sentiment of the toggle button. Inside a `ToggleButtonGroup`, it
+   * defaults to the group's `sentiment`.
+   * @default "neutral"
    */
   sentiment?: ButtonSentiment;
   /**
-   * Whether the toggle button is in a selected state.
+   * If `true`, the toggle button is selected. Use with `onChange` to control it.
+   * Inside a `ToggleButtonGroup`, the group's `value` decides whether it's selected instead.
    */
   selected?: boolean;
   /**
-   * Whether the toggle button is selected by default.
-   * This will be disregarded if `selected` is already set.
+   * If `true`, the toggle button is selected initially. Use when the component is uncontrolled.
+   * This is ignored if `selected` is set.
    */
   defaultSelected?: boolean;
   /**
@@ -134,7 +138,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
       onFocus?.(event);
     };
 
-    const toggleButtonProps: ToggleButtonProps = {
+    const toggleButtonProps: ComponentPropsWithoutRef<"button"> = {
       "aria-readonly": readOnlyProp,
       "aria-pressed": !toggleButtonGroup ? selected : undefined,
       "aria-checked": toggleButtonGroup ? selected : undefined,

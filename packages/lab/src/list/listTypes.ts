@@ -6,6 +6,7 @@ import type {
   KeyboardEventHandler,
   MouseEventHandler,
   PropsWithChildren,
+  ReactElement,
   ReactNode,
   Ref,
   RefObject,
@@ -25,14 +26,23 @@ import type {
   ViewportTrackingResult,
 } from "../common-hooks";
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export type ComponentType<T = unknown> = (
   props: PropsWithChildren<T>,
-) => JSX.Element;
+) => ReactElement;
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export type ListItemType<T = unknown> = ComponentType<
   ListItemProps<T> & { ref?: Ref<HTMLDivElement> }
 >;
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface ListItemProps<T = unknown>
   extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
@@ -49,12 +59,18 @@ export interface ListItemProps<T = unknown>
   selected?: boolean;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface ListScrollHandles<Item> {
   scrollToIndex: (itemIndex: number) => void;
   scrollToItem: (item: Item) => void;
   scrollTo: (scrollOffset: number) => void;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface ListProps<
   Item = string,
   Selection extends SelectionStrategy = "default",
@@ -193,6 +209,9 @@ export interface ListProps<
   width?: number | string;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface ListControlProps {
   "aria-activedescendant"?: string;
   onBlur: FocusEventHandler;
@@ -202,6 +221,9 @@ export interface ListControlProps {
   onMouseLeave: MouseEventHandler;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface ListHookProps<Item, Selection extends SelectionStrategy>
   extends Omit<
     SelectionProps<CollectionItem<Item>, Selection>,
@@ -209,8 +231,8 @@ export interface ListHookProps<Item, Selection extends SelectionStrategy>
   > {
   collapsibleHeaders?: boolean;
   collectionHook: CollectionHookResult<Item>;
-  containerRef: RefObject<HTMLElement>;
-  contentRef?: RefObject<HTMLElement>;
+  containerRef: RefObject<HTMLElement | null>;
+  contentRef?: RefObject<HTMLElement | null>;
   defaultHighlightedIndex?: number;
   disabled?: boolean;
   disableAriaActiveDescendant?: boolean;
@@ -231,6 +253,9 @@ export interface ListHookProps<Item, Selection extends SelectionStrategy>
   tabToSelect?: boolean;
 }
 
+/**
+ * @deprecated Use `ListBox` from `@salt-ds/core` instead.
+ */
 export interface ListHookResult<Item, Selection extends SelectionStrategy>
   extends Partial<ViewportTrackingResult<Item>>,
     Pick<SelectionHookResult<Item, Selection>, "selected" | "setSelected">,

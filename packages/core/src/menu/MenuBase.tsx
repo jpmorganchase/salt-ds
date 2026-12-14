@@ -31,23 +31,32 @@ import {
   useIsomorphicLayoutEffect,
 } from "../utils";
 import { MenuContext } from "./MenuContext";
+import {
+  defaultMenuGroupContextValue,
+  MenuGroupContext,
+} from "./MenuGroupContext";
 
 export interface MenuBaseProps {
+  /**
+   * The content of the menu, typically `MenuTrigger` and `MenuPanel`.
+   */
   children?: ReactNode;
   /**
-   * Display or hide the component.
+   * If `true`, the menu is open. Use with `onOpenChange` to control it.
    */
   open?: boolean;
   /**
-   * If true, the menu will be open by default.
+   * If `true`, the menu is open initially. Use when the component is uncontrolled.
    */
   defaultOpen?: boolean;
   /**
-   * Callback function triggered when open state changes.
+   * Callback fired when the open state changes.
    */
   onOpenChange?: (newOpen: boolean) => void;
   /**
-   * Set the placement of the Menu component relative to the trigger element. Defaults to `bottom-start` if it's the root menu or `right-start` if it's nested.
+   * The placement of the Menu relative to its trigger. When the menu is nested
+   * or positioned with `getVirtualElement`, it defaults to `"right-start"`.
+   * @default "bottom-start"
    */
   placement?: UseFloatingUIProps["placement"];
   /**
@@ -91,10 +100,15 @@ export function MenuBase(props: MenuBaseProps) {
 
   const isNested = parentId != null;
 
+  const handleOpenChange = (newOpen: boolean) => {
+    if (newOpen && triggerDisabled) return;
+    setOpen(newOpen);
+  };
+
   const { x, y, strategy, elements, refs, context } = useFloatingUI({
     nodeId,
     open: openState,
-    onOpenChange: setOpen,
+    onOpenChange: handleOpenChange,
     strategy: !getVirtualElement ? "absolute" : "fixed",
     placement:
       placement ??
@@ -140,6 +154,7 @@ export function MenuBase(props: MenuBaseProps) {
         activeIndex,
         nested: isNested,
         onNavigate: setActiveIndex,
+        disabledIndices: (index) => elementsRef.current[index] == null,
       }),
     ],
   );
@@ -186,7 +201,9 @@ export function MenuBase(props: MenuBaseProps) {
           setTriggerDisabled,
         }}
       >
-        {children}
+        <MenuGroupContext.Provider value={defaultMenuGroupContextValue}>
+          {children}
+        </MenuGroupContext.Provider>
       </MenuContext.Provider>
     </FloatingNode>
   );

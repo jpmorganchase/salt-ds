@@ -1,9 +1,9 @@
 import { Button, FlowLayout, StackLayout } from "@salt-ds/core";
 import {
+  ChevronDownIcon,
   ChevronRightIcon,
   ExpandAllIcon,
   PrintIcon,
-  SendIcon,
   ShareIcon,
   UploadIcon,
 } from "@salt-ds/icons";
@@ -24,13 +24,13 @@ export const IconAndText = (): ReactElement => (
     </FlowLayout>
     <FlowLayout>
       <Button appearance="solid" sentiment="accented">
-        Open <ChevronRightIcon aria-hidden />
+        Next <ChevronRightIcon aria-hidden />
       </Button>
       <Button appearance="bordered" sentiment="accented">
         Expand All <ExpandAllIcon aria-hidden />
       </Button>
       <Button appearance="transparent" sentiment="accented">
-        Send <SendIcon aria-hidden />
+        More options <ChevronDownIcon aria-hidden />
       </Button>
     </FlowLayout>
   </StackLayout>

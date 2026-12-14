@@ -23,23 +23,23 @@ const withBaseName = makePrefixer("saltLinkButton");
 
 export interface LinkButtonProps extends ComponentPropsWithoutRef<"a"> {
   /**
-   * Icon component displayed when `target="_blank"`. Defaults to `ExternalIcon` from `SemanticIconProvider`.
+   * The icon component displayed when `target` is `"_blank"`. Defaults to the
+   * `ExternalIcon` from `SemanticIconProvider`. Pass `null` to hide the icon.
    */
   IconComponent?: ComponentType<IconProps> | null;
   /**
-   * The sentiment of the button. Options are 'accented' and 'neutral'.
-   * 'neutral' is the default value.
+   * The sentiment of the link button.
+   * @default "neutral"
    */
   sentiment?: "accented" | "neutral";
   /**
-   * Render prop to enable customisation of anchor element.
+   * Render prop to enable customization of anchor element.
    */
   render?: RenderPropsType["render"];
   /**
-   * Either "default" or "never".
-   * Determines when underline should be applied to the link button.
-   *
-   * @default "default".
+   * When the link button is underlined. `"default"` underlines it except while
+   * it's hovered or focused, and `"never"` doesn't underline it.
+   * @default "default"
    */
   underline?: "default" | "never";
 }
@@ -95,7 +95,9 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
       children,
     });
 
-    if (linkButton.props.target !== "_blank") {
+    const linkButtonProps = linkButton.props as ComponentPropsWithoutRef<"a">;
+
+    if (linkButtonProps.target !== "_blank") {
       return linkButton;
     }
 
@@ -103,7 +105,7 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
       linkButton,
       undefined,
       <>
-        {linkButton.props.children}
+        {linkButtonProps.children}
         {LinkButtonIconComponent && (
           <LinkButtonIconComponent
             className={withBaseName("icon")}

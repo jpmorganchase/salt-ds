@@ -2,7 +2,6 @@ import { makePrefixer } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
-import type { EmblaCarouselType } from "embla-carousel";
 import {
   type ComponentPropsWithRef,
   forwardRef,
@@ -10,6 +9,7 @@ import {
   useState,
 } from "react";
 import carouselTabCss from "./CarouselTab.css";
+import type { EmblaCarouselType } from "./emblaTypes";
 
 /**
  * Type definition for the UseCarouselTab hook.
@@ -22,7 +22,7 @@ type UseCarouselTabProps = {
   selectedIndex: number;
 
   /**
-   * An array of scroll snap positions for the carousel slides.
+   * The scroll snap positions of the carousel slides.
    */
   scrollSnaps: number[];
 };
@@ -71,7 +71,7 @@ export const useCarouselTab = (
  */
 export interface CarouselTabProps extends ComponentPropsWithRef<"button"> {
   /**
-   * Is the selected slide
+   * If `true`, the tab represents the selected slide.
    */
   selected?: boolean;
 }

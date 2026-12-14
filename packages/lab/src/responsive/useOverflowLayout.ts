@@ -24,6 +24,9 @@ const MONITORED_DIMENSIONS: { [key: string]: string[] } = {
 type overflowUpdate = (item1: OverflowItem, item2: OverflowItem) => void;
 
 // we need id, just to be able to assign id to overflowIndicator in useOverflow
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const useOverflowLayout = ({
   collectionHook,
   id,
@@ -31,7 +34,7 @@ export const useOverflowLayout = ({
   label = "Toolbar",
   disableOverflow = false,
 }: OverflowLayoutHookProps): [ElementRef, overflowUpdate] => {
-  const overflowContainerRef: ElementRef = useRef(null);
+  const overflowContainerRef: ElementRef = useRef<HTMLDivElement | null>(null);
   const overflowItemsRef: ManagedListRef = useRef([]);
   const measurement = useRef({ innerContainerSize: 0, rootContainerDepth: 0 });
   const { innerContainerSize } = measurement.current;

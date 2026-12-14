@@ -12,7 +12,7 @@ import { RefreshIcon } from "@salt-ds/icons";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, type ReactElement, useState } from "react";
 import type { Color } from "./Color";
 import colorChooserCss from "./ColorChooser.css";
 import {
@@ -52,6 +52,9 @@ function getActiveTab(
   return 0;
 }
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export interface ColorChooserProps {
   color: Color | undefined;
   defaultAlpha?: number;
@@ -72,6 +75,9 @@ export interface ColorChooserProps {
   readOnly?: boolean;
 }
 
+/**
+ * @deprecated It will be removed in the next release, with no replacement.
+ */
 export const ColorChooser = ({
   onClear,
   onSelect,
@@ -86,7 +92,7 @@ export const ColorChooser = ({
   saltColorOverrides,
   readOnly = false,
   displayHexOnly = false,
-}: ColorChooserProps): JSX.Element => {
+}: ColorChooserProps): ReactElement => {
   const targetWindow = useWindow();
   useComponentCssInjection({
     testId: "salt-color-chooser",

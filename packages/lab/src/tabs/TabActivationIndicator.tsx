@@ -14,6 +14,9 @@ interface TabActivationIndicatorProps {
 
 const withBaseName = makePrefixer("saltTabActivationIndicator");
 
+/**
+ * @deprecated Use `Tabs` from `@salt-ds/core` instead.
+ */
 export const TabActivationIndicator = ({
   hideThumb = false,
   orientation = "horizontal",

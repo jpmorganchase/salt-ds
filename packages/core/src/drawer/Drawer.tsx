@@ -26,6 +26,11 @@ import {
 import drawerCss from "./Drawer.css";
 import { DrawerContext } from "./DrawerContext";
 import { hasDrawerSection } from "./hasDrawerSection";
+import {
+  DrawerResizeGuide,
+  DrawerResizeHandle,
+  useDrawerResize,
+} from "./internal";
 
 interface ConditionalScrimWrapperProps extends PropsWithChildren {
   condition: boolean;
@@ -40,33 +45,42 @@ const ConditionalScrimWrapper = ({
 
 export interface DrawerProps extends ComponentPropsWithoutRef<"div"> {
   /**
-   * Defines the drawer position within the screen. Defaults to `left`.
+   * Defines the Drawer's position on the screen.
+   * @default "left"
    */
   position?: "left" | "top" | "right" | "bottom";
   /**
-   * Display or hide the component.
+   * If `true`, the Drawer is shown. Use with `onOpenChange` to control it.
    */
   open?: boolean;
   /**
-   * Callback function triggered when open state changes.
+   * Callback fired when the open state changes, for example when the user
+   * presses the Escape key or clicks outside the Drawer.
    */
   onOpenChange?: (newOpen: boolean) => void;
   /**
-   * Change background color palette
+   * Change background color palette.
    */
   variant?: "primary" | "secondary" | "tertiary";
   /**
-   * Prevent the drawer closing on click away
-   * */
+   * If `true`, the Drawer doesn't close when the user clicks outside it.
+   */
   disableDismiss?: boolean;
   /**
-   * Prevent Scrim from rendering
-   * */
+   * If `true`, the `Scrim` isn't rendered.
+   */
   disableScrim?: boolean;
   /**
-   * Which element to initially focus. Can be either a number (tabbable index as specified by the order) or a ref.
-   * Default value is 0 (first tabbable element).
-   * */
+   * If `true`, the user can resize the Drawer. Set size limits with the `--saltDrawer-minResize`/`--saltDrawer-maxResize`
+   * variables, which apply to the width of `left` and `right` drawers and the height of `top` and `bottom` drawers.
+   * The drawer never shrinks below `--salt-size-base`, unless `min-width`/`min-height` is set directly.
+   */
+  resizable?: boolean;
+  /**
+   * The element that receives focus when the Drawer opens: the index of a
+   * tabbable element inside the Drawer, in tab order, or a ref to an element.
+   * @default 0
+   */
   initialFocus?: ComponentPropsWithoutRef<
     typeof FloatingFocusManager
   >["initialFocus"];
@@ -85,8 +99,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       variant = "primary",
       disableDismiss,
       disableScrim,
+      resizable = false,
       initialFocus,
       id,
+      style,
       "aria-labelledby": ariaLabelledBy,
       "aria-describedby": ariaDescribedBy,
       ...rest
@@ -112,12 +128,31 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
 
     const { context, floating, elements } = useFloatingUI({
       open: showComponent,
-      onOpenChange,
+      onOpenChange: (newOpen, event) => {
+        if (!newOpen && isCancelResizeEvent(event)) return;
+        onOpenChange?.(newOpen);
+      },
+    });
+
+    const {
+      sizeStyle,
+      isResizing,
+      isHovered,
+      isPlacing,
+      isCancelResizeEvent,
+      separatorProps,
+      guideProps,
+    } = useDrawerResize({
+      enabled: resizable,
+      position,
+      element: elements.floating,
     });
 
     const { getFloatingProps } = useInteractions([
       useClick(context),
-      useDismiss(context, { outsidePress: !disableDismiss }),
+      useDismiss(context, {
+        outsidePress: disableDismiss ? false : () => !isPlacing,
+      }),
     ]);
 
     const handleRef = useForkRef<HTMLDivElement>(floating, ref);
@@ -138,12 +173,14 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const contextValue = useMemo(
       () => ({
         drawerId,
+        position,
+        resizable,
         headerId,
         setHeaderId,
         descriptionId,
         setDescriptionId,
       }),
-      [drawerId, headerId, descriptionId],
+      [drawerId, position, resizable, headerId, descriptionId],
     );
 
     return (
@@ -172,13 +209,37 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
                 [withBaseName("exitAnimation")]: !open,
                 [withBaseName(variant)]: variant,
                 [withBaseName("sectioned")]: sectioned,
+                [withBaseName("resizable")]: resizable,
+                [withBaseName("resizing")]: isResizing,
               },
               className,
             )}
             {...getFloatingProps()}
             {...rest}
+            style={{
+              ...style,
+              ...sizeStyle,
+            }}
           >
-            {children}
+            {resizable ? (
+              // Keeps the content's scrollbar clear of the resize handle.
+              <div className={withBaseName("inner")}>{children}</div>
+            ) : (
+              children
+            )}
+            {resizable && (
+              <DrawerResizeHandle
+                position={position}
+                resizing={isResizing}
+                hovered={isHovered}
+                aria-label="Resize drawer"
+                aria-controls={drawerId}
+                {...separatorProps}
+              />
+            )}
+            {isPlacing && (
+              <DrawerResizeGuide position={position} {...guideProps} />
+            )}
           </FloatingComponent>
         </ConditionalScrimWrapper>
       </DrawerContext.Provider>

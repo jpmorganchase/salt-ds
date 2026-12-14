@@ -1,7 +1,5 @@
 import {
   Button,
-  capitalize,
-  type Density,
   Dropdown,
   type Mode,
   Option,
@@ -25,10 +23,19 @@ import {
   SettingsIcon,
 } from "@salt-ds/icons";
 import { useState } from "react";
+import {
+  getDensityDisplayName,
+  type PreviewDensity,
+  previewDensities,
+} from "./previewDensity";
 import styles from "./ThemeSettingsOverlay.module.css";
 
 export type PreviewMode = Mode | "system";
-export type ThemeSettingsScope = "component" | "pattern" | "tokens";
+export type ThemeSettingsScope =
+  | "component"
+  | "pattern"
+  | "tokens"
+  | "textStyles";
 export type ThemeOption<T extends string> = { value: T; label: string };
 
 const title = "Preview settings";
@@ -38,14 +45,8 @@ const descriptions: Record<ThemeSettingsScope, string> = {
     "Adjust the theme settings for the component examples on this page",
   pattern: "Adjust the theme settings for the pattern examples on this page",
   tokens: "Adjust the theme settings for the token previews in this table",
+  textStyles: "Adjust the theme settings for the text styles in this preview",
 };
-
-const densityOptions: Density[] = ["high", "medium", "low", "touch", "mobile"];
-
-export function getDensityDisplayName(density: Density) {
-  const label = capitalize(density);
-  return density === "touch" ? `${label} (Deprecated)` : label;
-}
 
 export interface ThemeSettingsOverlayProps<T extends string> {
   /**
@@ -57,11 +58,11 @@ export interface ThemeSettingsOverlayProps<T extends string> {
    * e.g. the heading of the section the settings belong to.
    */
   contextLabel?: string;
-  density?: Density;
+  density?: PreviewDensity;
   /**
    * The density control is only shown when this is provided.
    */
-  onDensityChange?: (density: Density) => void;
+  onDensityChange?: (density: PreviewDensity) => void;
   mode?: PreviewMode;
   onModeChange: (mode: PreviewMode) => void;
   theme?: T;
@@ -123,10 +124,15 @@ export function ThemeSettingsOverlay<T extends string>({
           <StackLayout className={styles.fields} gap={1}>
             {onDensityChange ? (
               <StackLayout gap={0.75} align="baseline" padding={0}>
-                <Text id={densityLabelId} styleAs="label" color="secondary">
-                  <strong>Density</strong>
+                <Text
+                  id={densityLabelId}
+                  styleAs="label"
+                  color="secondary"
+                  fontWeight="bolder"
+                >
+                  Density
                 </Text>
-                <Dropdown<Density>
+                <Dropdown<PreviewDensity>
                   bordered
                   aria-labelledby={densityLabelId}
                   selected={density ? [density] : []}
@@ -137,15 +143,20 @@ export function ThemeSettingsOverlay<T extends string>({
                   }}
                   valueToString={getDensityDisplayName}
                 >
-                  {densityOptions.map((value) => (
+                  {previewDensities.map((value) => (
                     <Option key={value} value={value} />
                   ))}
                 </Dropdown>
               </StackLayout>
             ) : null}
             <StackLayout gap={0.75} align="baseline" padding={0}>
-              <Text id={modeLabelId} styleAs="label" color="secondary">
-                <strong>Mode</strong>
+              <Text
+                id={modeLabelId}
+                styleAs="label"
+                color="secondary"
+                fontWeight="bolder"
+              >
+                Mode
               </Text>
               <ToggleButtonGroup
                 className={styles.toggleGroup}
@@ -161,8 +172,13 @@ export function ThemeSettingsOverlay<T extends string>({
               </ToggleButtonGroup>
             </StackLayout>
             <StackLayout gap={0.75} align="baseline" padding={0}>
-              <Text id={themeLabelId} styleAs="label" color="secondary">
-                <strong>Themes</strong>
+              <Text
+                id={themeLabelId}
+                styleAs="label"
+                color="secondary"
+                fontWeight="bolder"
+              >
+                Theme
               </Text>
               <Dropdown<T>
                 bordered
