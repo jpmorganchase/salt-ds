@@ -135,7 +135,7 @@ A row's height includes the border below it.
 
 For specialized, high-density grids, use `ag-theme-salt-compact` instead of `ag-theme-salt` for 21px rows and a 20px header. **HD Compact is not a Salt density:** other Salt components and patterns do not support it. Prefer the standard theme unless your grid needs the extra density.
 
-The compact class applies compact sizing wherever it is used, including outside high density, for compatibility. If your application switches density dynamically, apply the compact class only in high density and fall back to `ag-theme-salt` otherwise:
+The compact class sets compact sizes at every density. If your application switches density dynamically, apply the compact class only in high density and fall back to `ag-theme-salt` otherwise:
 
 ```tsx
 const density = useDensity();
@@ -174,11 +174,11 @@ Add `numeric-cell` to a column's `cellClass` to keep its values on the right in 
 
 AG Grid's `rightAligned` and `numericColumn` types align values to the end of the row by adding `ag-right-aligned-cell`. A column's own `cellClass` replaces that class. To keep the column type's alignment, include `"ag-right-aligned-cell"` in the `cellClass` array or add your other classes with `cellClassRules`.
 
-## Migration and compatibility
+## AG Grid compatibility
 
-The theme supports AG Grid v28 to v36.
+The Salt theme supports AG Grid v28 to v36. Follow the [density guidance](#density) for your version and row model.
 
-- **Existing theme classes:** `ag-theme-salt-light`, `ag-theme-salt-dark`, `ag-theme-salt-compact-light` and `ag-theme-salt-compact-dark` continue to work. Prefer `ag-theme-salt` or `ag-theme-salt-compact` for new integrations; mode comes from the nearest `SaltProvider`.
-- **Explicit heights:** on AG Grid v36.3 and later, remove `rowHeight` and `headerHeight` if they only reproduce the theme's sizes, including for grids with `autoHeight` columns. For older versions, follow the row-model and version guidance in [Density](#density).
-- **v28 to v32:** skip module registration and `theme="legacy"`; remount the grid if density changes while it is visible.
-- **v33 to v36:** register the required modules and use `theme="legacy"` as shown above.
+- **v28 to v32** — Skip module registration and omit `theme="legacy"`.
+- **v33 to v36** — Register the modules your grid uses and set `theme="legacy"`.
+
+Use `ag-theme-salt` or `ag-theme-salt-compact` to follow the nearest `SaltProvider` mode. The theme also supports `ag-theme-salt-light`, `ag-theme-salt-dark`, `ag-theme-salt-compact-light` and `ag-theme-salt-compact-dark`.
