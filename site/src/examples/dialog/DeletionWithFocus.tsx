@@ -10,7 +10,7 @@ import {
   Text,
   useId,
 } from "@salt-ds/core";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 const initialRecords = [
   { id: "atlas", name: "Atlas" },
@@ -19,101 +19,39 @@ const initialRecords = [
 ];
 
 type ResearchRecord = (typeof initialRecords)[number];
-type CloseDecision = "cancel" | "delete";
-type FocusRequest = {
-  targetId: string | null;
-  previousTrigger: HTMLButtonElement | undefined;
-};
 
 export const DeletionWithFocus = () => {
   const [records, setRecords] = useState(initialRecords);
-  const [selectedRecord, setSelectedRecord] = useState<ResearchRecord | null>(
-    null,
-  );
+  const [selectedRecord, setSelectedRecord] = useState<ResearchRecord>();
   const [open, setOpen] = useState(false);
-  const [dialogElement, setDialogElement] = useState<HTMLDivElement | null>(
-    null,
-  );
-  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const closeDecision = useRef<CloseDecision | null>(null);
   const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const rowRefs = useRef(new Map<string, HTMLButtonElement>());
+  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const nextRecordNumber = useRef(1);
 
   const requestDeletion = (record: ResearchRecord) => {
-    if (selectedRecord) return;
-    closeDecision.current = null;
-    setFocusRequest(null);
+    returnFocusRef.current = deleteButtons.current.get(record.id) ?? null;
     setSelectedRecord(record);
     setOpen(true);
   };
 
-  const close = (decision: CloseDecision) => {
-    // A second activation or Escape during closing must not change the decision.
-    if (!open || closeDecision.current) return;
-    closeDecision.current = decision;
+  const confirmDeletion = () => {
+    if (!open || !selectedRecord) return;
+    const index = records.findIndex(({ id }) => id === selectedRecord.id);
+    const remaining = records.filter(({ id }) => id !== selectedRecord.id);
+    // Focus the next record, the previous record if the last one was deleted,
+    // or Add record if none remain.
+    const target = remaining[Math.min(index, remaining.length - 1)];
+    returnFocusRef.current = target
+      ? (deleteButtons.current.get(target.id) ?? null)
+      : addRef.current;
+    setRecords(remaining);
+    setAnnouncement(`Deleted ${selectedRecord.name}.`);
     setOpen(false);
   };
-
-  useEffect(() => {
-    if (open || dialogElement || !selectedRecord || !closeDecision.current) {
-      return;
-    }
-
-    const decision = closeDecision.current;
-    closeDecision.current = null;
-
-    // Keep the record and its trigger until the default web Dialog has unmounted
-    // its floating DOM. This passive effect runs after its unmount cleanup.
-    if (decision === "delete") {
-      const index = records.findIndex(({ id }) => id === selectedRecord.id);
-      const remaining = records.filter(({ id }) => id !== selectedRecord.id);
-      const previousTrigger = rowRefs.current.get(selectedRecord.id);
-      const ownerDocument = addRef.current?.ownerDocument;
-      const activeElement = ownerDocument?.activeElement;
-
-      if (
-        ownerDocument &&
-        (activeElement === previousTrigger ||
-          activeElement === ownerDocument.body)
-      ) {
-        setFocusRequest({
-          targetId:
-            remaining[Math.min(index, remaining.length - 1)]?.id ?? null,
-          previousTrigger,
-        });
-      }
-
-      setRecords(remaining);
-      setAnnouncement(`Deleted ${selectedRecord.name}.`);
-    }
-
-    // Cancel and Escape leave the data and Dialog's default return focus intact.
-    setSelectedRecord(null);
-  }, [open, dialogElement, selectedRecord, records]);
-
-  useEffect(() => {
-    if (!focusRequest) return;
-
-    // The collection update has now committed and the removed trigger is gone.
-    // Respect focus if the user has already moved to another control.
-    const ownerDocument = addRef.current?.ownerDocument;
-    const activeElement = ownerDocument?.activeElement;
-    if (
-      ownerDocument &&
-      (activeElement === ownerDocument.body ||
-        activeElement === focusRequest.previousTrigger)
-    ) {
-      const target = focusRequest.targetId
-        ? rowRefs.current.get(focusRequest.targetId)
-        : addRef.current;
-      target?.focus();
-    }
-    setFocusRequest(null);
-  }, [focusRequest]);
 
   const addRecord = () => {
     const number = nextRecordNumber.current++;
@@ -148,8 +86,8 @@ export const DeletionWithFocus = () => {
               <Text>{record.name}</Text>
               <Button
                 ref={(element) => {
-                  if (element) rowRefs.current.set(record.id, element);
-                  else rowRefs.current.delete(record.id);
+                  if (element) deleteButtons.current.set(record.id, element);
+                  else deleteButtons.current.delete(record.id);
                 }}
                 aria-label={`Delete ${record.name}`}
                 appearance="transparent"
@@ -163,17 +101,15 @@ export const DeletionWithFocus = () => {
       ) : (
         <Text>No records remain.</Text>
       )}
-      <Text as="p" role="status" aria-live="polite" aria-atomic="true">
+      <Text as="p" role="status">
         {announcement}
       </Text>
       <Dialog
-        ref={setDialogElement}
         open={open}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) close("cancel");
-        }}
+        onOpenChange={setOpen}
         aria-describedby={descriptionId}
         initialFocus={cancelRef}
+        returnFocus={returnFocusRef}
         disableDismiss
         size="small"
       >
@@ -185,11 +121,11 @@ export const DeletionWithFocus = () => {
           <Button
             ref={cancelRef}
             appearance="bordered"
-            onClick={() => close("cancel")}
+            onClick={() => setOpen(false)}
           >
             Cancel
           </Button>
-          <Button sentiment="negative" onClick={() => close("delete")}>
+          <Button sentiment="negative" onClick={confirmDeletion}>
             Confirm delete
           </Button>
         </DialogActions>

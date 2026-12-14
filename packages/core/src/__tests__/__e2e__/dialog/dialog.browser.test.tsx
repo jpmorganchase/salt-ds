@@ -1,5 +1,12 @@
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogHeader,
+} from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -7,6 +14,25 @@ import * as dialogStories from "~stories/dialog/dialog.stories";
 
 const { Default, Preheader, LongContent, LongContentWithAriaLabel } =
   composeStories(dialogStories);
+
+function ReturnFocusDialog() {
+  const [open, setOpen] = useState(false);
+  const targetRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open dialog</Button>
+      <Button ref={targetRef}>Return target</Button>
+      <Dialog open={open} onOpenChange={setOpen} returnFocus={targetRef}>
+        <DialogHeader header="Return focus" />
+        <DialogContent>Closing moves focus to the return target.</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -131,6 +157,24 @@ describe("GIVEN a Dialog", () => {
       .element(page.getByRole("button", { name: "Next" }))
       .toHaveFocus();
   });
+
+  it.each(["Close", "Escape"])(
+    "moves focus to the returnFocus target on %s",
+    async (dismissal) => {
+      await renderAndOpen(<ReturnFocusDialog />);
+
+      if (dismissal === "Close") {
+        await page.getByRole("button", { name: "Close", exact: true }).click();
+      } else {
+        await userEvent.keyboard("{Escape}");
+      }
+
+      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: "Return target" }))
+        .toHaveFocus();
+    },
+  );
 
   it("keeps non-overflowing content out of the tab order", async () => {
     await renderAndOpen(<Default />);

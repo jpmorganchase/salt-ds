@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { renderWithSalt } from "~browser-test-utils/render";
-import { DeletionWithFocus } from "../../../../../../site/src/examples/dialog/DeletionWithFocus";
+import { DeletionWithFocus } from "../../site/src/examples/dialog/DeletionWithFocus";
+import { renderWithSalt } from "./render";
 
 const deleteButton = (record: string) =>
   page.getByRole("button", { name: `Delete ${record}`, exact: true });
