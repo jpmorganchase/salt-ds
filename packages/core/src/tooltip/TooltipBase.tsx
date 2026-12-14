@@ -1,7 +1,6 @@
 import { FloatingArrow, type FloatingArrowProps } from "@floating-ui/react";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { useFormFieldProps } from "../form-field-context";
 import { StatusIndicator, type ValidationStatus } from "../status-indicator";
 import { makePrefixer } from "../utils";
 import type { TooltipProps } from "./Tooltip";
@@ -25,8 +24,6 @@ export const TooltipBase = (props: TooltipBaseProps) => {
     window: targetWindow,
   });
 
-  const { a11yProps } = useFormFieldProps();
-
   const { arrowProps, content, hideArrow, hideIcon, status } = props;
 
   return (
@@ -39,12 +36,7 @@ export const TooltipBase = (props: TooltipBaseProps) => {
             className={withBaseName("icon")}
           />
         )}
-        <span
-          id={a11yProps?.["aria-describedby"]}
-          className={withBaseName("content")}
-        >
-          {content}
-        </span>
+        <span className={withBaseName("content")}>{content}</span>
       </div>
       {!hideArrow && (
         <FloatingArrow
