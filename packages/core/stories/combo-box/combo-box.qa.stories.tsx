@@ -7,6 +7,7 @@ import {
   OptionGroup,
   StackLayout,
 } from "@salt-ds/core";
+import { SearchIcon } from "@salt-ds/icons";
 import type { Meta, StoryFn } from "@storybook/react-vite";
 import { QAContainer, type QAContainerProps } from "docs/components";
 
@@ -307,5 +308,60 @@ export const OpenWithSingleSelectionExamples: StoryFn<
 );
 
 OpenWithSingleSelectionExamples.parameters = {
+  chromatic: { disableSnapshot: false },
+};
+
+export const EndAdornmentExamples: StoryFn<QAContainerProps> = () => (
+  <QAContainer cols={4} itemPadding={12} transposeDensity vertical width={1200}>
+    <ComboBox endAdornment={<SearchIcon aria-hidden />} />
+    <ComboBox bordered endAdornment={<SearchIcon aria-hidden />} />
+    <ComboBox endAdornment={<SearchIcon aria-hidden />}>
+      {first5States.map((state) => (
+        <Option value={state} key={state} />
+      ))}
+    </ComboBox>
+    <ComboBox bordered endAdornment={<SearchIcon aria-hidden />}>
+      {first5States.map((state) => (
+        <Option value={state} key={state} />
+      ))}
+    </ComboBox>
+    <ComboBox
+      readOnly
+      defaultSelected={[first5States[0]]}
+      endAdornment={<SearchIcon aria-hidden />}
+    >
+      {first5States.map((state) => (
+        <Option value={state} key={state} />
+      ))}
+    </ComboBox>
+    <ComboBox
+      bordered
+      readOnly
+      multiselect
+      defaultSelected={first5States}
+      endAdornment={<SearchIcon aria-hidden />}
+    >
+      {first5States.map((state) => (
+        <Option value={state} key={state} />
+      ))}
+    </ComboBox>
+    <ComboBox
+      validationStatus="warning"
+      endAdornment={<SearchIcon aria-hidden />}
+    />
+    <ComboBox
+      bordered
+      validationStatus="warning"
+      endAdornment={<SearchIcon aria-hidden />}
+    />
+    <ComboBox bordered validationStatus="error">
+      {first5States.map((state) => (
+        <Option value={state} key={state} />
+      ))}
+    </ComboBox>
+  </QAContainer>
+);
+
+EndAdornmentExamples.parameters = {
   chromatic: { disableSnapshot: false },
 };
