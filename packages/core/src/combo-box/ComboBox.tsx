@@ -41,6 +41,7 @@ import { useIcon } from "../semantic-icon-provider";
 import type { DataAttributes } from "../types";
 import {
   makePrefixer,
+  mergeProps,
   type UseFloatingUIProps,
   useEventCallback,
   useFloatingUI,
@@ -116,20 +117,12 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   } = finalProps;
 
   const { CollapseIcon, ExpandIcon } = useIcon();
+  const { onKeyDown: inputOnKeyDown, ...inputProps } = inputPropsProp ?? {};
   const {
     a11yProps: { "aria-labelledby": formFieldLabelledBy } = {},
     disabled: formFieldDisabled,
     readOnly: formFieldReadOnly,
   } = useFormFieldProps();
-
-  const { onKeyDown: inputOnKeyDown, ...restInputProps } = inputPropsProp ?? {};
-  const {
-    onClick: overlayOnClick,
-    onFocus: overlayOnFocus,
-    onMouseLeave: overlayOnMouseLeave,
-    onMouseOver: overlayOnMouseOver,
-    ...restOverlayProps
-  } = OverlayProps ?? {};
 
   const disabled = Boolean(disabledProp) || formFieldDisabled;
   const readOnly = Boolean(readOnlyProp) || formFieldReadOnly;
@@ -385,24 +378,16 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     removePill(event, removed);
   };
 
-  const handleListMouseOver = (event: MouseEvent<HTMLDivElement>) => {
+  const handleListMouseOver = () => {
     setFocusVisibleState(false);
-    overlayOnMouseOver?.(event);
   };
 
-  const handleListMouseLeave = (event: MouseEvent<HTMLDivElement>) => {
+  const handleListMouseLeave = () => {
     setActive(undefined);
-    overlayOnMouseLeave?.(event);
   };
 
-  const handleListFocus = (event: FocusEvent<HTMLDivElement>) => {
+  const handleFocusInput = () => {
     inputRef.current?.focus();
-    overlayOnFocus?.(event);
-  };
-
-  const handleListClick = (event: MouseEvent<HTMLDivElement>) => {
-    inputRef.current?.focus();
-    overlayOnClick?.(event);
   };
 
   useIsomorphicLayoutEffect(() => {
@@ -550,7 +535,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
           "aria-expanded": !readOnly ? popupOpen : undefined,
           "aria-controls": popupOpen ? listId : undefined,
           onKeyDown: handleInputKeyDown,
-          ...restInputProps,
+          ...inputProps,
         }}
         aria-activedescendant={popupOpen ? activeState?.id : undefined}
         variant={variant}
@@ -580,13 +565,17 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         ref={handleListRef}
         id={listId}
         tabIndex={-1}
-        {...getFloatingProps({
-          onMouseOver: handleListMouseOver,
-          onFocus: handleListFocus,
-          onClick: handleListClick,
-          onMouseLeave: handleListMouseLeave,
-          ...restOverlayProps,
-        })}
+        {...getFloatingProps(
+          mergeProps(
+            {
+              onMouseOver: handleListMouseOver,
+              onFocus: handleFocusInput,
+              onClick: handleFocusInput,
+              onMouseLeave: handleListMouseLeave,
+            },
+            OverlayProps ?? {},
+          ),
+        )}
         left={x ?? 0}
         top={y ?? 0}
         position={strategy}
