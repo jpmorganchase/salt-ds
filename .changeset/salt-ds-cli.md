@@ -2,4 +2,8 @@
 "@salt-ds/cli": minor
 ---
 
-Added `@salt-ds/cli`. `salt-ds init` adds an index of the installed Salt docs to `AGENTS.md` and imports it from `CLAUDE.md`. With `--copilot`, it adds a pointer to each configured application's `AGENTS.md`. Use `--script check:salt` to create a dedicated check script or pass the name of an existing script to append the check. The check uses the same application even when an earlier command changes directory. `salt-ds check` reports deprecated or unknown design tokens, direct application use of colour foundations or colour palettes, deprecated props, components missing a required part, an `Input` set up for numbers where `NumberInput` fits, a `Button` with `aria-pressed` where `ToggleButton` fits, a `NumberInput` with `clamp` in a file that announces nothing, a `NumberInput` with `min` and `max` in a `FormField` without helper text, an app setting Salt's own tokens to its own values, and CSS grids and media queries on width where a Salt layout and its responsive props fit. Both read the docs and check data in each installed Salt package, so they match the installed Salt versions.
+Added `@salt-ds/cli` to help coding agents use the documentation for the Salt versions installed in your application.
+
+- Run `salt-ds init` to index Salt docs in `AGENTS.md` and import them from `CLAUDE.md`. Use `--copilot` to link Copilot instructions to the same file.
+- Run `salt-ds check` to find deprecated props and deprecated or unknown tokens. It also suggests Salt components and layouts and warns about token overrides, missing component parts and accessibility issues.
+- Use `salt-ds init --script check:salt` for a dedicated CI script. Pass an existing script name to run Salt first and keep forwarding arguments to the original command.

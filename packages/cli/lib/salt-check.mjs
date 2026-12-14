@@ -30,7 +30,7 @@ const SKIPPED_DIRECTORIES = new Set([
   "out",
 ]);
 // Match a whole CSS identifier, never a fragment of e.g. panel--salt-compact.
-const TOKEN = /(?<![\w\u0080-\uFFFF-])--salt-[\w\u0080-\uFFFF-]+/g;
+const TOKEN = /(?<![\w\u0080-\uFFFF.&}#-])--salt-[\w\u0080-\uFFFF-]+/g;
 
 const USAGE = `Usage: salt-ds check [options] [paths...]
 
@@ -314,8 +314,13 @@ function loadTypeScript(project, cwd) {
   return undefined;
 }
 
+// A quoted class list may contain a complete --salt-* class name.
+function isClassValue(text, position) {
+  return /\bclass(?:Name)?\s*=\s*(?:\{\s*)?$/.test(text.slice(0, position));
+}
+
 /**
- * Comments replaced by spaces, keeping offsets and line breaks. Quoted strings,
+ * Comments replaced by spaces, keeping offsets and line breaks. Quoted strings outside class attributes,
  * and in style files unquoted `url(…)` values, are kept as they are, so a `/*`
  * or `//` inside them doesn't start a comment.
  */
@@ -337,7 +342,11 @@ function blankComments(text, { lineComments, style = false }) {
         end += 1;
       }
       end = Math.min(end + 1, text.length);
-      result += text.slice(i, end);
+      const value = text.slice(i, end);
+      result +=
+        !style && value.includes("--salt-") && isClassValue(text, i)
+          ? blank(value)
+          : value;
     } else if (
       style &&
       text.startsWith("url(", i) &&
@@ -1033,7 +1042,13 @@ function checkScript({
         // The source text, quotes and all, so escapes such as `\t` don't
         // shift positions; a template part ends with the `${` that follows.
         const start = node.getStart(sourceFile);
-        uses.push(...tokenUses(text.slice(start, node.getEnd()), start));
+        const valueStart =
+          ts.isTemplateMiddle(node) || ts.isTemplateTail(node)
+            ? node.parent.parent.getStart(sourceFile)
+            : start;
+        if (!isClassValue(text, valueStart)) {
+          uses.push(...tokenUses(text.slice(start, node.getEnd()), start));
+        }
       }
     }
     const opening = ts.isJsxElement(node)

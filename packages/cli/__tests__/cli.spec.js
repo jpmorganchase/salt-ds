@@ -169,11 +169,11 @@ describe("salt-ds init", () => {
     );
     expect(log).toContain("Created AGENTS.md.");
     expect(log.at(-1)).toBe(
-      "Use --script check:salt to create a dedicated check, or pass the name of an existing script to append the Salt check.",
+      "Use --script check:salt to create a dedicated check, or pass the name of an existing script to run Salt first.",
     );
   });
 
-  it("appends the Salt check once and can create a dedicated check:salt script", async () => {
+  it("runs the Salt check first and can create a dedicated check:salt script", async () => {
     const root = project();
     let result = await salt(root, [
       "init",
@@ -184,7 +184,7 @@ describe("salt-ds init", () => {
     ]);
     expect(result.code).toBe(0);
     expect(readManifest(root).scripts.typecheck).toBe(
-      "tsc --noEmit && salt-ds check --script-project",
+      "salt-ds check --script-project && tsc --noEmit",
     );
     expect(result.log).toContain(
       "Updated the typecheck script to run salt-ds check.",
@@ -203,7 +203,7 @@ describe("salt-ds init", () => {
     expect(result.code).toBe(0);
     expect(result.log).toContain("The typecheck script runs salt-ds check.");
     expect(readManifest(root).scripts.typecheck).toBe(
-      "tsc --noEmit && salt-ds check --script-project",
+      "salt-ds check --script-project && tsc --noEmit",
     );
 
     result = await salt(root, [
@@ -215,7 +215,7 @@ describe("salt-ds init", () => {
     ]);
     expect(result.code).toBe(0);
     expect(readManifest(root).scripts).toEqual({
-      typecheck: "tsc --noEmit && salt-ds check --script-project",
+      typecheck: "salt-ds check --script-project && tsc --noEmit",
       "check:salt": "salt-ds check --script-project",
     });
   });
@@ -239,21 +239,25 @@ describe("salt-ds init", () => {
     },
   );
 
-  it("keeps the application scope after a package script changes directory, and preserves failures", async () => {
+  it("checks the owning package and forwards npm flags and failures to the original script", async () => {
     const root = project({
       manifest: {
         name: "app",
         scripts: { typecheck: "cd tooling && node check.cjs" },
       },
     });
-    write(root, "tooling/check.cjs", 'console.log("original check ran");\n');
+    write(
+      root,
+      "tooling/check.cjs",
+      'console.log("original check ran", ...process.argv.slice(2));\n',
+    );
     write(root, "src/app.css", ".a { padding: var(--salt-size-border); }\n");
     installCli(root);
     expect((await salt(root, ["init", "--script", "typecheck"])).code).toBe(0);
     const runScript = () =>
       spawnSync(
         process.platform === "win32" ? "npm.cmd" : "npm",
-        ["run", "--silent", "typecheck"],
+        ["run", "--silent", "typecheck", "--", "--fix"],
         {
           cwd: root,
           encoding: "utf8",
@@ -264,7 +268,6 @@ describe("salt-ds init", () => {
 
     let result = runScript();
     expect(result.error).toBeUndefined();
-    expect(result.stdout).toContain("original check ran");
     expect(result.stdout.replaceAll("\\", "/")).toContain(
       "src/app.css:1:19: error deprecated-token",
     );
@@ -272,39 +275,44 @@ describe("salt-ds init", () => {
 
     write(root, "src/app.css", ".a { padding: var(--salt-size-fixed-100); }\n");
     result = runScript();
+    expect(result.stdout).toContain("original check ran --fix");
     expect(result.stdout).toContain("checked 2 files: 0 errors, 0 warnings");
     expect(result.status).toBe(0);
 
     write(root, "tooling/check.cjs", "process.exit(7);\n");
     result = runScript();
     expect(result.status).toBe(7);
-    expect(result.stdout).not.toContain("salt-check:");
   });
 
-  it("updates the old generated check suffix without replacing explicit check scopes", async () => {
-    const root = project({
-      manifest: {
-        name: "app",
-        scripts: { typecheck: "cd tooling && node check.cjs && salt-ds check" },
-      },
-    });
-    await salt(root, ["init"]);
-    expect(
-      (await salt(root, ["init", "--script", "typecheck", "--check"])).code,
-    ).toBe(1);
-    expect(readManifest(root).scripts.typecheck).toBe(
-      "cd tooling && node check.cjs && salt-ds check",
-    );
-    expect((await salt(root, ["init", "--script", "typecheck"])).code).toBe(0);
-    expect(readManifest(root).scripts.typecheck).toBe(
-      "cd tooling && node check.cjs && salt-ds check --script-project",
-    );
+  it.each(["salt-ds check", "salt-ds check --script-project"])(
+    "moves a generated %s suffix without replacing explicit check scopes",
+    async (suffix) => {
+      const root = project({
+        manifest: {
+          name: "app",
+          scripts: { typecheck: `cd tooling && node check.cjs && ${suffix}` },
+        },
+      });
+      await salt(root, ["init"]);
+      expect(
+        (await salt(root, ["init", "--script", "typecheck", "--check"])).code,
+      ).toBe(1);
+      expect(readManifest(root).scripts.typecheck).toBe(
+        `cd tooling && node check.cjs && ${suffix}`,
+      );
+      expect((await salt(root, ["init", "--script", "typecheck"])).code).toBe(
+        0,
+      );
+      expect(readManifest(root).scripts.typecheck).toBe(
+        "salt-ds check --script-project && cd tooling && node check.cjs",
+      );
 
-    const explicit = "eslint . && salt-ds check --project apps/web";
-    write(root, "package.json", { name: "app", scripts: { lint: explicit } });
-    expect((await salt(root, ["init", "--script", "lint"])).code).toBe(0);
-    expect(readManifest(root).scripts.lint).toBe(explicit);
-  });
+      const explicit = "eslint . && salt-ds check --project apps/web";
+      write(root, "package.json", { name: "app", scripts: { lint: explicit } });
+      expect((await salt(root, ["init", "--script", "lint"])).code).toBe(0);
+      expect(readManifest(root).scripts.lint).toBe(explicit);
+    },
+  );
 
   it.each([
     'echo "salt-ds check" && eslint .',
@@ -320,7 +328,7 @@ describe("salt-ds init", () => {
 
       expect((await salt(root, ["init", "--script", "lint"])).code).toBe(0);
       expect(readManifest(root).scripts.lint).toBe(
-        `${lint} && salt-ds check --script-project`,
+        `salt-ds check --script-project && ${lint}`,
       );
       expect(
         (await salt(root, ["init", "--script", "lint", "--check"])).code,

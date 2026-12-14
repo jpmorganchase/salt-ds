@@ -1004,6 +1004,25 @@ describe("GitHub Copilot instructions", () => {
     expect(existsSync(path.join(root, ".github"))).toBe(false);
   });
 
+  it.each([true, false])(
+    "keeps both instructions when Copilot links to CLAUDE.md (existing: %s)",
+    (existing) => {
+      const root = project();
+      write(root, ".git/HEAD", "ref: refs/heads/main\n");
+      install(root);
+      if (existing) write(root, "CLAUDE.md", "Keep this instruction.\n");
+      mkdirSync(path.join(root, ".github"));
+      symlinkSync("../CLAUDE.md", copilotFile(root));
+      const args = ["--project", root, "--copilot"];
+      expect(run(args, quiet)).toBe(0);
+      const shared = readFileSync(copilotFile(root), "utf8");
+      if (existing) expect(shared).toContain("Keep this instruction.");
+      expect(shared).toContain("@AGENTS.md");
+      expect(shared).toContain('- ".": "AGENTS.md"');
+      expect(run([...args, "--check"], quiet)).toBe(0);
+    },
+  );
+
   it("leaves a Copilot file that is AGENTS.md to the AGENTS.md block", () => {
     const root = project();
     write(root, ".git/HEAD", "ref: refs/heads/main\n");

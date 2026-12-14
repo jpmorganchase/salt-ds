@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   statSync,
   writeFileSync,
@@ -154,7 +155,7 @@ Options:
                     .github/copilot-instructions.md
   --check           Change nothing; exit with 1 if any file needs updating
   --no-claude       Leave CLAUDE.md alone
-  --script <name>   Append "salt-ds check" to an existing package.json script.
+  --script <name>   Run "salt-ds check" first in a package.json script.
                     Use check:salt to create a dedicated script.
   --help            Show this help`;
 
@@ -368,6 +369,22 @@ function parseArguments(args) {
   return options;
 }
 
+// A link to a file that init is about to create has no inode yet.
+function destination(filePath, seen = new Set()) {
+  if (seen.has(filePath)) throw new Error(`Circular link at ${filePath}`);
+  seen.add(filePath);
+  let target;
+  try {
+    target = readlinkSync(filePath);
+  } catch {
+    return realPath(filePath);
+  }
+  return destination(
+    path.resolve(realPath(path.dirname(filePath)), target),
+    seen,
+  );
+}
+
 function sameFile(left, right) {
   try {
     const leftStat = statSync(left, { bigint: true });
@@ -381,7 +398,7 @@ function sameFile(left, right) {
     }
     return realpathSync(left) === realpathSync(right);
   } catch {
-    return false;
+    return destination(left) === destination(right);
   }
 }
 
@@ -496,24 +513,33 @@ export function run(args, { log = console.log, cwd = process.cwd() } = {}) {
       },
     });
   }
-  const isAgentsFile = (filePath) =>
-    filePath !== agentsPath && sameFile(filePath, agentsPath);
-
   // Read and validate every file before writing any of them.
-  const planned = updates.map(({ file, filePath, update }) => {
-    if (isAgentsFile(filePath)) return { file, same: true };
-    const current = existsSync(filePath) ? readFileSync(filePath, "utf8") : "";
+  const planned = [];
+  for (const { file, filePath, update } of updates) {
+    // Claude and Copilot can share an instructions file. Apply both edits
+    // to the same content and write the result once.
+    const shared = planned.find(
+      (entry) => entry.filePath && sameFile(entry.filePath, filePath),
+    );
     try {
-      return { file, filePath, current, next: update(current) };
+      if (shared?.filePath === agentsPath) {
+        planned.push({ file, same: true });
+      } else if (shared) {
+        shared.next = update(shared.next);
+      } else {
+        const current = existsSync(filePath)
+          ? readFileSync(filePath, "utf8")
+          : "";
+        planned.push({ file, filePath, current, next: update(current) });
+      }
     } catch (error) {
       throw new Error(`${file}: ${error.message}`);
     }
-  });
+  }
 
   let stale = false;
   for (const { file, filePath, current, next, same } of planned) {
-    // Creating AGENTS.md can make a previously dangling link to it resolve.
-    if (same || isAgentsFile(filePath)) {
+    if (same) {
       log(`${file} is the same file as ${agentsFile}.`);
     } else if (next === current) {
       log(`${file} is up to date.`);

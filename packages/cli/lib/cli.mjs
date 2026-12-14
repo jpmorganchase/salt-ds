@@ -12,7 +12,7 @@ const SALT_CHECK_SCRIPT = "check:salt";
 // Match known command forms, rather than mentions inside another command.
 const RUNS_CHECK =
   /^(?:salt-ds|node\s+(?:[^\s]+[/\\])?salt-ds\.mjs|npx\s+(?:salt-ds|@salt-ds\/cli(?:@[^\s]+)?))\s+check(?:\s|$)/;
-const LEGACY_CHECK = /^salt-ds check\s*$/;
+const LEGACY_CHECK = /^salt-ds check(?: --script-project)?$/;
 
 // npm scripts commonly chain commands with &&. Hide quoted and escaped
 // text first; an ampersand or CLI name there is not a shell command.
@@ -33,7 +33,8 @@ function checkState(script) {
         RUNS_CHECK.test(command) &&
         !/(?:^|\s)(?:--help|-h)(?:\s|$)/.test(command),
     ),
-    legacy: LEGACY_CHECK.test(commands.at(-1)),
+    legacy:
+      LEGACY_CHECK.test(commands.at(-1)) && script.trim() !== CHECK_COMMAND,
   };
 }
 
@@ -90,7 +91,7 @@ function readScriptTarget(project) {
   }
 }
 
-/** Makes the package.json script `name` end by running salt-ds check. */
+/** Run Salt first so npm forwards trailing arguments to the original command. */
 function addCheckToScript({ target, name, check: checkOnly, log }) {
   const { file, text, manifest } = target;
   const current = manifest.scripts?.[name];
@@ -103,15 +104,14 @@ function addCheckToScript({ target, name, check: checkOnly, log }) {
     log(`The ${name} script needs to run salt-ds check.`);
     return 1;
   }
+  const original = legacy
+    ? current
+        .trim()
+        .replace(/(?:^|\s*&&\s*)salt-ds check(?: --script-project)?\s*$/, "")
+    : current;
   manifest.scripts = {
     ...manifest.scripts,
-    // npm, Yarn and pnpm expose the running package's manifest independently
-    // of shell directory changes. Parentheses alone do not isolate cwd in cmd.
-    [name]: legacy
-      ? current.replace(/salt-ds check\s*$/, CHECK_COMMAND)
-      : current
-        ? `${current} && ${CHECK_COMMAND}`
-        : CHECK_COMMAND,
+    [name]: original ? `${CHECK_COMMAND} && ${original}` : CHECK_COMMAND,
   };
   const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? "  ";
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
@@ -179,7 +179,7 @@ function runInit(args, { log, cwd }) {
   }
   if (!checkOnly) {
     log(
-      "Use --script check:salt to create a dedicated check, or pass the name of an existing script to append the Salt check.",
+      "Use --script check:salt to create a dedicated check, or pass the name of an existing script to run Salt first.",
     );
   }
   return code;

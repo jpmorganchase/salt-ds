@@ -33,20 +33,15 @@ makes `CLAUDE.md` import `AGENTS.md` for Claude Code, and keeps your other
 instructions. Instruction-file support depends on the agent, client and mode;
 see [Agent compatibility](#agent-compatibility).
 
-To run the check in CI, initialize with `--script check:salt` and add
-`npm run check:salt` to your CI workflow. To append the Salt check to an
-existing script, pass its name, for example `--script typecheck` or
-`--script lint`. The original command runs first.
+To run the check in CI, use `salt-ds init --script check:salt` and add
+`npm run check:salt` to your workflow. To run Salt before an existing script,
+pass its name, for example `--script lint`. If Salt passes, the original command
+runs with any arguments you supply, such as `npm run lint -- --fix`.
 
-The check reports deprecated props
-and deprecated or unknown tokens as errors, which make the script fail with exit
-code 1, so fix any your code already uses before you add it to a script that
-gates your builds. Raw color foundations, color palette tokens, missing parts,
-unannounced clamped values and the check's suggestions of Salt components and
-layouts are warnings, which don't.
-The check also fails the script, with exit code 2, when it can't run, for
-example with "No files to check" in an application without script or style
-files, or when no installed Salt package ships its docs.
+Fix deprecated props and deprecated or unknown tokens before making this check
+a requirement in CI. These errors cause the script to exit with code 1.
+Warnings allow the script to continue. If the CLI cannot run, for example
+because it finds no source files or installed Salt docs, it exits with code 2.
 
 Run `salt-ds init` again after you add or upgrade Salt packages or update the CLI.
 Salt package changes can update the indexed pages, and CLI changes can update the
@@ -152,20 +147,15 @@ can follow the links into the Salt packages you have installed.
 
 ## Check what agents write
 
-The section in `AGENTS.md` asks agents to run the check, fix errors, and review
-advisory warnings against the intended behavior before changing code. The check
-compares the files they changed with the docs of the Salt packages you installed,
-and reports deprecated or misspelled design tokens with the token to use
-instead when one is recorded, deprecated props, and components missing a part that Salt's examples
-always include, such as a `Toast` without `ToastContent`. It also suggests Salt
-components and layouts for code that has one: `NumberInput` for an `Input` set up
-for numbers, `ToggleButton` for a `Button` with `aria-pressed`, and `GridLayout`
-and responsive props for CSS grids and media queries on width. It flags a
-`NumberInput` with `clamp` in a file that announces nothing, since the clamped
-value should be announced, and a `NumberInput` with `min` and `max` in a
-`FormField` without helper text, which should give the range. It also reports an
-app setting Salt's own tokens to values of its own, which Salt recommends
-against, since Salt's themes set them. Each report links to the page that explains it.
+Run `salt-ds check` to check the code in your application against the versions
+of Salt you installed. Each finding includes the file and location. When the
+installed package has a relevant documentation page, the report links to it.
+
+- Fix deprecated props and deprecated or unknown design tokens. The report suggests a replacement token when one is available.
+- Check component composition. For example, a `Toast` should include `ToastContent`.
+- Review suggested components and layouts. Consider `NumberInput` for numeric entry, `ToggleButton` for a button with `aria-pressed`, and `GridLayout` and responsive props for grids and width-based media queries.
+- For a `NumberInput` with `clamp`, announce the adjusted value. If the input has a minimum and maximum, include the range in the `FormField` helper text.
+- Let the Salt theme set token values. The check warns when application styles override Salt tokens.
 
 Direct use of raw color foundations, including RGB and alpha variants, or color
 palettes produces a warning. Prefer a component's color API, or choose a semantic

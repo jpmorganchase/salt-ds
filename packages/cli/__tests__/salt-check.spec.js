@@ -152,6 +152,28 @@ describe("salt-check", () => {
     ]);
   });
 
+  it.each(["compiler", "fallback"])(
+    "ignores nested selectors and JSX classes but checks CSS variables (%s)",
+    (mode) => {
+      const root = project({
+        "src/panel.scss":
+          ".panel { &--salt-compact { padding: 4px } } .--salt-large { color: red }",
+        "src/App.tsx":
+          'const view = <><div className={`${base}--salt-compact --salt-selected`} /><b className="--salt-large" style={{ color: "var(--salt-missing)" }} /></>;',
+      });
+      const { code, log } = check(root, ["src", "--json"], {
+        typescript: mode === "compiler" ? ts : {},
+      });
+      expect(code).toBe(1);
+      expect(JSON.parse(log[0]).problems).toMatchObject([
+        {
+          rule: "unknown-token",
+          message: expect.stringContaining("--salt-missing"),
+        },
+      ]);
+    },
+  );
+
   it("reports deprecated, unknown and palette tokens in CSS, ignores comments, and reports declarations as overrides", () => {
     const root = project({
       "src/app.css": `/* --salt-size-border in a comment */

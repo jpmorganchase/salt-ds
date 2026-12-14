@@ -7,10 +7,13 @@ npm install --save-dev @salt-ds/cli
 npx salt-ds init
 ```
 
-- `salt-ds init` adds an index of the installed Salt docs to `AGENTS.md`, imports it from `CLAUDE.md`, and with `--copilot` adds a pointer to the application's `AGENTS.md` in `.github/copilot-instructions.md`. Use `--script check:salt` to create a dedicated CI script, or pass an existing script name to append the Salt check.
-- `salt-ds check` reports deprecated or unknown design tokens, direct use of raw color foundations or color palettes, deprecated props and components missing a required part, and suggests Salt components and layouts for code that has one, such as NumberInput for an Input set up for numbers, ToggleButton for a Button with aria-pressed and GridLayout for a CSS grid, asks for NumberInput's clamped value to be announced and its range to be given in helper text, and reports an app's overrides of Salt's tokens, with the docs page for each. `--changed` checks only files changed since the last commit.
+`salt-ds init` adds an index of your installed Salt docs to `AGENTS.md` and imports it from `CLAUDE.md`. Use `--copilot` to link to `AGENTS.md` from `.github/copilot-instructions.md`.
 
-Both read the docs and check data that each installed Salt package ships in its `docs` folder, so they match the installed Salt versions. They need Salt packages that ship agent docs; a package whose check data is newer than the CLI reads is skipped with a notice to upgrade the CLI. See [AI coding agents](https://www.saltdesignsystem.com/salt/getting-started/ai-coding-agents) for the options and client support.
+`salt-ds check` reports deprecated props and deprecated or unknown design tokens. It also flags missing component parts, color and token overrides, and accessibility issues such as a missing range for `NumberInput`. It suggests Salt components and layouts and links to relevant documentation when available. Use `--changed` to check only files changed since the last commit.
+
+To add a dedicated CI script, run `npx salt-ds init --script check:salt`. To run Salt first in an existing script, pass its name, such as `--script lint`. If Salt passes, arguments such as `npm run lint -- --fix` reach the original command.
+
+Both commands read the `docs` folders of installed Salt packages. If the CLI skips a package because its check data uses a newer format, upgrade the CLI. See [AI coding agents](https://www.saltdesignsystem.com/salt/getting-started/ai-coding-agents) for the options and client support.
 
 Prop and part checks use the JavaScript compiler API exposed by TypeScript 6. If the application has no TypeScript or uses a package without that API, such as TypeScript 7, token checks still run. The CLI reports the skipped checks in the output and in JSON `notices`.
 
