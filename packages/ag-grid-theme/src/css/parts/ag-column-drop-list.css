@@ -36,7 +36,7 @@
   min-width: unset;
   /* Transparent button (Figma "Neutral button"), --salt-spacing-50 inside the chip */
   height: calc(var(--salt-size-base) - var(--salt-spacing-100));
-  aspect-ratio: 1;
+  width: calc(var(--salt-size-base) - var(--salt-spacing-100));
   margin: 0;
   border-radius: var(--salt-palette-corner-weak, 0);
 }
