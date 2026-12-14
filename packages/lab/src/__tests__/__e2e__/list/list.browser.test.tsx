@@ -225,3 +225,23 @@ describe("GIVEN a VirtualizedList with event handlers", () => {
     expect(onScroll).toHaveBeenCalled();
   });
 });
+
+it("highlights alternate captures without losing text in virtualized options", async () => {
+  await renderWithSalt(
+    <VirtualizedList
+      source={["Alpha", "Beta"]}
+      height={120}
+      itemTextHighlightPattern={/(Al)|(Be)/gi}
+    />,
+  );
+  for (const [label, match] of [
+    ["Alpha", "Al"],
+    ["Beta", "Be"],
+  ]) {
+    const option = page.getByRole("option", { name: label });
+    await expect.element(option).toHaveTextContent(label);
+    await expect
+      .element(option.getByText(match, { exact: true }))
+      .toBeVisible();
+  }
+});

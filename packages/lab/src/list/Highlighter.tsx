@@ -29,28 +29,36 @@ export const Highlighter = (
     css: highligherCss,
     window: targetWindow,
   });
-  const matchRegex =
-    typeof matchPattern === "string"
-      ? new RegExp(`(${escapeRegExp(matchPattern)})`, "gi")
-      : matchPattern;
-
-  if (matchRegex === undefined || matchPattern === "") {
+  if (matchPattern === undefined || matchPattern === "") {
     return <>{text}</>;
+  }
+
+  // Highlight whole matches. Splitting by a capturing expression also
+  // returns its subgroups, including undefined for unmatched alternatives.
+  const pattern =
+    typeof matchPattern === "string"
+      ? new RegExp(escapeRegExp(matchPattern), "gi")
+      : new RegExp(
+          matchPattern.source,
+          matchPattern.global ? matchPattern.flags : matchPattern.flags + "g",
+        );
+  const parts = [];
+  let cursor = 0;
+  for (const match of text.matchAll(pattern)) {
+    const [value] = match;
+    if (!value) continue;
+    parts.push(text.slice(cursor, match.index));
+    parts.push(
+      <strong className={withBaseName("highlight")} key={match.index}>
+        {value}
+      </strong>,
+    );
+    cursor = match.index + value.length;
   }
   return (
     <span>
-      {text.split(matchRegex).map((part, index) =>
-        part.match(matchRegex) ? (
-          <strong
-            className={withBaseName("highlight")}
-            key={`${index}-${part}`}
-          >
-            {part}
-          </strong>
-        ) : (
-          part
-        ),
-      )}
+      {parts}
+      {text.slice(cursor)}
     </span>
   );
 };
