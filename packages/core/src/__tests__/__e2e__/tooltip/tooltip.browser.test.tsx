@@ -324,3 +324,26 @@ describe("GIVEN a Tooltip", () => {
     });
   });
 });
+
+it("keeps the trigger description connected when an open tooltip changes ID", async () => {
+  const example = (id?: string) => (
+    <Tooltip open id={id} content="Download the report">
+      <button type="button">Download</button>
+    </Tooltip>
+  );
+  const view = await renderWithSalt(example("first"));
+  const trigger = page.getByRole("button", { name: "Download" });
+  const tooltip = page.getByRole("tooltip");
+  await expect
+    .element(trigger)
+    .toHaveAccessibleDescription("Download the report");
+  await view.rerender(example("second"));
+  await expect.element(tooltip).toHaveAttribute("id", "second");
+  await expect
+    .element(trigger)
+    .toHaveAccessibleDescription("Download the report");
+  await view.rerender(example());
+  await expect
+    .element(trigger)
+    .toHaveAccessibleDescription("Download the report");
+});
