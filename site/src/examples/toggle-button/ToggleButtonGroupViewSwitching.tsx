@@ -16,7 +16,7 @@ import {
   useAriaAnnouncer,
   useId,
 } from "@salt-ds/core";
-import { type ChangeEvent, useState } from "react";
+import { useEffect, useState } from "react";
 
 const incidents = [
   {
@@ -50,11 +50,12 @@ const filterIncidents = (filter: string) => {
 
 export const ToggleButtonGroupViewSwitching = () => {
   const [view, setView] = useState("list");
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState<string>();
   const [selectedId, setSelectedId] = useState("");
   const id = useId();
-  const { announce } = useAriaAnnouncer({ debounce: 500 });
-  const visibleIncidents = filterIncidents(filter);
+  const { announce } = useAriaAnnouncer();
+  const visibleIncidents = filterIncidents(filter ?? "");
+  const count = visibleIncidents.length;
   const selectedIncident = incidents.find(
     (incident) => incident.id === selectedId,
   );
@@ -65,27 +66,26 @@ export const ToggleButtonGroupViewSwitching = () => {
     ? selectedId
     : "";
 
-  const handleFilterChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.currentTarget.value;
-    setFilter(value);
-    const count = filterIncidents(value).length;
-    announce(
+  useEffect(() => {
+    if (filter === undefined) return;
+    const message =
       count === 0
         ? "No incidents match the filter."
         : count === 1
           ? "1 incident matches the filter."
-          : `${count} incidents match the filter.`,
-    );
-  };
+          : `${count} incidents match the filter.`;
+    const timer = window.setTimeout(() => announce(message), 500);
+    return () => window.clearTimeout(timer);
+  }, [announce, count, filter]);
 
   return (
     <StackLayout gap={2} style={{ width: "100%", maxWidth: 720 }}>
       <FormField>
         <FormFieldLabel>Filter incidents</FormFieldLabel>
         <Input
-          value={filter}
+          value={filter ?? ""}
           inputProps={{
-            onChange: handleFilterChange,
+            onChange: (event) => setFilter(event.currentTarget.value),
           }}
         />
       </FormField>
