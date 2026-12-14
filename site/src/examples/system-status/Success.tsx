@@ -5,7 +5,7 @@ export const Success = (): ReactElement => (
   <SystemStatus status="success">
     <SystemStatusContent>
       <Text color="inherit">
-        Scheduled maintenance is complete. The application is available again.
+        Scheduled maintenance is complete. All services are running normally.
       </Text>
     </SystemStatusContent>
   </SystemStatus>

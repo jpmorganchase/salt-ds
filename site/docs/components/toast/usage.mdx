@@ -18,9 +18,9 @@ data:
 
 ### When not to use
 
-- As the only indication of an ongoing platform-wide condition. Use [`SystemStatus`](../system-status/usage) for essential maintenance or outage information that must remain available.
+- For information that affects the whole application, such as a partial outage, planned maintenance or a new platform-wide feature, use [`SystemStatus`](../system-status/usage). Keep essential information available while the condition persists.
 - As the only feedback for invalid form fields. Use feedback associated with each field and, where useful, an [error summary](/salt/patterns/forms#error-summary).
-- As the only place to explain a failed save or provide essential recovery. Use [`Banner`](../banner) within the affected form or dialog so the message remains with the entered values and recovery actions. See [choosing feedback](/salt/patterns/forms#choosing-feedback).
+- For feedback that needs to stay visible within the current task. For example, explain a failed save in a [`Banner`](../banner) within the affected form or dialog so the message remains with the entered values and recovery actions. See [choosing feedback](/salt/patterns/forms#choosing-feedback).
 - When the user must make a decision before continuing. Consider [`Dialog`](../dialog) only when interrupting the workflow is necessary; a routine save failure can be handled in the existing form or dialog.
 
 ### Persistence and dismissal

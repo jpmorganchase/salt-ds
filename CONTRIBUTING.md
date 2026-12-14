@@ -285,8 +285,7 @@ The Markdown generated from `site/docs` ships inside Salt packages. When a docum
 
 ##### Pull requests
 
-To run visual regression tests using Chromatic, you will need to add the `chromatic` label to your pull request. This should only been done when the pull request is ready for review and has been tested locally. Once the label is added.
-By default, Chromatic will use Turbosnap to only snapshot the changed stories. If you want to disable this you can use the label: `no turbosnap`.
+Add the `chromatic` label once your pull request is ready for review and you have tested it locally. Chromatic snapshots all enabled stories on labeled pull requests. Each snapshot has a cost. On pushes to `main`, TurboSnap limits snapshots to affected stories.
 
 ##### QA stories
 
