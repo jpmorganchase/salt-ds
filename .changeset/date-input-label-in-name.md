@@ -2,9 +2,9 @@
 "@salt-ds/date-components": patch
 ---
 
-Fixed `aria-label` on `DateInputSingle` and `DateInputRange` replacing the `FormField` label and any `aria-labelledby`, which left the visible label out of the input's accessible name.
+Fixed the accessible names of `DateInputSingle` and `DateInputRange` so they include the visible `FormFieldLabel` and any labels referenced by `aria-labelledby`.
 
-- `DateInputSingle` is now named by its `FormField` label and `aria-labelledby` when they're present, matching `Input`. Its `aria-label`, or the default "date input", is used when neither is rendered.
-- `DateInputRange` now starts each input's name with the `FormField` label, followed by that input's own label, for example "Trade period Start date". A top-level `aria-label` and an `aria-label` in `startInputProps` or `endInputProps` are kept in the input's own label, and an `aria-labelledby` in `startInputProps` or `endInputProps` is now added to that input's name instead of being dropped.
+- A single input labelled “Trade date” with `aria-label="Custom label"` is now named “Trade date”. The `aria-label` still applies when no label reference resolves.
+- A range labelled “Trade period” now starts each name with “Trade period”, for example “Trade period Start date”. A top-level `aria-label` adds text to “Start date” and “End date”. An `aria-label` in `startInputProps` or `endInputProps` replaces that input's own label.
 
-These inputs' accessible names may change, so tests that query them by name, for example `getByRole("textbox", { name: "..." })`, may need updating. To name an input inside a `FormField`, use the `FormFieldLabel` and add to it with `aria-labelledby` rather than `aria-label`.
+Update name-based queries such as `getByRole("textbox", { name: "Custom label" })` to expect the visible label, in this case “Trade date”.
