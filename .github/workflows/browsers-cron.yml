@@ -16,7 +16,7 @@ on:
         description: "Regression only. Distinctive text from the expected assertion failure"
         type: string
       issue:
-        description: "Optional Salt issue number"
+        description: "Optional public Salt issue number or Jira key. Visible in the run and artifact."
         type: string
   schedule:
     - cron: "0 2 * * *"

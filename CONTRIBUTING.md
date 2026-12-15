@@ -248,6 +248,22 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 5. Add a changeset with the appropriate information.
 6. Any components using the deprecated tokens where the replacement token has the same value can use the replacement token instead immediately. If the value of the replacement token differs, this should be noted in the changeset.
 
+### Find browser tests from a saved report
+
+Run from the repository root with Node.js 24 or later. Discovery reads a single Jira issue JSON file (`key`, `fields.summary` and text or rich-text `fields.description`), Salt GitHub issue JSON (`number`, `title`, `body`) or plain text. Use `-` for stdin. It ranks local test files using component names, package names and test variants. It needs no installed packages, network, agent or tracker credentials.
+
+```sh
+node scripts/triageComponent.mjs scripts/__tests__/fixtures/mega-menu.jira.json
+```
+
+To capture evidence offline, install dependencies with `yarn install --immutable` and have Chrome or Chromium available before disconnecting. Select a candidate number and optionally filter by test name. An empty list means no component name matched.
+
+```sh
+node scripts/triageComponent.mjs scripts/__tests__/fixtures/mega-menu.jira.json --trace 1 'skips inert content'
+```
+
+The command stores results and traces under `.vitest/`. If the report has an issue reference, `issue.json` records that reference and the selected file. The report body stays out of the evidence. To view a trace locally, run `node node_modules/playwright/cli.js show-trace <path-to-trace.zip>`.
+
 ### Reproduce a browser interaction
 
 `yarn test:components` runs against source locally. CI tests built packages after `yarn build`. Both use Chrome by default. Linux development machines without Chrome can use system Chromium at `/usr/bin/chromium`. Set `SALT_CHROMIUM_EXECUTABLE` to choose another binary.
@@ -268,9 +284,9 @@ Run the same browser test against a known failing commit and the working tree. T
 yarn test:components:regression 404d97fb08 packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content' 'Focus should move directly to Services'
 ```
 
-Select one package test by name pattern and supply a distinctive part of the expected assertion message. An optional final issue number links the evidence to a Salt bug report. The command uses Git and tar to isolate the old package sources, keeping the current tests, stories and dependencies. When the specified assertion fails on the old source and the same test passes locally, the command saves `summary.json` alongside both Vitest reports and Playwright traces under `.vitest/r-*/`.
+Select one package test by name pattern and supply a distinctive part of the expected assertion message. An optional final argument records a Jira key such as `DEMO-421` or a Salt GitHub issue number. For offline use, run `node scripts/checkComponentRegression.mjs` with the same arguments and a locally available baseline commit. The command uses Git and tar to isolate the old package sources, keeping the current tests, stories and dependencies. When the specified assertion fails on the old source and the same test passes locally, the command saves `summary.json` alongside both Vitest reports and Playwright traces under `.vitest/r-*/`.
 
-To replay on a pushed branch, supply a baseline SHA from that branch’s history. GitHub Actions keeps the `component-regression` artifact for seven days, including any partial evidence if the replay fails.
+GitHub Actions is optional. To replay on a pushed branch, supply a baseline SHA from that branch’s history. Only use public information in workflow inputs. GitHub Actions keeps the `component-regression` artifact for seven days, including any partial evidence if the replay fails.
 
 ```sh
 gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \

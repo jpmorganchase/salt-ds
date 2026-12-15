@@ -1,0 +1,21 @@
+{
+  "key": "DEMO-421",
+  "fields": {
+    "summary": "MegaMenu gets stuck",
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Open Solutions and press ArrowRight. Focus should move to Services even when inert content precedes the next trigger."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
