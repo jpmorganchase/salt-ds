@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  appendFileSync,
   cpSync,
   globSync,
   mkdirSync,
@@ -82,6 +83,13 @@ const hash = testHash(file);
 mkdirSync(".vitest", { recursive: true });
 const dir = mkdtempSync(path.resolve(".vitest/r-"));
 console.log("Regression evidence:", dir);
+// Expose only this run, including partial traces when a comparison fails.
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(
+    process.env.GITHUB_OUTPUT,
+    `evidence=${path.relative(process.cwd(), dir)}\n`,
+  );
+}
 const root = path.join(dir, "source");
 mkdirSync(root);
 let before;

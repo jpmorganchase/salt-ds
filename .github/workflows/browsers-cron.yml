@@ -1,17 +1,101 @@
-name: "Browsers (nightly)"
+name: "Browsers (nightly and on demand)"
+run-name: ${{ inputs.baseline && format('Component regression on {0}', github.ref_name) || 'Firefox and WebKit' }}
 on:
   workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Failing ancestor commit SHA. Leave blank to run the full Firefox and WebKit suite."
+        type: string
+      test_file:
+        description: "Regression only. Package test path ending in .browser.test.tsx"
+        type: string
+      test_pattern:
+        description: "Regression only. Name pattern matching one test"
+        type: string
+      assertion:
+        description: "Regression only. Distinctive text from the expected assertion failure"
+        type: string
+      issue:
+        description: "Optional Salt issue number"
+        type: string
   schedule:
     - cron: "0 2 * * *"
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.baseline && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  regression:
+    name: Component regression
+    if: inputs.baseline != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify baseline against the selected branch
+        id: baseline
+        env:
+          BASE: ${{ inputs.baseline }}
+        run: |
+          if ! [[ "$BASE" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+            echo "::error::Supply a commit SHA of 7 to 40 hex digits."
+            exit 1
+          fi
+          sha=$(git rev-parse --verify --end-of-options "${BASE}^{commit}")
+          if ! git merge-base --is-ancestor "$sha" HEAD; then
+            echo "::error::The baseline must be an ancestor of the selected revision."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "yarn"
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Reproduce the failure and verify the fix
+        id: replay
+        env:
+          # The two runs compare source trees. Ordinary CI traces use built packages.
+          CI: "false"
+          BASE: ${{ steps.baseline.outputs.sha }}
+          TEST_FILE: ${{ inputs.test_file }}
+          TEST_PATTERN: ${{ inputs.test_pattern }}
+          ASSERTION: ${{ inputs.assertion }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          args=("$BASE" "$TEST_FILE" "$TEST_PATTERN" "$ASSERTION")
+          if [[ -n "$ISSUE" ]]; then
+            args+=("$ISSUE")
+          fi
+          yarn test:components:regression "${args[@]}"
+      - name: Upload regression evidence
+        if: ${{ !cancelled() && steps.replay.outputs.evidence != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: component-regression
+          path: |
+            ${{ steps.replay.outputs.evidence }}/summary.json
+            ${{ steps.replay.outputs.evidence }}/before/results.json
+            ${{ steps.replay.outputs.evidence }}/before/*.trace.zip
+            ${{ steps.replay.outputs.evidence }}/after/results.json
+            ${{ steps.replay.outputs.evidence }}/after/*.trace.zip
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   playwright-version:
+    if: inputs.baseline == ''
     name: Playwright version
     runs-on: ubuntu-latest
     outputs:

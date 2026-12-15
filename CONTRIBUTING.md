@@ -270,6 +270,18 @@ yarn test:components:regression 404d97fb08 packages/core/src/__tests__/__e2e__/m
 
 Select one package test by name pattern and supply a distinctive part of the expected assertion message. An optional final issue number links the evidence to a Salt bug report. The command uses Git and tar to isolate the old package sources, keeping the current tests, stories and dependencies. When the specified assertion fails on the old source and the same test passes locally, the command saves `summary.json` alongside both Vitest reports and Playwright traces under `.vitest/r-*/`.
 
+To replay on a pushed branch, supply a baseline SHA from that branch’s history. GitHub Actions keeps the `component-regression` artifact for seven days, including any partial evidence if the replay fails.
+
+```sh
+gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
+  -f baseline=404d97fb08 \
+  -f test_file=packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx \
+  -f test_pattern='skips inert content' \
+  -f assertion='Focus should move directly to Services'
+```
+
+Omit all inputs to run the usual Firefox and WebKit suite.
+
 ### Pull requests
 
 - Most pull requests should have a related issue. This helps us track the changes, agree scope and ensures that the pull request is addressing a specific problem or feature.
