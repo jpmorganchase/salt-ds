@@ -121,6 +121,7 @@
   "devDependencies": {
     "@date-fns/tz": "^1.4.1",
     "@vitest/browser-playwright": "^5.0.5",
+    "browserslist": "^4.29.6",
     "browserslist-to-esbuild": "^2.1.1",
     "embla-carousel-react": "^8.6.0",
     "esbuild": "^0.28.0",
