@@ -42,18 +42,10 @@ The repo contains below packages under `/packages`
    - Remove everything except the icon paths (Figma frames, background rects, wrapping groups) and remove `fill` attributes so the icon inherits its color.
    - Keep the `width="12" height="12" viewBox="0 0 12 12"` attributes. See existing SVGs in the folder for reference.
 2. If the icon replaces an existing one, add an entry to `DEPRECATED_ICONS` in `packages/icons/scripts/generateIcons.mjs`, e.g. `{ componentName: "OldName", replacement: "NewName", since: "1.20.0" }`. Keep the deprecated icon's SVG and exports for compatibility.
-3. Update the icon synonyms used by the site's icon search:
-
-   1. Add a row for the new icon and remove rows for any deprecated icons from the Icons Synonym List spreadsheet.
-   2. Copy the spreadsheet to `scripts/Icons Synonym List.xlsx`.
-   3. From the repository root, run `node scripts/makeSynonym.mjs`. This regenerates `site/src/components/icon-preview/salt-icon-synonym.json` from the spreadsheet.
-   4. Review the diff. The script regenerates the whole file, so if the spreadsheet is out of date it can revert changes made directly to the JSON. Keep only the intended changes and update the spreadsheet to match.
-   5. Delete `scripts/Icons Synonym List.xlsx`. Do not commit it.
-
-   Remove the entire JSON entry for each deprecated icon. An empty synonym array or an explicit `deprecated` category is not sufficient. The missing entry places the icon in the site's Deprecated group and keeps it searchable by component name only.
-
+3. Update the search terms and category in `site/src/components/icon-preview/salt-icon-synonym.json`. A row covers both the outline and solid variants. Remove rows for deprecated icons. The site gets deprecations from the generator.
+   For bulk imports, `node scripts/makeSynonym.mjs` replaces the JSON from `scripts/Icons Synonym List.xlsx`. Check the diff for unrelated changes and keep the spreadsheet out of Git.
 4. Navigate to `packages/icons` e.g. `cd packages/icons`.
-5. Run `yarn build:icons` to build the icons. This first checks that deprecated icons have no matching synonym entries, including shared entries for solid variants. The check also runs in CI through `yarn build`. Generation then updates `src/components`, `src/components/index.ts`, `saltIcons.css`, `stories/icon.all.ts` and `site/src/components/icon-preview/allIconsList.ts`.
+5. Run `yarn build:icons` to validate metadata and regenerate the components, CSS, stories and site index.
 6. From the repository root, run `yarn test:components packages/icons` to verify the icons.
 7. Write a changeset using `yarn changeset`, this should have the format:
 

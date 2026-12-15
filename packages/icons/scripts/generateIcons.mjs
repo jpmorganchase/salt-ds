@@ -63,18 +63,7 @@ function importSortPredicate(a, b) {
 }
 
 /** Generate all icon SVG as background image, in a single CSS */
-const generateCssAsBg = ({ basePath, cssOutputPath, fileArg }) => {
-  // options is optional
-  const options = {};
-
-  const globPath = path
-    .join(basePath, `./SVG/+(${fileArg})`)
-    .replace(/\\/g, "/");
-
-  const fileNames = glob
-    .sync(globPath, options)
-    .sort((a, b) => a.localeCompare(b, "en"));
-
+const generateCssAsBg = ({ cssOutputPath, fileNames }) => {
   const iconCss = fileNames
     .map((fileName) => {
       const svgString = fs
@@ -130,6 +119,7 @@ const DEPRECATED_ICONS = [
     replacement: "CheckmarkSolid",
     since: "1.13.0",
   },
+  { componentName: "List", replacement: "TextUnorderedList", since: "1.15.0" },
   { componentName: "IconFigma", replacement: "Figma", since: "1.16.0" },
   { componentName: "BarChart", replacement: "ChartBar", since: "1.16.0" },
   { componentName: "PieChart", replacement: "ChartPie", since: "1.16.0" },
@@ -159,6 +149,9 @@ const DEPRECATED_ICONS = [
     replacement: "ProgressActive",
     since: "1.20.0",
   },
+  // Historically grouped as deprecated in the icon browser only.
+  { componentName: "CloseSmall", siteOnly: true },
+  { componentName: "LineChartSolid", siteOnly: true },
 ];
 const deprecatedIconMap = new Map(
   DEPRECATED_ICONS.map((icon) => [icon.componentName, icon]),
@@ -181,22 +174,10 @@ function getIconMetadataFromFileName(fileName) {
  */
 const generateIconComponents = async ({
   templatePath,
-  basePath,
   componentsPath,
-  fileArg,
+  fileNames,
 }) => {
-  // options is optional
-  const options = {};
-
   const template = await fs.promises.readFile(templatePath, "utf-8");
-  const globPath = path
-    .join(basePath, `./SVG/+(${fileArg})`)
-    .replace(/\\/g, "/");
-
-  const fileNames = glob
-    .sync(globPath, options)
-    .sort((a, b) => a.localeCompare(b, "en"));
-
   return Promise.all(
     fileNames.map(async (fileName) => {
       const svgString = await fs.promises.readFile(fileName, "utf-8");
@@ -276,16 +257,18 @@ const generateIconComponents = async ({
         ],
       });
 
+      const deprecation = deprecatedIconMap.get(componentName);
       const fileContents = Mustache.render(template, {
         svgElements: svgPaths.data,
         componentName,
         ariaLabel: iconTitle,
         viewBox: viewBox ?? "0 0 12 12",
         // note: triple mustache is used here for unescaped version
-        JSDoc: deprecatedIconMap.has(componentName)
-          ? `
-/** @deprecated since ${deprecatedIconMap.get(componentName).since}. Use \`${deprecatedIconMap.get(componentName).replacement}Icon\` instead. */`
-          : "",
+        JSDoc:
+          deprecation && !deprecation.siteOnly
+            ? `
+/** @deprecated since ${deprecation.since}. Use \`${deprecation.replacement}Icon\` instead. */`
+            : "",
       });
 
       await fs.promises.writeFile(
@@ -353,7 +336,11 @@ const generateIconAll = async ({ icons, allPath }) => {
 /**
  * Generate a file to export all Icon components in an object.
  */
-const generateIconAllSite = async ({ icons, siteAllPath }) => {
+const generateIconAllSite = async ({
+  icons,
+  siteAllPath,
+  deprecatedIconNames,
+}) => {
   console.log(`Generating ${siteAllPath}`);
 
   const sortedIcons = icons
@@ -368,6 +355,7 @@ const generateIconAllSite = async ({ icons, siteAllPath }) => {
     GENERATED_WARNING_COMMENT,
     importsStatements,
     exportStatements,
+    `export const deprecatedIconNames = ${JSON.stringify(deprecatedIconNames)};`,
   ].join("\n");
 
   console.log(`Writing ${siteAllPath}`);
@@ -400,19 +388,26 @@ const iconSynonyms = JSON.parse(
     "utf-8",
   ),
 );
-validateIconSynonyms(DEPRECATED_ICONS, iconSynonyms);
+const globPath = path.join(basePath, `./SVG/+(${fileArg})`).replace(/\\/g, "/");
+const fileNames = glob.sync(globPath).sort((a, b) => a.localeCompare(b, "en"));
+const deprecatedIconNames = validateIconSynonyms(
+  fileNames.map(
+    (fileName) => getIconMetadataFromFileName(fileName).componentName,
+  ),
+  DEPRECATED_ICONS,
+  iconSynonyms,
+);
 
 await fs.promises.mkdir(componentsPath, { recursive: true });
 const icons = await generateIconComponents({
   templatePath,
   componentsPath,
-  basePath,
-  fileArg,
+  fileNames,
 });
-await generateCssAsBg({ basePath, cssOutputPath, fileArg });
+generateCssAsBg({ cssOutputPath, fileNames });
 await generateIndex({ icons, componentsPath });
 await generateIconAll({ icons, allPath });
-await generateIconAllSite({ icons, siteAllPath });
+await generateIconAllSite({ icons, siteAllPath, deprecatedIconNames });
 
 await formatGeneratedFiles(generatedFiles, {
   cwd: path.join(__dirname, ".."),

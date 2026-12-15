@@ -1,20 +1,35 @@
-export function validateIconSynonyms(deprecatedIcons, iconSynonyms) {
-  const conflicts = iconSynonyms.flatMap(({ iconName }) => {
-    // Match the icon browser, where one synonym entry can cover both variants.
-    const pattern = new RegExp(`^${iconName.replace(/-/g, "")}(Solid)?$`, "i");
+import { iconMetadata } from "../../../site/src/components/icon-preview/iconMetadata.mjs";
 
-    return deprecatedIcons
-      .filter(({ componentName }) => pattern.test(componentName))
-      .map(({ componentName }) => `- ${iconName} (${componentName}Icon)`);
-  });
-
-  if (conflicts.length > 0) {
-    throw new Error(
-      [
-        "Deprecated icons must not have entries in site/src/components/icon-preview/salt-icon-synonym.json.",
-        ...conflicts,
-        "Remove the complete entries and their rows in the Icons Synonym List spreadsheet.",
-      ].join("\n"),
-    );
+export function validateIconSynonyms(
+  componentNames,
+  deprecatedIcons,
+  iconSynonyms,
+) {
+  const names = new Set(componentNames);
+  const deprecatedNames = new Set(
+    deprecatedIcons.map(({ componentName }) => componentName),
+  );
+  for (const {
+    componentName,
+    replacement,
+    since,
+    siteOnly,
+  } of deprecatedIcons) {
+    if (siteOnly) continue;
+    if (!since || !names.has(replacement) || deprecatedNames.has(replacement)) {
+      throw new Error(
+        `Expected a version and active replacement for ${componentName}Icon`,
+      );
+    }
   }
+
+  const siteNames = deprecatedIcons.map(
+    ({ componentName }) => `${componentName}Icon`,
+  );
+  iconMetadata(
+    componentNames.map((name) => `${name}Icon`),
+    siteNames,
+    iconSynonyms,
+  );
+  return siteNames;
 }

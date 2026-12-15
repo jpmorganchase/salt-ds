@@ -63,6 +63,16 @@ jobs:
         run: node ./scripts/checkLabPrerelease.mjs
       - name: Build
         run: yarn build
+      - name: Verify generated icons match the committed files
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- \
+            packages/icons/src/components packages/icons/saltIcons.css \
+            packages/icons/stories/icon.all.ts site/src/components/icon-preview/allIconsList.ts)
+          if [[ -n "$changes" ]]; then
+            echo "::error::Run yarn workspace @salt-ds/icons build:icons and commit the generated files"
+            echo "$changes"
+            exit 1
+          fi
       - name: Check packages
         run: node ./scripts/checkPackages.mjs
       - name: Check consumer types (React 16-19)

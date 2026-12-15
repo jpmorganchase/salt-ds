@@ -23,6 +23,7 @@ import {
   useState,
 } from "react";
 import styles from "./IconPreview.module.css";
+import { iconMetadata } from "./iconMetadata.mjs";
 
 type IconSynonym = {
   iconName: string;
@@ -36,14 +37,6 @@ type IconData = {
     IconProps & RefAttributes<SVGSVGElement>
   >;
 } & IconSynonym;
-
-const isIconNameMatch = (componentName: string, figmaIconName: string) => {
-  const regex = new RegExp(
-    `^${figmaIconName.replace(/-/g, "")}(Solid)?Icon$`,
-    "i",
-  );
-  return regex.test(componentName);
-};
 
 function groupByCategory(data: IconData[]) {
   return data.reduce(
@@ -64,33 +57,23 @@ function useIconData() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const module = await import("./allIconsList");
-      const iconSynonymData = (await import("./salt-icon-synonym.json"))
-        .default as IconSynonym[];
-
-      const icons = [];
-
-      for (const [name, Icon] of Object.entries(module.allIcons)) {
-        // Icon component name is pascal case, iconName from Figma is kebab
-
-        const synonymMatch = iconSynonymData.find((item) =>
-          isIconNameMatch(name, item.iconName),
-        );
-
-        if (!synonymMatch) {
-          console.warn("Can't match icon name with synonym data", name);
-        }
-
-        icons.push({
-          componentName: name,
-          Component: Icon,
-          ...(synonymMatch ?? {
-            iconName: name,
-            synonym: [],
-            category: "deprecated",
-          }),
-        } as IconData);
-      }
+      const [{ allIcons, deprecatedIconNames }, { default: rows }] =
+        await Promise.all([
+          import("./allIconsList"),
+          import("./salt-icon-synonym.json"),
+        ]);
+      const metadata = iconMetadata(
+        Object.keys(allIcons),
+        deprecatedIconNames,
+        rows,
+      );
+      const icons = Object.entries(allIcons).map(
+        ([componentName, Component]) => ({
+          componentName,
+          Component,
+          ...metadata[componentName],
+        }),
+      );
 
       setAllIcons(
         icons.sort((a, b) => {
