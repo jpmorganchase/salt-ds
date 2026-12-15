@@ -65,7 +65,9 @@ async function expectDirectExitToServices(key: string) {
   try {
     await press(key);
     await expectPanel(false);
-    expect(focusHistory).toEqual(["Services"]);
+    expect(focusHistory, "Focus should move directly to Services").toEqual([
+      "Services",
+    ]);
     await expectFocus(trigger("Services"));
   } finally {
     document.removeEventListener("focusin", recordFocus);

@@ -1,0 +1,89 @@
+import { expect, it } from "vitest";
+import { checkOutcome } from "../browserTrace.mjs";
+
+const file = "menu.browser.test.tsx";
+const message = "Focus should move directly to Services";
+const assertion = {
+  name: "AssertionError",
+  message: `${message}: expected [] to deeply equal ['Services']`,
+};
+const failed = { state: "failed", errors: [assertion] };
+const passed = { state: "passed" };
+
+function run(results, overrides) {
+  const children = {
+    allSuites: () => [],
+    allTests: () =>
+      [{ state: "skipped" }, ...results].map((result) => ({
+        fullName: "Menu > ArrowRight",
+        result: () => result,
+      })),
+  };
+  return {
+    modules: [{ relativeModuleId: file, children, errors: () => [] }],
+    reason: results[0]?.state,
+    unhandledErrors: [],
+    traces: ["menu.trace.zip"],
+    ...overrides,
+  };
+}
+
+it("pairs a specific assertion failure with one passing test, ignoring skipped cases", () => {
+  const before = checkOutcome(run([failed]), file, 1, message);
+  const after = checkOutcome(run([passed]), file, 0);
+  expect(before.failure).toEqual(assertion.message);
+  expect(before.name).toEqual(after.name);
+  expect([before.trace, after.trace]).toEqual([
+    "before/menu.trace.zip",
+    "after/menu.trace.zip",
+  ]);
+});
+
+it("rejects a passing baseline, a different assertion, and non-assertion errors", () => {
+  expect(() => checkOutcome(run([passed]), file, 0, message)).toThrow(
+    /already passes/,
+  );
+  expect(() => checkOutcome(run([failed]), file, 1, "other")).toThrow(
+    /different reason/,
+  );
+  const setup = { name: "Error", message };
+  for (const errors of [[setup], [assertion, setup]]) {
+    expect(() =>
+      checkOutcome(run([{ state: "failed", errors }]), file, 1, message),
+    ).toThrow();
+  }
+});
+
+it("rejects empty and ambiguous matches, even if Vitest exits successfully", () => {
+  for (const tests of [[], [passed, passed]]) {
+    expect(() => checkOutcome(run(tests), file, 0)).toThrow(
+      /exactly one active test/,
+    );
+  }
+});
+
+it("rejects incomplete or inconsistent evidence", () => {
+  for (const overrides of [
+    { traces: [] },
+    { traces: ["one.trace.zip", "two.trace.zip"] },
+    { unhandledErrors: [new Error("browser crashed")] },
+    { modules: [] },
+    { reason: "interrupted" },
+  ]) {
+    expect(() =>
+      checkOutcome(run([failed], overrides), file, 1, message),
+    ).toThrow();
+  }
+  const suiteFailure = run([failed]);
+  suiteFailure.modules[0].children.allSuites = () => [
+    { errors: () => [assertion] },
+  ];
+  expect(() => checkOutcome(suiteFailure, file, 1, message)).toThrow(
+    /suite error/,
+  );
+  expect(() => checkOutcome(run([passed]), "different.tsx", 0)).toThrow();
+  expect(() => checkOutcome(run([passed]), file, 1)).toThrow();
+  expect(() => checkOutcome(run([failed]), file, 1)).toThrow(
+    /still reproduces/,
+  );
+});

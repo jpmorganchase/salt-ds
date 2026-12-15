@@ -1,14 +1,6 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { isCI } from "ci-info";
-import { version } from "react";
-import { startVitest } from "vitest/node";
+import { traceComponents } from "./browserTrace.mjs";
 
 const [file, testNamePattern, ...extra] = process.argv.slice(2);
 if (!file?.endsWith(".browser.test.tsx") || !existsSync(file) || extra.length) {
@@ -21,23 +13,10 @@ if (!file?.endsWith(".browser.test.tsx") || !existsSync(file) || extra.length) {
 // fresh one per run so a stale trace can never satisfy a missing test.
 mkdirSync(".vitest", { recursive: true });
 const tracesDir = mkdtempSync(path.resolve(".vitest/t-"));
-const report = path.join(tracesDir, "results.json");
-console.log(
-  `Tracing ${file} with React ${version} against ${isCI ? "built packages" : "workspace source"}`,
-);
-const ctx = await startVitest("test", [path.resolve(file)], {
-  config: "vitest.browser.config.mts",
-  watch: false,
-  run: true,
+const { traces, report } = await traceComponents(
+  file,
   testNamePattern,
-  browser: { headless: true, trace: { mode: "on", tracesDir } },
-  reporters: ["default", "json"],
-  outputFile: { json: report },
-});
-await ctx.close();
-
-const traces = readdirSync(tracesDir).filter((name) =>
-  name.endsWith(".trace.zip"),
+  tracesDir,
 );
 if (!process.exitCode) {
   const { numPassedTests } = JSON.parse(readFileSync(report, "utf8"));

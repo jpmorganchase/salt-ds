@@ -260,6 +260,16 @@ yarn test:components:trace packages/core/src/__tests__/__e2e__/mega-menu/mega-me
 
 The optional second argument filters test names. The command prints the Playwright viewer command and saves traces and `results.json` under a fresh `.vitest/` directory. To capture a whole file against built packages, supply its path as `trace_file` when running the Test workflow manually.
 
+### Verify a component regression
+
+Run the same browser test against a known failing commit and the working tree. This example replays a Mega Menu focus bug.
+
+```sh
+yarn test:components:regression 404d97fb08 packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content' 'Focus should move directly to Services'
+```
+
+Select one package test by name pattern and supply a distinctive part of the expected assertion message. An optional final issue number links the evidence to a Salt bug report. The command uses Git and tar to isolate the old package sources, keeping the current tests, stories and dependencies. When the specified assertion fails on the old source and the same test passes locally, the command saves `summary.json` alongside both Vitest reports and Playwright traces under `.vitest/r-*/`.
+
 ### Pull requests
 
 - Most pull requests should have a related issue. This helps us track the changes, agree scope and ensures that the pull request is addressing a specific problem or feature.
