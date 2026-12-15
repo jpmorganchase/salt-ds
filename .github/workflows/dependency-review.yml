@@ -27,7 +27,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Check dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           warn-only: true
           fail-on-scopes: runtime, development, unknown
@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           warn-only: true
           fail-on-scopes: runtime, development, unknown
