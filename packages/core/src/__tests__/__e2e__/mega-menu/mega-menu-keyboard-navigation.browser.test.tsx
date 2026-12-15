@@ -54,6 +54,24 @@ async function openSolutions(
   await expectPanel(true);
 }
 
+async function expectDirectExitToServices(key: string) {
+  const focusHistory: string[] = [];
+  const recordFocus = (event: FocusEvent) => {
+    if (event.target instanceof HTMLElement) {
+      focusHistory.push(event.target.textContent);
+    }
+  };
+  document.addEventListener("focusin", recordFocus);
+  try {
+    await press(key);
+    await expectPanel(false);
+    expect(focusHistory).toEqual(["Services"]);
+    await expectFocus(trigger("Services"));
+  } finally {
+    document.removeEventListener("focusin", recordFocus);
+  }
+}
+
 describe("Given a MegaMenu", () => {
   describe("when focus is on the trigger and menu is closed", () => {
     it.each([
@@ -101,11 +119,13 @@ describe("Given a MegaMenu", () => {
       await expectFocus(link("Digital Banking"));
     });
 
-    it("ArrowRight on an open trigger closes the panel and moves to the next trigger", async () => {
+    it("ArrowRight on an open trigger skips inert content before the next trigger", async () => {
       await openSolutions();
-      await press("{ArrowRight}");
-      await expectFocus(trigger("Services"));
-      await expectPanel(false);
+      const inactive = document.createElement("span");
+      inactive.inert = true;
+      inactive.append(document.createElement("button"));
+      trigger("Services").element().before(inactive);
+      await expectDirectExitToServices("{ArrowRight}");
     });
 
     it("ArrowLeft on an open trigger closes the panel and moves to the previous trigger", async () => {
@@ -207,9 +227,7 @@ describe("Given a MegaMenu", () => {
         await openSolutions();
         await press("{Tab}{ArrowRight}{ArrowDown}");
         await expectFocus(link("Telemedicine"));
-        await press(key);
-        await expectPanel(false);
-        await expectFocus(trigger("Services"));
+        await expectDirectExitToServices(key);
       },
     );
 
@@ -257,12 +275,7 @@ describe("Given a MegaMenu", () => {
       await openSolutions();
       await press("{Tab}{Tab}{Tab}{Tab}");
       await expectFocus(link("Telemedicine"));
-      const onTriggerFocus = vi.fn();
-      trigger().element().addEventListener("focus", onTriggerFocus);
-      await press("{Tab}");
-      await expectFocus(trigger("Services"));
-      await expectPanel(false);
-      expect(onTriggerFocus).not.toHaveBeenCalled();
+      await expectDirectExitToServices("{Tab}");
     });
 
     it("closes on Escape when focus is still on the trigger", async () => {

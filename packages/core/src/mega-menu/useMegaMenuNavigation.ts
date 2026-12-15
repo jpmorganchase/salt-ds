@@ -4,7 +4,7 @@ import { useMemo } from "react";
 const COLUMN_SELECTOR = "[data-mega-menu-column]";
 const ACTIONS_SELECTOR = "[data-mega-menu-actions]";
 
-export const FOCUSABLE_SELECTOR =
+const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Controls that own the arrow keys (caret, option lists, steppers); the engine
@@ -26,6 +26,16 @@ function queryFocusables(root: HTMLElement): HTMLElement[] {
 
 function firstFocusable(root: HTMLElement | null): HTMLElement | null {
   return root ? (queryFocusables(root)[0] ?? null) : null;
+}
+
+export function getAdjacentTrigger(
+  trigger: HTMLElement | null,
+  direction: "next" | "previous",
+): HTMLElement | null {
+  const li = trigger?.closest("li");
+  const sibling =
+    direction === "next" ? li?.nextElementSibling : li?.previousElementSibling;
+  return sibling instanceof HTMLElement ? firstFocusable(sibling) : null;
 }
 
 interface NavModel {
@@ -57,14 +67,10 @@ function focusTrigger(context: FloatingRootContext) {
 function focusNextTriggerAndClose(context: FloatingRootContext): boolean {
   const reference = context.elements.reference as HTMLElement | null;
   const trigger = firstFocusable(reference) ?? reference;
-  const li = trigger?.closest("li");
-  const next =
-    li?.nextElementSibling instanceof HTMLElement
-      ? firstFocusable(li.nextElementSibling)
-      : null;
+  const next = getAdjacentTrigger(trigger, "next");
   if (next) {
-    context.onOpenChange(false);
     next.focus();
+    context.onOpenChange(false);
     return true;
   }
   return false;
@@ -260,9 +266,7 @@ function findNextAfterPanel(
   const reference = context.elements.reference as HTMLElement | null;
   const refFocusable = firstFocusable(reference) ?? reference;
 
-  const nextLi = refFocusable?.closest("li")?.nextElementSibling;
-  const nextSibling =
-    nextLi instanceof HTMLElement ? firstFocusable(nextLi) : null;
+  const nextSibling = getAdjacentTrigger(refFocusable, "next");
   if (nextSibling) return nextSibling;
 
   const allFocusable = queryFocusables(

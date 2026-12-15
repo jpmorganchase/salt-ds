@@ -10,7 +10,7 @@ import {
 import { NavigationItem } from "../navigation-item";
 import { getRefFromChildren, mergeProps, useForkRef } from "../utils";
 import { useMegaMenu } from "./useMegaMenu";
-import { FOCUSABLE_SELECTOR, focusFirstItem } from "./useMegaMenuNavigation";
+import { focusFirstItem, getAdjacentTrigger } from "./useMegaMenuNavigation";
 
 export interface MegaMenuTriggerProps {
   /**
@@ -18,18 +18,6 @@ export interface MegaMenuTriggerProps {
    * Wrap each mega menu in its own `<li>` — arrow-key navigation between triggers depends on it.
    */
   children?: ReactNode;
-}
-
-function getAdjacentTrigger(
-  currentTarget: HTMLElement,
-  direction: "next" | "previous",
-): HTMLElement | null {
-  const li = currentTarget.closest("li");
-  if (!li) return null;
-  const sibling =
-    direction === "next" ? li.nextElementSibling : li.previousElementSibling;
-  if (!(sibling instanceof HTMLElement)) return null;
-  return sibling.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
 }
 
 export const MegaMenuTrigger = forwardRef<HTMLElement, MegaMenuTriggerProps>(
@@ -57,9 +45,9 @@ export const MegaMenuTrigger = forwardRef<HTMLElement, MegaMenuTriggerProps>(
           const direction = key === "ArrowRight" ? "next" : "previous";
           const adjacent = getAdjacentTrigger(event.currentTarget, direction);
           if (adjacent) {
-            if (openState) setOpen(false);
             focusFirstItemOnOpenRef.current = false;
             adjacent.focus();
+            if (openState) setOpen(false);
           }
           return;
         }
@@ -91,7 +79,12 @@ export const MegaMenuTrigger = forwardRef<HTMLElement, MegaMenuTriggerProps>(
           return;
         }
       },
-      [openState, setOpen, floatingRootContext.elements.floating],
+      [
+        openState,
+        setOpen,
+        floatingRootContext.elements.floating,
+        focusFirstItemOnOpenRef,
+      ],
     );
 
     const handleFloatingRef = useForkRef(
