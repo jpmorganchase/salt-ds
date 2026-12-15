@@ -10,6 +10,7 @@ import { cssInline } from "css-inline-plugin";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
+import { componentTestPattern } from "./test/browser/componentTests.mjs";
 import { browserLaunchOptions } from "./test/browser/launch.mjs";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
@@ -212,10 +213,7 @@ export default defineConfig({
     // Each worker drives a full browser. Six retains parallel throughput without
     // the CPU saturation observed at eight; the CLI can still override it.
     maxWorkers: Math.min(6, availableParallelism()),
-    include: [
-      "test/browser/**/*.browser.test.tsx",
-      "packages/*/src/__tests__/__e2e__/**/*.browser.test.tsx",
-    ],
+    include: ["test/browser/**/*.browser.test.tsx", componentTestPattern],
     setupFiles: ["./test/browser/setup.ts"],
     browser: {
       enabled: true,
