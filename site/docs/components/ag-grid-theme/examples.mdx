@@ -75,13 +75,13 @@ You can also pair chosen editor with provided [column filters types](https://www
 
 ## Coloration
 
-For a continuous highlight across a row, set the three background properties below on the row. They cover even and odd rows across AG Grid versions and preserve the selection color.
+For a continuous highlight across a row, set these CSS variables on it. Setting only the variables, not `background`, keeps the selection color visible.
 
-Use [`getRowStyle`](https://www.ag-grid.com/react-data-grid/row-styles/#row-style) for a fixed highlight.
+- `--ag-background-color` for the row in AG Grid versions before v36
+- `--ag-data-background-color` for the row, pinned columns and the space after the last column in AG Grid v36 and later
+- `--ag-odd-row-background-color` for odd rows
 
-<LivePreview componentName="ag-grid-theme" exampleName="RowColoration" />
-
-For a highlight that changes with the data, use `rowClassRules` to add and remove a class such as `important-row`. Scope the rule to Salt grid rows so it takes precedence over zebra stripes.
+If a row can gain or lose the highlight as its data changes, use `rowClassRules` to add and remove a class such as `important-row`. Scope the rule to Salt grid rows so it takes precedence over zebra stripes.
 
 ```css
 [class*="ag-theme-salt"] .ag-row.important-row {
@@ -90,6 +90,10 @@ For a highlight that changes with the data, use `rowClassRules` to add and remov
   --ag-odd-row-background-color: var(--salt-category-3-background);
 }
 ```
+
+Use [`getRowStyle`](https://www.ag-grid.com/react-data-grid/row-styles/#row-style) when the highlighted rows won't change while the grid is shown, such as rows marked when the data loads. AG Grid doesn't remove `getRowStyle` styles when a row refreshes, so a row would stay highlighted after it stops matching.
+
+<LivePreview componentName="ag-grid-theme" exampleName="RowColoration" />
 
 Use `cellStyle` or `cellClass` to color individual cells. The fill follows the cell's Salt corners. Use `backgroundColor` rather than the `background` shorthand so the range selection color remains visible.
 
