@@ -3,7 +3,8 @@ import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
 import { type ComponentPropsWithRef, forwardRef, useRef } from "react";
 import { makePrefixer, useId } from "../utils";
-import { useIsScrollable, useSidePanelContext } from "./internal";
+import { useScrollState } from "../utils/useScrollState";
+import { useSidePanelContext } from "./internal";
 import sidePanelContentCss from "./SidePanelContent.css";
 
 const withBaseName = makePrefixer("saltSidePanelContent");
@@ -26,7 +27,8 @@ export const SidePanelContent = forwardRef<
   const targetWindow = useWindow();
   const contentSuffixId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
-  const isScrollable = useIsScrollable(bodyRef);
+  const { scrollableX, scrollableY } = useScrollState(bodyRef);
+  const isScrollable = scrollableX || scrollableY;
 
   useComponentCssInjection({
     testId: "salt-side-panel-content",
@@ -60,12 +62,14 @@ export const SidePanelContent = forwardRef<
       <div
         ref={bodyRef}
         className={withBaseName("body")}
-        {...(isScrollable && {
-          role: "region",
-          tabIndex: 0,
-          "aria-labelledby": bodyAriaLabelledBy,
-          "aria-label": bodyAriaLabel,
-        })}
+        {...(isScrollable
+          ? {
+              role: "region",
+              tabIndex: 0,
+              "aria-labelledby": bodyAriaLabelledBy,
+              "aria-label": bodyAriaLabel,
+            }
+          : { tabIndex: -1 })}
       >
         {children}
       </div>

@@ -1,7 +1,17 @@
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionPanel,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogHeader,
+} from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, server, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
 import * as dialogStories from "~stories/dialog/dialog.stories";
 
@@ -17,6 +27,21 @@ async function renderAndOpen(children: ReactNode) {
   await renderWithSalt(children);
   await page.getByRole("button", { name: "Open dialog" }).click();
   await expect.element(page.getByRole("dialog")).toBeVisible();
+}
+
+async function tabToScrollableRegion(region: Locator) {
+  // Initial focus can settle before the content has been measured.
+  await expect.element(region).toHaveAttribute("tabindex", "0");
+  await userEvent.tab();
+  await expect.element(region).toHaveFocus();
+
+  // Playwright WebKit doesn't scroll focused regions with ArrowDown.
+  if (server.browser === "webkit") {
+    region.element().scrollBy(0, 1);
+  } else {
+    await userEvent.keyboard("{ArrowDown}");
+  }
+  await expect.poll(() => region.element().scrollTop).toBeGreaterThan(0);
 }
 
 function dismissViaScrim() {
@@ -136,7 +161,7 @@ describe("GIVEN a Dialog", () => {
     await renderAndOpen(<Default />);
     const content = document.querySelector(".saltDialogContent-inner");
     expect(content).not.toHaveAttribute("role");
-    expect(content).not.toHaveAttribute("tabindex");
+    expect(content).toHaveAttribute("tabindex", "-1");
     expect(content).not.toHaveAttribute("aria-labelledby");
   });
 
@@ -191,6 +216,100 @@ describe("GIVEN a Dialog", () => {
 });
 
 describe("GIVEN a Dialog with scrollable content", () => {
+  it("updates the tab order when text changes in a fixed-height dialog", async () => {
+    function Details() {
+      const [expanded, setExpanded] = useState(false);
+      return (
+        <Dialog open>
+          <DialogHeader
+            header="Report"
+            actions={
+              <Button onClick={() => setExpanded((current) => !current)}>
+                Toggle details
+              </Button>
+            }
+          />
+          <DialogContent style={{ height: 100, flex: "0 0 auto" }}>
+            {expanded ? "Report details. ".repeat(100) : "Summary"}
+          </DialogContent>
+          <DialogActions>
+            <Button>Continue</Button>
+          </DialogActions>
+        </Dialog>
+      );
+    }
+
+    await renderWithSalt(<Details />);
+    const toggle = page.getByRole("button", { name: "Toggle details" });
+    const next = page.getByRole("button", { name: "Continue" });
+    const region = page.getByRole("region", { name: "Report" });
+
+    await expect.element(toggle).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(next).toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    await expect.element(toggle).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await tabToScrollableRegion(region);
+
+    await userEvent.tab({ shift: true });
+    await expect.element(toggle).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(region).not.toBeInTheDocument();
+    await userEvent.tab();
+    await expect.element(next).toHaveFocus();
+  });
+
+  it("skips a single pixel of overflow when tabbing", async () => {
+    await renderWithSalt(
+      <Dialog open>
+        <DialogHeader header="Details" actions={<Button>Close</Button>} />
+        <DialogContent style={{ height: 100, flex: "0 0 auto" }}>
+          <div style={{ height: 99 }}>Details</div>
+        </DialogContent>
+        <DialogActions>
+          <Button>Continue</Button>
+        </DialogActions>
+      </Dialog>,
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: "Close" }))
+      .toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
+  });
+
+  it("makes content with two pixels of overflow keyboard accessible", async () => {
+    await renderWithSalt(
+      <Dialog open>
+        <DialogHeader
+          header="Scrollable details"
+          actions={<Button aria-label="Close dialog">Close</Button>}
+        />
+        <DialogContent style={{ height: 20, minHeight: 0, flex: "0 0 auto" }}>
+          <div style={{ height: 20 }}>Details</div>
+        </DialogContent>
+        <DialogActions>
+          <Button>Continue</Button>
+        </DialogActions>
+      </Dialog>,
+    );
+
+    const region = page.getByRole("region", { name: "Scrollable details" });
+    await expect
+      .element(page.getByRole("button", { name: "Close dialog" }))
+      .toHaveFocus();
+    await tabToScrollableRegion(region);
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
+  });
+
   it("makes the content an accessible focusable region", async () => {
     await renderAndOpen(<LongContent />);
     const region = page.getByRole("region", {
@@ -209,4 +328,46 @@ describe("GIVEN a Dialog with scrollable content", () => {
       .element(page.getByRole("region", { name: "Aria labelled dialog" }))
       .toBeVisible();
   });
+
+  it.each(["Accordion", "details"])(
+    "updates dialog tab stops when %s opens and closes",
+    async (kind) => {
+      const report = <div style={{ height: 400 }}>Quarterly results</div>;
+      await renderWithSalt(
+        <Dialog open>
+          <DialogHeader header="Report" actions={<Button>Close</Button>} />
+          <DialogContent style={{ height: 100, flex: "0 0 auto" }}>
+            {kind === "Accordion" ? (
+              <Accordion>
+                <AccordionHeader>Show results</AccordionHeader>
+                <AccordionPanel>{report}</AccordionPanel>
+              </Accordion>
+            ) : (
+              <details>
+                <summary>Show results</summary>
+                {report}
+              </details>
+            )}
+          </DialogContent>
+        </Dialog>,
+      );
+      const close = page.getByRole("button", { name: "Close" });
+      const region = page.getByRole("region", { name: "Report" });
+      const toggle = page.getByText("Show results");
+      await expect.element(close).toHaveFocus();
+      await userEvent.tab();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(region).toBeVisible();
+      await close.click();
+      await userEvent.tab();
+      await expect.element(region).toHaveFocus();
+      await toggle.click();
+      await expect.element(region).not.toBeInTheDocument();
+      await close.click();
+      await userEvent.tab();
+      await expect.element(region).not.toBeInTheDocument();
+      await userEvent.tab({ shift: true });
+      await expect.element(close).toHaveFocus();
+    },
+  );
 });

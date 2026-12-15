@@ -285,6 +285,53 @@ describe("GIVEN a Drawer", () => {
     await expect.element(region).toBeVisible();
     await expect.element(region).toHaveAttribute("tabindex", "0");
   });
+
+  it("makes content a focusable region when it grows after opening", async () => {
+    function GrowingContent() {
+      const [expanded, setExpanded] = useState(false);
+      return (
+        <Drawer open position="right" style={{ width: 400 }}>
+          <DrawerHeader
+            header="Report"
+            actions={
+              <Button onClick={() => setExpanded(true)}>Show details</Button>
+            }
+          />
+          <DrawerContent>{expanded ? longText : "Summary"}</DrawerContent>
+        </Drawer>
+      );
+    }
+
+    await renderWithSalt(<GrowingContent />);
+    const region = page.getByRole("region", { name: "Report" });
+    await expect.element(region).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Show details" }).click();
+    await expect.element(region).toHaveAttribute("tabindex", "0");
+    await userEvent.tab();
+    await expect.element(region).toHaveFocus();
+  });
+
+  it("keeps a single pixel of overflow out of the tab order", async () => {
+    await renderWithSalt(
+      <Drawer open position="right" style={{ width: 400 }}>
+        <DrawerHeader header="Details" actions={<Button>Close</Button>} />
+        <DrawerContent style={{ height: 100, flex: "0 0 auto", padding: 0 }}>
+          <div style={{ height: 99 }}>Details</div>
+        </DrawerContent>
+        <DrawerFooter>
+          <Button>Continue</Button>
+        </DrawerFooter>
+      </Drawer>,
+    );
+
+    await page.getByRole("button", { name: "Close" }).click();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
+    await expect.element(page.getByRole("region")).not.toBeInTheDocument();
+  });
 });
 
 describe("GIVEN a Drawer with sections nested in a fragment", () => {

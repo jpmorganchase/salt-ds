@@ -27,6 +27,12 @@
   border-bottom: var(--salt-size-fixed-100) var(--salt-borderStyle-solid) transparent;
   overflow-y: auto;
 }
+
+.saltOverlayPanelContent-overflow:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: calc(-1 * var(--salt-focused-outlineWidth));
+}
+
 .saltOverlayPanelContent-overflow.saltOverlayPanelContent-scroll-top {
   border-top-color: var(--salt-separable-tertiary-borderColor);
 }
