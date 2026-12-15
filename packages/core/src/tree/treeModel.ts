@@ -18,7 +18,7 @@ export interface TreeModel {
   nodes: Map<string, TreeNodeMeta>;
   /** Ordered list of root node values */
   rootValues: string[];
-  /** Maps parent value to ordered list of child values */
+  /** Parent entries in postorder, each with its children in display order. */
   childrenOf: Map<string, string[]>;
 }
 

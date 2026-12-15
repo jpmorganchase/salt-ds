@@ -8,7 +8,8 @@ import {
   useState,
 } from "react";
 import { useControlled } from "../utils";
-import { buildTreeModel, type TreeModel, type TreeNodeMeta } from "./treeModel";
+import { buildTreeModel, type TreeNodeMeta } from "./treeModel";
+import { normalizeTreeSelection } from "./treeSelection";
 
 export type { TreeModel, TreeNodeMeta } from "./treeModel";
 
@@ -60,58 +61,6 @@ function arraysEqual(a: string[], b: string[]): boolean {
   return a.every((value, index) => value === b[index]);
 }
 
-function expandSelectionWithDescendants(
-  selection: string[],
-  model: TreeModel,
-  disabledIds: Set<string>,
-): string[] {
-  const expanded = new Set(selection);
-
-  function addDescendants(parentValue: string): void {
-    const children = model.childrenOf.get(parentValue) ?? [];
-    for (const child of children) {
-      if (!disabledIds.has(child)) {
-        expanded.add(child);
-        addDescendants(child);
-      }
-    }
-  }
-
-  for (const value of selection) {
-    addDescendants(value);
-  }
-
-  return Array.from(expanded);
-}
-
-function expandSelectionUpwards(
-  selection: string[],
-  model: TreeModel,
-  disabledIds: Set<string>,
-): string[] {
-  const selectedSet = new Set(selection);
-
-  for (const [value, meta] of model.nodes) {
-    if (
-      meta.hasChildren &&
-      !selectedSet.has(value) &&
-      !disabledIds.has(value)
-    ) {
-      const children = model.childrenOf.get(value) ?? [];
-      const enabledChildren = children.filter((c) => !disabledIds.has(c));
-
-      if (
-        enabledChildren.length > 0 &&
-        enabledChildren.every((c) => selectedSet.has(c))
-      ) {
-        selectedSet.add(value);
-      }
-    }
-  }
-
-  return Array.from(selectedSet);
-}
-
 export function useTree(props: UseTreeProps) {
   const {
     defaultExpanded = [],
@@ -159,16 +108,8 @@ export function useTree(props: UseTreeProps) {
       return clampedDefaultSelected;
     }
 
-    let expanded = expandSelectionWithDescendants(
-      clampedDefaultSelected,
-      treeModel,
-      disabledIdsSet,
-    );
-
-    expanded = expandSelectionUpwards(expanded, treeModel, disabledIdsSet);
-
-    return expanded;
-  }, [clampedDefaultSelected, treeModel, disabledIdsSet, multiselect]);
+    return normalizeTreeSelection(clampedDefaultSelected, treeModel);
+  }, [clampedDefaultSelected, treeModel, multiselect]);
 
   const [selectedState, setSelectedState, selectedControlled] = useControlled({
     controlled: clampedSelectedProp,
@@ -333,23 +274,11 @@ export function useTree(props: UseTreeProps) {
       return;
     }
 
-    let expanded = expandSelectionWithDescendants(
-      selectedState,
-      treeModel,
-      disabledIdsSet,
-    );
-    expanded = expandSelectionUpwards(expanded, treeModel, disabledIdsSet);
-
+    const expanded = normalizeTreeSelection(selectedState, treeModel);
     if (!arraysEqual(selectedState, expanded)) {
       setSelectedState(expanded);
     }
-  }, [
-    selectedControlled,
-    multiselect,
-    selectedState,
-    treeModel,
-    disabledIdsSet,
-  ]);
+  }, [selectedControlled, multiselect, selectedState, treeModel]);
 
   const updateAncestors = (
     currentSet: Set<string>,
