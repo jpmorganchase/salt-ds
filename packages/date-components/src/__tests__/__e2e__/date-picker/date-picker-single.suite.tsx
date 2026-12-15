@@ -482,6 +482,33 @@ export function registerAdapterTests(
       expect(dialogHelper).toBeVisible();
     });
 
+    it("SHOULD allow a custom panel shortcut from an empty input when today is before the minimum date", async () => {
+      await render(
+        <SingleWithCustomPanel
+          minDate={adapter.add(adapter.today(), { days: 1 })}
+          maxDate={adapter.add(adapter.today(), { years: 5 })}
+        />,
+      );
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "10 years" }))
+        .toHaveAttribute("aria-disabled", "true");
+      await page.getByRole("option", { name: "5 years", exact: true }).click();
+      await expectCalendarClosed();
+      await expect.element(textInput()).toHaveValue("06 May 2029");
+    });
+
+    it("SHOULD disable custom panel shortcuts for invalid input", async () => {
+      await render(<SingleWithCustomPanel />);
+      await replaceInput("bad date");
+      await userEvent.tab();
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "5 years", exact: true }))
+        .toHaveAttribute("aria-disabled", "true");
+      await expect.element(textInput()).toHaveValue("bad date");
+    });
+
     it("SHOULD support custom panel with tenors", async () => {
       const selectionChange = vi.fn();
       await render(

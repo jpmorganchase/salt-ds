@@ -46,7 +46,10 @@ export const CustomDatePickerPanel = forwardRef<
     (!maxDate || dateAdapter.compare(date, maxDate) <= 0) &&
     !picker.helpers.isDayUnselectable?.(date);
 
-  const validStart = isSelectable(startDate);
+  // An empty single picker uses today for the calculation only.
+  const validStart =
+    (selectionVariant === "single" && selected == null) ||
+    isSelectable(startDate);
   const shortcuts = [5, 10, 15, 20].map((years) => {
     const endDate = validStart ? dateAdapter.add(startDate, { years }) : null;
     return {

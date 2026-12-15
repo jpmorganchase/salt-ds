@@ -100,11 +100,15 @@ function PreferencesNavigation({
 function PreferencesContent({
   currentSection,
   headingRef,
+  widthRef,
+  invalidWidth,
   draft,
   update,
 }: {
   currentSection: string;
   headingRef: RefCallback<HTMLHeadingElement>;
+  widthRef: RefCallback<HTMLInputElement>;
+  invalidWidth: boolean;
   draft: Preferences;
   update: (changes: Partial<Preferences>) => void;
 }) {
@@ -243,13 +247,30 @@ function PreferencesContent({
               <Option value="Presentation" />
             </Dropdown>
           </FormField>
-          <FormField labelPlacement="left">
+          <FormField
+            labelPlacement="left"
+            validationStatus={invalidWidth ? "error" : undefined}
+          >
             <FormFieldLabel>Widget export width</FormFieldLabel>
             <NumberInput
+              inputRef={widthRef}
+              min={1}
+              decimalScale={0}
+              pattern={(value) =>
+                /^\d*$/.test(value) && Number.isSafeInteger(Number(value))
+              }
+              inputProps={{
+                inputMode: "numeric",
+                required: true,
+                "aria-invalid": invalidWidth,
+              }}
               value={draft.widgetWidth}
               onChange={(_, widgetWidth) => update({ widgetWidth })}
               endAdornment={<Text fontWeight="bolder">PX</Text>}
             />
+            <FormFieldHelperText>
+              Enter a whole number of pixels greater than zero.
+            </FormFieldHelperText>
           </FormField>
           <FormField labelPlacement="left">
             <FormFieldLabel>Dashboard size</FormFieldLabel>
@@ -298,11 +319,14 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const [currentSection, setCurrentSection] = useState(sections[0]);
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"parent" | "child">("parent");
-  const pendingFocus = useRef<"settings" | "category" | null>(null);
+  const pendingFocus = useRef<"settings" | "category" | "width" | null>(null);
+  const widthInput = useRef<HTMLInputElement | null>(null);
+  const width = Number(draft.widgetWidth);
+  const invalidWidth = !Number.isSafeInteger(width) || width < 1;
   const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
-  // Only move focus for an explicit collapsed-view navigation action, after
-  // its destination mounts. Ordinary renders and resizing do not request focus.
+  // Wait for the destination to mount after collapsed navigation or a
+  // failed save in another section. Ordinary renders do not request focus.
   const focusSettings = useCallback((node: HTMLHeadingElement | null) => {
     if (node && pendingFocus.current === "settings") {
       node.focus();
@@ -311,6 +335,13 @@ const PreferencesDialogTemplate: StoryFn = () => {
   }, []);
   const focusCategory = useCallback((node: HTMLElement | null) => {
     if (node && pendingFocus.current === "category") {
+      node.focus();
+      pendingFocus.current = null;
+    }
+  }, []);
+  const widthRef = useCallback((node: HTMLInputElement | null) => {
+    widthInput.current = node;
+    if (node && pendingFocus.current === "width") {
       node.focus();
       pendingFocus.current = null;
     }
@@ -337,6 +368,16 @@ const PreferencesDialogTemplate: StoryFn = () => {
   };
 
   const handleSave = () => {
+    if (invalidWidth) {
+      if (widthInput.current) {
+        widthInput.current.focus();
+      } else {
+        pendingFocus.current = "width";
+        setCurrentSection("Export");
+        setView("child");
+      }
+      return;
+    }
     setSaved(draft);
     setOpen(false);
   };
@@ -393,6 +434,8 @@ const PreferencesDialogTemplate: StoryFn = () => {
               <PreferencesContent
                 currentSection={currentSection}
                 headingRef={focusSettings}
+                widthRef={widthRef}
+                invalidWidth={invalidWidth}
                 draft={draft}
                 update={update}
               />

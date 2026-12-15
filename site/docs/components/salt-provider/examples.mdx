@@ -51,10 +51,11 @@ Set the `breakpoints` prop to customize the minimum widths for
 [responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props).
 Use `useBreakpoints()` to read the configured widths.
 
-Use `useBreakpoint()` to match the viewport breakpoint used by Salt layouts.
-The example below uses `useCurrentBreakpoint()`, which measures the width of
-the document body. These widths can differ when the body has margins or a
-maximum width.
+Use `useBreakpoint()` to match the viewport breakpoint used by responsive
+props such as `GridLayout`'s `columns`. The example below uses
+`useCurrentBreakpoint()`, which measures the width of the document body.
+`ParentChildLayout` uses this width to decide when to collapse. It can differ
+from the viewport width when the body has margins or a maximum width.
 
 <LivePreview componentName="salt-provider" exampleName="Breakpoints" />
 

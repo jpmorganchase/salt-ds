@@ -119,11 +119,38 @@ or textarea submits the editing text. Serialize the selected identifiers from
 application state. Core `ComboBox` uses `inputRef` and `TokenizedInputNext` uses
 `textAreaRef` for focus.
 
+In a single-select `ComboBox`, editing the label can leave the previous option
+selected. If the user must choose an option, clear the selection when the text
+no longer matches its label or ask the user to choose again before submitting.
+
 For a required multiselect `ComboBox`, validate `selected.length > 0` in your
 application. Native `required` checks the text input. Typing a search can satisfy
 that constraint without selecting anything, and selecting an option clears the
 input even though a pill is present. If the application validates all the fields,
 use `<form noValidate>` so the empty search input cannot block submission.
+
+In a multiselect, pressing **Enter** to choose an option can also submit the
+form. Prevent that default action in `onSelectionChange` so users can keep
+choosing options. This leaves **Enter** available to submit when the list is
+closed. This example uses `const [selected, setSelected] = useState<string[]>([])`.
+
+```tsx
+<ComboBox
+  multiselect
+  defaultValue=""
+  inputProps={{ "aria-label": "Colors", "aria-autocomplete": "none" }}
+  selected={selected}
+  onSelectionChange={(event, options) => {
+    if (event.type === "keydown" && "key" in event && event.key === "Enter") {
+      event.preventDefault();
+    }
+    setSelected(options);
+  }}
+>
+  <Option value="Red" />
+  <Option value="Blue" />
+</ComboBox>
+```
 
 ### DateInputSingle / DatePickerSingleInput, DateInputRange / DatePickerRangeInput
 

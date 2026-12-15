@@ -6,7 +6,7 @@ sidebar:
   priority: 2
 ---
 
-A breakpoint is the minimum viewport width at which a layout changes. Use
+A breakpoint is the minimum width at which a layout changes. Use
 [responsive props](#responsive-props) to change the number of grid columns,
 stack items vertically on narrow screens or adjust the spacing between items.
 
@@ -70,8 +70,13 @@ Touch density is deprecated. Use mobile density for new applications.
 ## Breakpoints in code
 
 The default minimum widths are `xs` (0px), `sm` (600px), `md` (960px), `lg`
-(1280px) and `xl` (1920px). Layout components use the viewport width, even
-inside a narrow panel.
+(1280px) and `xl` (1920px). The responsive props listed below use the
+viewport width, even inside a narrow panel.
+
+[`ParentChildLayout`](/salt/components/layouts/parent-child-layout/examples#collapsed)
+uses the width of the document body to decide when to collapse. For example,
+with a 1024px viewport and a 900px body, the viewport matches `md` but the
+body matches `sm`, so the layout stays collapsed by default.
 
 To customize the widths, set the
 [`breakpoints` prop](/salt/components/salt-provider/examples#breakpoints) on
@@ -123,8 +128,8 @@ start at `md`, the behavior below `md` depends on the prop.
 
 ### Responsive values in your own code
 
-Use `useBreakpoint` inside a component to match the breakpoints used by Salt
-layouts. It returns the current `breakpoint` and a list of `matchedBreakpoints`,
+Use `useBreakpoint` to match the viewport breakpoints used by the responsive
+props above. It returns the current `breakpoint` and a list of `matchedBreakpoints`,
 ordered from the largest matching minimum width to the smallest. For example,
 at 960px the default matches are `["md", "sm", "xs"]`.
 
@@ -146,7 +151,7 @@ For values based on the width of the document body, use
 `useResponsiveProp(value, defaultValue)`. It returns `defaultValue` below the
 first breakpoint you specify. For example,
 `useResponsiveProp({ lg: "Monday" }, "Mon")` returns `"Mon"` below `lg`.
-The body can be narrower than the viewport, so use `useBreakpoint` when a
-change needs to coincide with a layout change.
+To show or hide controls when `ParentChildLayout` collapses or expands,
+use its `onCollapseChange` callback.
 
 :fragment{src="../fragments/feedback.mdx"}

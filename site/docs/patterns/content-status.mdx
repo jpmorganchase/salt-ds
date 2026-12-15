@@ -98,7 +98,7 @@ The content status consists of three functional areas:
 
 ### Layout
 
-- Use [`StackLayout`](/salt/components/layouts/stack-layout) to arrange the visual indicator, title, supporting message, and optional action vertically. Set `gap` to `3` (`--salt-spacing-300`) and `align` to `"center"`.
+- Use [`StackLayout`](/salt/components/layouts/stack-layout) with `gap="var(--salt-spacing-300)"` and `align="center"` to arrange the visual indicator, title, supporting message and optional action vertically.
 - Group the title and supporting message in a nested `StackLayout` with `gap` set to `1` (`--salt-spacing-100`).
 - Use [`Text`](/salt/components/text) for the title and supporting message. The title uses the Body text style with the bolder weight, and the supporting message uses Body.
 - Add a [`Button`](/salt/components/button) only when the status offers an action, such as reloading content.

@@ -60,6 +60,36 @@ it("saves edits across sections and discards cancelled edits", async () => {
   await expect.element(filters).toBeChecked();
 });
 
+it("returns to an invalid export width before saving from another section", async () => {
+  await page.viewport(1280, 900);
+  await renderWithSalt(<WithActions />);
+  await open();
+  await button("Export").click();
+  const width = page.getByRole("spinbutton", { name: "Widget export width" });
+  await width.fill("");
+  await width.fill("-.");
+  await expect.element(width).toHaveValue("");
+  await width.fill(`0.${"1".repeat(101)}`);
+  await expect.element(width).toHaveValue("");
+  await button("General").click();
+  await button("Save").click();
+  await expect.element(width).toHaveFocus();
+  await expect.element(width).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(width)
+    .toHaveAccessibleDescription(/whole number of pixels greater than zero/);
+
+  await width.fill("0");
+  await button("Save").click();
+  await expect.element(width).toHaveFocus();
+  await width.fill("640");
+  await expect.element(width).toHaveAttribute("aria-invalid", "false");
+  await button("Save").click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await open();
+  await expect.element(width).toHaveValue("640");
+});
+
 it("moves focus to the settings heading and back to the selected category when collapsed", async () => {
   await page.viewport(390, 844);
   await renderWithSalt(<PreferencesDialog />);

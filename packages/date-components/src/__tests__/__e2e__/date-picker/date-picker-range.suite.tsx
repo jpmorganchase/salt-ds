@@ -674,6 +674,18 @@ export function registerAdapterTests(
       await expect.element(startInput()).toHaveValue("bad date");
     });
 
+    it("SHOULD disable custom panel shortcuts when today cannot start an empty range", async () => {
+      await render(
+        <RangeWithCustomPanel
+          minDate={adapter.add(adapter.today(), { days: 1 })}
+        />,
+      );
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "5 years", exact: true }))
+        .toHaveAttribute("aria-disabled", "true");
+    });
+
     it("SHOULD offer custom panel shortcuts only through the maximum date", async () => {
       await render(
         <RangeWithCustomPanel
