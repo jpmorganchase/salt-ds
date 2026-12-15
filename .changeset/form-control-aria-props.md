@@ -2,13 +2,10 @@
 "@salt-ds/core": patch
 ---
 
-Fixed `aria-label`, `aria-labelledby` and `aria-describedby` being applied to the root element of `Input`, `MultilineInput`, `NumberInput`, `ComboBox`, `Checkbox`, `RadioButton` and `Switch` instead of their `input` or `textarea` element. You no longer need to pass these props through `inputProps` or `textAreaProps`.
+Fixed `aria-label`, `aria-labelledby` and `aria-describedby` on `Input`, `MultilineInput`, `NumberInput`, `ComboBox`, `Checkbox`, `RadioButton` and `Switch`. These props now reach the native input or textarea. Update selectors that expected them on the wrapper and check the control's accessible name and description.
 
-```tsx
-<Input aria-label="Search" />
-<Checkbox aria-labelledby="row-1-name" aria-describedby="row-1-status" />
-```
+For example, `<Input inputProps={{ "aria-label": "Search" }} />` can now be written as `<Input aria-label="Search" />`. Existing nested values remain supported.
 
-- If `aria-label` is set both on the component and in `inputProps` or `textAreaProps`, the one in `inputProps` or `textAreaProps` takes precedence.
-- `aria-labelledby` and `aria-describedby` are merged with the IDs from `FormField` and from `inputProps` or `textAreaProps`, in that order.
-- `Tooltip` helper text inside a `FormField` is described once when these props are forwarded to the control. Separate helper text and other open tooltips keep their own descriptions, including when helpers are added or removed. Native triggers and explicit trigger descriptions continue to work.
+- A nested `aria-label` takes precedence over a top-level value. A resolving `aria-labelledby` takes precedence over either.
+- Label and description IDs are combined in order from `FormField`, then `inputProps` or `textAreaProps`, then the top-level prop. Repeated IDs appear once. For grouped checkboxes and radio buttons, the field IDs apply to the group.
+- For a `Tooltip` trigger, keep additional description IDs in `inputProps` or `textAreaProps` to retain the tooltip description. A top-level `aria-describedby` replaces it.
