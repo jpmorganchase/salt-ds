@@ -1,29 +1,27 @@
-import { Banner, BannerContent, Link, StackLayout } from "@salt-ds/core";
+import { Banner, BannerContent, StackLayout } from "@salt-ds/core";
 import type { ReactElement } from "react";
 
 export const SecondaryVariant = (): ReactElement => (
   <StackLayout>
     <Banner variant="secondary" status="info">
       <BannerContent>
-        There has been an update to the&nbsp;
-        <Link href="#">Terms and Conditions</Link>.
+        Exported reports are available in Downloads for 30 days.
       </BannerContent>
     </Banner>
     <Banner variant="secondary" status="error">
       <BannerContent>
-        There was an error connecting to the server. Please click refresh to try
+        We couldn't save your changes. Check your connection and try saving
         again.
       </BannerContent>
     </Banner>
     <Banner variant="secondary" status="warning">
       <BannerContent>
-        Your connection is unstable. Please proceed with caution.
+        Your connection is unstable. Keep this tab open until your changes have
+        been saved.
       </BannerContent>
     </Banner>
     <Banner variant="secondary" status="success">
-      <BannerContent>
-        Your details have been updated successfully.
-      </BannerContent>
+      <BannerContent>Your contact details have been saved.</BannerContent>
     </Banner>
   </StackLayout>
 );

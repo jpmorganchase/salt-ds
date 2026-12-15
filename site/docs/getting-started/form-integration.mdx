@@ -47,21 +47,25 @@ handlers in `inputProps` / `textAreaProps`. The ordinary ref targets the wrapper
 
 ### NumberInput
 
-Control draft text with `value` and `onChange`. Use `onNumberChange` in addition
-to receive the parsed number when a change is committed on blur or
-increment/decrement; an empty value is reported as `null`. For uncontrolled
-usage, use `defaultValue` instead of `value`, with `onNumberChange` for committed
-values.
+Control the draft text with `value` and `onChange`. For an uncontrolled input, set
+`defaultValue` instead. In either case, `onNumberChange` reports the parsed number
+when the user commits a change on blur or with an increment or decrement. An
+empty value is reported as `null`.
 
-Native submission contains the displayed text, including formatting. Serialize
-the parsed value when the server expects a number. Use `inputRef` and `inputProps`
-for native focus/blur.
+Pressing <kbd>Enter</kbd> can submit the form before the input loses focus. If
+the user replaces `1` with `57`, the last number from `onNumberChange` may still
+be `1`. At submission, parse and validate the current draft with the same rules
+as the input. Check for empty, incomplete and out-of-range values before sending
+a number to the server. A named input contributes the displayed text to
+`FormData`, including any formatting. Use `inputRef` and `inputProps` for native
+focus and blur.
 
 For example, when `quantityError` contains the application's validation error,
 explicitly mark the input invalid, including when `quantity` is empty:
 
 ```tsx
 <NumberInput
+  name="quantity"
   value={quantity}
   onChange={(_event, value) => setQuantity(value)}
   validationStatus={quantityError ? "error" : undefined}
@@ -110,11 +114,16 @@ element and selection callback, rather than assuming a text-input event.
 
 ### ComboBox, TokenizedInput / TokenizedInputNext
 
-Selected options or tokens and
-editing text are separate values. The named input/textarea submits editing text, not
-the selected collection. Serialize the selected identifiers separately. Core ComboBox
-uses `inputRef`; TokenizedInputNext uses `textAreaRef`. Keep selection and text-change
-bindings separate.
+Bind selected options or tokens separately from the editing text. A named input
+or textarea submits the editing text. Serialize the selected identifiers from
+application state. Core `ComboBox` uses `inputRef` and `TokenizedInputNext` uses
+`textAreaRef` for focus.
+
+For a required multiselect `ComboBox`, validate `selected.length > 0` in your
+application. Native `required` checks the text input. Typing a search can satisfy
+that constraint without selecting anything, and selecting an option clears the
+input even though a pill is present. If the application validates all the fields,
+use `<form noValidate>` so the empty search input cannot block submission.
 
 ### DateInputSingle / DatePickerSingleInput, DateInputRange / DatePickerRangeInput
 
@@ -143,9 +152,14 @@ Move focus to the trigger, not the hidden input.
 
 ## Submission and reset
 
-Use `type="submit"`; Salt Button defaults to `type="button"`. Show `loading` and
-guard duplicate submissions. Read-only fields enter `FormData`; disabled native
-fields do not.
+Use `type="submit"` because Salt `Button` defaults to `type="button"`. Guard against
+duplicate submissions. `FormData` includes named read-only fields and excludes
+disabled fields.
+
+Pair `loading` with `loadingAnnouncement` to announce progress. Pass an empty
+string while idle to keep the button's live region mounted. Clear the previous
+result when the user edits or retries so a repeated outcome produces a fresh
+update. Announce each message in one place.
 
 Controls can own internal state: `form.reset()` is not a reset contract for every
 Salt control. Use controlled values and reset the application/form-library state
@@ -193,6 +207,7 @@ export function ActionForm({
   save: (name: string) => Promise<void>;
 }) {
   const [name, setName] = useState("");
+  const [edited, setEdited] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [result, action, pending] = useActionState(
     async (_previous: Result, data: FormData): Promise<Result> => {
@@ -212,6 +227,9 @@ export function ActionForm({
     },
     initialResult,
   );
+  const { fieldError, saveError, saved } =
+    edited || pending ? initialResult : result;
+
   useEffect(() => {
     if (result.fieldError) inputRef.current?.focus();
   }, [result]);
@@ -222,17 +240,18 @@ export function ActionForm({
       noValidate
       onSubmit={(event) => {
         if (pending) event.preventDefault();
+        else setEdited(false);
       }}
     >
       <StackLayout>
-        {result.saveError && (
+        {saveError && (
           <Banner status="error">
-            <BannerContent role="alert">{result.saveError}</BannerContent>
+            <BannerContent role="alert">{saveError}</BannerContent>
           </Banner>
         )}
         <FormField
           necessity="required"
-          validationStatus={result.fieldError ? "error" : undefined}
+          validationStatus={fieldError ? "error" : undefined}
         >
           <FormFieldLabel>Name</FormFieldLabel>
           <Input
@@ -242,18 +261,25 @@ export function ActionForm({
             readOnly={pending}
             emptyReadOnlyMarker=""
             inputProps={{
-              "aria-invalid": result.fieldError ? true : undefined,
-              onChange: (event) => setName(event.currentTarget.value),
+              "aria-invalid": fieldError ? true : undefined,
+              onChange: (event) => {
+                setEdited(true);
+                setName(event.currentTarget.value);
+              },
             }}
           />
-          {result.fieldError && (
-            <FormFieldHelperText>{result.fieldError}</FormFieldHelperText>
+          {fieldError && (
+            <FormFieldHelperText>{fieldError}</FormFieldHelperText>
           )}
         </FormField>
-        <Button type="submit" loading={pending}>
+        <Button
+          type="submit"
+          loading={pending}
+          loadingAnnouncement={pending ? "Saving" : ""}
+        >
           Save
         </Button>
-        <div role="status">{result.saved ? "Saved." : ""}</div>
+        <div role="status">{saved ? "Saved." : ""}</div>
       </StackLayout>
     </form>
   );
@@ -276,6 +302,7 @@ on change, blur or submit; Salt presents the resulting state.
 ### Controller example
 
 ```tsx
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Banner,
@@ -293,13 +320,22 @@ export function LibraryForm({
 }: {
   save: (name: string) => Promise<void>;
 }) {
-  const { control, handleSubmit, reset, setError, formState } = useForm({
+  const [saved, setSaved] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = useForm({
     defaultValues: { name: "" },
   });
   const submit = handleSubmit(async ({ name }) => {
     try {
       await save(name.trim());
       reset({ name: "" });
+      setSaved(true);
     } catch {
       setError("root.save", {
         message: "Could not save. Your details are still here; try again.",
@@ -311,15 +347,18 @@ export function LibraryForm({
     <form
       noValidate
       onSubmit={(event) => {
-        if (formState.isSubmitting) event.preventDefault();
-        else void submit(event);
+        if (isSubmitting) event.preventDefault();
+        else {
+          setSaved(false);
+          void submit(event);
+        }
       }}
     >
       <StackLayout>
-        {formState.errors.root?.save && (
+        {!isSubmitting && errors.root?.save && (
           <Banner status="error">
             <BannerContent role="alert">
-              {formState.errors.root.save.message}
+              {errors.root.save.message}
             </BannerContent>
           </Banner>
         )}
@@ -339,11 +378,15 @@ export function LibraryForm({
                 name={field.name}
                 value={field.value}
                 inputRef={field.ref}
-                readOnly={formState.isSubmitting}
+                readOnly={isSubmitting}
                 emptyReadOnlyMarker=""
                 inputProps={{
                   "aria-invalid": fieldState.invalid || undefined,
-                  onChange: field.onChange,
+                  onChange: (event) => {
+                    setSaved(false);
+                    if (errors.root?.save) clearErrors("root.save");
+                    field.onChange(event);
+                  },
                   onBlur: field.onBlur,
                 }}
               />
@@ -355,9 +398,14 @@ export function LibraryForm({
             </FormField>
           )}
         />
-        <Button type="submit" loading={formState.isSubmitting}>
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          loadingAnnouncement={isSubmitting ? "Saving" : ""}
+        >
           Save
         </Button>
+        <div role="status">{saved ? "Saved." : ""}</div>
       </StackLayout>
     </form>
   );

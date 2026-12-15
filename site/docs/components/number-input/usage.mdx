@@ -72,6 +72,8 @@ By default the accepted characters must match a signed decimal numbers, eg. +23.
 
 `onChange` reports changes to the input string, including corrections on blur. On increment, decrement, or blur, `onNumberChange` fires if the resulting input string differs from the last committed string. It reports the committed number, or `null` when there is no valid number to commit.
 
+Pressing **Enter** can submit a form before the field loses focus. Parse and validate the current input text on submit so you send the value the user sees. See [NumberInput form integration](/salt/getting-started/form-integration#numberinput).
+
 ## Props
 
 <PropsTable packageName="core" componentName="NumberInput" />
