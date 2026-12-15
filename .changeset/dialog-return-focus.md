@@ -2,12 +2,21 @@
 "@salt-ds/core": minor
 ---
 
-Added `returnFocus` to `Dialog` to control which element receives focus when it closes. Pass a ref when the element that opened the dialog is removed, for example after deleting the item it belonged to, or `false` to leave focus where it is. By default, focus still returns to the element that was focused when the dialog opened.
+Added `returnFocus` to `Dialog`. By default, closing the dialog restores focus to the previously focused element. Pass `false` to disable automatic focus restoration when your application manages focus.
+
+If the original trigger is removed, pass a ref to a focusable element that stays mounted. For example, after deleting the last record, return focus to the Add record button.
 
 ```tsx
-const returnFocusRef = useRef<HTMLElement | null>(null);
+const addRecordRef = useRef<HTMLButtonElement>(null);
 
-<Dialog open={open} onOpenChange={setOpen} returnFocus={returnFocusRef}>
-  {/* ... */}
-</Dialog>;
+return (
+  <>
+    <Button ref={addRecordRef} onClick={addRecord}>
+      Add record
+    </Button>
+    <Dialog open={open} onOpenChange={setOpen} returnFocus={addRecordRef}>
+      {/* ... */}
+    </Dialog>
+  </>
+);
 ```
