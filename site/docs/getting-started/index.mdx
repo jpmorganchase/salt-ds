@@ -1,86 +1,61 @@
 ---
 title: Get started
+description: Choose a guide to set up Salt in Figma or React, build an interface or improve an existing application.
 layout: DetailTechnical
 sidebar:
   label: Overview
   groupLabel: Get started
   groupPriority: 6
+data:
+  links:
+    - title: Designing
+      href: /salt/getting-started/designing/index
+      description: Add Salt libraries to Figma, insert components and apply styles.
+      action: Install Salt Figma libraries
+    - title: Developing
+      href: /salt/getting-started/developing
+      description: Install the packages and fonts, choose a theme and set up a Salt provider in React.
+      action: Start developing
+    - title: Choosing primitives
+      href: /salt/getting-started/choosing-the-right-primitive
+      description: Match the user's task to a Salt component, layout or pattern.
+      action: Choose the right primitive
+    - title: Composition pitfalls
+      href: /salt/getting-started/composition-pitfalls
+      description: Spot nested controls, unnecessary wrappers and custom code that duplicates Salt features.
+      action: Avoid common pitfalls
+    - title: Application backgrounds
+      href: /salt/getting-started/application-backgrounds
+      description: Set a background for a whole page or an embedded application with Salt's container tokens.
+      action: Set the application background
+    - title: Styling by meaning
+      href: /salt/getting-started/styling-by-meaning
+      description: Choose variants and tokens for color, emphasis, size and spacing.
+      action: Choose styling by meaning
+    - title: Form integration
+      href: /salt/getting-started/form-integration
+      description: Connect controls to React form Actions or a form library, handle errors and reset values.
+      action: Integrate form controls
+    - title: Fixing accessibility
+      href: /salt/getting-started/fixing-accessibility
+      description: Reproduce issues with keyboard focus, announcements or accessible names and verify the fix.
+      action: Fix accessibility issues
+    - title: Render prop
+      href: /salt/getting-started/render-prop
+      description: Integrate a router link or replace a component's underlying element while keeping Salt behavior.
+      action: Use the render prop
+    - title: Custom wrappers
+      href: /salt/getting-started/custom-wrappers
+      description: Decide when shared behavior or a clearer API justifies a wrapper around a Salt component.
+      action: Review wrapper guidance
+    - title: Style injection
+      href: /salt/getting-started/style-injection
+      description: Configure runtime styles, use a CSP nonce or import static CSS.
+      action: Configure styles
+    - title: React Server Components
+      href: /salt/getting-started/server-components
+      description: Render Salt from a Server Component and handle events in a Client Component.
+      action: Set up Server Components
 ---
 
-Follow our step-by-step guides to design and develop accessible, responsive, best-in-class user experiences with Salt.
-
-<QuickLinks
-  columns={{ sm: 1, md: 2 }}
-  links={[
-    {
-      title: "Designing",
-      description:
-        "Find out how to access Salt's comprehensive libraries in Figma, add components and apply styling to your designs.",
-      action: "Install Salt Figma libraries",
-      href: "./designing",
-    },
-    {
-      title: "Developing",
-      description:
-        "Learn how to install the Salt packages, add the required web fonts, choose a theme and wrap your React project in a Salt provider.",
-      action: "Start developing",
-      href: "./developing",
-    },
-    {
-      title: "Application backgrounds",
-      description:
-        "Set a page or scoped application's background using Salt's container tokens.",
-      action: "Set the application background",
-      href: "./application-backgrounds",
-    },
-    {
-      title: "Style injection",
-      description:
-        "Learn how Salt injects component styles, how to use a CSP nonce and when to import static CSS instead.",
-      action: "Configure styles",
-      href: "./style-injection",
-    },
-    {
-      title: "Choosing primitives",
-      description:
-        "Learn how to choose the right Salt primitive, layout, or pattern before building custom UI.",
-      action: "Choose the right primitive",
-      href: "./choosing-the-right-primitive",
-    },
-    {
-      title: "Composition pitfalls",
-      description:
-        "Review the most common composition mistakes so your Salt UI stays simple, accessible, and design-system aligned.",
-      action: "Avoid common pitfalls",
-      href: "./composition-pitfalls",
-    },
-    {
-      title: "Styling by meaning",
-      description:
-        "Choose component variants and design tokens by their role, including color, emphasis, size and spacing.",
-      action: "Choose styling by meaning",
-      href: "./styling-by-meaning",
-    },
-    {
-      title: "Fixing accessibility",
-      description:
-        "Diagnose accessibility issues, identify who owns the behavior, and verify a focused repair.",
-      action: "Fix accessibility issues",
-      href: "./fixing-accessibility",
-    },
-    {
-      title: "Form integration",
-      description:
-        "Connect controls to React form Actions or form libraries, with accessible errors and explicit reset behavior.",
-      action: "Integrate form controls",
-      href: "./form-integration",
-    },
-    {
-      title: "Custom wrappers",
-      description:
-        "Learn when a wrapper over a Salt primitive adds value and when it is only hiding the canonical component behind prop forwarding.",
-      action: "Review wrapper guidance",
-      href: "./custom-wrappers",
-    },
-  ]}
-/>
+<QuickLinks columns={{ xs: 1, md: 2 }} links={meta.data.links} />

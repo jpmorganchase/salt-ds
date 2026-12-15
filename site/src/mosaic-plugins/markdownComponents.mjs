@@ -30,6 +30,15 @@ function tableCell(value) {
     .replace(/\r?\n/g, "<br />");
 }
 
+// Docgen flattens union props. A prop required by one variant can still
+// be optional for another, as in MenuGroup.selected.
+function requiredLabel(required, description) {
+  if (!required) return "No";
+  return /(?:^|\.\s+)Required (?:when|if)\b/.test(description)
+    ? "Conditional"
+    : "Yes";
+}
+
 function inlineCode(value) {
   const text = String(value);
   const backticks = text.match(/`+/g) ?? [];
@@ -40,7 +49,7 @@ function inlineCode(value) {
   return `${fence} ${escaped} ${fence}`;
 }
 
-/** Convert the same sources used by Salt's interactive examples and API tables. */
+/** Convert the same sources used by Salt's guide cards, examples and API tables. */
 export function createMarkdownComponents({
   examplesDir = fileURLToPath(new URL("examples/", sourceRoot)),
   propsDir = fileURLToPath(new URL("props/", sourceRoot)),
@@ -60,6 +69,17 @@ export function createMarkdownComponents({
   }
 
   return {
+    QuickLinks({ attributes }, page) {
+      // Read the same frontmatter as the grid without executing MDX expressions.
+      if (attributes.links?.expression?.trim() !== "meta.data.links") return;
+      return page.data.links
+        .map(
+          ({ title, href, description }) =>
+            `- [${title}](${href}) — ${description}`,
+        )
+        .join("\n");
+    },
+
     async LivePreview({ attributes }) {
       const component = nameAttribute(attributes, "componentName");
       const example = nameAttribute(attributes, "exampleName");
@@ -90,7 +110,7 @@ export function createMarkdownComponents({
         "| --- | --- | --- | --- | --- |",
         ...Object.values(component.props).map(
           ({ name, type, required, description, defaultValue }) =>
-            `| ${inlineCode(name)} | ${inlineCode(formatPropType(type))} | ${required ? "Yes" : "No"} | ${tableCell(description)} | ${defaultValue ? inlineCode(defaultValue.value) : "—"} |`,
+            `| ${inlineCode(name)} | ${inlineCode(formatPropType(type))} | ${requiredLabel(required, description)} | ${tableCell(description)} | ${defaultValue ? inlineCode(defaultValue.value) : "—"} |`,
         ),
       ].join("\n");
     },

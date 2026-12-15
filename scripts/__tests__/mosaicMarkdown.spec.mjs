@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { getMarkdownRoute } from "../../site/src/lib/markdownRoutes";
 import { createMarkdownComponents } from "../../site/src/mosaic-plugins/markdownComponents.mjs";
+import propParser from "../propParser.cjs";
 
 const temporaryDirs = [];
 
@@ -72,6 +73,12 @@ describe("Mosaic Markdown exports", () => {
             },
             required: false,
           },
+          selected: {
+            name: "selected",
+            type: { name: "string[]" },
+            required: true,
+            description: "Selected values. Required when selection is enabled.",
+          },
           appearance: {
             name: "appearance",
             type: { name: '"solid" | "bordered"' },
@@ -95,6 +102,7 @@ describe("Mosaic Markdown exports", () => {
     expect(markdown).toContain(
       '| ` sentiment ` | ` "neutral" \\| "accented" ` | No |',
     );
+    expect(markdown).toContain("| ` selected ` | ` string[] ` | Conditional |");
     expect(markdown).toContain("First line<br />Second line with \\| a pipe");
     expect(markdown).toContain('` "solid" `');
 
@@ -106,6 +114,45 @@ describe("Mosaic Markdown exports", () => {
     expect(
       await components.PropsTable({ attributes: { componentName: "Button" } }),
     ).toContain("Updated API description");
+  });
+
+  it("keeps explicit undefined unions and every allowed value in generated props", async () => {
+    const { propsDir, components } = await fixture();
+    const file = path.join(propsDir, "Calendar.tsx");
+    const options = Array.from({ length: 13 }, (_, i) => `"option-${i}"`);
+    await writeFile(
+      file,
+      `type Variant = ${options.join(" | ")};
+interface CalendarProps {
+  variant?: Variant;
+  isDayUnselectable?: (date: string) => string | false | undefined;
+  onChange?: (date: string | undefined) => void;
+  selection: "single" | "range" | undefined;
+}
+export function Calendar(props: CalendarProps) { return null; }
+`,
+    );
+    const docs = propParser.parse(file);
+    await writeFile(
+      path.join(propsDir, "core-props.json"),
+      JSON.stringify(docs),
+    );
+    const markdown = await components.PropsTable({
+      attributes: { componentName: "Calendar" },
+    });
+    expect(markdown).toContain(
+      `| \` variant \` | \` ${options.join(" \\| ")} \` | No |`,
+    );
+    expect(markdown).toContain(
+      "| ` isDayUnselectable ` | ` (date: string) => string \\| false \\| undefined ` | No |",
+    );
+    expect(markdown).toContain(
+      "| ` onChange ` | ` (date: string \\| undefined) => void ` | No |",
+    );
+    expect(docs[0].props.selection.required).toBe(true);
+    expect(docs[0].props.selection.type.value).toContainEqual({
+      value: "undefined",
+    });
   });
 
   it("reports absent generated API data instead of silently dropping it", async () => {

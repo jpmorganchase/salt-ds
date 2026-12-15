@@ -6,6 +6,7 @@ import { formatPropType } from "./formatPropType.mjs";
 import styles from "./PropsTable.module.css";
 
 const Markdown = dynamic(() => import("../markdown/Markdown"));
+const MAX_INLINE_ENUM_VALUES = 12;
 
 type PropsTableType = {
   /**
@@ -23,6 +24,23 @@ type PropType = {
   raw?: string;
   value?: unknown;
 };
+
+function PropTypeCell({ type }: { type: PropType }) {
+  const code = <Code>{formatPropType(type)}</Code>;
+  if (
+    type.name === "enum" &&
+    Array.isArray(type.value) &&
+    type.value.length > MAX_INLINE_ENUM_VALUES
+  ) {
+    return (
+      <details>
+        <summary>{type.value.length} allowed values</summary>
+        {code}
+      </details>
+    );
+  }
+  return code;
+}
 
 type JSONData = {
   props: Record<
@@ -88,7 +106,7 @@ export const PropsTable: FC<PropsTableType> = ({
               <TR key={name}>
                 <TD className={styles.overflowWrap}>{name}</TD>
                 <TD>
-                  <Code>{formatPropType(type)}</Code>
+                  <PropTypeCell type={type} />
                 </TD>
                 <TD>
                   <Markdown>{description}</Markdown>

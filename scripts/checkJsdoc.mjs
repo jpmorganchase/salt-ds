@@ -370,17 +370,13 @@ function findMember(sourceFile, declarationName, propName) {
  * site/propsGen.js.
  */
 export function checkPropsTables(entryFiles) {
-  const docgen = require("react-docgen-typescript");
-  const options = {
-    propFilter: (prop) =>
-      !/@types[\\/]react[\\/]/.test(prop.parent?.fileName || ""),
-  };
+  const propParser = require("./propParser.cjs");
   const findings = [];
   const seen = new Set();
   const sourceFiles = new Map();
 
   for (const entryFile of entryFiles) {
-    for (const component of docgen.parse(entryFile, options)) {
+    for (const component of propParser.parse(entryFile)) {
       for (const [propName, prop] of Object.entries(component.props)) {
         if (prop.description?.trim()) continue;
         const declaration = (prop.declarations ?? []).find(
