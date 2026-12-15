@@ -5,10 +5,10 @@ import {
   registerRangeTests,
 } from "./calendar-range.suite";
 
-describe('GIVEN a Calendar with selectionVariant="range"', () => {
+describe("Calendar (range)", () => {
   registerRangeTests(new AdapterMoment());
 });
 
-describe('GIVEN a Calendar with selectionVariant="range" and multiselect', () => {
+describe("Calendar (range, multiselect)", () => {
   registerMultiselectTests(new AdapterMoment());
 });

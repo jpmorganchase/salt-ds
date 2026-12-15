@@ -5,10 +5,10 @@ import {
   registerSingleTests,
 } from "./calendar-single.suite";
 
-describe('GIVEN a Calendar with selectionVariant="single"', () => {
+describe("Calendar (single)", () => {
   registerSingleTests(new AdapterMoment());
 });
 
-describe('GIVEN a Calendar with selectionVariant="single" and multiselect', () => {
+describe("Calendar (single, multiselect)", () => {
   registerMultiselectTests(new AdapterMoment());
 });

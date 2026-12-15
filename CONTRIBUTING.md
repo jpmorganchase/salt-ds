@@ -256,6 +256,18 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 5. Add a changeset with the appropriate information.
 6. Any components using the deprecated tokens where the replacement token has the same value can use the replacement token instead immediately. If the value of the replacement token differs, this should be noted in the changeset.
 
+### Reproduce a browser interaction
+
+`yarn test:components` runs against source locally. CI tests built packages after `yarn build`. Both use Chrome by default. Linux development machines without Chrome can use system Chromium at `/usr/bin/chromium`. Set `SALT_CHROMIUM_EXECUTABLE` to choose another binary.
+
+To replay keyboard focus leaving the Mega Menu, run the following from the repository root.
+
+```sh
+yarn test:components:trace packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content|tabbing out after the last trigger'
+```
+
+The optional second argument filters test names. The command prints the Playwright viewer command and saves traces and `results.json` under a fresh `.vitest/` directory. To capture a whole file against built packages, supply its path as `trace_file` when running the Test workflow manually.
+
 ### Pull requests
 
 - Most pull requests should have a related issue. This helps us track the changes, agree scope and ensures that the pull request is addressing a specific problem or feature.
@@ -263,7 +275,7 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 - Pull requests should include tests for any new functionality or changes to existing functionality. These can either be behavioral tests using Vitest browser mode or visual tests using Chromatic.
 - Follow the [testing strategy](./TESTING.md) for behavior-focused tests and accessible interactions.
 - Browser tests run with React 16, 17, 18 and 19 in CI, using Strict Mode from React 18, and fail if React logs a warning about an API that is deprecated or behaves differently in other versions.
-- Browser tests run in Chrome by default. They also run nightly in Firefox and WebKit. To run them locally in another browser, install it with `yarn playwright install <browser>` and set `TEST_BROWSER`, e.g. `TEST_BROWSER=webkit yarn test:components`.
+- Browser tests run nightly in Firefox and WebKit. To run them locally in another browser, install it with `yarn playwright install <browser>` and set `TEST_BROWSER`, e.g. `TEST_BROWSER=webkit yarn test:components`.
 - Pull request titles and commits should be written in the present tense, e.g. "Add new icon" or "Fix bug in component".
 - Each user-facing change should be documented in a changeset. The changeset should be written in past tense, e.g. "Added new icon" or "Fixed bug in component".
 - To help efficiency, please self-review your pull request before submitting it.

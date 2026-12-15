@@ -17,6 +17,7 @@ node_modules
 
 # testing
 /.vitest
+__traces__/
 /test/browser/screenshots
 /test/server-components/.next
 /coverage

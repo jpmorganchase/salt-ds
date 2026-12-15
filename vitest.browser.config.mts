@@ -10,6 +10,7 @@ import { cssInline } from "css-inline-plugin";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
+import { browserLaunchOptions } from "./test/browser/launch.mjs";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -218,11 +219,9 @@ export default defineConfig({
     setupFiles: ["./test/browser/setup.ts"],
     browser: {
       enabled: true,
-      provider: playwright(
-        testBrowser === "chromium"
-          ? { launchOptions: { channel: "chrome" } }
-          : undefined,
-      ),
+      provider: playwright({
+        launchOptions: browserLaunchOptions(testBrowser, isCI),
+      }),
       commands: { parkPointer, mouseMove, mouseDown, mouseUp },
       instances: [{ browser: testBrowser as (typeof testBrowsers)[number] }],
       viewport: { width: 1280, height: 1024 },
