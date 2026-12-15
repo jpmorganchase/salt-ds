@@ -36,9 +36,9 @@ directly.
 
 ```tsx
 // Avoid
-import { Button } from "@salt-ds/core";
+import { Button, type ButtonProps } from "@salt-ds/core";
 
-export function PrimaryButton(props) {
+export function PrimaryButton(props: ButtonProps) {
   return <Button {...props} />;
 }
 ```
@@ -60,8 +60,19 @@ implementation.
 ```tsx
 // Reasonable wrapper
 import { Button } from "@salt-ds/core";
+import type { ReactNode } from "react";
 
-export function BlockingAction({ canRun, onRun, children }) {
+type BlockingActionProps = {
+  canRun: boolean;
+  onRun: () => void;
+  children: ReactNode;
+};
+
+export function BlockingAction({
+  canRun,
+  onRun,
+  children,
+}: BlockingActionProps) {
   return (
     <Button disabled={!canRun} onClick={onRun}>
       {children}

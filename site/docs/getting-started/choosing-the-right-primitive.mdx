@@ -1,44 +1,28 @@
 ---
 title: Choosing the right primitive
-description: "Choose Salt components, layouts, and patterns by user intent first, then prefer the most constrained Salt option before creating custom UI."
+description: "Choose a Salt component, layout or pattern for the task, from navigating and selecting records to reporting errors."
 layout: DetailTechnical
 sidebar:
   label: Choosing primitives
 ---
 
-Use this page as a short chooser, then follow the component usage pages for the
-authoritative details.
-
 ## Start with user intent
 
-- Trigger work in the current view: use [`Button`](/salt/components/button).
-- Navigate between application or website destinations: use horizontal
-  [`NavigationItem`](/salt/components/navigation-item) or, for new vertical
-  navigation, [`VerticalNavigation`](/salt/components/vertical-navigation).
-- Follow a destination within page content, such as a help article or download:
-  use [`Link`](/salt/components/link).
-- Switch between distinct content panels within the same page: use
-  [`Tabs`](/salt/components/tabs).
-- Show or hide related content: use a disclosure primitive such as
-  [`Accordion`](/salt/components/accordion) or
-  [`Collapsible`](/salt/components/collapsible).
-- Structure a page or region: start with
-  [layouts](/salt/components/layouts/index).
-- Build a repeated multi-part flow: check [patterns](/salt/patterns/index)
-  before inventing a new composition.
+Choose a component by what users need to do. For example, **Open report** might
+navigate to a report or open a preview in the current view. Use a link for the destination and a button for the preview.
 
-## Quick decision table
-
-| User intent                                    | Prefer                                                                                                               | Main thing to avoid                                 |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Trigger work                                   | [`Button`](/salt/components/button)                                                                                  | `Link` or custom link-like actions                  |
-| Navigate across an app or site                 | [`NavigationItem`](/salt/components/navigation-item) or [`VerticalNavigation`](/salt/components/vertical-navigation) | Custom navigation that recreates covered behavior   |
-| Follow an inline destination                   | [`Link`](/salt/components/link)                                                                                      | `Button` used as route or document navigation       |
-| Switch distinct content panels                 | [`Tabs`](/salt/components/tabs)                                                                                      | Treating local panels as separate destinations      |
-| Change the same records between List and Cards | [`ToggleButtonGroup`](/salt/components/toggle-button/usage#view-switching)                                           | Tabs used for presentation settings                 |
-| Repeated multi-part flow                       | [Patterns](/salt/patterns/index)                                                                                     | ad hoc assemblies                                   |
-| Arrange page or shell structure                | [Layouts](/salt/components/layouts/index)                                                                            | generic wrappers that add no value                  |
-| Existing Salt screen                           | Salt primitives                                                                                                      | recreated native or role-based interactive elements |
+| Task                               | Start with                                                                                                                       | Example                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Perform an action                  | [`Button`](/salt/components/button/usage)                                                                                        | Open a preview dialog           |
+| Follow a link in content           | [`Link`](/salt/components/link/usage)                                                                                            | Open a report at its own URL    |
+| Navigate an application            | [`NavigationItem`](/salt/components/navigation-item/usage) or [`VerticalNavigation`](/salt/components/vertical-navigation/usage) | Move from Orders to Accounts    |
+| Switch between distinct panels     | [`Tabs`](/salt/components/tabs/usage)                                                                                            | Show order details or history   |
+| Change how the same records appear | [`ToggleButtonGroup`](/salt/components/toggle-button/usage#view-switching)                                                       | Switch between a list and cards |
+| Show or hide details               | [`Accordion`](/salt/components/accordion/usage) or [`Collapsible`](/salt/components/collapsible/usage)                           | Expand advanced filters         |
+| Keep feedback beside the task      | [`Banner`](/salt/components/banner/usage)                                                                                        | Explain why a save failed       |
+| Confirm a nonessential update      | [`Toast`](/salt/components/toast/usage)                                                                                          | Confirm a file upload           |
+| Arrange related content            | [Layouts](/salt/components/layouts/index)                                                                                        | Stack fields or align actions   |
+| Build a flow with several steps    | [Patterns](/salt/patterns/index)                                                                                                 | Guide a user through a wizard   |
 
 ## Common decisions
 
@@ -77,42 +61,27 @@ small, mutually exclusive set, `CheckboxGroup` for visible independent choices,
 filtering helps. Follow [Choosing a selection control](/salt/components/list-box/usage#choosing-a-selection-control)
 for the full decision and application responsibilities.
 
+### Banner, Toast or SystemStatus
+
+Use `Banner` when feedback needs to stay with the current task, `Toast` for a
+brief update that users can find elsewhere, and [`SystemStatus`](/salt/components/system-status/usage)
+for an issue that affects the whole application. For validation, keep the
+specific error with the field. See [choosing feedback](/salt/patterns/forms#choosing-feedback)
+and [announcing an update](./fixing-accessibility#announcing-an-update).
+
 ### Component or pattern
 
-- Derive the UI roles first: for example, content container, action,
-  destination, selection control, status, layout region, or repeated flow.
-- Check Salt component and pattern coverage for those roles before composing
-  anything new. Start with a component when one element has clear semantics;
-  start with a pattern when the job spans a repeated flow or page structure.
-- Compose the selected Salt parts before writing CSS. Use tokens to customize
-  or complement those parts, not to recreate their behavior or semantics from
-  generic elements and custom roles.
-- Create custom UI only for an actual coverage gap. State the missing role or
-  behavior, keep that addition scoped to the gap, and do not duplicate an
-  existing Salt primitive under a different name.
+Use a component for a single job. For example, a [`Card`](/salt/components/card/usage)
+can group a metric with its label. Choose a link card to navigate to a details page or an interactable card to select an option.
 
-For example, a metric summary may lead to [`Card`](/salt/components/card) as
-the content container. Use its documented `variant` and `accent` props for
-hierarchy; if the whole region instead navigates or selects, consult the card
-coverage for the corresponding existing Salt component before composing it.
+Use a pattern when several controls need to work together. For example,
+the [forms pattern](/salt/patterns/forms) covers how to lay out fields,
+report errors and recover from failed saves. Start with the components in
+the pattern and use design tokens for any additional styling.
 
 ### Salt primitive or custom wrapper
 
-- Prefer the Salt primitive first.
-- Add a wrapper only when it adds stable semantics, shared behavior, or a real
-  domain API.
-
-## Read next
-
-- [Button usage](/salt/components/button/usage)
-- [Link usage](/salt/components/link/usage)
-- [NavigationItem usage](/salt/components/navigation-item/usage)
-- [VerticalNavigation usage](/salt/components/vertical-navigation/usage)
-- [Tabs usage](/salt/components/tabs/usage)
-- [View switching](/salt/components/toggle-button/usage#view-switching)
-- [Choosing a selection control](/salt/components/list-box/usage#choosing-a-selection-control)
-- [Card usage](/salt/components/card/usage)
-- [Layouts overview](/salt/components/layouts/index)
-- [Patterns overview](/salt/patterns/index)
-- [Composition pitfalls](./composition-pitfalls)
-- [Custom wrappers](./custom-wrappers)
+Use a Salt component directly when its API covers the task. A wrapper can
+help when several screens need the same behavior, such as a shared currency
+format. Check [custom wrappers](./custom-wrappers) and
+[composition pitfalls](./composition-pitfalls) before adding a new API.

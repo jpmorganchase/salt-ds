@@ -24,7 +24,7 @@ Content in `GridLayout` is inside `GridItem` components. This helps control the 
 
 ## Columns and rows
 
-Use grid layout `column` and `row` properties to control the number of columns and rows in the layout.
+Use the `columns` and `rows` props to control the number of columns and rows in the layout.
 
 <LivePreview componentName="grid-layout" exampleName="ColumnsAndRows" />
 
@@ -34,10 +34,20 @@ The grid layout’s responsive properties allow you to customize specific proper
 
 You can use the default [Salt breakpoints](/salt/foundations/responsiveness/breakpoints) or pass in your own using [`SaltProvider`](/salt/components/salt-provider).
 
-A responsive property is a property that takes either multiple values (one value per breakpoint) or a single value that would take effect across all different screen sizes. An example is a layout that will responsively change from 12 columns to two and then to one as the space decreases:
+Pass a single value for all screen sizes or a value per breakpoint. This grid has one column below `sm`, two from `sm` and 12 from `md` up.
 
-```js
-columns={{ xs: 1, sm: 2, md: 12 }}
+```tsx
+import { GridItem, GridLayout } from "@salt-ds/core";
+
+export function MonthGrid({ months }: { months: string[] }) {
+  return (
+    <GridLayout columns={{ xs: 1, sm: 2, md: 12 }}>
+      {months.map((month) => (
+        <GridItem key={month}>{month}</GridItem>
+      ))}
+    </GridLayout>
+  );
+}
 ```
 
 Each value applies from its breakpoint up; see [responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props).
