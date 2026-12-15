@@ -10,6 +10,7 @@ import {
   StackLayout,
   useId,
 } from "@salt-ds/core";
+import type { DateFrameworkType } from "@salt-ds/date-adapters";
 import {
   DatePickerRangePanel,
   DatePickerSingleGridPanel,
@@ -20,26 +21,39 @@ import {
 } from "@salt-ds/date-components";
 import { forwardRef } from "react";
 
-const tenorOptions = [
-  { tenor: "5", label: "5 years" },
-  { tenor: "10", label: "10 years" },
-  { tenor: "15", label: "15 years" },
-  { tenor: "20", label: "20 years" },
-];
-
 interface CustomDatePickerPanelProps {
   helperText?: string;
   selectionVariant: "single" | "range";
 }
 
-// CustomDatePickerPanel is a sample component, representing a composition you could create yourselves, not intended for importing into your own projects
-// refer to https://github.com/jpmorganchase/salt-ds/blob/main/packages/date-components/src/date-picker/useDatePicker.ts to create your own
 export const CustomDatePickerPanel = forwardRef<
   HTMLDivElement,
   CustomDatePickerPanelProps
 >(function CustomDatePickerPanel({ selectionVariant, helperText }, ref) {
   const { dateAdapter } = useLocalization();
-  const datePickerState = useDatePickerContext({ selectionVariant });
+  const picker = useDatePickerContext({ selectionVariant });
+  const { minDate, maxDate, timezone } = picker.state;
+  const selected =
+    selectionVariant === "range"
+      ? (picker as RangeDatePickerState).state.selectedDate?.startDate
+      : (picker as SingleDatePickerState).state.selectedDate;
+  // Only an empty input falls back to today. Keep invalid input visible for correction.
+  const startDate = selected ?? dateAdapter.today(timezone);
+
+  const isSelectable = (date: DateFrameworkType) =>
+    dateAdapter.isValid(date) &&
+    (!minDate || dateAdapter.compare(date, minDate) >= 0) &&
+    (!maxDate || dateAdapter.compare(date, maxDate) <= 0) &&
+    !picker.helpers.isDayUnselectable?.(date);
+
+  const validStart = isSelectable(startDate);
+  const shortcuts = [5, 10, 15, 20].map((years) => {
+    const endDate = validStart ? dateAdapter.add(startDate, { years }) : null;
+    return {
+      label: `${years} years`,
+      endDate: endDate && isSelectable(endDate) ? endDate : null,
+    };
+  });
 
   const labelId = useId();
   return (
@@ -56,57 +70,33 @@ export const CustomDatePickerPanel = forwardRef<
               id={labelId}
               style={{ marginLeft: "var(--salt-spacing-100)" }}
             >
-              List header
+              {selectionVariant === "range" ? "Range length" : "Add years"}
             </FormFieldLabel>
             <ListBox
               aria-labelledby={labelId}
               style={{ width: "10em" }}
-              onSelectionChange={(event, item) => {
-                if (!item) {
+              onSelectionChange={(event, [label]) => {
+                const endDate = shortcuts.find(
+                  (item) => item.label === label,
+                )?.endDate;
+                if (!endDate) {
                   return;
                 }
-                const tenor = Number.parseInt(item[0], 10);
                 if (selectionVariant === "range") {
-                  const {
-                    state: { selectedDate },
-                    helpers: { select },
-                  } = datePickerState as RangeDatePickerState;
-                  select(
-                    event,
-                    selectedDate?.startDate
-                      ? {
-                          startDate: selectedDate.startDate,
-                          endDate: dateAdapter.add(selectedDate.startDate, {
-                            years: tenor,
-                          }),
-                        }
-                      : {
-                          startDate: dateAdapter.today(),
-                          endDate: dateAdapter.add(dateAdapter.today(), {
-                            years: tenor,
-                          }),
-                        },
-                  );
+                  (picker as RangeDatePickerState).helpers.select(event, {
+                    startDate,
+                    endDate,
+                  });
                 } else {
-                  const {
-                    state: { selectedDate },
-                    helpers: { select },
-                  } = datePickerState as SingleDatePickerState;
-                  select(
+                  (picker as SingleDatePickerState).helpers.select(
                     event,
-                    selectedDate && dateAdapter.isValid(selectedDate)
-                      ? dateAdapter.add(selectedDate, {
-                          years: tenor,
-                        })
-                      : dateAdapter.add(dateAdapter.today(), {
-                          years: tenor,
-                        }),
+                    endDate,
                   );
                 }
               }}
             >
-              {tenorOptions.map(({ tenor, label }) => (
-                <Option role="option" value={tenor} key={tenor}>
+              {shortcuts.map(({ label, endDate }) => (
+                <Option key={label} value={label} disabled={!endDate}>
                   {label}
                 </Option>
               ))}
