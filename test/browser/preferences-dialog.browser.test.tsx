@@ -94,12 +94,17 @@ it("moves focus to the settings heading and back to the selected category when c
   await page.viewport(390, 844);
   await renderWithSalt(<PreferencesDialog />);
   await open();
-  await expect.element(button("Account")).toBeVisible();
-  button("Account").element().focus();
+  await expect.element(button("Close dialog")).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(button("Display")).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(button("Account")).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect
     .element(page.getByRole("heading", { name: "Account" }))
     .toHaveFocus();
-  await button("Back").click();
+  await userEvent.tab({ shift: true });
+  await expect.element(button("Back")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await expect.element(button("Account")).toHaveFocus();
 });
