@@ -54,9 +54,10 @@ export class AdapterMoment implements SaltDateAdapter<Moment, string> {
    * Checks if the timezone plugin is available.
    * @returns True if the timezone plugin is available, false otherwise.
    */
-  private hasTimezonePlugin = () =>
-    // biome-ignore lint/suspicious/noExplicitAny: date framework plugin dependent
-    typeof (this.moment as any).tz !== "undefined";
+  private hasTimezonePlugin = () => typeof this.moment.tz !== "undefined";
+
+  // A new Moment inherits the plugin's configured default zone.
+  private getDefaultTimezone = () => this.moment().tz?.();
 
   /**
    * Creates a Moment.js date object in the system timezone.
@@ -96,8 +97,7 @@ export class AdapterMoment implements SaltDateAdapter<Moment, string> {
     const parsedValue =
       timezone === "default"
         ? this.moment(value)
-        : // biome-ignore lint/suspicious/noExplicitAny: date framework plugin dependent
-          (this.moment as any).tz(value, timezone);
+        : this.moment.tz(value, timezone);
 
     return this.locale !== undefined
       ? parsedValue.locale(this.locale)
@@ -377,11 +377,8 @@ export class AdapterMoment implements SaltDateAdapter<Moment, string> {
    * @returns  'UTC' | 'system' or the IANA time zone
    */
   public getTimezone = (date: Moment): string => {
-    // @ts-expect-error
-    const zone = date._z?.name;
-    const defaultZone = date.isUTC() ? "UTC" : "system";
-    // @ts-expect-error
-    return zone ?? this.moment.defaultZone?.name ?? defaultZone;
+    const fallback = date.isUTC() ? "UTC" : "system";
+    return date.tz?.() ?? this.getDefaultTimezone() ?? fallback;
   };
 
   /**
@@ -416,8 +413,7 @@ export class AdapterMoment implements SaltDateAdapter<Moment, string> {
 
     const defaultZone =
       timezone === "default"
-        ? // @ts-ignore
-          (this.moment.defaultZone?.name ?? "system")
+        ? (this.getDefaultTimezone() ?? "system")
         : timezone;
 
     if (defaultZone === "system") {

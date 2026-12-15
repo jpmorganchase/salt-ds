@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type {
   SelectionStrategy,
   SingleSelectionStrategy,
@@ -16,7 +16,7 @@ export interface CollectionItemBase<T> {
   index?: number;
   label?: string;
   // Introduced null here just for the 'Empty' node in Tree - can we eliminate it ?
-  value: T | null;
+  value: T | ReactElement<unknown> | null;
 }
 
 export interface CollectionItem<T> extends CollectionItemBase<T> {
@@ -28,6 +28,15 @@ export interface CollectionItem<T> extends CollectionItemBase<T> {
   level?: number;
   selectable?: boolean;
 }
+
+// Collection IDs are assigned while normalizing each level of the tree.
+export type CollectionItemInput<T> = Omit<
+  CollectionItem<T>,
+  "id" | "childNodes"
+> & {
+  id?: string;
+  childNodes?: CollectionItemInput<T>[];
+};
 
 export interface SourceGroup<T> {
   childNodes: T[];
@@ -60,7 +69,7 @@ export type CollectionHookResult<T> = {
   /** set expanded to true for target */
   expandGroupItem: (item: CollectionItem<T>) => void;
   setFilterPattern: (pattern: undefined | string) => void;
-  itemById: (id: string) => T | never;
+  itemById: (id: string) => CollectionItem<T>["value"];
   itemToCollectionItem: <
     Selection extends SelectionStrategy,
     U extends T | T[] | null | undefined,

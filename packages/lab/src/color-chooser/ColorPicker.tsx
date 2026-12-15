@@ -88,7 +88,6 @@ export const ColorPicker = ({
 
   return (
     <div data-testid="color-picker" className={clsx(withBaseName())}>
-      {/** @ts-ignore react-color has incorrect types **/}
       <SketchPicker
         className={clsx(withBaseName("swatchPickerStyles"), {
           [withBaseName("rootDisabledAlpha")]: disableAlphaChooser,

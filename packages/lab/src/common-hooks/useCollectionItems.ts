@@ -5,6 +5,7 @@ import type {
   CollectionHookResult,
   CollectionIndexer,
   CollectionItem,
+  CollectionItemInput,
 } from "./collectionTypes";
 import { itemToString as defaultItemToString } from "./itemToString";
 import type {
@@ -13,6 +14,7 @@ import type {
 } from "./selectionTypes";
 import {
   childItems,
+  collectionItemLabel,
   countChildItems,
   type FilterPredicate,
   getDefaultFilter,
@@ -66,14 +68,13 @@ export const useCollectionItems = <Item>({
 
   const addMetadataToItems = useCallback(
     <Item>(
-      items: CollectionItem<Item>[],
+      items: CollectionItemInput<Item>[],
       indexer: CollectionIndexer,
       level = 1,
       path = "",
       results: CollectionItem<Item>[] = [],
       flattenedCollection: CollectionItem<Item>[] = [],
-      flattenedSource: (Item | null)[] = [],
-    ): [CollectionItem<Item>[], (Item | null)[], CollectionItem<Item>[]] => {
+    ): [CollectionItem<Item>[], CollectionItem<Item>[]] => {
       items.forEach((item, i, all) => {
         const isCollapsibleHeader = item.header && options.collapsibleHeaders;
         const isNonCollapsibleGroupNode =
@@ -110,7 +111,6 @@ export const useCollectionItems = <Item>({
         };
         results.push(normalisedItem);
         flattenedCollection.push(normalisedItem);
-        flattenedSource.push(items[i].value);
 
         indexer.value += 1;
 
@@ -123,12 +123,11 @@ export const useCollectionItems = <Item>({
             childPath,
             [],
             flattenedCollection,
-            flattenedSource,
           );
           normalisedItem.childNodes = children;
         }
       });
-      return [results, flattenedSource, flattenedCollection];
+      return [results, flattenedCollection];
     },
     [options.collapsibleHeaders, getItemId, idRoot, isExpanded],
   );
@@ -152,7 +151,8 @@ export const useCollectionItems = <Item>({
         if (!(skipToNextHeader && !isHeader(item))) {
           if (
             item.value !== null &&
-            (filter === null || filter(itemToString(item.value)))
+            (filter === null ||
+              filter(collectionItemLabel(item, itemToString) ?? ""))
           ) {
             results[idx.value] = item;
             idx.value += 1;
@@ -189,12 +189,11 @@ export const useCollectionItems = <Item>({
   ]);
 
   // Stage 2 - extend the collectionItems with additional metadata
-  const [collectionItems, flattenedSource, flattenedCollection] = useMemo(
+  const [collectionItems, flattenedCollection] = useMemo(
     () =>
       inheritedCollectionHook
-        ? [EMPTY_COLLECTION, EMPTY_COLLECTION, EMPTY_COLLECTION]
-        : //@ts-ignore
-          addMetadataToItems<Item>(partialCollectionItems, { value: 0 }),
+        ? [EMPTY_COLLECTION, EMPTY_COLLECTION]
+        : addMetadataToItems<Item>(partialCollectionItems, { value: 0 }),
     [
       EMPTY_COLLECTION,
       addMetadataToItems,
@@ -235,27 +234,24 @@ export const useCollectionItems = <Item>({
     (
       id: string,
       target: CollectionItem<Item>[] = collectionItems,
-    ): Item | never => {
+    ): CollectionItem<Item>["value"] => {
       const sourceWithId = target.find(
         (i) => i.id === id || (i?.childNodes?.length && isParentPath(i.id, id)),
       );
       if (sourceWithId?.id === id && sourceWithId.index != null) {
-        //TODO do we need the flattered source at all ?
-        return flattenedSource?.[sourceWithId.index] as Item;
+        return sourceWithId.value;
       }
       if (sourceWithId) {
         return itemById(id, sourceWithId.childNodes);
       }
       throw Error(`useCollectionData itemById, id ${id} not found `);
     },
-    [flattenedSource, collectionItems],
+    [collectionItems],
   );
 
   const toCollectionItem = useCallback(
     (item: Item): CollectionItem<Item> | never => {
-      // TODO what about Tree structures, we need to search flattened source
       const collectionItem = flattenedDataRef.current.find((i) =>
-        // const collectionItem = collectionItemsRef.current.find((i) =>
         isValidElement(i.value) ? i.label === item : i.value === item,
       );
       if (collectionItem) {
@@ -314,12 +310,8 @@ export const useCollectionItems = <Item>({
       const toCollectionItem = (
         item: string,
       ): undefined | CollectionItem<Item> | never => {
-        // TODO what about Tree structures, we need to search flattened source
-        const collectionItem = flattenedDataRef.current.find((i) =>
-          // const collectionItem = collectionItemsRef.current.find((i) =>
-          isValidElement(i.value)
-            ? i.label === item
-            : i.value !== null && itemToString(i.value) === item,
+        const collectionItem = flattenedDataRef.current.find(
+          (i) => collectionItemLabel(i, itemToString) === item,
         );
         if (collectionItem) {
           return collectionItem;

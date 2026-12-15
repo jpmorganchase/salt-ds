@@ -10,8 +10,8 @@ import { ListItemGroup } from "../../list/ListItemGroup";
 import { ListItemHeader } from "../../list/ListItemHeader";
 import type {
   CollectionItem,
+  CollectionItemInput,
   CollectionOptions,
-  SourceGroup,
 } from "../collectionTypes";
 import { itemToString as defaultItemToString } from "../itemToString";
 
@@ -62,8 +62,8 @@ export const isFocusable = (item: unknown): boolean => {
 };
 
 export const countChildItems = <Item>(
-  item: CollectionItem<Item>,
-  items: CollectionItem<Item>[],
+  item: CollectionItemInput<Item>,
+  items: CollectionItemInput<Item>[],
   idx: number,
 ): number => {
   if (item.childNodes) {
@@ -99,6 +99,14 @@ export const getChildLabel = (
   }
 };
 
+export function collectionItemLabel<T>(
+  { value, label }: CollectionItem<T>,
+  itemToString: (item: T) => string,
+) {
+  if (value === null) return undefined;
+  return isValidElement(value) ? label : itemToString(value);
+}
+
 const childIsHeader = (child: ReactElement) =>
   child.type === ListItemHeader || childItemHasProp(child, "data-header");
 
@@ -114,7 +122,7 @@ const childIsSelectable = (child: ReactElement) => {
 
 export const getChildNodes = (
   element: ReactElement,
-): CollectionItem<ReactElement>[] | undefined => {
+): CollectionItemInput<ReactElement>[] | undefined => {
   if (childIsGroup(element)) {
     const {
       props: { children },
@@ -127,9 +135,9 @@ export const getChildNodes = (
 
 const mapReactElementChildren = (
   children: ReactNode,
-  fn: (el: ReactElement) => CollectionItem<ReactElement>,
-): CollectionItem<ReactElement>[] => {
-  const childElements: CollectionItem<ReactElement>[] = [];
+  fn: (el: ReactElement) => CollectionItemInput<ReactElement>,
+): CollectionItemInput<ReactElement>[] => {
+  const childElements: CollectionItemInput<ReactElement>[] = [];
   Children.forEach(children, (child) => {
     if (isValidElement(child)) {
       childElements.push(fn(child));
@@ -149,12 +157,10 @@ type ListItemElementProps = {
   expanded?: boolean;
 };
 
-type CollectionItemWithoutId<T> = Omit<CollectionItem<T>, "id">;
-
 export const sourceItems = <T>(
   source?: ReadonlyArray<T>,
   options?: CollectionOptions<T>,
-): CollectionItemWithoutId<T>[] | undefined => {
+): CollectionItemInput<T>[] | undefined => {
   if (Array.isArray(source)) {
     if (source.length === 0 && options?.noChildrenLabel) {
       return [
@@ -164,20 +170,29 @@ export const sourceItems = <T>(
         },
       ];
     }
-    return source.map(
-      (item: { description?: string; expanded?: boolean }) =>
-        ({
-          childNodes: sourceItems(
-            (item as unknown as SourceGroup<T>).childNodes,
-            options,
-          ),
-          description: item.description,
-          expanded: item.expanded,
-          value: item,
-          label:
-            options?.itemToString?.(item as T) ?? defaultItemToString(item),
-        }) as CollectionItemWithoutId<T>,
-    );
+    return source.map((item: T) => {
+      const metadata = item !== null && typeof item === "object" ? item : {};
+      const children =
+        "childNodes" in metadata ? metadata.childNodes : undefined;
+      if (children && !Array.isArray(children)) {
+        throw Error("list-child-items expects source to be an array");
+      }
+      return {
+        childNodes: Array.isArray(children)
+          ? sourceItems<T>(children, options)
+          : undefined,
+        description:
+          "description" in metadata && typeof metadata.description === "string"
+            ? metadata.description
+            : undefined,
+        expanded:
+          "expanded" in metadata && typeof metadata.expanded === "boolean"
+            ? metadata.expanded
+            : undefined,
+        value: item,
+        label: options?.itemToString?.(item) ?? defaultItemToString(item),
+      };
+    });
   }
   if (source) {
     throw Error("list-child-items expects source to be an array");
@@ -186,7 +201,7 @@ export const sourceItems = <T>(
 
 export const childItems = (
   children: ReactNode,
-): CollectionItem<ReactElement>[] | undefined => {
+): CollectionItemInput<ReactElement>[] | undefined => {
   if (children) {
     return mapReactElementChildren(children, (child) => {
       const element = child as ReactElement<ListItemElementProps>;
@@ -206,7 +221,7 @@ export const childItems = (
         label: getChildLabel(element),
         selectable: childIsSelectable(child),
         value: child,
-      } as CollectionItem<ReactElement>;
+      };
     });
   }
 };

@@ -261,6 +261,19 @@ describe("GIVEN a AdapterMoment", () => {
       expect(adapter.isValid(changed)).toBe(true);
     });
 
+    it("SHOULD use the configured default zone and preserve wall-clock time", () => {
+      const date = adapter.date("2025-01-05T12:30:00", "America/New_York");
+      moment.tz.setDefault("Asia/Tokyo");
+      try {
+        const changed = adapter.setTimezone(date, "default");
+        expect(changed.tz()).toBe("Asia/Tokyo");
+        expect(changed.format("HH:mm")).toBe("12:30");
+        expect(adapter.getTimezone(date)).toBe("America/New_York");
+      } finally {
+        moment.tz.setDefault();
+      }
+    });
+
     it("SHOULD handle setTimezone to system timezone", () => {
       const date = adapter.date("2025-01-05T12:30:00", "America/New_York");
       const changed = adapter.setTimezone(date, "system");

@@ -2,6 +2,7 @@ import { useControlled } from "@salt-ds/core";
 import { useCallback, useMemo } from "react";
 import {
   type CollectionItem,
+  collectionItemLabel,
   itemToString as defaultItemToString,
   type SelectHandler,
   type SelectionChangeHandler,
@@ -114,15 +115,14 @@ export const useDropdown = <
         return undefined;
       }
       if (selectedItems.length === 1) {
-        const { value } = selectedItems[0];
-        return value === null ? undefined : itemToString(value);
+        return collectionItemLabel(selectedItems[0], itemToString);
       }
       return `${selectedItems.length} items selected`;
     }
     const selectedItem = listHook.selected as CollectionItem<Item>;
-    return selectedItem == null || selectedItem.value === null
+    return selectedItem == null
       ? undefined
-      : itemToString(selectedItem.value);
+      : collectionItemLabel(selectedItem, itemToString);
   }, [isMultiSelect, itemToString, listHook.selected]);
 
   return {

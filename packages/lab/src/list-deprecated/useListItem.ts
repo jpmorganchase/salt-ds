@@ -41,7 +41,7 @@ export interface IndexedListItemProps<Item> extends ListItemProps<Item> {
 export function useListItem<Item>(
   props: IndexedListItemProps<Item>,
 ): UseItemHookReturnType<Item> {
-  validateProps(props);
+  useValidateProps(props);
 
   const context = useListItemContext<Item>();
   const { state, helpers } = useListStateContext();
@@ -181,10 +181,9 @@ export const useVirtualizedListItem = (props: VirtualizedListItemProps) => {
   });
 };
 
-const validateProps = <Item>(props: IndexedListItemProps<Item>) => {
+const useValidateProps = <Item>(props: IndexedListItemProps<Item>) => {
   const { index, item } = props;
 
-  /* eslint-disable react-hooks/rules-of-hooks */
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") {
       if (item === undefined) {
@@ -195,5 +194,4 @@ const validateProps = <Item>(props: IndexedListItemProps<Item>) => {
       }
     }
   }, [index, item]);
-  /* eslint-enable react-hooks/rules-of-hooks */
 };

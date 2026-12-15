@@ -21,7 +21,7 @@ interface CollapsibleHookProps<Item> {
   collapsibleHeaders?: boolean;
   collectionHook: CollectionHookResult<Item>;
   highlightedIdx: number;
-  onToggle?: (node: Item) => void;
+  onToggle?: (node: NonNullable<CollectionItem<Item>["value"]>) => void;
 }
 
 interface CollapsibleHookResult {

@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   type CollectionItem,
+  collectionItemLabel,
   itemToString as defaultItemToString,
   type SelectionChangeHandler,
   type SelectionStrategy,
@@ -168,8 +169,8 @@ export const useCombobox = <
     (selected: selectedCollectionType = selectedRef.current) => {
       let value = "";
       if (Array.isArray(selected)) {
-      } else if (selected != null && selected.value !== null) {
-        value = itemToString(selected.value);
+      } else if (selected != null) {
+        value = collectionItemLabel(selected, itemToString) ?? "";
       }
       setTextValue(value);
       if (value === "") {
