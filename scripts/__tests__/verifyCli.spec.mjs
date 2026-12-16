@@ -1,44 +1,15 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { expect, it } from "vitest";
+import { gitFixture } from "./gitFixture.mjs";
 
 const cli = fileURLToPath(new URL("../verify.mjs", import.meta.url));
 async function fixture(onTestFinished) {
-  const cwd = mkdtempSync(path.join(tmpdir(), "salt-verify-"));
-  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
-  const opts = {
-    cwd,
-    env: {
-      GIT_CONFIG_NOSYSTEM: "1",
-      GIT_CONFIG_GLOBAL: path.join(cwd, "no-global-config"),
-    },
-  };
-  const git = (...args) => execa("git", args, opts);
-  const commit = () =>
-    git(
-      "-c",
-      "user.name=Test",
-      "-c",
-      "user.email=test@example.com",
-      "commit",
-      "-m",
-      "fixture",
-    );
-  const write = (name, text) => writeFileSync(path.join(cwd, name), text);
-  await git("init", "-b", "main");
+  const { cwd, git, write, commit, opts } = await gitFixture(onTestFinished);
   write("package.json", JSON.stringify({ packageManager: "yarn@4.19.0" }));
   write("old.md", "old");
-  await git("add", ".");
   await commit();
   const run = (...args) => execa(process.execPath, [cli, ...args], opts);
   const report = () =>
@@ -55,7 +26,6 @@ it("plans committed, staged, unstaged and untracked changes from a local Git bas
     await fixture(onTestFinished);
   await git("switch", "-c", "topic");
   write("committed.md", "committed");
-  await git("add", ".");
   await commit();
   renameSync(path.join(cwd, "old.md"), path.join(cwd, "moved.md"));
   await git("add", "-A");
@@ -65,7 +35,12 @@ it("plans committed, staged, unstaged and untracked changes from a local Git bas
   );
   write("new issue.md", "untracked");
   const { stdout } = await run("--plan");
-  expect(JSON.parse(stdout).changedFiles).toEqual([
+  const plan = JSON.parse(stdout);
+  expect(plan.verificationReview).toEqual({
+    status: "required",
+    files: ["package.json"],
+  });
+  expect(plan.changedFiles).toEqual([
     "committed.md",
     "moved.md",
     "new issue.md",
@@ -86,6 +61,7 @@ it("marks new files dirty even when Git hides them from status", async ({
   expect(JSON.parse(stdout)).toMatchObject({
     dirty: true,
     changedFiles: ["new file.md"],
+    verificationReview: { status: "unchanged", files: [] },
   });
 });
 
@@ -97,14 +73,13 @@ it.for([
   ],
   [
     "new HEAD",
-    'require("node:child_process").execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "new HEAD"])',
+    'require("node:child_process").execFileSync("git", ["commit", "--allow-empty", "-m", "new HEAD"])',
     false,
   ],
 ])(
   "rejects a %s during verification",
   async ([, mutation, dirty], { onTestFinished }) => {
-    const { cwd, git, commit, write, run, report } =
-      await fixture(onTestFinished);
+    const { cwd, commit, write, run, report } = await fixture(onTestFinished);
     mkdirSync(path.join(cwd, ".yarn/releases"), { recursive: true });
     mkdirSync(path.join(cwd, ".changeset"));
     write(".gitignore", ".verification/\n");
@@ -113,9 +88,7 @@ it.for([
       ".yarn/releases/yarn-4.19.0.cjs",
       `if (process.argv[2] === "node") ${mutation}`,
     );
-    await git("add", ".");
-    await commit();
-    const { stdout: head } = await git("rev-parse", "HEAD");
+    const head = await commit();
     await expect(run("--unit", "--base", "HEAD")).rejects.toMatchObject({
       exitCode: 1,
     });

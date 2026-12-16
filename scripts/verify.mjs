@@ -24,6 +24,7 @@ import {
   sourcePackages,
   verifyBrowserResults,
 } from "./verify/plan.mjs";
+import { verificationReview } from "./verify/review.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -136,6 +137,7 @@ function build(command) {
 
 async function verify() {
   Object.assign(report, changes(values.base));
+  report.verificationReview = verificationReview(report);
   // The unit gate never runs browser suites, so skip the TypeScript import
   // analysis that only selects them.
   const selection = values.unit

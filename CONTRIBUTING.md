@@ -260,6 +260,10 @@ node scripts/verify.mjs --task DEMO-421
 
 `yarn verify` compares the working tree with its merge base with the local `origin/main` or `main`. It includes staged, unstaged and untracked files. Use `--base HEAD` for uncommitted work or `--base <local-ref>` for another branch. A missing explicit ref fails. Without a local main branch, verification runs the full suite and checks changesets for uncommitted work. `--plan` previews the selection without running checks.
 
+Verification, visual comparisons and regression replays check HEAD and the working tree at the start and end. A changed HEAD or a switch between clean and dirty fails the run. Use a dedicated, clean checkout for review evidence. Dirty runs are for iteration.
+
+`verificationReview` lists changes to tests, workflows and other verification inputs. To check a candidate independently, run `node scripts/verify/review.mjs <base-sha> <candidate-sha>` from a trusted Salt checkout containing both commits. The command needs only Git and Node.js.
+
 The [agent-assisted fix workflow](./salt-workflow-plan.md) builds on these commands. It describes what an agent may do, the evidence a maintainer reviews and how the rollout is measured.
 
 | Command                          | Coverage                                                                                                                                                                                                                                                                            |
@@ -272,7 +276,7 @@ The [agent-assisted fix workflow](./salt-workflow-plan.md) builds on these comma
 
 Each package with changes under `packages/*/src` outside tests needs a release decision in a changed changeset. Use `yarn changeset` for user-facing changes. For an internal change, Changesets accepts `"@salt-ds/core": none` with a summary explaining why no release is needed.
 
-The latest result is in `.verification/report.json`. Full browser runs use three sequential shards. The report lists their JSON files in `browserReports` and verification requires a passing test in every discovered file. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
+The latest result is in `.verification/report.json`. Full browser runs use three sequential shards. The report lists their JSON files in `browserReports` and verification requires a passing test in every applicable file. The panels theme suite requires React 18 or later. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
 
 To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarizes first attempts, median duration and recurring failures. After review or release, record an observed intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown. Local history contains hashed labels, timings and outcomes. When the same check fails on multiple tasks, compare their logs and turn a repeated cause into an API change or a regression test.
 
