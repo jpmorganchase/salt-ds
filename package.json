@@ -19,6 +19,7 @@
     "build:highcharts-theme": "yarn workspaces foreach -Rpt --from @salt-ds/highcharts-theme run build",
     "bundle:css": "node ./scripts/bundleCss.mjs",
     "test": "vitest",
+    "verify": "node scripts/verify.mjs",
     "verify:doctor": "node scripts/verify/doctor.mjs",
     "verify:feedback": "node scripts/verify/feedback.mjs",
     "verify:visual": "node scripts/visual.mjs",

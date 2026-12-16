@@ -217,6 +217,12 @@ export default defineConfig({
     setupFiles: ["./test/browser/setup.ts"],
     browser: {
       enabled: true,
+      trace: process.env.SALT_VERIFY_TRACES
+        ? {
+            mode: "retain-on-failure",
+            tracesDir: process.env.SALT_VERIFY_TRACES,
+          }
+        : undefined,
       provider: playwright({
         launchOptions: browserLaunchOptions(testBrowser, isCI),
       }),

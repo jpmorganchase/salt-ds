@@ -80,6 +80,8 @@ export async function plan({ base, changedFiles }, full = false) {
   const inputs = code.filter((file) => !tests.includes(file));
   let selected = [];
   if (inputs.length) {
+    if (!existsSync("node_modules/typescript/package.json"))
+      return all("TypeScript unavailable");
     const { affectedTests } = await import("./affected.mjs");
     selected = affectedTests(inputs, tests);
     if (!selected) return all("Shared or untested dependency");

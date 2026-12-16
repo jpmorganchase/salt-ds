@@ -5,12 +5,13 @@ import ts from "typescript";
 // Following every re-export of @salt-ds/core would select nearly every test.
 export function affectedTests(files, tests) {
   const config = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
+  if (config.error) return null;
   const { options, errors } = ts.parseJsonConfigFileContent(
     config.config,
     ts.sys,
     process.cwd(),
   );
-  if (config.error || errors.length) return null;
+  if (errors.length) return null;
   const setup = "test/browser/setup.ts";
   const program = ts.createProgram([...tests, setup], options);
   const checker = program.getTypeChecker();

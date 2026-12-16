@@ -106,6 +106,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Use Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -113,7 +114,19 @@ jobs:
           cache: "yarn"
       - name: Install dependencies
         run: yarn
-      - run: yarn run test
+      - name: Verify unit tests, calendar transitions and changesets
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'HEAD' }}
+        run: yarn verify --unit --base "$BASE"
+      - name: Upload verification report and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unit-verification
+          path: .verification/run-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
   browser-test-shards:
     name: Browser Tests (React ${{ matrix.react }}, shard ${{ matrix.shard }}/3)
     strategy:
