@@ -38,20 +38,29 @@ Use the `useDensity` hook to access the current density.
 
 ## Responsive density
 
-It is recommended to use `"touch"` density on touchscreen/mobile devices. You can use media queries or other methods to detect devices to achieve this.
+Use `density="mobile"` on phones and tablets. Touch density is deprecated.
+This example uses the `(pointer: coarse)` media query to select mobile density
+when the primary pointing device has limited accuracy, as with a finger on a
+touchscreen.
 
 <LivePreview componentName="salt-provider" exampleName="DensityResponsive" />
 
 ## Breakpoints
 
-Use the `breakpoints` prop to customize the CSS media queries that hooks such as `useBreakpoints` and `useCurrentBreakpoint` use internally. You can use these hooks for the responsive props to pass multiple values (one per breakpoint) or a single value that would take affect across all screen sizes. You can read the [responsiveness foundation page](/salt/foundations/responsiveness) for more information about Salt's default breakpoints.
+Set the `breakpoints` prop to customize the minimum widths for
+[responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props).
+Use `useBreakpoints()` to read the configured widths.
 
-Use the `useBreakpoints` hook to access the current breakpoints defined via the Salt Provider. This is a low-level hook used internally in other hooks.
+Use `useBreakpoint()` to match the viewport breakpoint used by responsive
+props such as `GridLayout`'s `columns`. The example below uses
+`useCurrentBreakpoint()`, which measures the width of the document body.
+`ParentChildLayout` uses this width to decide when to collapse. It can differ
+from the viewport width when the body has margins or a maximum width.
 
 <LivePreview componentName="salt-provider" exampleName="Breakpoints" />
 
 ## Nested providers
 
-You can use `SaltProvider` to create scoped themes, allowing you to mix themes, modes, densities and breakpoints in your application. Familiarize yourself with the guidance on our [foundations](/salt/foundations/index) pages, where we recommend that you use this sparingly. Nested providers will inherit values from parent providers.
+You can use `SaltProvider` to create scoped themes, allowing you to mix themes, modes, densities and breakpoints in your application. Familiarize yourself with the guidance on our [foundations](/salt/foundations/index) pages, where we recommend that you use this sparingly. Nested providers inherit values such as theme, mode and density from parent providers, but not `breakpoints`. If you customize breakpoints, pass the same `breakpoints` to each nested provider.
 
 <LivePreview componentName="salt-provider" exampleName="NestedProviders" />

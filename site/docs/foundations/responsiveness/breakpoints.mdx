@@ -1,15 +1,21 @@
 ---
 title: Breakpoints
+description: Choose a column count for each density, set responsive layout props and read Salt breakpoints in React.
 layout: DetailTechnical
 sidebar:
   priority: 2
 ---
 
-Responsive design utilizes breakpoints to adapt UI layouts and optimize presentation of information across different application resolutions and orientations. This approach enhances user experience by ensuring content remains readable and accessible.
+A breakpoint is the minimum width at which a layout changes. Use
+[responsive props](#responsive-props) to change the number of grid columns,
+stack items vertically on narrow screens or adjust the spacing between items.
 
 ## Breakpoint ramps
 
-Salt’s breakpoints and column counts are optimized for the layout of Salt components across all densities, ensuring responsive design for desktop as well as mobile and other smaller devices. This helps ensure your application layout is fit-for-purpose, whether for data-heavy or content-light use cases.
+Salt uses the same default breakpoints at every [density](/salt/foundations/density).
+The tables give recommended column counts for each density. Set the `columns`
+prop on `GridLayout` to apply your chosen counts. If you omit the prop,
+`GridLayout` uses 12 columns at every width.
 
 ## High density
 
@@ -19,7 +25,7 @@ Salt’s breakpoints and column counts are optimized for the layout of Salt comp
 | Small       | 600 - 959   | 4       |
 | Medium      | 960 - 1279  | 6       |
 | Large       | 1280 - 1919 | 8       |
-| Extra Large | >1920       | 12      |
+| Extra Large | 1920+       | 12      |
 
 ## Medium density
 
@@ -29,7 +35,7 @@ Salt’s breakpoints and column counts are optimized for the layout of Salt comp
 | Small       | 600 - 959   | 4       |
 | Medium      | 960 - 1279  | 6       |
 | Large       | 1280 - 1919 | 8       |
-| Extra Large | >1920       | 12      |
+| Extra Large | 1920+       | 12      |
 
 ## Low density
 
@@ -39,7 +45,7 @@ Salt’s breakpoints and column counts are optimized for the layout of Salt comp
 | Small       | 600 - 959   | 2       |
 | Medium      | 960 - 1279  | 4       |
 | Large       | 1280 - 1919 | 6       |
-| Extra Large | >1920       | 8       |
+| Extra Large | 1920+       | 8       |
 
 ## Mobile density
 
@@ -51,12 +57,101 @@ Salt’s breakpoints and column counts are optimized for the layout of Salt comp
 
 ## Touch density
 
+Touch density is deprecated. Use mobile density for new applications.
+
 | Breakpoint  | Width (px)  | Columns |
 | ----------- | ----------- | ------- |
 | Extra Small | 0 - 599     | 1       |
 | Small       | 600 - 959   | 2       |
 | Medium      | 960 - 1279  | 4       |
 | Large       | 1280 - 1919 | 6       |
-| Extra Large | >1920       | 8       |
+| Extra Large | 1920+       | 8       |
+
+## Breakpoints in code
+
+The default minimum widths are `xs` (0px), `sm` (600px), `md` (960px), `lg`
+(1280px) and `xl` (1920px). The responsive props listed below use the
+viewport width, even inside a narrow panel.
+
+[`ParentChildLayout`](/salt/components/layouts/parent-child-layout/examples#collapsed)
+uses the width of the document body to decide when to collapse. For example,
+with a 1024px viewport and a 900px body, the viewport matches `md` but the
+body matches `sm`, so the layout stays collapsed by default.
+
+To customize the widths, set the
+[`breakpoints` prop](/salt/components/salt-provider/examples#breakpoints) on
+`SaltProvider` or `SaltProviderNext`. Pass the same configuration to nested
+providers if you want them to share your breakpoints. Each provider uses the
+default widths when you omit the prop.
+
+### Responsive props
+
+Pass a single value for all widths or an object keyed by breakpoint. Each value
+applies from its minimum width up to the next breakpoint you specify. With the
+default widths, this grid displays one column below 960px and three columns
+from 960px up.
+
+```tsx
+import { GridLayout, Text } from "@salt-ds/core";
+
+export function OrderSummary() {
+  return (
+    <GridLayout columns={{ xs: 1, md: 3 }}>
+      <Text>Pending orders: 12</Text>
+      <Text>Filled orders: 30</Text>
+      <Text>Canceled orders: 2</Text>
+    </GridLayout>
+  );
+}
+```
+
+Include `xs` to make the layout explicit at the narrowest widths. If you
+start at `md`, the behavior below `md` depends on the prop.
+
+- `StackLayout` with `direction={{ md: "row" }}` uses its default column direction.
+- `FlexLayout`, `StackLayout` and `GridLayout` with `gap={{ md: 1 }}` use their
+  default gap of `3`.
+- `GridLayout` with `columns={{ md: 3 }}` leaves the column template unset.
+  Use `columns={{ xs: 12, md: 3 }}` if you want 12 columns below `md`.
+
+| Component      | Responsive props                                                     |
+| -------------- | -------------------------------------------------------------------- |
+| `FlexLayout`   | `direction`, `gap`, `wrap`, `margin`, `padding`                      |
+| `StackLayout`  | `direction`, `gap`, `margin`, `padding`                              |
+| `SplitLayout`  | `direction`, `gap`, `margin`, `padding`                              |
+| `FlowLayout`   | `gap`, `margin`, `padding`                                           |
+| `FlexItem`     | `basis`, `grow`, `shrink`, `margin`, `padding`                       |
+| `GridLayout`   | `columns`, `rows`, `gap`, `columnGap`, `rowGap`, `margin`, `padding` |
+| `GridItem`     | `colSpan`, `rowSpan`, `margin`, `padding`                            |
+| `BorderLayout` | `gap`, `columnGap`, `rowGap`, `margin`, `padding`                    |
+| `BorderItem`   | `margin`, `padding`                                                  |
+
+### Responsive values in your own code
+
+Use `useBreakpoint` to match the viewport breakpoints used by the responsive
+props above. It returns the current `breakpoint` and a list of `matchedBreakpoints`,
+ordered from the largest matching minimum width to the smallest. For example,
+at 960px the default matches are `["md", "sm", "xs"]`.
+
+```tsx
+import { useBreakpoint } from "@salt-ds/core";
+
+export function useShowSidebar() {
+  const { matchedBreakpoints } = useBreakpoint();
+  return matchedBreakpoints.includes("md");
+}
+```
+
+On the server and during the first client render, Salt matches breakpoints
+with a minimum width of 0px or less. With the default configuration,
+`breakpoint` is `"xs"` and `matchedBreakpoints` is `["xs"]`. If no breakpoint
+matches, `breakpoint` is `null` and the list is empty.
+
+For values based on the width of the document body, use
+`useResponsiveProp(value, defaultValue)`. It returns `defaultValue` below the
+first breakpoint you specify. For example,
+`useResponsiveProp({ lg: "Monday" }, "Mon")` returns `"Mon"` below `lg`.
+To show or hide controls when `ParentChildLayout` collapses or expands,
+use its `onCollapseChange` callback.
 
 :fragment{src="../fragments/feedback.mdx"}

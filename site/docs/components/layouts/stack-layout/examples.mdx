@@ -38,11 +38,22 @@ The separator will span across the layout component if the `direction` is `colum
 
 ### Responsive props
 
-A responsive prop takes either multiple values (one value per breakpoint) or a single value that would take effect across all different screen sizes. For example, this is a layout that will responsively change direction from row to column at specific breakpoints or viewport sizes:
+Pass a single value for all screen sizes or a value per breakpoint. This layout is a column below the `md` breakpoint and a row from `md` up.
 
-```js
-direction={{ xs: "column", sm: "column", lg: "row", md: "row ", xl: "row" }}
+```tsx
+import { StackLayout, Text } from "@salt-ds/core";
+
+export function PaymentSummary() {
+  return (
+    <StackLayout direction={{ xs: "column", md: "row" }}>
+      <Text>Payment sent</Text>
+      <Text color="secondary">Today at 10:30 AM</Text>
+    </StackLayout>
+  );
+}
 ```
+
+See [responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props) for how values apply across breakpoints.
 
 <LivePreview componentName="stack-layout" exampleName="ResponsiveLayout" />
 

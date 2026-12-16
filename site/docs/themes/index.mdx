@@ -57,21 +57,25 @@ You can set themes in code using a provider and CSS imports. For a step-by-step 
 
 ### Setting up the J.P. Morgan theme
 
-Import the base theme CSS plus the J.P. Morgan layer, then wrap your app in `<SaltProviderNext>`:
+Import the base theme CSS and the J.P. Morgan layer, then wrap your app in [`SaltProviderNext`](../components/salt-provider-next/usage). The J.P. Morgan brand uses a teal accent, rounded corners and Amplitude for headings and actions. Without these props, `SaltProviderNext` uses a blue accent, sharp corners and Open Sans.
 
 ```tsx
-import { SaltProviderNext } from "@salt-ds/core";
-import "@salt-ds/theme/index.css";
+import { H1, SaltProviderNext } from "@salt-ds/core";
+import "@salt-ds/theme/css/global.css";
 import "@salt-ds/theme/css/theme-next.css";
 
-<SaltProviderNext
-  accent="teal"
-  corner="rounded"
-  headingFont="Amplitude"
-  actionFont="Amplitude"
->
-  {/* ... */}
-</SaltProviderNext>;
+export function App() {
+  return (
+    <SaltProviderNext
+      accent="teal"
+      corner="rounded"
+      headingFont="Amplitude"
+      actionFont="Amplitude"
+    >
+      <H1>Payments</H1>
+    </SaltProviderNext>
+  );
+}
 ```
 
 The J.P. Morgan theme requires the **Amplitude** web font. JPMC employees can download the font files from [Salt internal resources](https://go/saltds/marketplace/index), then add the following `@font-face` declarations to your application CSS:
