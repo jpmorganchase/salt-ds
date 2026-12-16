@@ -698,24 +698,27 @@ export function registerAdapterTests(
         .toHaveAttribute("aria-disabled", "true");
       await page.getByRole("option", { name: "5 years", exact: true }).click();
       await expectCalendarCount(0);
+      await expect.element(startInput()).toHaveValue("06 May 2024");
       await expect.element(endInput()).toHaveValue("06 May 2029");
     });
 
-    it("SHOULD support custom panel with tenors", async () => {
+    it("SHOULD keep the selected start date when choosing a range length in the custom panel", async () => {
       const selectionChange = vi.fn();
       await render(
         <RangeWithCustomPanel
-          selectionVariant="range"
+          defaultSelectedDate={initialRangeDate}
           onSelectionChange={selectionChange}
         />,
       );
       await openCalendar();
-      const tenor = page.getByRole("option", { name: "15 years" });
+      const tenor = page
+        .getByRole("listbox", { name: "Range length" })
+        .getByRole("option", { name: "15 years" });
       await tenor.hover();
       await tenor.click();
       await expectCalendarCount(0);
       await userEvent.tab();
-      const expectedStart = adapter.today();
+      const expectedStart = initialRangeDate.startDate;
       const expectedEnd = adapter.add(expectedStart, { years: 15 });
       const [, date] = lastCall(selectionChange);
       expect(adapter.format(date.startDate, "DD MMM YYYY")).toBe(

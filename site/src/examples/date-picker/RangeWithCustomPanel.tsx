@@ -1,14 +1,60 @@
-import { FormField, FormFieldLabel } from "@salt-ds/core";
+import {
+  Divider,
+  FlexItem,
+  FlexLayout,
+  FormField,
+  FormFieldHelperText,
+  FormFieldLabel,
+  StackLayout,
+} from "@salt-ds/core";
 import {
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
   DatePickerRangeInput,
+  DatePickerRangePanel,
   DatePickerTrigger,
+  type RangeDatePickerState,
+  useDatePickerContext,
+  useLocalization,
 } from "@salt-ds/date-components";
-import { type ReactElement, useState } from "react";
-// Copy the panel from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/CustomDatePickerPanel.tsx
-import { CustomDatePickerPanel } from "./CustomDatePickerPanel";
+import { forwardRef, type ReactElement, useState } from "react";
+// Copy the shortcuts from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/YearShortcuts.tsx
+import { YearShortcuts } from "./YearShortcuts";
+
+const CustomDatePickerRangePanel = forwardRef<
+  HTMLDivElement,
+  { helperText: string }
+>(function CustomDatePickerRangePanel({ helperText }, ref) {
+  const picker = useDatePickerContext({
+    selectionVariant: "range",
+  }) as RangeDatePickerState;
+  const { dateAdapter } = useLocalization();
+  // Both endpoints of the range must be selectable, including a default start.
+  const startDate =
+    picker.state.selectedDate?.startDate ??
+    dateAdapter.today(picker.state.timezone);
+
+  return (
+    <StackLayout separators gap={0} ref={ref}>
+      <FlexItem style={{ padding: "var(--salt-spacing-100)" }}>
+        <FormFieldHelperText>{helperText}</FormFieldHelperText>
+      </FlexItem>
+      <FlexLayout gap={0}>
+        <YearShortcuts
+          label="Range length"
+          picker={picker}
+          startDate={startDate}
+          onSelect={(event, endDate) =>
+            picker.helpers.select(event, { startDate, endDate })
+          }
+        />
+        <Divider orientation="vertical" />
+        <DatePickerRangePanel />
+      </FlexLayout>
+    </StackLayout>
+  );
+});
 
 export const RangeWithCustomPanel = (): ReactElement => {
   const [error, setError] = useState<string>();
@@ -39,10 +85,7 @@ export const RangeWithCustomPanel = (): ReactElement => {
           <DatePickerRangeInput />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <CustomDatePickerPanel
-            selectionVariant="range"
-            helperText={helperText}
-          />
+          <CustomDatePickerRangePanel helperText={helperText} />
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>
