@@ -260,6 +260,8 @@ node scripts/verify.mjs --task DEMO-421
 
 `yarn verify` compares the working tree with its merge base with the local `origin/main` or `main`. It includes staged, unstaged and untracked files. Use `--base HEAD` for uncommitted work or `--base <local-ref>` for another branch. A missing explicit ref fails. Without a local main branch, verification runs the full suite and checks changesets for uncommitted work. `--plan` previews the selection without running checks.
 
+The [agent-assisted fix workflow](./salt-workflow-plan.md) builds on these commands. It describes what an agent may do, the evidence a maintainer reviews and how the rollout is measured.
+
 | Command                          | Coverage                                                                                                                                                                                                                                                                            |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `yarn verify:doctor`             | Checks the Yarn pin and installed dependencies, opens the configured browser headlessly and checks package entry points. Add `--build` to fail on missing outputs or sources newer than the build.                                                                                  |
