@@ -76,3 +76,52 @@ it("requires every file on every React version across the shards", ({
     }),
   ).toThrow("Unexpected React 18 result");
 });
+
+it("cannot cover a skipped file with an extra shard", ({ onTestFinished }) => {
+  const dir = results(onTestFinished, {
+    "react-18-shard-1.json": result(keyboard, "skipped"),
+    "react-18-shard-2.json": result(panels),
+    "react-18-shard-3.json": result(keyboard),
+  });
+  expect(() =>
+    checkBrowserCoverage(dir, {
+      react: [18],
+      shards: 2,
+      files: [keyboard, panels],
+    }),
+  ).toThrow("react-18-shard-3.json");
+});
+
+it("rejects zero or aliased result IDs even alongside valid results", ({
+  onTestFinished,
+}) => {
+  for (const file of [
+    "react-18-shard-0.json",
+    "react-18-shard-01.json",
+    "react-018-shard-1.json",
+  ]) {
+    const dir = results(onTestFinished, {
+      "react-18-shard-1.json": result(keyboard),
+      [file]: result(keyboard),
+    });
+    expect(() =>
+      checkBrowserCoverage(dir, { react: [18], shards: 1, files: [keyboard] }),
+    ).toThrow(file);
+  }
+});
+
+it("requires distinct React versions and canonical positive matrix IDs", ({
+  onTestFinished,
+}) => {
+  const dir = results(onTestFinished, {
+    "react-18-shard-1.json": result(keyboard),
+  });
+  for (const react of [[], [18, 18], [0], ["018"]]) {
+    expect(() =>
+      checkBrowserCoverage(dir, { react, shards: 1, files: [keyboard] }),
+    ).toThrow(/matrix/);
+  }
+  expect(() =>
+    checkBrowserCoverage(dir, { react: [18], shards: "01", files: [keyboard] }),
+  ).toThrow(/matrix/);
+});
