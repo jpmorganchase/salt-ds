@@ -16,7 +16,12 @@ import { version } from "react";
 import { componentTestFiles } from "../test/browser/componentTests.mjs";
 import { checkOutcome, traceComponents } from "./browserTrace.mjs";
 import { issueReference } from "./componentReport.mjs";
-import { baselineSha, extractPackageSources, git } from "./sourceBaseline.mjs";
+import {
+  assertSameCandidate,
+  baselineSha,
+  candidateState,
+  extractPackageSources,
+} from "./sourceBaseline.mjs";
 
 // Keep tests, stories, browser setup and dependencies constant. Only package
 // sources come from the baseline. Relative imports must see the old code too.
@@ -58,6 +63,7 @@ assert.ok(
 );
 const reference = issueReference(issue);
 const sha = baselineSha(base);
+const candidate = candidateState();
 const testHash = (testFile) =>
   createHash("sha256").update(readFileSync(testFile)).digest("hex");
 const hash = testHash(file);
@@ -97,11 +103,11 @@ const run = await traceComponents(file, pattern, path.join(dir, "after"));
 const after = checkOutcome(run, file, process.exitCode);
 assert.equal(after.name, before.name, "Different tests ran");
 assert.equal(testHash(file), hash, "Test changed during replay");
+assertSameCandidate(candidate);
 const summary = {
   issue: reference,
   base: sha,
-  head: baselineSha("HEAD"),
-  dirty: Boolean(git("status", "--porcelain").trim()),
+  ...candidate,
   react: version,
   browser: process.env.TEST_BROWSER ?? "chromium",
   file,

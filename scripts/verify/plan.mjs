@@ -4,10 +4,14 @@ import {
   browserTestFiles,
   minimumReact,
 } from "../../test/browser/componentTests.mjs";
-import { baselineSha as commit, git } from "../sourceBaseline.mjs";
+import {
+  candidateState,
+  baselineSha as commit,
+  git,
+} from "../sourceBaseline.mjs";
 
 export function changes(ref) {
-  const head = commit("HEAD");
+  const { head, dirty } = candidateState();
   if (ref === undefined) {
     const refs = git(
       "for-each-ref",
@@ -24,8 +28,6 @@ export function changes(ref) {
     git("diff", "--name-only", "--no-renames", "-z", base ?? head, "--"),
     git("ls-files", "-z", "--others", "--exclude-standard"),
   ].flatMap((list) => list.split("\0").filter(Boolean));
-  // A dirty tree means the results describe uncommitted edits, not HEAD.
-  const dirty = Boolean(git("status", "--porcelain").trim());
   return { head, base, dirty, changedFiles: [...new Set(files)].sort() };
 }
 

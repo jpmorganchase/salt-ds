@@ -3,7 +3,12 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { browserLaunchOptions } from "../test/browser/launch.mjs";
-import { baselineSha, extractPackageSources, git } from "./sourceBaseline.mjs";
+import {
+  assertSameCandidate,
+  baselineSha,
+  candidateState,
+  extractPackageSources,
+} from "./sourceBaseline.mjs";
 import { capture } from "./visualCapture.mjs";
 import { pixelDiff } from "./visualDiff.mjs";
 
@@ -11,8 +16,7 @@ const { values } = parseArgs({
   options: { base: { type: "string", default: "HEAD" } },
 });
 const base = baselineSha(values.base);
-const head = baselineSha("HEAD");
-const dirty = Boolean(git("status", "--porcelain").trim());
+const candidate = candidateState();
 mkdirSync(".verification/visual", { recursive: true });
 const dir = mkdtempSync(".verification/visual/run-");
 console.log(`Visual evidence for ${base} vs working tree: ${dir}`);
@@ -31,10 +35,10 @@ try {
     writeFileSync(path.join(dir, "diff", `${name}.png`), png);
     console.log(`${name}: ${changedPixels} changed pixels`);
   }
+  assertSameCandidate(candidate);
   const summary = {
     base,
-    head,
-    dirty,
+    ...candidate,
     chromium: browser.version(),
     changedPixels: changes,
   };

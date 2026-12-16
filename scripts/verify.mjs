@@ -14,6 +14,7 @@ import {
 import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { assertSameCandidate, candidateState } from "./sourceBaseline.mjs";
 import { diagnose } from "./verify/doctor.mjs";
 import { recordRun } from "./verify/feedback.mjs";
 import {
@@ -270,6 +271,15 @@ async function verify() {
 
 try {
   await verify();
+  if (dir) {
+    await check("candidate", (_, log) => {
+      const before = { head: report.head, dirty: report.dirty };
+      const after = candidateState();
+      log(json({ before, after }));
+      report.dirty ||= after.dirty;
+      assertSameCandidate(before, after);
+    });
+  }
 } catch (error) {
   report.error = error.message;
   console.error(error.message);

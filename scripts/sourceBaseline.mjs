@@ -29,6 +29,22 @@ export function baselineSha(ref) {
   }
 }
 
+// Local Git preferences must not hide untracked inputs from evidence.
+export function candidateState() {
+  return {
+    head: baselineSha("HEAD"),
+    dirty: Boolean(git("status", "--porcelain", "--untracked-files=all", "-z")),
+  };
+}
+
+export function assertSameCandidate(before, after = candidateState()) {
+  if (before.head !== after.head || before.dirty !== after.dirty) {
+    throw new Error(
+      "HEAD or working tree changed during verification. Rerun on a stable checkout.",
+    );
+  }
+}
+
 export function extractPackageSources(root, sha) {
   const archive = path.join(root, "source.tar");
   git(
