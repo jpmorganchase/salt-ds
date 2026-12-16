@@ -68,10 +68,10 @@ export interface DialogProps extends HTMLAttributes<HTMLDivElement> {
    */
   initialFocus?: ComponentProps<typeof FloatingFocusManager>["initialFocus"];
   /**
-   * Where to return focus when the Dialog closes. Set to `true` to restore
-   * focus to the previously focused element or `false` to disable automatic
-   * focus restoration. To focus a different element, pass a ref to a focusable
-   * element that remains mounted when the Dialog closes.
+   * When the Dialog closes, focus returns to the previously focused element.
+   * Set `returnFocus` to `false` to disable automatic focus restoration.
+   * To return focus elsewhere, pass a ref to a focusable element that
+   * remains mounted when the Dialog closes.
    * @default true
    */
   returnFocus?: ComponentProps<typeof FloatingFocusManager>["returnFocus"];
