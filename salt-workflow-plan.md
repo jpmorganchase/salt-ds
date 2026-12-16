@@ -96,6 +96,8 @@ This branch mixes product fixes, test hardening, CI changes and tooling. Split i
 
 ### 2 · Run a historical trial with today's tools
 
+**First local run** — [11 of 12 candidates passed](./test/historical/results.md). Resolve the Toolbar focus ambiguity before using K2 for acceptance. The [offline replay tools](./test/historical/README.md) cover assignment setup and scoring. Hosted CI, human effort and the reviewer comparison remain open.
+
 Choose 12 real defects across keyboard focus, selection and date handling. Hide the later fixes. From a fresh checkout, the agent works from each issue using only the tools in section 2 and pushes a branch. A maintainer starts the Test workflow manually or opens a draft PR to run CI. Score the target behaviour and previously working behaviour on a fresh checkout. Use browser traces for focus, and UTC plus New York comparisons for dates.
 
 Record the outcome, blocked attempts, active human minutes, cost and every false-ready handover. To test a second, read-only reviewer, run the same writer with and without it, twice each: 48 runs. Hold tools and budgets constant and vary the run order.
