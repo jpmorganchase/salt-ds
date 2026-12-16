@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   appendFileSync,
@@ -17,29 +16,12 @@ import { version } from "react";
 import { componentTestFiles } from "../test/browser/componentTests.mjs";
 import { checkOutcome, traceComponents } from "./browserTrace.mjs";
 import { issueReference } from "./componentReport.mjs";
-
-function git(...args) {
-  // A partial clone must not contact a remote to fill a missing baseline.
-  return execFileSync("git", args, {
-    encoding: "utf8",
-    env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
-  }).trim();
-}
+import { baselineSha, extractPackageSources, git } from "./sourceBaseline.mjs";
 
 // Keep tests, stories, browser setup and dependencies constant. Only package
 // sources come from the baseline. Relative imports must see the old code too.
 function baseline(root, sha) {
-  const archive = path.join(root, "source.tar");
-  git(
-    "archive",
-    "--format=tar",
-    "--output",
-    archive,
-    sha,
-    "packages/*/src/*",
-    ":(exclude)packages/*/src/__tests__/*",
-  );
-  execFileSync("tar", ["-xf", archive, "-C", root]);
+  extractPackageSources(root, sha);
   for (const entry of globSync([
     "package.json",
     "tsconfig*.json",
@@ -75,12 +57,7 @@ assert.ok(
   "Use CI=false for source comparisons. CI normally tests built packages.",
 );
 const reference = issueReference(issue);
-const sha = git(
-  "rev-parse",
-  "--verify",
-  "--end-of-options",
-  `${base}^{commit}`,
-);
+const sha = baselineSha(base);
 const testHash = (testFile) =>
   createHash("sha256").update(readFileSync(testFile)).digest("hex");
 const hash = testHash(file);
@@ -123,8 +100,8 @@ assert.equal(testHash(file), hash, "Test changed during replay");
 const summary = {
   issue: reference,
   base: sha,
-  head: git("rev-parse", "HEAD"),
-  dirty: Boolean(git("status", "--porcelain")),
+  head: baselineSha("HEAD"),
+  dirty: Boolean(git("status", "--porcelain").trim()),
   react: version,
   browser: process.env.TEST_BROWSER ?? "chromium",
   file,

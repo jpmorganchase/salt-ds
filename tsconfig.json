@@ -44,6 +44,7 @@
     "docs",
     "tooling",
     "test/browser",
+    "test/visual",
     "vitest.browser.config.mts",
     "./declarations.d.ts"
   ],
