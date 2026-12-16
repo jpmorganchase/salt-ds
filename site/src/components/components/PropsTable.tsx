@@ -2,9 +2,11 @@ import { Table, TBody, TD, TH, THead, TR } from "@salt-ds/core";
 import dynamic from "next/dynamic";
 import { type FC, useEffect, useState } from "react";
 import { Code } from "../mdx/code";
+import { formatPropType } from "./formatPropType.mjs";
 import styles from "./PropsTable.module.css";
 
 const Markdown = dynamic(() => import("../markdown/Markdown"));
+const MAX_INLINE_ENUM_VALUES = 12;
 
 type PropsTableType = {
   /**
@@ -17,12 +19,35 @@ type PropsTableType = {
   componentName: string;
 };
 
+type PropType = {
+  name: string;
+  raw?: string;
+  value?: unknown;
+};
+
+function PropTypeCell({ type }: { type: PropType }) {
+  const code = <Code>{formatPropType(type)}</Code>;
+  if (
+    type.name === "enum" &&
+    Array.isArray(type.value) &&
+    type.value.length > MAX_INLINE_ENUM_VALUES
+  ) {
+    return (
+      <details>
+        <summary>{type.value.length} allowed values</summary>
+        {code}
+      </details>
+    );
+  }
+  return code;
+}
+
 type JSONData = {
   props: Record<
     string,
     {
       name: string;
-      type: { name: string };
+      type: PropType;
       description: string;
       defaultValue?: { value: string };
     }
@@ -81,7 +106,7 @@ export const PropsTable: FC<PropsTableType> = ({
               <TR key={name}>
                 <TD className={styles.overflowWrap}>{name}</TD>
                 <TD>
-                  <Code>{type.name}</Code>
+                  <PropTypeCell type={type} />
                 </TD>
                 <TD>
                   <Markdown>{description}</Markdown>
