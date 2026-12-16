@@ -11,6 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { diagnose } from "./verify/doctor.mjs";
@@ -251,11 +252,16 @@ async function verify() {
         );
       }
       if (failures.length) throw new Error(failures.join("\n"));
+      const react = Number.parseInt(
+        createRequire(import.meta.url)("react/package.json").version,
+        10,
+      );
       verifyBrowserResults(
         report.browserReports.map((file) =>
           JSON.parse(readFileSync(file, "utf8")),
         ),
         selection.files,
+        { react },
       );
     },
     !browser ? selection.reason : isCI && !built && "Build failed",

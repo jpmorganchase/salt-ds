@@ -1,6 +1,9 @@
-import { existsSync, globSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
-import { componentTestFiles } from "../../test/browser/componentTests.mjs";
+import {
+  browserTestFiles,
+  minimumReact,
+} from "../../test/browser/componentTests.mjs";
 import { baselineSha as commit, git } from "../sourceBaseline.mjs";
 
 export function changes(ref) {
@@ -53,14 +56,7 @@ export async function plan({ base, changedFiles }, full = false) {
       browser: "skip",
       reason: "No browser inputs changed",
     };
-  const tests = [
-    ...componentTestFiles(),
-    ...globSync("test/browser/**/*.browser.test.tsx", {
-      exclude: ["**/__traces__/**"],
-    })
-      .filter((file) => statSync(file).isFile())
-      .map((file) => file.replaceAll("\\", "/")),
-  ].sort();
+  const tests = browserTestFiles();
   const all = (reason) => ({
     packages,
     compatibility: true,
@@ -112,7 +108,9 @@ export function browserRuns({ browser, files }) {
   return [["--shard=1/3"], ["--shard=2/3"], ["--shard=3/3"]];
 }
 
-export function verifyBrowserResults(results, files) {
+// Require a passing test in every expected file. Pass the React major under
+// test to allow suites that skip themselves on older React.
+export function verifyBrowserResults(results, files, { react } = {}) {
   const reports = Array.isArray(results) ? results : [results];
   if (!reports.some(({ numPassedTests }) => numPassedTests > 0))
     throw new Error("No browser tests passed");
@@ -125,6 +123,7 @@ export function verifyBrowserResults(results, files) {
       .map(({ name }) => path.resolve(name)),
   );
   for (const file of files) {
+    if (minimumReact[file] > react) continue;
     if (!executed.has(path.resolve(file)))
       throw new Error(`No browser tests passed in ${file}`);
   }
