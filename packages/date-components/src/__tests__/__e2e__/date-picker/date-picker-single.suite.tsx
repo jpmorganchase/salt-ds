@@ -509,18 +509,23 @@ export function registerAdapterTests(
       await expect.element(textInput()).toHaveValue("bad date");
     });
 
-    it("SHOULD support custom panel with tenors", async () => {
+    it("SHOULD add years to the selected date in the custom panel", async () => {
       const selectionChange = vi.fn();
       await render(
-        <SingleWithCustomPanel onSelectionChange={selectionChange} />,
+        <SingleWithCustomPanel
+          defaultSelectedDate={initialDate}
+          onSelectionChange={selectionChange}
+        />,
       );
       await openCalendar();
-      const tenor = page.getByRole("option", { name: "15 years" });
+      const tenor = page
+        .getByRole("listbox", { name: "Add years" })
+        .getByRole("option", { name: "15 years" });
       await tenor.hover();
       await tenor.click();
       await expectCalendarClosed();
       await userEvent.tab();
-      const futureDate = adapter.add(adapter.today(), { years: 15 });
+      const futureDate = adapter.add(initialDate, { years: 15 });
       const [, date, details] = lastCall(selectionChange);
       expect(adapter.format(date, "DD MMM YYYY")).toBe(
         adapter.format(futureDate, "DD MMM YYYY"),
