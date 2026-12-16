@@ -3681,6 +3681,7 @@ __metadata:
     "@biomejs/js-api": "npm:^6.1.0"
     "@biomejs/wasm-nodejs": "npm:^2.6.8"
     "@changesets/cli": "npm:^3.0.0"
+    "@changesets/parse": "npm:^1.0.0"
     "@date-fns/tz": "npm:^1.4.1"
     "@e965/xlsx": "npm:^0.20.3"
     "@faker-js/faker": "npm:^10.5.0"
