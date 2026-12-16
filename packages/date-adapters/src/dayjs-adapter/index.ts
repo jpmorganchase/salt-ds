@@ -282,16 +282,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
    */
   public subtract(
     date: Dayjs,
-    {
-      days,
-      weeks,
-      months,
-      years,
-      hours,
-      minutes,
-      seconds,
-      milliseconds,
-    }: {
+    duration: {
       days?: number;
       weeks?: number;
       months?: number;
@@ -302,32 +293,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
       milliseconds?: number;
     },
   ): Dayjs {
-    let newDate = date;
-    if (days) {
-      newDate = newDate.subtract(days, "day");
-    }
-    if (weeks) {
-      newDate = newDate.subtract(weeks, "week");
-    }
-    if (months) {
-      newDate = newDate.subtract(months, "month");
-    }
-    if (years) {
-      newDate = newDate.subtract(years, "year");
-    }
-    if (hours) {
-      newDate = newDate.subtract(hours, "hours");
-    }
-    if (minutes) {
-      newDate = newDate.subtract(minutes, "minutes");
-    }
-    if (seconds) {
-      newDate = newDate.subtract(seconds, "seconds");
-    }
-    if (milliseconds) {
-      newDate = newDate.subtract(milliseconds, "milliseconds");
-    }
-    return newDate === date ? date : this.adjustOffset(newDate);
+    return this.shift(date, duration, "subtract");
   }
 
   /**
@@ -338,16 +304,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
    */
   public add(
     date: Dayjs,
-    {
-      days,
-      weeks,
-      months,
-      years,
-      hours,
-      minutes,
-      seconds,
-      milliseconds,
-    }: {
+    duration: {
       days?: number;
       weeks?: number;
       months?: number;
@@ -358,32 +315,42 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
       milliseconds?: number;
     },
   ): Dayjs {
-    let newDate = date;
-    if (days) {
-      newDate = newDate.add(days, "day");
-    }
-    if (weeks) {
-      newDate = newDate.add(weeks, "week");
-    }
-    if (months) {
-      newDate = newDate.add(months, "month");
-    }
-    if (years) {
-      newDate = newDate.add(years, "year");
-    }
-    if (hours) {
-      newDate = newDate.add(hours, "hour");
-    }
-    if (minutes) {
-      newDate = newDate.add(minutes, "minute");
-    }
-    if (seconds) {
-      newDate = newDate.add(seconds, "second");
-    }
-    if (milliseconds) {
-      newDate = newDate.add(milliseconds, "millisecond");
-    }
-    return newDate === date ? date : this.adjustOffset(newDate);
+    return this.shift(date, duration, "add");
+  }
+
+  private shift(
+    date: Dayjs,
+    {
+      days,
+      weeks,
+      months,
+      years,
+      hours,
+      minutes,
+      seconds,
+      milliseconds,
+    }: Parameters<SaltDateAdapter<Dayjs, string>["add"]>[1],
+    operation: "add" | "subtract",
+  ): Dayjs {
+    const calendar = days || weeks || months || years;
+    if (!calendar && !hours && !minutes && !seconds && !milliseconds)
+      return date;
+
+    // A calendar day can span 23 or 25 hours. For elapsed time alone, move
+    // along the UTC timeline and restore the zone at the resulting instant.
+    const timezone = this.getTimezone(date);
+    const zoned = timezone !== "UTC" && timezone !== "system";
+    let result = !calendar && zoned ? date.utc() : date;
+    if (days) result = result[operation](days, "day");
+    if (weeks) result = result[operation](weeks, "week");
+    if (months) result = result[operation](months, "month");
+    if (years) result = result[operation](years, "year");
+    if (hours) result = result[operation](hours, "hour");
+    if (minutes) result = result[operation](minutes, "minute");
+    if (seconds) result = result[operation](seconds, "second");
+    if (milliseconds) result = result[operation](milliseconds, "millisecond");
+    if (calendar) return this.adjustOffset(result);
+    return zoned ? this.zoneInstant(result, timezone) : result;
   }
 
   /**

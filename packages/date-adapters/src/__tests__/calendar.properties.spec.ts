@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+import "dayjs/locale/fr";
 import { expect, it } from "vitest";
 import { AdapterDateFns } from "../date-fns-adapter";
 import { AdapterDateFnsTZ } from "../date-fns-tz-adapter";
@@ -117,4 +119,50 @@ it("leaves Day.js inputs untouched for zero-length operations", () => {
     expect(same.toISOString()).toBe(iso);
     expect(local.toISOString()).toBe(iso);
   }
+});
+
+it.each([
+  ["America/New_York", "2024-03-10T07:00:00.000Z"],
+  ["America/New_York", "2024-11-03T06:00:00.000Z"],
+  ["Australia/Lord_Howe", "2024-04-06T15:00:00.000Z"],
+  ["Australia/Lord_Howe", "2024-10-05T15:30:00.000Z"],
+])("preserves elapsed time across %s at %s", (timezone, iso) => {
+  const adapter = new AdapterDayjs({ locale: "fr" }, dayjs);
+  const boundary = Date.parse(iso);
+  const previous = new Date(boundary - 60_000).toISOString();
+  const start = adapter.date(previous, timezone);
+  const end = adapter.date(iso, timezone);
+  const next = adapter.add(start, { minutes: 1 });
+  const prior = adapter.subtract(end, { minutes: 1 });
+  expect(next.toISOString()).toBe(iso);
+  expect(prior.toISOString()).toBe(previous);
+  expect(next.format()).toBe(end.format());
+  expect(prior.format()).toBe(start.format());
+  for (const value of [next, prior]) {
+    expect(adapter.getTimezone(value)).toBe(timezone);
+    expect(value.locale()).toBe("fr");
+  }
+  expect(start.toISOString()).toBe(previous);
+  expect(end.toISOString()).toBe(iso);
+});
+
+it("keeps UTC and system dates in their original mode for elapsed durations", () => {
+  const adapter = new AdapterDayjs();
+  const instant = Date.UTC(2024, 10, 3, 5, 59);
+  const delta = { hours: 1, seconds: 2, milliseconds: 3 };
+  for (const start of [dayjs.utc(instant), dayjs(instant)]) {
+    const end = adapter.add(start, delta);
+    expect(end.valueOf()).toBe(instant + 3_602_003);
+    expect(adapter.getTimezone(end)).toBe(adapter.getTimezone(start));
+    expect(adapter.subtract(end, delta).valueOf()).toBe(instant);
+  }
+});
+
+it("keeps a calendar day distinct from 24 elapsed hours", () => {
+  const adapter = new AdapterDayjs();
+  const noon = adapter.date("2024-03-09T17:00:00.000Z", zone);
+  const tomorrow = adapter.add(noon, { days: 1 });
+  const elapsed = adapter.add(noon, { hours: 24 });
+  expect(tomorrow.format("YYYY-MM-DD HH:mm")).toBe("2024-03-10 12:00");
+  expect(elapsed.format("YYYY-MM-DD HH:mm")).toBe("2024-03-10 13:00");
 });
