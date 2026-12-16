@@ -14,7 +14,12 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { diagnose } from "./verify/doctor.mjs";
 import { recordRun } from "./verify/feedback.mjs";
-import { changes, plan, verifyBrowserResults } from "./verify/plan.mjs";
+import {
+  browserRuns,
+  changes,
+  plan,
+  verifyBrowserResults,
+} from "./verify/plan.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -191,23 +196,31 @@ async function verify() {
   await check(
     "browser",
     (run) => {
-      const output = path.join(dir, "browser.json");
+      const runs = browserRuns(selection);
+      report.browserReports = runs.map((_, i) =>
+        path.join(
+          dir,
+          runs.length === 1 ? "browser.json" : `browser-${i + 1}.json`,
+        ),
+      );
       // Playwright leaves its unpacked recordings beside the retained archives,
       // even for passing tests. This directory belongs only to the current run.
       const traces = path.resolve(dir, "traces");
       mkdirSync(traces);
       try {
-        run(
-          [
-            "test:components",
-            "--maxWorkers=2",
-            "--reporter=default",
-            "--reporter=json",
-            `--outputFile.json=${output}`,
-            ...(selection.browser === "selected" ? selection.files : []),
-          ],
-          { SALT_VERIFY_TRACES: traces },
-        );
+        for (const [i, args] of runs.entries()) {
+          run(
+            [
+              "test:components",
+              "--maxWorkers=2",
+              "--reporter=default",
+              "--reporter=json",
+              `--outputFile.json=${report.browserReports[i]}`,
+              ...args,
+            ],
+            { SALT_VERIFY_TRACES: traces },
+          );
+        }
       } finally {
         for (const file of readdirSync(traces)) {
           if (!file.endsWith(".trace.zip"))
@@ -215,7 +228,9 @@ async function verify() {
         }
       }
       verifyBrowserResults(
-        JSON.parse(readFileSync(output, "utf8")),
+        report.browserReports.map((file) =>
+          JSON.parse(readFileSync(file, "utf8")),
+        ),
         selection.files,
       );
     },

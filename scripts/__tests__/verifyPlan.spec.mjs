@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { checkChangesets } from "../verify/changesets.mjs";
-import { plan, sourcePackages, verifyBrowserResults } from "../verify/plan.mjs";
+import {
+  browserRuns,
+  plan,
+  sourcePackages,
+  verifyBrowserResults,
+} from "../verify/plan.mjs";
 
 function select(...changedFiles) {
   return plan({ base: "HEAD", changedFiles });
@@ -141,4 +146,24 @@ it("rejects a missing or entirely skipped keyboard suite even alongside passing 
   expect(() => verifyBrowserResults(report, [keyboard])).toThrow(keyboard);
   report.testResults[1].assertionResults.push({ status: "passed" });
   expect(() => verifyBrowserResults(report, [keyboard])).not.toThrow();
+});
+
+it("checks the union of CI shards and keeps focused runs in one browser", () => {
+  const files = [keyboard, "other", "integration"];
+  expect(browserRuns({ browser: "selected", files })).toEqual([files]);
+  expect(browserRuns({ browser: "all", files })).toEqual([
+    ["--shard=1/3"],
+    ["--shard=2/3"],
+    ["--shard=3/3"],
+  ]);
+  expect(browserRuns({ browser: "all", files: [keyboard] })).toEqual([[]]);
+  const reports = files.map((name) => ({
+    numPassedTests: 1,
+    testResults: [{ name, assertionResults: [{ status: "passed" }] }],
+  }));
+  expect(() => verifyBrowserResults(reports, files)).not.toThrow();
+  expect(() => verifyBrowserResults(reports.slice(1), files)).toThrow(keyboard);
+  reports[0].testResults[0].assertionResults[0].status = "skipped";
+  reports[0].numPassedTests = 0;
+  expect(() => verifyBrowserResults(reports, files)).toThrow(keyboard);
 });

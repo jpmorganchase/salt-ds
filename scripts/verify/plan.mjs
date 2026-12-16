@@ -102,10 +102,21 @@ export async function plan({ base, changedFiles }, full = false) {
   };
 }
 
-export function verifyBrowserResults({ numPassedTests, testResults }, files) {
-  if (!numPassedTests) throw new Error("No browser tests passed");
+// Match CI's three shards to bound the lifetime of each browser process.
+// Full runs use Vitest's own discovery, independent of the expected file list.
+export function browserRuns({ browser, files }) {
+  if (browser === "selected") return [files];
+  if (files.length < 3) return [[]];
+  return [["--shard=1/3"], ["--shard=2/3"], ["--shard=3/3"]];
+}
+
+export function verifyBrowserResults(results, files) {
+  const reports = Array.isArray(results) ? results : [results];
+  if (!reports.some(({ numPassedTests }) => numPassedTests > 0))
+    throw new Error("No browser tests passed");
   const executed = new Set(
-    testResults
+    reports
+      .flatMap(({ testResults }) => testResults)
       .filter(({ assertionResults }) =>
         assertionResults.some(({ status }) => status === "passed"),
       )
