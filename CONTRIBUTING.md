@@ -248,6 +248,32 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 5. Add a changeset with the appropriate information.
 6. Any components using the deprecated tokens where the replacement token has the same value can use the replacement token instead immediately. If the value of the replacement token differs, this should be noted in the changeset.
 
+### Verify a change locally
+
+From the repository root, use Node.js 24 or later, Git and the pinned Yarn release. Before going offline, install dependencies with `yarn install --immutable`, prepare a local browser and keep the Git revision you want to compare. The Node commands below also work without a global Yarn installation, an issue tracker or an agent.
+
+```sh
+node scripts/verify/doctor.mjs
+node scripts/verify.mjs --plan
+node scripts/verify.mjs --task DEMO-421
+```
+
+`yarn verify` compares the working tree with its merge base with the local `origin/main` or `main`. It includes staged, unstaged and untracked files. Use `--base HEAD` for uncommitted work or `--base <local-ref>` for another branch. A missing explicit ref fails. Without a local main branch, verification runs the full suite and checks changesets for uncommitted work. `--plan` previews the selection without running checks.
+
+| Command                          | Coverage                                                                                                                                                                                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yarn verify:doctor`             | Checks the Yarn pin and installed dependencies, opens the configured browser headlessly and checks package entry points. Add `--build` to fail on missing outputs or sources newer than the build.                                                                                  |
+| `yarn verify --unit`             | Runs the CI unit gate, including package import boundaries, changesets and a second calendar run in New York.                                                                                                                                                                       |
+| `yarn verify`                    | Adds lint, formatting and type checks. For package source changes it builds from checked-in sources and checks a consumer against React 16–19 types. Follows TypeScript imports through stories to select browser suites. Shared or unmapped inputs trigger the full browser suite. |
+| `yarn verify --full`             | Forces package, consumer and browser coverage. CI still runs the full React browser matrix separately.                                                                                                                                                                              |
+| `yarn verify:visual --base HEAD` | Compares Button, Checkbox and Input in Salt and Salt Next, light and dark, at all five densities. Requires Chromium and tar. A pixel change exits nonzero.                                                                                                                          |
+
+Each package with changes under `packages/*/src` outside tests needs a release decision in a changed changeset. Use `yarn changeset` for user-facing changes. For an internal change, Changesets accepts `"@salt-ds/core": none` with a summary explaining why no release is needed.
+
+The latest result is in `.verification/report.json`. Each run keeps its own logs, browser results and failure traces in `.verification/run-*/`. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
+
+To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarizes first attempts, median duration and recurring failures. After review or release, record an observed intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown. Local history contains hashed labels, timings and outcomes. When the same check fails on multiple tasks, compare their logs and turn a repeated cause into an API change or a regression test.
+
 ### Find browser tests from a saved report
 
 Run from the repository root with Node.js 24 or later. Discovery reads a single Jira issue JSON file (`key`, `fields.summary` and text or rich-text `fields.description`), Salt GitHub issue JSON (`number`, `title`, `body`) or plain text. Use `-` for stdin. It ranks local test files using component names, package names and test variants. It needs no installed packages, network, agent or tracker credentials.
