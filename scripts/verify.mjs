@@ -12,7 +12,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { diagnose } from "./verify/doctor.mjs";
 import { recordRun } from "./verify/feedback.mjs";
-import { changes, plan } from "./verify/plan.mjs";
+import { changes, plan, verifyBrowserResults } from "./verify/plan.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -140,14 +140,8 @@ async function verify() {
   if (!ready) return;
 
   await check("changesets", async (_, log) => {
-    const { checkChangesets, changedNotes } = await import(
-      "./verify/changesets.mjs"
-    );
-    log(
-      json(
-        checkChangesets(selection.packages, changedNotes(report.changedFiles)),
-      ),
-    );
+    const { checkChangesets } = await import("./verify/changesets.mjs");
+    log(json(await checkChangesets(selection.packages, report.changedFiles)));
   });
 
   if (!values.unit) {
@@ -190,17 +184,10 @@ async function verify() {
         ],
         { SALT_VERIFY_TRACES: path.resolve(dir, "traces") },
       );
-      const { numPassedTests, testResults } = JSON.parse(
-        readFileSync(output, "utf8"),
+      verifyBrowserResults(
+        JSON.parse(readFileSync(output, "utf8")),
+        selection.files,
       );
-      if (!numPassedTests) throw new Error("No browser tests passed");
-      const executed = new Set(
-        testResults.map(({ name }) => path.resolve(name)),
-      );
-      for (const file of selection.files ?? []) {
-        if (!executed.has(path.resolve(file)))
-          throw new Error(`Missing browser test result for ${file}`);
-      }
     },
     !browser ? selection.reason : isCI && !built && "Build failed",
   );

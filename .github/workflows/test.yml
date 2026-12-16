@@ -116,7 +116,7 @@ jobs:
         run: yarn
       - name: Verify unit tests, calendar transitions and changesets
         env:
-          BASE: ${{ github.event.pull_request.base.sha || 'HEAD' }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: yarn verify --unit --base "$BASE"
       - name: Upload verification report and logs
         if: always()

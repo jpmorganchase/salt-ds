@@ -1,4 +1,5 @@
 import { existsSync, globSync } from "node:fs";
+import path from "node:path";
 import { componentTestFiles } from "../../test/browser/componentTests.mjs";
 import { baselineSha as commit, git } from "../sourceBaseline.mjs";
 
@@ -96,4 +97,22 @@ export async function plan({ base, changedFiles }, full = false) {
     files,
     reason: "Changed tests and transitive imports",
   };
+}
+
+export function verifyBrowserResults(
+  { numPassedTests, testResults },
+  selected = [],
+) {
+  if (!numPassedTests) throw new Error("No browser tests passed");
+  const executed = new Set(
+    testResults
+      .filter(({ assertionResults }) =>
+        assertionResults.some(({ status }) => status === "passed"),
+      )
+      .map(({ name }) => path.resolve(name)),
+  );
+  for (const file of selected) {
+    if (!executed.has(path.resolve(file)))
+      throw new Error(`No browser tests passed in ${file}`);
+  }
 }

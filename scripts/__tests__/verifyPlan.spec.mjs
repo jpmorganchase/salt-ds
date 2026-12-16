@@ -1,6 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { expect, it } from "vitest";
-import { changedNotes, checkChangesets } from "../verify/changesets.mjs";
-import { plan, sourcePackages } from "../verify/plan.mjs";
+import { checkChangesets } from "../verify/changesets.mjs";
+import { plan, sourcePackages, verifyBrowserResults } from "../verify/plan.mjs";
 
 function select(...changedFiles) {
   return plan({ base: "HEAD", changedFiles });
@@ -56,7 +59,9 @@ it("widens mixed, removed, unknown, shared and baseless changes", async () => {
   );
 });
 
-it("requires a release decision for each changed source package", () => {
+it("requires a release decision for each changed source package", async ({
+  onTestFinished,
+}) => {
   const packages = sourcePackages([
     "packages/lab/src/foo.ts",
     "packages/core/src/Button.css",
@@ -64,28 +69,46 @@ it("requires a release decision for each changed source package", () => {
     "packages/core/src/other.ts",
   ]);
   expect(packages).toEqual(["@salt-ds/core", "@salt-ds/lab"]);
-  expect(
-    changedNotes([
-      ".changeset/README.md",
-      ".changeset/deleted.md",
-      "packages/core/README.md",
-    ]),
-  ).toEqual([]);
+  const root = mkdtempSync(path.join(tmpdir(), "salt-changesets-"));
+  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  for (const name of packages) {
+    const dir = path.join(root, "packages", name.split("/")[1]);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name }));
+  }
+  mkdirSync(path.join(root, ".changeset"));
   const note = ".changeset/change.md";
   const entry = '---\n"@salt-ds/core": patch\n';
-  expect(() =>
-    checkChangesets(packages, [note], () => `${entry}---\nUpdated.`),
-  ).toThrow(/Missing changeset for @salt-ds\/lab/);
-  expect(() =>
-    checkChangesets(packages, [note], () => `${entry}---\n`),
-  ).toThrow(/Missing summary/);
-  expect(() => checkChangesets(packages, [note], () => "Invalid")).toThrow();
-  expect(
-    checkChangesets(
-      packages,
-      [note],
-      () =>
-        `${entry}"@salt-ds/lab": none\n---\nUpdated Core and cleaned up Lab.`,
-    ),
-  ).toHaveLength(2);
+  const check = (contents, file = note) => {
+    writeFileSync(path.join(root, file), contents);
+    return checkChangesets(packages, [file], root);
+  };
+  const valid = `${entry}"@salt-ds/lab": none\n---\nUpdated Core and cleaned up Lab.`;
+  await expect(check(valid, ".changeset/.ignored.md")).rejects.toThrow(
+    /Missing changeset/,
+  );
+  await expect(check(`${entry}---\nUpdated.`)).rejects.toThrow(
+    /Missing changeset for @salt-ds\/lab/,
+  );
+  await expect(check(`${entry}---\n`)).rejects.toThrow(/Missing summary/);
+  await expect(check("Invalid")).rejects.toThrow();
+  await expect(check(valid.replace("lab", "oops"))).rejects.toThrow(
+    /Unknown package/,
+  );
+  await expect(check(valid)).resolves.toHaveLength(2);
+});
+
+it("rejects a missing or entirely skipped keyboard suite even alongside passing siblings", () => {
+  const report = {
+    numPassedTests: 1,
+    testResults: [{ name: "other", assertionResults: [{ status: "passed" }] }],
+  };
+  expect(() => verifyBrowserResults(report, [keyboard])).toThrow(keyboard);
+  report.testResults.push({
+    name: keyboard,
+    assertionResults: [{ status: "skipped" }],
+  });
+  expect(() => verifyBrowserResults(report, [keyboard])).toThrow(keyboard);
+  report.testResults[1].assertionResults.push({ status: "passed" });
+  expect(() => verifyBrowserResults(report, [keyboard])).not.toThrow();
 });
