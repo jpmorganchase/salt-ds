@@ -59,6 +59,36 @@ it("widens mixed, removed, unknown, shared and baseless changes", async () => {
   );
 });
 
+it("requires every browser file in full and fallback runs", async () => {
+  const integration = "test/browser/integration.browser.test.tsx";
+  for (const { files } of [
+    await plan({ base: "HEAD", changedFiles: [] }, true),
+    await plan({ base: null, changedFiles: [] }),
+    await select(keyboard, "packages/core/src/mega-menu/MegaMenu.css"),
+  ]) {
+    expect(files).toEqual(expect.arrayContaining([keyboard, integration]));
+    const report = {
+      numPassedTests: files.length - 1,
+      testResults: files
+        .filter((file) => file !== keyboard)
+        .map((file) => ({
+          name: path.resolve(file),
+          assertionResults: [{ status: "passed" }],
+        })),
+    };
+    const validate = () => verifyBrowserResults(report, files);
+    expect(validate).toThrow(keyboard);
+    report.testResults.push({
+      name: path.resolve(keyboard),
+      assertionResults: [{ status: "skipped" }],
+    });
+    expect(validate).toThrow(keyboard);
+    report.numPassedTests++;
+    report.testResults.at(-1).assertionResults.push({ status: "passed" });
+    expect(validate).not.toThrow();
+  }
+});
+
 it("requires a release decision for each changed source package", async ({
   onTestFinished,
 }) => {

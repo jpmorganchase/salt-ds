@@ -187,7 +187,7 @@ async function verify() {
             "--reporter=default",
             "--reporter=json",
             `--outputFile.json=${output}`,
-            ...(selection.files ?? []),
+            ...(selection.browser === "selected" ? selection.files : []),
           ],
           { SALT_VERIFY_TRACES: traces },
         );

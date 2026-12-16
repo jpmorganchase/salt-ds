@@ -1,4 +1,4 @@
-import { existsSync, globSync } from "node:fs";
+import { existsSync, globSync, statSync } from "node:fs";
 import path from "node:path";
 import { componentTestFiles } from "../../test/browser/componentTests.mjs";
 import { baselineSha as commit, git } from "../sourceBaseline.mjs";
@@ -44,15 +44,7 @@ export async function plan({ base, changedFiles }, full = false) {
         file,
       ),
   );
-  const all = (reason) => ({
-    packages,
-    compatibility: true,
-    browser: "all",
-    reason,
-  });
-  if (full || !base)
-    return all(full ? "Full run requested" : "No local main branch");
-  if (!code.length)
+  if (!full && base && !code.length)
     return {
       packages,
       compatibility: false,
@@ -61,10 +53,21 @@ export async function plan({ base, changedFiles }, full = false) {
     };
   const tests = [
     ...componentTestFiles(),
-    ...globSync("test/browser/**/*.browser.test.tsx").map((f) =>
-      f.replaceAll("\\", "/"),
-    ),
-  ];
+    ...globSync("test/browser/**/*.browser.test.tsx", {
+      exclude: ["**/__traces__/**"],
+    })
+      .filter((file) => statSync(file).isFile())
+      .map((file) => file.replaceAll("\\", "/")),
+  ].sort();
+  const all = (reason) => ({
+    packages,
+    compatibility: true,
+    browser: "all",
+    files: tests,
+    reason,
+  });
+  if (full || !base)
+    return all(full ? "Full run requested" : "No local main branch");
   for (const file of code) {
     if (
       !existsSync(file) ||
@@ -99,10 +102,7 @@ export async function plan({ base, changedFiles }, full = false) {
   };
 }
 
-export function verifyBrowserResults(
-  { numPassedTests, testResults },
-  selected = [],
-) {
+export function verifyBrowserResults({ numPassedTests, testResults }, files) {
   if (!numPassedTests) throw new Error("No browser tests passed");
   const executed = new Set(
     testResults
@@ -111,7 +111,7 @@ export function verifyBrowserResults(
       )
       .map(({ name }) => path.resolve(name)),
   );
-  for (const file of selected) {
+  for (const file of files) {
     if (!executed.has(path.resolve(file)))
       throw new Error(`No browser tests passed in ${file}`);
   }
