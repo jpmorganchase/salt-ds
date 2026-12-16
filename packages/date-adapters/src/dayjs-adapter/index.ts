@@ -475,10 +475,15 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
       throw new Error("Salt Day.js adapter: missing timezone plugin");
     }
 
-    // Compute wall-clock fields without the host's DST rules. Ask Day.js for
-    // the offset at that local time, then use it to recover the exact instant.
+    // Compute wall-clock fields without the host's DST rules, then recover the
+    // exact instant from an offset that is valid at that local time.
     const wall = change(date.utc(true));
     if (!wall.isValid()) return wall;
+    // A repeated local time has two instants. Like Moment and Luxon, keep the
+    // input's offset while it still names this wall time.
+    const offset = date.utcOffset();
+    const kept = this.zoneInstant(wall.subtract(offset, "minute"), timezone);
+    if (kept.utcOffset() === offset) return kept;
     const local = this.dayjs.tz(
       wall.format("YYYY-MM-DDTHH:mm:ss.SSS"),
       timezone,

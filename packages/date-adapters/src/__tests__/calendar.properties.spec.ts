@@ -82,6 +82,29 @@ function checkTimezone<T extends DateFrameworkType>(
   });
 }
 
+// Both instants display as 01:30 in New York on 2024-11-03, one hour apart.
+// Calendar arithmetic that lands there keeps the input's offset. AdapterDateFnsTZ
+// always picks the earlier instant, so it is not part of this check.
+function checkRepeatedHour<T extends DateFrameworkType>(
+  adapter: SaltDateAdapter<T>,
+) {
+  it.each([
+    ["add", "2024-11-02T05:30:00.000Z", "2024-11-03T05:30:00.000Z"],
+    ["subtract", "2024-11-04T06:30:00.000Z", "2024-11-03T06:30:00.000Z"],
+  ] as const)(
+    `${adapter.constructor.name}.%s keeps the input's offset in the repeated hour`,
+    (operation, iso, expected) => {
+      const start = adapter.date(iso, zone);
+      const result = adapter[operation](start, { days: 1 });
+      expect(adapter.toJSDate(result).toISOString()).toBe(expected);
+      expect(adapter.format(result, "YYYY-MM-DD HH:mm")).toBe(
+        "2024-11-03 01:30",
+      );
+      expect(adapter.getTimezone(result)).toBe(zone);
+    },
+  );
+}
+
 checkCalendar(new AdapterDateFns());
 checkCalendar(new AdapterDateFnsTZ());
 checkCalendar(new AdapterDayjs());
@@ -92,6 +115,10 @@ checkTimezone(new AdapterDateFnsTZ());
 checkTimezone(new AdapterDayjs());
 checkTimezone(new AdapterLuxon());
 checkTimezone(new AdapterMoment());
+
+checkRepeatedHour(new AdapterDayjs());
+checkRepeatedHour(new AdapterLuxon());
+checkRepeatedHour(new AdapterMoment());
 
 it.each(["add", "subtract"] as const)(
   "AdapterDayjs.%s keeps both occurrences of the repeated hour distinct",
