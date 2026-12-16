@@ -332,24 +332,27 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     }: Parameters<SaltDateAdapter<Dayjs, string>["add"]>[1],
     operation: "add" | "subtract",
   ): Dayjs {
-    const calendar = days || weeks || months || years;
-    if (!calendar && !hours && !minutes && !seconds && !milliseconds)
-      return date;
+    // Resolve calendar units first. Only the remaining units represent
+    // elapsed time, so a day followed by an hour can span 24 or 26 hours.
+    let result = date;
+    if (days || weeks || months || years) {
+      result = this.applyCalendar(date, (value) => {
+        if (days) value = value[operation](days, "day");
+        if (weeks) value = value[operation](weeks, "week");
+        if (months) value = value[operation](months, "month");
+        if (years) value = value[operation](years, "year");
+        return value;
+      });
+    }
+    if (!hours && !minutes && !seconds && !milliseconds) return result;
 
-    // A calendar day can span 23 or 25 hours. For elapsed time alone, move
-    // along the UTC timeline and restore the zone at the resulting instant.
-    const timezone = this.getTimezone(date);
+    const timezone = this.getTimezone(result);
     const zoned = timezone !== "UTC" && timezone !== "system";
-    let result = !calendar && zoned ? date.utc() : date;
-    if (days) result = result[operation](days, "day");
-    if (weeks) result = result[operation](weeks, "week");
-    if (months) result = result[operation](months, "month");
-    if (years) result = result[operation](years, "year");
+    if (zoned) result = result.utc();
     if (hours) result = result[operation](hours, "hour");
     if (minutes) result = result[operation](minutes, "minute");
     if (seconds) result = result[operation](seconds, "second");
     if (milliseconds) result = result[operation](milliseconds, "millisecond");
-    if (calendar) return this.adjustOffset(result);
     return zoned ? this.zoneInstant(result, timezone) : result;
   }
 
@@ -463,20 +466,30 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     return zoned;
   }
 
-  private adjustOffset = (date: ZonedDayjs) => {
+  private applyCalendar(date: Dayjs, change: (value: Dayjs) => Dayjs): Dayjs {
+    const timezone = this.getTimezone(date);
+    if (timezone === "UTC" || timezone === "system" || !date.isValid()) {
+      return change(date);
+    }
     if (!this.dayjs.tz) {
       throw new Error("Salt Day.js adapter: missing timezone plugin");
     }
-    const timezone = this.getTimezone(date);
-    if (timezone !== "UTC") {
-      const fixedValue = this.zoneInstant(date, this.resolveTimezone(timezone));
-      // Change only what is needed to avoid creating a new object with unwanted data.
-      // Reference: https://github.com/mui/mui-x/issues/13290
-      date.$offset = fixedValue.$offset;
-    }
 
-    return date;
-  };
+    // Compute wall-clock fields without the host's DST rules. Ask Day.js for
+    // the offset at that local time, then use it to recover the exact instant.
+    const wall = change(date.utc(true));
+    if (!wall.isValid()) return wall;
+    const local = this.dayjs.tz(
+      wall.format("YYYY-MM-DDTHH:mm:ss.SSS"),
+      timezone,
+    );
+    const instant = wall.subtract(local.utcOffset(), "minute");
+    const zoned = this.zoneInstant(instant, timezone);
+    // A nonexistent local time falls in a gap. Keep Day.js's forward shift.
+    return zoned.utcOffset() === local.utcOffset()
+      ? zoned
+      : local.locale(date.locale());
+  }
 
   /**
    * Checks if two Day.js date objects are the same based on the specified granularity.
@@ -522,9 +535,9 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     date: Dayjs,
     offset: "day" | "week" | "month" | "year",
   ): Dayjs {
-    const localizedDate = date.locale(this.locale);
-    const startOfDate = localizedDate.startOf(offset);
-    return this.adjustOffset(startOfDate);
+    return this.applyCalendar(date.locale(this.locale), (value) =>
+      value.startOf(offset),
+    );
   }
 
   /**
@@ -534,9 +547,9 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
    * @returns The Day.js date object representing the end of the period.
    */
   public endOf(date: Dayjs, offset: "day" | "week" | "month" | "year"): Dayjs {
-    const localizedDate = date.locale(this.locale);
-    const endOfDate = localizedDate.endOf(offset);
-    return this.adjustOffset(endOfDate);
+    return this.applyCalendar(date.locale(this.locale), (value) =>
+      value.endOf(offset),
+    );
   }
 
   /**
@@ -545,10 +558,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
    * @returns The current date at the start of the day.
    */
   public today(timezone: Timezone = "default"): Dayjs {
-    const currentDate = this.dayjs().tz(this.resolveTimezone(timezone));
-    const localizedDate = currentDate.locale(this.locale);
-    const startOfDay = localizedDate.startOf("day");
-    return this.adjustOffset(startOfDay);
+    return this.startOf(this.now(timezone), "day");
   }
 
   /**

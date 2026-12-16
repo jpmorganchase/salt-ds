@@ -155,11 +155,24 @@ async function verify() {
     await check("react19", (run) => run(["typecheck:react19"]));
   }
   await check("unit", (run) => run(["vitest", "run", "--maxWorkers=2"]));
-  await check("calendar", (run) =>
-    run(["vitest", "run", "calendar.properties.spec.ts"], {
-      TZ: "America/New_York",
-    }),
-  );
+  for (const [id, TZ] of [
+    ["calendar", "America/New_York"],
+    ["calendar-london", "Europe/London"],
+  ]) {
+    await check(id, (run, log) => {
+      log(`TZ=${TZ}`);
+      run(
+        [
+          "vitest",
+          "run",
+          "--maxWorkers=2",
+          "calendar.properties.spec.ts",
+          "dayjs.spec.ts",
+        ],
+        { TZ },
+      );
+    });
+  }
   if (values.unit) return;
 
   const { isCI } = await import("ci-info");

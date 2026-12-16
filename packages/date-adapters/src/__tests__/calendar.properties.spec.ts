@@ -166,3 +166,48 @@ it("keeps a calendar day distinct from 24 elapsed hours", () => {
   expect(tomorrow.format("YYYY-MM-DD HH:mm")).toBe("2024-03-10 12:00");
   expect(elapsed.format("YYYY-MM-DD HH:mm")).toBe("2024-03-10 13:00");
 });
+
+it.each([
+  ["Asia/Kolkata", "2024-03-31", "2024-03-30T18:30:00.000Z", 24],
+  ["Asia/Kolkata", "2024-10-27", "2024-10-26T18:30:00.000Z", 24],
+  ["America/New_York", "2024-03-10", "2024-03-10T05:00:00.000Z", 23],
+  ["America/New_York", "2024-11-03", "2024-11-03T04:00:00.000Z", 25],
+] as const)(
+  "resolves Day.js boundaries in %s on %s independently of the host clock",
+  (timezone, day, iso, hours) => {
+    const adapter = new AdapterDayjs({ locale: "fr" });
+    const midnight = adapter.date(day, timezone);
+    const start = adapter.startOf(midnight, "day");
+    const end = adapter.endOf(midnight, "day");
+    expect(start.toISOString()).toBe(iso);
+    expect(end.valueOf() + 1).toBe(Date.parse(iso) + hours * 3_600_000);
+    expect(start.format("HH:mm:ss.SSS")).toBe("00:00:00.000");
+    expect(end.format("HH:mm:ss.SSS")).toBe("23:59:59.999");
+    for (const boundary of [start, end]) {
+      expect(adapter.getTimezone(boundary)).toBe(timezone);
+      expect(boundary.locale()).toBe("fr");
+    }
+  },
+);
+
+it.each([
+  ["add", "2024-03-09T06:30:00.000Z", 1, "2024-03-10T07:30:00.000Z"],
+  ["subtract", "2024-03-11T07:30:00.000Z", 1, "2024-03-10T06:30:00.000Z"],
+  ["add", "2024-11-02T04:30:00.000Z", 2, "2024-11-03T06:30:00.000Z"],
+  ["subtract", "2024-11-04T07:30:00.000Z", 2, "2024-11-03T05:30:00.000Z"],
+] as const)(
+  "AdapterDayjs.%s applies calendar units before elapsed time from %s",
+  (operation, iso, hours, expected) => {
+    const adapter = new AdapterDayjs({ locale: "fr" });
+    const start = adapter.date(iso, zone);
+    const combined = adapter[operation](start, { days: 1, hours });
+    const calendar = adapter[operation](start, { days: 1 });
+    const sequential = adapter[operation](calendar, { hours });
+    expect(combined.toISOString()).toBe(expected);
+    expect(combined.valueOf()).toBe(sequential.valueOf());
+    expect(combined.format()).toBe(adapter.date(expected, zone).format());
+    expect(adapter.getTimezone(combined)).toBe(zone);
+    expect(combined.locale()).toBe("fr");
+    expect(start.toISOString()).toBe(iso);
+  },
+);
