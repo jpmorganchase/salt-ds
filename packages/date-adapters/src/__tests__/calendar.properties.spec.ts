@@ -90,3 +90,31 @@ checkTimezone(new AdapterDateFnsTZ());
 checkTimezone(new AdapterDayjs());
 checkTimezone(new AdapterLuxon());
 checkTimezone(new AdapterMoment());
+
+it.each(["add", "subtract"] as const)(
+  "AdapterDayjs.%s keeps both occurrences of the repeated hour distinct",
+  (operation) => {
+    const adapter = new AdapterDayjs();
+    const delta = operation === "add" ? 60_000 : -60_000;
+    for (const hour of [5, 6]) {
+      // Both instants display as 01:30 in New York, one hour apart.
+      const instant = Date.UTC(2024, 10, 3, hour, 30);
+      const iso = new Date(instant).toISOString();
+      const local = adapter.date(iso, zone);
+      const next = adapter[operation](local, { minutes: 1 });
+      expect(next.valueOf(), iso).toBe(instant + delta);
+      expect(local.valueOf(), iso).toBe(instant);
+    }
+  },
+);
+
+it("leaves Day.js inputs untouched for zero-length operations", () => {
+  const adapter = new AdapterDayjs();
+  const iso = "2024-11-03T06:30:00.000Z";
+  const local = Object.freeze(adapter.date(iso, zone));
+  for (const operation of ["add", "subtract"] as const) {
+    const same = adapter[operation](local, { minutes: 0 });
+    expect(same.toISOString()).toBe(iso);
+    expect(local.toISOString()).toBe(iso);
+  }
+});

@@ -160,13 +160,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
       const instant = this.dayjs.utc
         ? this.dayjs.utc(value)
         : this.dayjs(value);
-      const zoned: ZonedDayjs = instant.tz(resolvedTimezone);
-      // Day.js computes offsets via the host clock, which can choose the
-      // wrong occurrence of a repeated hour. Keep the zone and wall time
-      // while correcting any drift from the explicit instant.
-      const drift = (zoned.valueOf() - instant.valueOf()) / 60_000;
-      if (drift) zoned.$offset = zoned.utcOffset() + drift;
-      return zoned;
+      return this.zoneInstant(instant, resolvedTimezone);
     }
 
     // When an explicit IANA timezone is provided, interpret the input string as local time
@@ -333,7 +327,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     if (milliseconds) {
       newDate = newDate.subtract(milliseconds, "milliseconds");
     }
-    return this.adjustOffset(newDate);
+    return newDate === date ? date : this.adjustOffset(newDate);
   }
 
   /**
@@ -389,7 +383,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     if (milliseconds) {
       newDate = newDate.add(milliseconds, "millisecond");
     }
-    return this.adjustOffset(newDate);
+    return newDate === date ? date : this.adjustOffset(newDate);
   }
 
   /**
@@ -489,15 +483,26 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     return date.tz(this.resolveTimezone(timezone), true);
   };
 
+  private zoneInstant(
+    instant: Dayjs,
+    timezone: string | undefined,
+  ): ZonedDayjs {
+    const zoned: ZonedDayjs = instant.tz(timezone);
+    // Day.js computes offsets via the host clock, which can choose the
+    // wrong occurrence of a repeated hour. Keep the zone and wall time
+    // while correcting any drift from the explicit instant.
+    const drift = (zoned.valueOf() - instant.valueOf()) / 60_000;
+    if (drift) zoned.$offset = zoned.utcOffset() + drift;
+    return zoned;
+  }
+
   private adjustOffset = (date: ZonedDayjs) => {
     if (!this.dayjs.tz) {
       throw new Error("Salt Day.js adapter: missing timezone plugin");
     }
     const timezone = this.getTimezone(date);
     if (timezone !== "UTC") {
-      // Ensure the internal offset is consistent for the date's timezone.
-      // We must NOT use keepLocalTime=true here as it can change the represented instant.
-      const fixedValue: ZonedDayjs = date.tz(this.resolveTimezone(timezone));
+      const fixedValue = this.zoneInstant(date, this.resolveTimezone(timezone));
       // Change only what is needed to avoid creating a new object with unwanted data.
       // Reference: https://github.com/mui/mui-x/issues/13290
       date.$offset = fixedValue.$offset;
