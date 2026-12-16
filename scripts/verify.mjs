@@ -5,7 +5,9 @@ import {
   mkdirSync,
   mkdtempSync,
   openSync,
+  readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -173,17 +175,28 @@ async function verify() {
     "browser",
     (run) => {
       const output = path.join(dir, "browser.json");
-      run(
-        [
-          "test:components",
-          "--maxWorkers=2",
-          "--reporter=default",
-          "--reporter=json",
-          `--outputFile.json=${output}`,
-          ...(selection.files ?? []),
-        ],
-        { SALT_VERIFY_TRACES: path.resolve(dir, "traces") },
-      );
+      // Playwright leaves its unpacked recordings beside the retained archives,
+      // even for passing tests. This directory belongs only to the current run.
+      const traces = path.resolve(dir, "traces");
+      mkdirSync(traces);
+      try {
+        run(
+          [
+            "test:components",
+            "--maxWorkers=2",
+            "--reporter=default",
+            "--reporter=json",
+            `--outputFile.json=${output}`,
+            ...(selection.files ?? []),
+          ],
+          { SALT_VERIFY_TRACES: traces },
+        );
+      } finally {
+        for (const file of readdirSync(traces)) {
+          if (!file.endsWith(".trace.zip"))
+            rmSync(path.join(traces, file), { recursive: true, force: true });
+        }
+      }
       verifyBrowserResults(
         JSON.parse(readFileSync(output, "utf8")),
         selection.files,
