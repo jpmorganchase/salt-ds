@@ -579,6 +579,41 @@ describe("Given a Tree", () => {
         .not.toHaveAttribute("aria-checked", "true");
     });
 
+    it("reports inferred parents in selection order across branches of different depths", async () => {
+      const onSelectionChange = vi.fn();
+      await renderWithSalt(
+        <Tree
+          aria-label="Files"
+          multiselect
+          defaultExpanded={["A", "B", "D"]}
+          defaultSelected={["E", "C"]}
+          onSelectionChange={onSelectionChange}
+        >
+          <TreeNode value="A" label="A">
+            <TreeNode value="B" label="B">
+              <TreeNode value="C" label="C" />
+            </TreeNode>
+          </TreeNode>
+          <TreeNode value="D" label="D">
+            <TreeNode value="E" label="E" />
+          </TreeNode>
+          <TreeNode value="F" label="F" />
+        </Tree>,
+      );
+
+      await treeTrigger("F").click();
+      expect(onSelectionChange).toHaveBeenCalledOnce();
+      // The direct parents of the initial selection precede the grandparent.
+      expect(onSelectionChange.mock.lastCall?.[1]).toEqual([
+        "E",
+        "C",
+        "B",
+        "D",
+        "A",
+        "F",
+      ]);
+    });
+
     it("propagates parent selection and deselection to descendants", async () => {
       await renderWithSalt(<ParentTree multiselect />);
       await treeTrigger("Parent").click();
