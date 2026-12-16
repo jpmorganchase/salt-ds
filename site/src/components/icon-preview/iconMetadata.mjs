@@ -34,10 +34,11 @@ export function iconMetadata(names, deprecatedNames, rows) {
     if (
       !row.category?.trim() ||
       row.category.trim().toLowerCase() === "deprecated" ||
-      !Array.isArray(row.synonym)
+      !Array.isArray(row.synonym) ||
+      !row.synonym.every((term) => typeof term === "string")
     ) {
       errors.push(
-        `Expected an active category and synonym array for ${row.iconName}`,
+        `Expected an active category and synonym array of strings for ${row.iconName}`,
       );
     }
     for (const name of variants) {

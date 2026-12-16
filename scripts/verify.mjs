@@ -146,6 +146,10 @@ async function verify() {
     log(json(await checkChangesets(selection.packages, report.changedFiles)));
   });
 
+  await check("icons", (run) =>
+    run(["node", "packages/icons/scripts/generateIcons.mjs", "--check"]),
+  );
+
   if (!values.unit) {
     await check("biome", (run) => run(["biome", "ci"]));
     await check("prettier", (run) => run(["prettier:ci"]));

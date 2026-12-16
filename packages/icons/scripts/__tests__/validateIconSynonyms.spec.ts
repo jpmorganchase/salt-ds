@@ -56,6 +56,13 @@ describe("iconMetadata", () => {
     },
   );
 
+  it("rejects a non-string search term even after valid synonyms", () => {
+    const synonym = JSON.parse('["support",null]');
+    expect(() =>
+      iconMetadata(["HelpIcon"], [], [{ ...entry("help"), synonym }]),
+    ).toThrow(/array of strings for help/);
+  });
+
   it("rejects a missing active entry instead of inferring deprecation", () => {
     expect(() => iconMetadata(["HelpIcon"], [], [])).toThrow(
       "Missing entry for HelpIcon",

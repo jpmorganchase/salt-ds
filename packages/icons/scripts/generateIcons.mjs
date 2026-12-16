@@ -5,6 +5,7 @@ import { glob } from "glob";
 import Mustache from "mustache";
 import { optimize } from "svgo";
 import { formatGeneratedFiles } from "../../../scripts/formatGeneratedFiles.mjs";
+import { checkGeneratedIcons } from "./checkGeneratedIcons.mjs";
 import { svgAttributeMap } from "./svgAttributeMap.mjs";
 import { validateIconSynonyms } from "./validateIconSynonyms.mjs";
 
@@ -54,7 +55,7 @@ function breakPascalCasingWithSpace(str) {
  * @param {string} b
  * */
 
-const collator = new Intl.Collator([], { numeric: true });
+const collator = new Intl.Collator("en", { numeric: true });
 function importSortPredicate(a, b) {
   return collator.compare(
     breakPascalCasingWithSpace(a),
@@ -369,22 +370,14 @@ const generateIconAllSite = async ({
 // Run the script
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const basePath = path.join(__dirname, "../src");
-const componentsPath = path.join(basePath, "./components/");
-const cssOutputPath = path.join(__dirname, "../saltIcons.css");
-const fileArg = process.argv.splice(2).join("|");
+const root = path.resolve(__dirname, "../../..");
+const check = process.argv.includes("--check");
+const fileArg = check ? "*.svg" : process.argv.slice(2).join("|");
 const templatePath = path.join(__dirname, "./templateIcon.mustache");
-const allPath = path.join(basePath, "../stories/icon.all.ts");
-const siteAllPath = path.join(
-  basePath,
-  "../../../site/src/components/icon-preview/allIconsList.ts",
-);
-
+const siteDir = "site/src/components/icon-preview";
 const iconSynonyms = JSON.parse(
   await fs.promises.readFile(
-    path.join(
-      basePath,
-      "../../../site/src/components/icon-preview/salt-icon-synonym.json",
-    ),
+    path.join(root, siteDir, "salt-icon-synonym.json"),
     "utf-8",
   ),
 );
@@ -398,18 +391,31 @@ const deprecatedIconNames = validateIconSynonyms(
   iconSynonyms,
 );
 
-await fs.promises.mkdir(componentsPath, { recursive: true });
-const icons = await generateIconComponents({
-  templatePath,
-  componentsPath,
-  fileNames,
-});
-generateCssAsBg({ cssOutputPath, fileNames });
-await generateIndex({ icons, componentsPath });
-await generateIconAll({ icons, allPath });
-await generateIconAllSite({ icons, siteAllPath, deprecatedIconNames });
+async function generate(outputRoot) {
+  const cwd = path.join(outputRoot, "packages/icons");
+  const componentsPath = path.join(cwd, "src/components");
+  const cssOutputPath = path.join(cwd, "saltIcons.css");
+  const allPath = path.join(cwd, "stories/icon.all.ts");
+  const siteAllPath = path.join(outputRoot, siteDir, "allIconsList.ts");
+  for (const dir of [
+    componentsPath,
+    path.dirname(allPath),
+    path.dirname(siteAllPath),
+  ]) {
+    await fs.promises.mkdir(dir, { recursive: true });
+  }
 
-await formatGeneratedFiles(generatedFiles, {
-  cwd: path.join(__dirname, ".."),
-  maxSize: 1_000_000_000,
-});
+  const icons = await generateIconComponents({
+    templatePath,
+    componentsPath,
+    fileNames,
+  });
+  generateCssAsBg({ cssOutputPath, fileNames });
+  await generateIndex({ icons, componentsPath });
+  await generateIconAll({ icons, allPath });
+  await generateIconAllSite({ icons, siteAllPath, deprecatedIconNames });
+  await formatGeneratedFiles(generatedFiles, { cwd, maxSize: 1_000_000_000 });
+}
+
+if (check) await checkGeneratedIcons(root, generate);
+else await generate(root);
