@@ -466,7 +466,11 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     return zoned;
   }
 
-  private applyCalendar(date: Dayjs, change: (value: Dayjs) => Dayjs): Dayjs {
+  private applyCalendar(
+    date: Dayjs,
+    change: (value: Dayjs) => Dayjs,
+    boundary?: "start" | "end",
+  ): Dayjs {
     const timezone = this.getTimezone(date);
     if (timezone === "UTC" || timezone === "system" || !date.isValid()) {
       return change(date);
@@ -479,9 +483,15 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     // exact instant from an offset that is valid at that local time.
     const wall = change(date.utc(true));
     if (!wall.isValid()) return wall;
-    // A repeated local time has two instants. Like Moment and Luxon, keep the
-    // input's offset while it still names this wall time.
-    const offset = date.utcOffset();
+    // At a repeated boundary, use the offset before the start or after the
+    // end to include both occurrences. Calendar shifts prefer the input offset.
+    const anchor = boundary
+      ? this.zoneInstant(
+          wall.add(boundary === "start" ? -1 : 1, "day"),
+          timezone,
+        )
+      : date;
+    const offset = anchor.utcOffset();
     const kept = this.zoneInstant(wall.subtract(offset, "minute"), timezone);
     if (kept.utcOffset() === offset) return kept;
     const local = this.dayjs.tz(
@@ -540,8 +550,10 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     date: Dayjs,
     offset: "day" | "week" | "month" | "year",
   ): Dayjs {
-    return this.applyCalendar(date.locale(this.locale), (value) =>
-      value.startOf(offset),
+    return this.applyCalendar(
+      date.locale(this.locale),
+      (value) => value.startOf(offset),
+      "start",
     );
   }
 
@@ -552,8 +564,10 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
    * @returns The Day.js date object representing the end of the period.
    */
   public endOf(date: Dayjs, offset: "day" | "week" | "month" | "year"): Dayjs {
-    return this.applyCalendar(date.locale(this.locale), (value) =>
-      value.endOf(offset),
+    return this.applyCalendar(
+      date.locale(this.locale),
+      (value) => value.endOf(offset),
+      "end",
     );
   }
 

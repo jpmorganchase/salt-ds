@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import "dayjs/locale/fr";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { AdapterDateFns } from "../date-fns-adapter";
 import { AdapterDateFnsTZ } from "../date-fns-tz-adapter";
 import { AdapterDayjs } from "../dayjs-adapter";
@@ -213,6 +213,41 @@ it.each([
     for (const boundary of [start, end]) {
       expect(adapter.getTimezone(boundary)).toBe(timezone);
       expect(boundary.locale()).toBe("fr");
+    }
+  },
+);
+
+it.each([
+  [
+    "America/Havana",
+    "startOf",
+    ["2024-11-03T04:30:00Z", "2024-11-03T17:00:00Z"],
+    "2024-11-03T04:00:00.000Z",
+  ],
+  [
+    "America/Santiago",
+    "endOf",
+    ["2024-04-06T15:00:00Z", "2024-04-07T03:30:00Z"],
+    "2024-04-07T03:59:59.999Z",
+  ],
+] as const)(
+  "in %s Day.js %s includes both occurrences of the repeated hour",
+  (timezone, operation, inputs, expected) => {
+    const adapter = new AdapterDayjs();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (const today of ["2025-01-01", "2025-07-01"]) {
+        vi.setSystemTime(new Date(today));
+        for (const iso of inputs) {
+          const input = adapter.date(iso, timezone);
+          const boundary = adapter[operation](input, "day");
+          expect(boundary.toISOString(), `${iso} when today is ${today}`).toBe(
+            expected,
+          );
+        }
+      }
+    } finally {
+      vi.useRealTimers();
     }
   },
 );
