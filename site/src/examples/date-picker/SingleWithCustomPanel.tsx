@@ -1,14 +1,52 @@
-import { FormField, FormFieldLabel } from "@salt-ds/core";
+import {
+  Divider,
+  FlexItem,
+  FlexLayout,
+  FormField,
+  FormFieldHelperText,
+  FormFieldLabel,
+  StackLayout,
+} from "@salt-ds/core";
 import {
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
+  DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
+  type SingleDatePickerState,
+  useDatePickerContext,
 } from "@salt-ds/date-components";
-import { type ReactElement, useState } from "react";
-// Copy the panel from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/CustomDatePickerPanel.tsx
-import { CustomDatePickerPanel } from "./CustomDatePickerPanel";
+import { forwardRef, type ReactElement, useState } from "react";
+// Copy the shortcuts from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/YearShortcuts.tsx
+import { YearShortcuts } from "./YearShortcuts";
+
+const CustomDatePickerSinglePanel = forwardRef<
+  HTMLDivElement,
+  { helperText: string }
+>(function CustomDatePickerSinglePanel({ helperText }, ref) {
+  const picker = useDatePickerContext({
+    selectionVariant: "single",
+  }) as SingleDatePickerState;
+
+  return (
+    <StackLayout separators gap={0} ref={ref}>
+      <FlexItem style={{ padding: "var(--salt-spacing-100)" }}>
+        <FormFieldHelperText>{helperText}</FormFieldHelperText>
+      </FlexItem>
+      <FlexLayout gap={0}>
+        <YearShortcuts
+          label="Add years"
+          picker={picker}
+          startDate={picker.state.selectedDate}
+          onSelect={picker.helpers.select}
+        />
+        <Divider orientation="vertical" />
+        <DatePickerSingleGridPanel />
+      </FlexLayout>
+    </StackLayout>
+  );
+});
 
 export const SingleWithCustomPanel = (): ReactElement => {
   const [error, setError] = useState<string>();
@@ -36,10 +74,7 @@ export const SingleWithCustomPanel = (): ReactElement => {
           <DatePickerSingleInput />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <CustomDatePickerPanel
-            selectionVariant="single"
-            helperText={helperText}
-          />
+          <CustomDatePickerSinglePanel helperText={helperText} />
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>
