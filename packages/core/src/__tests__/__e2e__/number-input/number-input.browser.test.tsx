@@ -218,7 +218,7 @@ describe("Number Input", () => {
     [16, "decrement", 1, "15", 15],
     [-109.46, "increment", 0.02, "-109.44", -109.44],
   ] as const)(
-    "reports string and numeric values when stepping",
+    "reports string and numeric values when stepping from %s",
     async (defaultValue, kind, step, text, number) => {
       const onChange = vi.fn();
       const onNumberChange = vi.fn();
@@ -370,7 +370,7 @@ describe("Number Input", () => {
     [60, 50, undefined, "50"],
     [-10, undefined, 0, "0"],
   ] as const)(
-    "clamps default values to bounds",
+    "clamps default value %s to bounds",
     async (value, max, min, text) => {
       await renderWithSalt(
         <Default defaultValue={value} max={max} min={min} clamp />,
@@ -588,26 +588,26 @@ describe("Number Input", () => {
       await expect.element(input()).toHaveValue("1.11");
     });
 
-    it.each([".", "-"])(
-      "normalizes lone '%s' to zero on blur",
-      async (value) => {
-        const onChange = vi.fn();
-        const onNumberChange = vi.fn();
-        await renderWithFocusableAfter(
-          <Default onChange={onChange} onNumberChange={onNumberChange} />,
-        );
-        await typeValue(value);
-        expect(onChange.mock.lastCall?.[1]).toBe(value);
-        expect(onNumberChange).not.toHaveBeenCalled();
-        const changeCallsBeforeBlur = onChange.mock.calls.length;
-        await userEvent.tab();
-        await expect.element(input()).toHaveValue("0");
-        expect(onChange).toHaveBeenCalledTimes(changeCallsBeforeBlur + 1);
-        expect(onChange.mock.lastCall?.[1]).toBe("0");
-        expect(onNumberChange).toHaveBeenCalledOnce();
-        expect(onNumberChange.mock.lastCall?.[1]).toBe(0);
-      },
-    );
+    it.each([
+      ["decimal point", "."],
+      ["minus sign", "-"],
+    ] as const)("normalizes a lone %s to zero on blur", async (_, value) => {
+      const onChange = vi.fn();
+      const onNumberChange = vi.fn();
+      await renderWithFocusableAfter(
+        <Default onChange={onChange} onNumberChange={onNumberChange} />,
+      );
+      await typeValue(value);
+      expect(onChange.mock.lastCall?.[1]).toBe(value);
+      expect(onNumberChange).not.toHaveBeenCalled();
+      const changeCallsBeforeBlur = onChange.mock.calls.length;
+      await userEvent.tab();
+      await expect.element(input()).toHaveValue("0");
+      expect(onChange).toHaveBeenCalledTimes(changeCallsBeforeBlur + 1);
+      expect(onChange.mock.lastCall?.[1]).toBe("0");
+      expect(onNumberChange).toHaveBeenCalledOnce();
+      expect(onNumberChange.mock.lastCall?.[1]).toBe(0);
+    });
   });
 
   describe("read-only", () => {
@@ -616,7 +616,7 @@ describe("Number Input", () => {
       ["", undefined, "—"],
       [undefined, "#", "#"],
     ] as const)(
-      "shows its empty marker",
+      "shows its empty marker with defaultValue=%s and marker=%s",
       async (defaultValue, marker, value) => {
         await renderWithSalt(
           <ReadOnly

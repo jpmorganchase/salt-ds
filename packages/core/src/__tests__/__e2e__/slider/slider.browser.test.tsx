@@ -297,9 +297,9 @@ describe("Given a Slider", () => {
   });
 
   it.each([
-    [undefined, "2"],
-    [(value: number) => `${value}%`, "2%"],
-  ] as const)("formats tooltip text", async (format, text) => {
+    ["2", undefined],
+    ["2%", (value: number) => `${value}%`],
+  ] as const)("formats tooltip text as %s", async (text, format) => {
     await renderWithSalt(<Default defaultValue={2} format={format} />);
     await thumb().hover();
     await expect

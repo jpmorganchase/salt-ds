@@ -149,11 +149,11 @@ describe("GIVEN a SidePanel component", () => {
   });
 
   it.each([
-    [Left, "Open left panel", "left"],
-    [Default, "Open right panel", "right"],
+    { Story: Left, triggerName: "Open left panel", position: "left" },
+    { Story: Default, triggerName: "Open right panel", position: "right" },
   ] as const)(
-    "opens and closes the %s position with correct ARIA and focus",
-    async (Story, triggerName, position) => {
+    "opens and closes the $position position with correct ARIA and focus",
+    async ({ Story, triggerName, position }) => {
       await renderWithSalt(<Story />);
       const trigger = page.getByRole("button", { name: triggerName });
       await expect.element(trigger).toHaveAttribute("aria-expanded", "false");

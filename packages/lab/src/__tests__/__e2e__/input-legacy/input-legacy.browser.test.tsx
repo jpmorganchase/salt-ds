@@ -7,7 +7,7 @@ import { renderWithSalt } from "~browser-test-utils/render";
 
 const textbox = () => page.getByRole("textbox");
 
-describe("GIVEN an Input", () => {
+describe("GIVEN a legacy Input", () => {
   it("SHOULD have no a11y violations on load", async () => {
     const { container } = await renderWithSalt(
       <Input

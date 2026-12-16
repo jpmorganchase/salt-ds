@@ -404,17 +404,20 @@ describe("Given a ComboBox", () => {
   );
 
   it.each([
-    [SelectOnTab, true],
-    [Multiselect, false],
-  ] as const)("multiselect tab selection=%s", async (Story, selects) => {
-    const onSelectionChange = vi.fn();
-    await renderWithSalt(<Story onSelectionChange={onSelectionChange} />);
-    await typeFilter("Ala");
-    await userEvent.tab();
-    if (selects)
-      expect(onSelectionChange.mock.lastCall?.[1]).toEqual(["Alabama"]);
-    else expect(onSelectionChange).not.toHaveBeenCalled();
-  });
+    { Story: SelectOnTab, selects: true },
+    { Story: Multiselect, selects: false },
+  ] as const)(
+    "multiselect tab selection=$selects",
+    async ({ Story, selects }) => {
+      const onSelectionChange = vi.fn();
+      await renderWithSalt(<Story onSelectionChange={onSelectionChange} />);
+      await typeFilter("Ala");
+      await userEvent.tab();
+      if (selects)
+        expect(onSelectionChange.mock.lastCall?.[1]).toEqual(["Alabama"]);
+      else expect(onSelectionChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("does not deselect an existing multiselect value on Tab", async () => {
     const onSelectionChange = vi.fn();
@@ -477,20 +480,27 @@ describe("Given a ComboBox", () => {
   });
 
   it.each([
-    [ComplexOption, /Kamron Marisa/, "Kamron Marisa"],
-    [ObjectValue, /Jane Doe/, "Jane Doe"],
-  ] as const)("selects complex values", async (Story, optionName, value) => {
-    await renderWithSalt(<Story />);
-    await input().click();
-    if (value === "Jane Doe") await userEvent.keyboard("Jane");
-    await page.getByRole("option", { name: optionName }).click();
-    if (value === "Jane Doe") {
+    {
+      Story: ComplexOption,
+      optionName: /Kamron Marisa/,
+      value: "Kamron Marisa",
+    },
+    { Story: ObjectValue, optionName: /Jane Doe/, value: "Jane Doe" },
+  ] as const)(
+    "selects complex values for $value",
+    async ({ Story, optionName, value }) => {
+      await renderWithSalt(<Story />);
       await input().click();
-      await expect
-        .element(page.getByRole("option", { name: optionName }))
-        .toHaveAttribute("aria-selected", "true");
-    } else await expect.element(input()).toHaveValue(value);
-  });
+      if (value === "Jane Doe") await userEvent.keyboard("Jane");
+      await page.getByRole("option", { name: optionName }).click();
+      if (value === "Jane Doe") {
+        await input().click();
+        await expect
+          .element(page.getByRole("option", { name: optionName }))
+          .toHaveAttribute("aria-selected", "true");
+      } else await expect.element(input()).toHaveValue(value);
+    },
+  );
 
   it("respects default selection and permits replacement", async () => {
     const onSelectionChange = vi.fn();
@@ -881,9 +891,9 @@ describe("Given a ComboBox", () => {
   });
 
   it.each([
-    [Readonly, "California"],
-    [ReadonlyEmpty, "—"],
-  ] as const)("renders read-only value '%s'", async (Story, value) => {
+    { Story: Readonly, value: "California" },
+    { Story: ReadonlyEmpty, value: "—" },
+  ] as const)("renders read-only value '$value'", async ({ Story, value }) => {
     await renderWithSalt(<Story />);
     await expect.element(page.getByRole("textbox")).toHaveValue(value);
   });

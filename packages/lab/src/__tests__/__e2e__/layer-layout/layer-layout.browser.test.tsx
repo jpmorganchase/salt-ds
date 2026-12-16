@@ -35,14 +35,17 @@ describe("GIVEN a LayerLayout", () => {
   });
 
   it.each([
-    [Top, "top"],
-    [Right, "right"],
-    [Left, "left"],
-    [Bottom, "bottom"],
-  ] as const)("positions a layer on the %s edge", async (Story, property) => {
-    const layer = await openLayer(Story);
-    expect(getComputedStyle(layer)[property]).toBe("0px");
-  });
+    { Story: Top, property: "top" },
+    { Story: Right, property: "right" },
+    { Story: Left, property: "left" },
+    { Story: Bottom, property: "bottom" },
+  ] as const)(
+    "positions a layer on the $property edge",
+    async ({ Story, property }) => {
+      const layer = await openLayer(Story);
+      expect(getComputedStyle(layer)[property]).toBe("0px");
+    },
+  );
 
   it("is full-screen on a small viewport by default", async () => {
     await page.viewport(700, 900);
