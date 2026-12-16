@@ -21,7 +21,9 @@ export function changes(ref) {
     git("diff", "--name-only", "--no-renames", "-z", base ?? head, "--"),
     git("ls-files", "-z", "--others", "--exclude-standard"),
   ].flatMap((list) => list.split("\0").filter(Boolean));
-  return { head, base, changedFiles: [...new Set(files)].sort() };
+  // A dirty tree means the results describe uncommitted edits, not HEAD.
+  const dirty = Boolean(git("status", "--porcelain").trim());
+  return { head, base, dirty, changedFiles: [...new Set(files)].sort() };
 }
 
 const source = /^packages\/([^/]+)\/src\/(?!__tests__\/)/;

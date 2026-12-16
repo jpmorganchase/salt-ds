@@ -18,6 +18,7 @@ import {
   browserRuns,
   changes,
   plan,
+  sourcePackages,
   verifyBrowserResults,
 } from "./verify/plan.mjs";
 
@@ -37,6 +38,7 @@ if (values.task !== undefined && !values.task.trim())
 const started = Date.now();
 const report = {
   version: 1,
+  task: values.task?.trim() ?? null,
   startedAt: new Date(started).toISOString(),
   scope: values.unit ? "unit" : "local",
   checks: [],
@@ -131,7 +133,16 @@ function build(command) {
 
 async function verify() {
   Object.assign(report, changes(values.base));
-  const selection = await plan(report, values.full);
+  // The unit gate never runs browser suites, so skip the TypeScript import
+  // analysis that only selects them.
+  const selection = values.unit
+    ? {
+        packages: sourcePackages(report.changedFiles),
+        compatibility: false,
+        browser: "skip",
+        reason: "Unit gate",
+      }
+    : await plan(report, values.full);
   report.selection = selection;
   if (values.plan) {
     console.log(json(report));
