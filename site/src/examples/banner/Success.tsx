@@ -4,30 +4,46 @@ import {
   BannerContent,
   Button,
   StackLayout,
-  Text,
 } from "@salt-ds/core";
 import { CloseIcon } from "@salt-ds/icons";
-import type { ReactElement } from "react";
+import { useRef, useState } from "react";
 
-export const Success = (): ReactElement => (
-  <StackLayout gap={3} style={{ width: "80%" }}>
-    <Banner status="success">
-      <BannerContent role="status">
-        Your details have been updated successfully.
-      </BannerContent>
-      <BannerActions>
-        <Button aria-label="Dismiss" appearance="transparent">
-          <CloseIcon aria-hidden />
-        </Button>
-      </BannerActions>
-    </Banner>
-    <Text styleAs="h1">Header</Text>
-    <Text>
-      This placeholder text is provided to illustrate how content will appear
-      within the component. The sentences are intended for demonstration only
-      and do not convey specific information. Generic examples like this help
-      review layout, spacing, and overall design. Adjust the wording as needed
-      to fit your use case or display requirements.
-    </Text>
-  </StackLayout>
-);
+export const Success = () => {
+  const [visible, setVisible] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const dismiss = () => {
+    setVisible(false);
+    triggerRef.current?.focus();
+  };
+
+  return (
+    <StackLayout align="start" style={{ width: "100%" }}>
+      <Button
+        ref={triggerRef}
+        disabled={visible}
+        focusableWhenDisabled
+        onClick={() => setVisible(true)}
+      >
+        Show banner
+      </Button>
+      {/* Keep the live region mounted between messages. */}
+      <div role="status" style={{ width: "100%" }}>
+        {visible && (
+          <Banner status="success">
+            <BannerContent>Your contact details have been saved.</BannerContent>
+            <BannerActions>
+              <Button
+                appearance="transparent"
+                aria-label="Dismiss banner"
+                onClick={dismiss}
+              >
+                <CloseIcon aria-hidden />
+              </Button>
+            </BannerActions>
+          </Banner>
+        )}
+      </div>
+    </StackLayout>
+  );
+};

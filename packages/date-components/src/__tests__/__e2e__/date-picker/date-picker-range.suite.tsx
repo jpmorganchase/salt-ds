@@ -663,6 +663,44 @@ export function registerAdapterTests(
       expect(dialogHelper).toBeVisible();
     });
 
+    it("SHOULD disable custom panel shortcuts for an invalid start date", async () => {
+      await render(<RangeWithCustomPanel />);
+      await replaceRangeInput(0, "bad date");
+      await userEvent.tab();
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "5 years", exact: true }))
+        .toHaveAttribute("aria-disabled", "true");
+      await expect.element(startInput()).toHaveValue("bad date");
+    });
+
+    it("SHOULD disable custom panel shortcuts when today cannot start an empty range", async () => {
+      await render(
+        <RangeWithCustomPanel
+          minDate={adapter.add(adapter.today(), { days: 1 })}
+        />,
+      );
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "5 years", exact: true }))
+        .toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("SHOULD offer custom panel shortcuts only through the maximum date", async () => {
+      await render(
+        <RangeWithCustomPanel
+          maxDate={adapter.add(adapter.today(), { years: 5 })}
+        />,
+      );
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "10 years" }))
+        .toHaveAttribute("aria-disabled", "true");
+      await page.getByRole("option", { name: "5 years", exact: true }).click();
+      await expectCalendarCount(0);
+      await expect.element(endInput()).toHaveValue("06 May 2029");
+    });
+
     it("SHOULD support custom panel with tenors", async () => {
       const selectionChange = vi.fn();
       await render(

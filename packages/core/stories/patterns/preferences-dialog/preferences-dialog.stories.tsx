@@ -8,9 +8,10 @@ import {
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
-  H2,
+  H3,
   Input,
   NumberInput,
+  Option,
   ParentChildLayout,
   RadioButton,
   RadioButtonGroup,
@@ -18,6 +19,7 @@ import {
   StackLayout,
   Switch,
   Text,
+  useResponsiveProp,
   VerticalNavigation,
   VerticalNavigationItem,
   VerticalNavigationItemContent,
@@ -25,31 +27,64 @@ import {
   VerticalNavigationItemTrigger,
 } from "@salt-ds/core";
 import type { Meta, StoryFn } from "@storybook/react-vite";
-import { useState } from "react";
+import { type RefCallback, useCallback, useRef, useState } from "react";
 
 export default {
   title: "Patterns/Preferences Dialog",
 } as Meta;
 
+const sections = ["Account", "General", "Grid", "Export"];
+
+const initialPreferences = {
+  securityType: ["Password"],
+  autoLaunch: true,
+  orientation: "horizontal",
+  rowSize: "medium",
+  columnFilters: false,
+  zebraStripes: true,
+  statusBar: false,
+  columnStyling: true,
+  cellStyling: true,
+  rowStyling: false,
+  cellFlashing: "off",
+  fileFormat: ["PNG"],
+  publicationStyle: ["None"],
+  widgetWidth: "360",
+  dashboardSize: ["To scale"],
+  includeTitle: ["Yes"],
+};
+
+type Preferences = typeof initialPreferences;
+
+const gridSwitches = [
+  ["columnFilters", "Column filters"],
+  ["zebraStripes", "Zebra stripes"],
+  ["statusBar", "Status bar"],
+  ["columnStyling", "Column styling"],
+  ["cellStyling", "Cell styling"],
+  ["rowStyling", "Row styling"],
+] as const;
+
 function PreferencesNavigation({
-  items,
   location,
   onChange,
+  currentItemRef,
 }: {
-  items: string[];
   location: string;
   onChange: (location: string) => void;
+  currentItemRef: RefCallback<HTMLElement>;
 }) {
   return (
     <VerticalNavigation
-      aria-label="Basic indicator sidebar"
+      aria-label="Preferences sections"
       appearance="indicator"
-      style={{ minWidth: "30ch" }}
+      style={{ minWidth: "20ch" }}
     >
-      {items.map((item) => (
+      {sections.map((item) => (
         <VerticalNavigationItem key={item} active={location === item}>
           <VerticalNavigationItemContent>
             <VerticalNavigationItemTrigger
+              ref={location === item ? currentItemRef : undefined}
               onClick={() => onChange(item)}
               render={<button type="button" />}
             >
@@ -62,12 +97,26 @@ function PreferencesNavigation({
   );
 }
 
-function PreferencesContent({ currentSection }: { currentSection: string }) {
+function PreferencesContent({
+  currentSection,
+  headingRef,
+  widthRef,
+  invalidWidth,
+  draft,
+  update,
+}: {
+  currentSection: string;
+  headingRef: RefCallback<HTMLHeadingElement>;
+  widthRef: RefCallback<HTMLInputElement>;
+  invalidWidth: boolean;
+  draft: Preferences;
+  update: (changes: Partial<Preferences>) => void;
+}) {
   let content;
 
   if (currentSection === "Account") {
     content = (
-      <StackLayout gap={3}>
+      <StackLayout gap="var(--salt-spacing-300)">
         <FormField>
           <FormFieldLabel>Name</FormFieldLabel>
           <Input defaultValue="User name" readOnly />
@@ -85,7 +134,14 @@ function PreferencesContent({ currentSection }: { currentSection: string }) {
         </FormField>
         <FormField>
           <FormFieldLabel>Security type</FormFieldLabel>
-          <Dropdown value="Password" />
+          <Dropdown
+            selected={draft.securityType}
+            onSelectionChange={(_, securityType) => update({ securityType })}
+          >
+            <Option value="Password" />
+            <Option value="Soft token" />
+            <Option value="Biometric" />
+          </Dropdown>
         </FormField>
       </StackLayout>
     );
@@ -93,17 +149,24 @@ function PreferencesContent({ currentSection }: { currentSection: string }) {
 
   if (currentSection === "General") {
     content = (
-      <StackLayout gap={3}>
+      <StackLayout gap="var(--salt-spacing-300)">
         <FormField>
           <FormFieldLabel>Auto-launch on startup</FormFieldLabel>
-          <Switch checked />
+          <Switch
+            checked={draft.autoLaunch}
+            onChange={(event) => update({ autoLaunch: event.target.checked })}
+          />
           <FormFieldHelperText>
             Launch automatically at user login or system startup.
           </FormFieldHelperText>
         </FormField>
         <FormField>
           <FormFieldLabel>Launcher orientation</FormFieldLabel>
-          <RadioButtonGroup value="horizontal" direction="horizontal">
+          <RadioButtonGroup
+            value={draft.orientation}
+            onChange={(event) => update({ orientation: event.target.value })}
+            direction="horizontal"
+          >
             <RadioButton label="Horizontal" value="horizontal" />
             <RadioButton label="Vertical" value="vertical" />
           </RadioButtonGroup>
@@ -120,39 +183,32 @@ function PreferencesContent({ currentSection }: { currentSection: string }) {
       <StackLayout gap={1}>
         <FormField labelPlacement="left">
           <FormFieldLabel>Grid row size</FormFieldLabel>
-          <RadioButtonGroup value="medium" direction="horizontal">
+          <RadioButtonGroup
+            value={draft.rowSize}
+            onChange={(event) => update({ rowSize: event.target.value })}
+            direction="horizontal"
+          >
             <RadioButton label="Small" value="small" />
             <RadioButton label="Medium" value="medium" />
             <RadioButton label="Large" value="large" />
           </RadioButtonGroup>
         </FormField>
-        <FormField labelPlacement="left">
-          <FormFieldLabel>Column filters</FormFieldLabel>
-          <Switch label="Value" />
-        </FormField>
-        <FormField labelPlacement="left">
-          <FormFieldLabel>Zebra stripes</FormFieldLabel>
-          <Switch label="Value" checked />
-        </FormField>
-        <FormField labelPlacement="left">
-          <FormFieldLabel>Status bar</FormFieldLabel>
-          <Switch label="Value" />
-        </FormField>
-        <FormField labelPlacement="left">
-          <FormFieldLabel>Column styling</FormFieldLabel>
-          <Switch label="Value" checked />
-        </FormField>
-        <FormField labelPlacement="left">
-          <FormFieldLabel>Cell styling</FormFieldLabel>
-          <Switch label="Value" checked />
-        </FormField>
-        <FormField labelPlacement="left">
-          <FormFieldLabel>Row styling</FormFieldLabel>
-          <Switch label="Value" />
-        </FormField>
+        {gridSwitches.map(([field, label]) => (
+          <FormField key={field} labelPlacement="left">
+            <FormFieldLabel>{label}</FormFieldLabel>
+            <Switch
+              checked={draft[field]}
+              onChange={(event) => update({ [field]: event.target.checked })}
+            />
+          </FormField>
+        ))}
         <FormField labelPlacement="left">
           <FormFieldLabel>Cell flashing</FormFieldLabel>
-          <RadioButtonGroup value="off" direction="horizontal">
+          <RadioButtonGroup
+            value={draft.cellFlashing}
+            onChange={(event) => update({ cellFlashing: event.target.value })}
+            direction="horizontal"
+          >
             <RadioButton label="Off" value="off" />
             <RadioButton label="All" value="all" />
             <RadioButton label="Specific cells" value="specific" />
@@ -164,33 +220,79 @@ function PreferencesContent({ currentSection }: { currentSection: string }) {
 
   if (currentSection === "Export") {
     content = (
-      <StackLayout>
-        <Text>
-          Default global settings for all new dashboards and widgets created.
-        </Text>
+      <StackLayout gap="var(--salt-spacing-200)">
+        <Text>These defaults apply to new dashboards and widgets.</Text>
         <StackLayout gap={1}>
           <FormField labelPlacement="left">
             <FormFieldLabel>File format</FormFieldLabel>
-            <Dropdown value="PNG" />
+            <Dropdown
+              selected={draft.fileFormat}
+              onSelectionChange={(_, fileFormat) => update({ fileFormat })}
+            >
+              <Option value="PNG" />
+              <Option value="JPG" />
+              <Option value="PDF" />
+            </Dropdown>
           </FormField>
           <FormField labelPlacement="left">
             <FormFieldLabel>Publication style</FormFieldLabel>
-            <Dropdown value="None" />
+            <Dropdown
+              selected={draft.publicationStyle}
+              onSelectionChange={(_, publicationStyle) =>
+                update({ publicationStyle })
+              }
+            >
+              <Option value="None" />
+              <Option value="Print" />
+              <Option value="Presentation" />
+            </Dropdown>
           </FormField>
-          <FormField labelPlacement="left">
+          <FormField
+            labelPlacement="left"
+            validationStatus={invalidWidth ? "error" : undefined}
+          >
             <FormFieldLabel>Widget export width</FormFieldLabel>
             <NumberInput
-              value="360"
+              inputRef={widthRef}
+              min={1}
+              decimalScale={0}
+              pattern={(value) =>
+                /^\d*$/.test(value) && Number.isSafeInteger(Number(value))
+              }
+              inputProps={{
+                inputMode: "numeric",
+                required: true,
+                "aria-invalid": invalidWidth,
+              }}
+              value={draft.widgetWidth}
+              onChange={(_, widgetWidth) => update({ widgetWidth })}
               endAdornment={<Text fontWeight="bolder">PX</Text>}
             />
+            <FormFieldHelperText>
+              Enter a whole number of pixels greater than zero.
+            </FormFieldHelperText>
           </FormField>
           <FormField labelPlacement="left">
             <FormFieldLabel>Dashboard size</FormFieldLabel>
-            <Dropdown value="To scale" />
+            <Dropdown
+              selected={draft.dashboardSize}
+              onSelectionChange={(_, dashboardSize) =>
+                update({ dashboardSize })
+              }
+            >
+              <Option value="To scale" />
+              <Option value="Fit to page" />
+            </Dropdown>
           </FormField>
           <FormField labelPlacement="left">
             <FormFieldLabel>Include title</FormFieldLabel>
-            <Dropdown value="Yes" />
+            <Dropdown
+              selected={draft.includeTitle}
+              onSelectionChange={(_, includeTitle) => update({ includeTitle })}
+            >
+              <Option value="Yes" />
+              <Option value="No" />
+            </Dropdown>
           </FormField>
         </StackLayout>
       </StackLayout>
@@ -198,68 +300,169 @@ function PreferencesContent({ currentSection }: { currentSection: string }) {
   }
 
   return (
-    <StackLayout>
-      <H2 styleAs="h3">{currentSection}</H2>
-      <div>{content}</div>
+    <StackLayout gap="var(--salt-spacing-200)">
+      <H3 ref={headingRef} tabIndex={-1} style={{ margin: 0 }}>
+        {currentSection}
+      </H3>
+      <div key={currentSection}>{content}</div>
     </StackLayout>
   );
 }
 
 const PreferencesDialogTemplate: StoryFn = () => {
-  const sections = ["Account", "General", "Grid", "Export"];
+  const [saved, setSaved] = useState(initialPreferences);
+  const [draft, setDraft] = useState(saved);
+  const update = (changes: Partial<Preferences>) => {
+    setDraft((current) => ({ ...current, ...changes }));
+  };
+  const [open, setOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState(sections[0]);
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"parent" | "child">("parent");
+  const pendingFocus = useRef<"settings" | "category" | "width" | null>(null);
+  const widthInput = useRef<HTMLInputElement | null>(null);
+  const width = Number(draft.widgetWidth);
+  const invalidWidth = !Number.isSafeInteger(width) || width < 1;
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
+
+  // Wait for the destination to mount after collapsed navigation or a
+  // failed save in another section. Ordinary renders do not request focus.
+  const focusSettings = useCallback((node: HTMLHeadingElement | null) => {
+    if (node && pendingFocus.current === "settings") {
+      node.focus();
+      pendingFocus.current = null;
+    }
+  }, []);
+  const focusCategory = useCallback((node: HTMLElement | null) => {
+    if (node && pendingFocus.current === "category") {
+      node.focus();
+      pendingFocus.current = null;
+    }
+  }, []);
+  const widthRef = useCallback((node: HTMLInputElement | null) => {
+    widthInput.current = node;
+    if (node && pendingFocus.current === "width") {
+      node.focus();
+      pendingFocus.current = null;
+    }
+  }, []);
 
   const handleSectionChange = (section: string) => {
+    pendingFocus.current = collapsed ? "settings" : null;
     setView("child");
     setCurrentSection(section);
   };
 
+  const handleBack = () => {
+    pendingFocus.current = "category";
+    setView("parent");
+  };
+
+  const handleOpen = () => {
+    // Start each session with the last saved settings. Closing via Cancel,
+    // Escape or the scrim leaves those settings untouched.
+    setDraft(saved);
+    pendingFocus.current = null;
+    setView("parent");
+    setOpen(true);
+  };
+
+  const handleSave = () => {
+    if (invalidWidth) {
+      if (widthInput.current) {
+        widthInput.current.focus();
+      } else {
+        pendingFocus.current = "width";
+        setCurrentSection("Export");
+        setView("child");
+      }
+      return;
+    }
+    setSaved(draft);
+    setOpen(false);
+  };
+
+  const backButton = collapsed && view === "child" && (
+    <Button
+      sentiment="accented"
+      appearance="transparent"
+      onClick={handleBack}
+      style={{ width: stackActions ? "100%" : undefined }}
+    >
+      Back
+    </Button>
+  );
+  const cancelButton = (
+    <Button
+      sentiment="accented"
+      appearance="bordered"
+      onClick={() => setOpen(false)}
+      style={{ width: stackActions ? "100%" : undefined }}
+    >
+      Cancel
+    </Button>
+  );
+  const saveButton = (
+    <Button
+      sentiment="accented"
+      appearance="solid"
+      onClick={handleSave}
+      style={{ width: stackActions ? "100%" : undefined }}
+    >
+      Save
+    </Button>
+  );
+
   return (
-    <Dialog style={{ minHeight: "60%" }} open>
-      <DialogHeader header="Preferences" />
-      <DialogContent>
-        <ParentChildLayout
-          gap={3}
-          onCollapseChange={(newCollapsed) => setCollapsed(newCollapsed)}
-          visibleView={view}
-          parent={
-            <PreferencesNavigation
-              items={sections}
-              location={currentSection}
-              onChange={handleSectionChange}
-            />
-          }
-          child={<PreferencesContent currentSection={currentSection} />}
-        />
-      </DialogContent>
-      <DialogActions>
-        <SplitLayout
-          startItem={
-            collapsed && view === "child" ? (
-              <Button
-                sentiment="accented"
-                appearance="transparent"
-                onClick={() => setView("parent")}
-              >
-                Back
-              </Button>
-            ) : undefined
-          }
-          endItem={
-            <StackLayout direction="row" gap={1}>
-              <Button sentiment="accented" appearance="bordered">
-                Cancel
-              </Button>
-              <Button sentiment="accented" appearance="solid">
-                Save
-              </Button>
+    <>
+      <Button onClick={handleOpen}>Open Preferences Dialog</Button>
+      <Dialog style={{ minHeight: "60%" }} open={open} onOpenChange={setOpen}>
+        <DialogHeader header="Preferences" />
+        <DialogContent>
+          <ParentChildLayout
+            gap={3}
+            onCollapseChange={setCollapsed}
+            visibleView={view}
+            parent={
+              <PreferencesNavigation
+                location={currentSection}
+                onChange={handleSectionChange}
+                currentItemRef={focusCategory}
+              />
+            }
+            child={
+              <PreferencesContent
+                currentSection={currentSection}
+                headingRef={focusSettings}
+                widthRef={widthRef}
+                invalidWidth={invalidWidth}
+                draft={draft}
+                update={update}
+              />
+            }
+          />
+        </DialogContent>
+        <DialogActions>
+          {stackActions ? (
+            <StackLayout gap={1} style={{ width: "100%" }}>
+              {saveButton}
+              {cancelButton}
+              {backButton}
             </StackLayout>
-          }
-        />
-      </DialogActions>
-    </Dialog>
+          ) : (
+            <SplitLayout
+              startItem={backButton}
+              endItem={
+                <StackLayout direction="row" gap={1}>
+                  {cancelButton}
+                  {saveButton}
+                </StackLayout>
+              }
+            />
+          )}
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 

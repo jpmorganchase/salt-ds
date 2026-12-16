@@ -15,11 +15,29 @@ A `ToggleButtonGroup` lets users select one option from a set of two or more rel
 ### Best practices
 
 - To reduce visual noise and mitigate alignment issues, use icons in toggle button labels consistently across all options in a toggle button group.
-- A toggle button group should always contain two or more options related by function or context. For example, text alignment (left, center, right, justified) or risk level (high, medium, low).
+- A toggle button group should always contain two or more options related by function or context. For example, text alignment (left, center, right, justified).
 
 <LivePreview
   componentName="toggle-button"
   exampleName="ToggleButtonGroupDefault"
+/>
+
+## View switching
+
+Switch the same incident records between List and Cards with `ToggleButtonGroup`.
+The filter and selected record belong to the application and survive the switch.
+The view controls stay mounted so keyboard focus remains on the selected control.
+See [view-switching guidance](./usage#view-switching) for component alternatives,
+[list and card composition](./usage#list-and-card-composition), and state ownership.
+
+The list uses [`ListBox`](../list-box) to select a record. The cards follow the
+[selectable-card pattern](/salt/patterns/selectable-card), including the title and
+selection indicator. Filtering keeps card column widths stable; the available
+viewport determines how many columns fit.
+
+<LivePreview
+  componentName="toggle-button"
+  exampleName="ToggleButtonGroupViewSwitching"
 />
 
 ## Group orientation

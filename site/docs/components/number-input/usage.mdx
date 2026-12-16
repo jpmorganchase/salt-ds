@@ -23,9 +23,10 @@ To avoid misleading users, set the width to correlate to the length of the value
 ### When not to use
 
 - When users need the flexibility to enter any (subjective) value, including those outside a predefined range. Instead, use [Input](/salt/components/input) or [Multiline input](/salt/components/multiline-input).
+- When an approximate value on a scale is good enough, such as a volume level. Instead, use [Slider](/salt/components/slider).
 - When users need to select a single date or select a date range, between a start and end date. Instead, use [Date input](/salt/components/date-input).
 - When users need to select an item from a large list of options without scrolling. Instead, use [Combo box](/salt/components/combo-box).
-- To choose one value from a set of five to ten options that does not require filtering. Instead, use [Dropdown](/salt/components/dropdown).
+- To choose one value from a short list of options that doesn't need filtering. Instead, use [Dropdown](/salt/components/dropdown).
 
 ### Accepted characters
 
@@ -70,6 +71,8 @@ By default the accepted characters must match a signed decimal numbers, eg. +23.
 ### Listening to changes
 
 `onChange` reports changes to the input string, including corrections on blur. On increment, decrement, or blur, `onNumberChange` fires if the resulting input string differs from the last committed string. It reports the committed number, or `null` when there is no valid number to commit.
+
+Pressing **Enter** can submit a form before the field loses focus. Parse and validate the current input text on submit so you send the value the user sees. See [NumberInput form integration](/salt/getting-started/form-integration#numberinput).
 
 ## Props
 

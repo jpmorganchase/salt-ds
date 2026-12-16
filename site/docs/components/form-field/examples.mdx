@@ -53,11 +53,13 @@ You can position the form field label to the left of the form control via the pr
 
 - Place your label to the left of the control if your application has limitations in vertical real estate or you have a very data-heavy, dense form that should show as many fields visible as possible without scrolling.
 
+`labelPlacement="left"` aligns the label text to the left. For right-aligned labels in [left placement](/salt/patterns/forms#left-placement), set `labelPlacement="right"`: the label stays to the left of the control, with its text aligned to the right.
+
 <LivePreview componentName="form-field" exampleName="LabelLeft" />
 
 ## Label as question
 
-You can style form field labels with a different intent by setting the `intent` prop. Use “sentence” intent for sentences and questions. See more about [displaying labels](/salt/patterns/forms#label-vs-question).
+You can style form field labels with a different intent by setting the `intent` prop. Use “sentence” intent for sentences and questions. See more about [displaying labels](/salt/patterns/forms#label-or-question).
 
 <LivePreview componentName="form-field" exampleName="LabelQuestion" />
 
@@ -69,7 +71,15 @@ You can display multiple controls within a single form field. Wrap the controls 
 
 ## Necessity label
 
-If a field is necessary, you can mark it with a "Required”, “Optional” or “\*” indicator using the `necessity` prop.
+Set `necessity="required"`, `necessity="asterisk"` or `necessity="optional"` on `FormField` to display “Required”, “\*” or “Optional” beside the label.
+
+Use one convention for required fields throughout your form. If you choose an asterisk, explain its meaning before the first field. The example shows both conventions for comparison.
+
+With `necessity="required"` or `necessity="asterisk"`, validation depends on the control.
+
+- `Input`, `MultilineInput` and `NumberInput` set the native `required` attribute.
+- `ComboBox` sets `required` on its text input. Typing can satisfy that constraint without selecting an option. In a multiselect, selecting an option can clear the text and block submission. If a selection is required, validate the selected options in your application. Use `noValidate` on the form when your application handles validation for all its fields. See [Form integration](/salt/getting-started/form-integration#combobox-tokenizedinput--tokenizedinputnext).
+- `Dropdown` sets `aria-required`. `RadioButtonGroup` and `CheckboxGroup` only display the indicator. Validate these selections in your application.
 
 <LivePreview componentName="form-field" exampleName="NecessityLabel" />
 
