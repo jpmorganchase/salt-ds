@@ -19,6 +19,7 @@
     "build:highcharts-theme": "yarn workspaces foreach -Rpt --from @salt-ds/highcharts-theme run build",
     "bundle:css": "node ./scripts/bundleCss.mjs",
     "test": "vitest",
+    "verify:doctor": "node scripts/verify/doctor.mjs",
     "test:components": "vitest run --config vitest.browser.config.mts --browser.headless",
     "test:components:triage": "node scripts/triageComponent.mjs",
     "test:components:trace": "node scripts/traceComponents.mjs",
