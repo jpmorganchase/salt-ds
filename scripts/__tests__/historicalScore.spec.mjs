@@ -7,6 +7,7 @@ function report(status, control = "passed") {
   const failed = count("failed");
   return {
     success: failed === 0,
+    exitCode: failed ? 1 : 0,
     numTotalTests: 2,
     numFailedTests: failed,
     numPassedTests: count("passed"),
@@ -90,4 +91,10 @@ it("rejects inconsistent totals and matching skips in only one report", () => {
   expect(() =>
     replay(report("passed"), report("failed"), report("passed", "skipped")),
   ).toThrow(/reference test/);
+});
+
+it("rejects a successful JSON report when the process failed", () => {
+  expect(() => replay({ ...report("passed"), exitCode: 1 })).toThrow(
+    /process exit/,
+  );
 });

@@ -49,6 +49,11 @@ function inventory(report) {
     report.numFailedTests === 0,
     "Inconsistent suite result",
   );
+  assert.equal(
+    report.exitCode,
+    report.success ? 0 : 1,
+    "Test process exit disagrees with the report",
+  );
   return tests;
 }
 
@@ -133,9 +138,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     throw new Error(
       "Usage: node test/historical/score.mjs <case> <report directory>",
     );
-  const result = score(id, (phase, env) =>
-    JSON.parse(readFileSync(path.join(dir, phase, `${env}.json`), "utf8")),
-  );
+  const result = score(id, (phase, env) => {
+    const base = path.join(dir, phase, env);
+    return {
+      ...JSON.parse(readFileSync(`${base}.json`, "utf8")),
+      exitCode: JSON.parse(readFileSync(`${base}.exit`, "utf8")),
+    };
+  });
   console.log(JSON.stringify(result, null, 2));
   if (!result.passed) process.exitCode = 1;
 }
