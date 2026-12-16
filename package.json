@@ -20,6 +20,7 @@
     "bundle:css": "node ./scripts/bundleCss.mjs",
     "test": "vitest",
     "verify:doctor": "node scripts/verify/doctor.mjs",
+    "verify:feedback": "node scripts/verify/feedback.mjs",
     "test:components": "vitest run --config vitest.browser.config.mts --browser.headless",
     "test:components:triage": "node scripts/triageComponent.mjs",
     "test:components:trace": "node scripts/traceComponents.mjs",

@@ -16,6 +16,7 @@ node_modules
 /.yarn/plugins/** binary
 
 # testing
+/.verification/
 /.vitest
 __traces__/
 /test/browser/screenshots
