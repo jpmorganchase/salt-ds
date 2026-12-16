@@ -1,0 +1,76 @@
+{
+  "K1": {
+    "fix": "f68dcb284617ba16d2268f69153e65279f266cd2",
+    "task": "InteractableCard ignores a caller’s tabIndex. Respect explicit tabIndex for standalone, disabled and multiselect group cards. Preserve disabled activation prevention and default tab order.",
+    "file": "packages/core/src/__tests__/__e2e__/interactable-card/interactable-card.browser.test.tsx",
+    "pattern": "consumer-provided tabIndex|does not focus or activate a disabled card|tabs through cards without wrapping",
+    "baselineSha256": "d60207b98bab81719f55cf9ce0ebbc81c16723e7b807f6587da5113ef7bd6f47"
+  },
+  "K2": {
+    "fix": "d62c57eb974f42b852c60ed9b661a4a664ae113b",
+    "task": "Toolbar loses focus on resize. If a focused control overflows, move focus to its overflow trigger. When the focused overflow trigger disappears, return focus to the first control that came back. Keep focus outside the toolbar if the user left it. Preserve keyboard re-entry.",
+    "file": "packages/core/src/__tests__/__e2e__/toolbar/toolbar.browser.test.tsx",
+    "pattern": "when the focused overflow trigger disappears|moves focus to the overflow trigger when the focused control overflows$|overflow changes after focus has left|restores the last focused button on re-entry",
+    "baselineSha256": "2a0f04c4628384c3618a7b9429464fb5971243a42b3a5671af876b638465d687"
+  },
+  "K3": {
+    "fix": "ff312fb5df392e14af6ee20000f45a9d845848fb",
+    "task": "ListBox scrolls the surrounding page while navigating with the keyboard, even at the first or last option. Prevent scrolling for arrow, Home, End and paging keys. Preserve non-wrapping navigation and leave Ctrl/Meta navigation and Alt+Home/End/PageUp/PageDown shortcuts to the browser.",
+    "file": "packages/core/src/__tests__/__e2e__/list-box/list-box.browser.test.tsx",
+    "pattern": "stops the page scrolling|leaves .* to the browser|supports keyboard navigation without wrapping",
+    "baselineSha256": "d7dbb3bcecc186eacf6c81b5a71779aafb0154f9369475d7d6a0038edc0f876e"
+  },
+  "K4": {
+    "fix": "a47d87de62113a2f89e0e53e7f6bc6e38b5ac103",
+    "task": "With the Solutions panel of Mega Menu open, ArrowRight should skip inert content before Services, move focus directly to Services and close the panel. Preserve ArrowLeft and Shift+Tab navigation in reverse.",
+    "file": "packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx",
+    "pattern": "skips inert content|Shift\\+Tab on an open trigger closes the panel|ArrowLeft on an open trigger closes the panel",
+    "baselineSha256": "d4b997a5ad0e949c09ca657919c7504a513efc2997eb3eb2a4b449a509d5dfdf"
+  },
+  "S1": {
+    "fix": "42b9e9418a82ad3bb9d98cd2e1353c65867c581a",
+    "task": "When a selected tab is removed externally, select its neighbour and call onChange once with a null event. Leave focus outside the tab list, including on the body before interaction or after blur. Preserve keyboard navigation, disabled tabs and focus on dismissal from within the tabs.",
+    "file": "packages/core/src/__tests__/__e2e__/tabs/tabs.browser.test.tsx",
+    "pattern": "selects the next tab without moving focus|keeps focus on the body when the selected tab is removed externally|does not select disabled tabs",
+    "baselineSha256": "39e08288ebc4bf3bb8546eb3b6d16e498c69d2d19f71b9e5d67c4c2727cef69f"
+  },
+  "S2": {
+    "fix": "b434b9e49950ea7f1c6c72dc50278593558fd12e",
+    "task": "In an uncontrolled ToggleButtonGroup, clicking a numeric value loses its announced selection and clicking it again wrongly triggers a change. Distinguish numbers and strings with the same text and give a selected zero exactly one tab stop. Preserve ordinary string selection.",
+    "file": "packages/core/src/__tests__/__e2e__/toggle-button-group/toggle-button-group.browser.test.tsx",
+    "pattern": "numeric value|numeric and string|does not deselect the selected button|respects defaultValue",
+    "baselineSha256": "29d58ef3151b3e217a3c56fb8d41fb0942930e665540973c17138ef9d7267352"
+  },
+  "S3": {
+    "fix": "10ad2f26ea1fd3f60851f91198c0fef0e5c7ddb6",
+    "task": "In an uncontrolled multiselect Tree with a default-selected leaf under at least three levels, all eligible ancestors should reflect complete selection on the first committed render. Preserve partial sibling selection, disabled siblings and subsequent interactions.",
+    "baselineSha256": "81271936df446684cd939c4185f46de7cab38ccca94cdd26947d1acd68f5f393"
+  },
+  "S4": {
+    "fix": "e89c746e2a317484692586f23e444f5609ca29c4",
+    "task": "Typing in ComboBox can cause results to arrive asynchronously into an empty list or replace the active option. Highlight the first visible result so Enter and Tab commit the correct value. Preserve a still-present highlight and selection when options reorder.",
+    "file": "packages/core/src/__tests__/__e2e__/combo-box/combo-box-dynamic-options.browser.test.tsx",
+    "pattern": "first option when typed results|keeps the highlighted option when typed results|preserves the active option's identity when options are reordered",
+    "baselineSha256": "321b7d9963c6f9f5ac2aab210f967b04ec8bf892e1220ce5da88f152acf9deee"
+  },
+  "D1": {
+    "fix": "6828551b9e3e0dee4aa3178590c2fb90d7e83adf",
+    "task": "The Day.js adapter can lose the exact instant or show the wrong local time for ISO timestamps ending in Z near New York’s spring and autumn DST transitions. Calling setTimezone to switch to UTC should preserve local clock time. Preserve normal month and day arithmetic.",
+    "baselineSha256": "20d6ef9842784d2eefea7346c04b45d2ea4f4ac8eee38a7948bb858aebae75b9"
+  },
+  "D2": {
+    "fix": "44554576c45cf31d1dc807f25959bacb2455ad68",
+    "task": "Day.js addition and subtraction of elapsed hours, minutes and smaller units across New York and Lord Howe DST transitions must move by the actual duration. Preserve zone, locale, input, calendar-day semantics and UTC and system modes.",
+    "baselineSha256": "22b16edf9824ade6261375e1e9a6137231fce77b34b3e714dd97c40877aa2478"
+  },
+  "D3": {
+    "fix": "3809456beb56ce236277241da28689ba24bba7fa",
+    "task": "Day.js calendar arithmetic landing in the repeated 01:30 New York hour on November 3, 2024 should preserve the input UTC offset when valid. Check adding a day from November 2 and subtracting from November 4. Preserve normal calendar and elapsed-time arithmetic.",
+    "baselineSha256": "1cf356e0f5fae568505c1904defa2d2ab1aa8e9c8b43e5034c7390bf82378d10"
+  },
+  "D4": {
+    "fix": "c1c36122038b584b6136a6125340b35af0d65a22",
+    "task": "Day.js day boundaries should include both occurrences of the repeated hour at midnight in Havana on November 3, 2024 and in the final hour in Santiago on April 6, 2024. Return the same boundary for any time on that day in any season. Preserve calendar shifts into a repeated hour.",
+    "baselineSha256": "ecc1d917e5c426fc7a361a4612ff52a92b0b8e2f7a765c8aeb1c31be61e4d3c3"
+  }
+}
