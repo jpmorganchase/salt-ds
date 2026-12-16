@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   appendFileSync,
   closeSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -218,26 +219,38 @@ async function verify() {
       // even for passing tests. This directory belongs only to the current run.
       const traces = path.resolve(dir, "traces");
       mkdirSync(traces);
+      // Run every shard before failing so one attempt reports all failures.
+      const failures = [];
       try {
         for (const [i, args] of runs.entries()) {
-          run(
-            [
-              "test:components",
-              "--maxWorkers=2",
-              "--reporter=default",
-              "--reporter=json",
-              `--outputFile.json=${report.browserReports[i]}`,
-              ...args,
-            ],
-            { SALT_VERIFY_TRACES: traces },
-          );
+          try {
+            run(
+              [
+                "test:components",
+                "--maxWorkers=2",
+                "--reporter=default",
+                "--reporter=json",
+                `--outputFile.json=${report.browserReports[i]}`,
+                ...args,
+              ],
+              { SALT_VERIFY_TRACES: traces },
+            );
+          } catch (error) {
+            failures.push(
+              `${args[0]?.startsWith("--shard") ? args[0] : "browser"}: ${error.message}`,
+            );
+          }
         }
       } finally {
         for (const file of readdirSync(traces)) {
           if (!file.endsWith(".trace.zip"))
             rmSync(path.join(traces, file), { recursive: true, force: true });
         }
+        report.browserReports = report.browserReports.filter((file) =>
+          existsSync(file),
+        );
       }
+      if (failures.length) throw new Error(failures.join("\n"));
       verifyBrowserResults(
         report.browserReports.map((file) =>
           JSON.parse(readFileSync(file, "utf8")),
