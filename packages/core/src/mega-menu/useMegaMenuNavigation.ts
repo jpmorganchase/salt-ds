@@ -1,5 +1,6 @@
 import type { ElementProps, FloatingRootContext } from "@floating-ui/react";
 import { useMemo } from "react";
+import { isFocusable } from "tabbable";
 
 const COLUMN_SELECTOR = "[data-mega-menu-column]";
 const ACTIONS_SELECTOR = "[data-mega-menu-actions]";
@@ -18,7 +19,7 @@ const SELF_CONSUMING_SELECTOR =
 const HIDDEN_ANCESTOR_SELECTOR =
   '[aria-hidden="true"], [inert], [data-floating-ui-focus-guard]';
 
-function queryFocusables(root: HTMLElement): HTMLElement[] {
+function queryFocusables(root: Element): HTMLElement[] {
   return Array.from(
     root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
   ).filter((el) => !el.closest(HIDDEN_ANCESTOR_SELECTOR));
@@ -32,10 +33,17 @@ export function getAdjacentTrigger(
   trigger: HTMLElement | null,
   direction: "next" | "previous",
 ): HTMLElement | null {
-  const li = trigger?.closest("li");
-  const sibling =
-    direction === "next" ? li?.nextElementSibling : li?.previousElementSibling;
-  return sibling instanceof HTMLElement ? firstFocusable(sibling) : null;
+  const step =
+    direction === "next" ? "nextElementSibling" : "previousElementSibling";
+  for (
+    let sibling = trigger?.closest("li")?.[step];
+    sibling;
+    sibling = sibling[step]
+  ) {
+    const target = queryFocusables(sibling).find((el) => isFocusable(el));
+    if (target) return target;
+  }
+  return null;
 }
 
 interface NavModel {

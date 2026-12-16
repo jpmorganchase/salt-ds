@@ -2,4 +2,4 @@
 "@salt-ds/core": patch
 ---
 
-Fixed Mega Menu arrow navigation getting stuck when inert content preceded the next trigger.
+Fixed Mega Menu arrow navigation to skip inert list items and hidden or disabled controls between triggers in both directions.

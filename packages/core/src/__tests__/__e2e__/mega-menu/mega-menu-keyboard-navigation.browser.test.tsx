@@ -130,6 +130,40 @@ describe("Given a MegaMenu", () => {
       await expectDirectExitToServices("{ArrowRight}");
     });
 
+    it.each([
+      ["ArrowRight", "Solutions", "Services"],
+      ["ArrowLeft", "Services", "Solutions"],
+    ])("%s skips an inert sibling between triggers", async (key, from, to) => {
+      await openSolutions(Baseline, from);
+      const inactive = document.createElement("li");
+      inactive.inert = true;
+      inactive.append(document.createElement("button"));
+      trigger("Services").element().closest("li")?.before(inactive);
+      await press(`{${key}}`);
+      await expectFocus(trigger(to));
+      await expectPanel(false);
+    });
+
+    it("ArrowRight skips hidden and disabled controls before the next trigger", async () => {
+      await openSolutions();
+      const hidden = document.createElement("span");
+      hidden.hidden = true;
+      hidden.append(document.createElement("button"));
+      const disabled = document.createElement("button");
+      disabled.disabled = true;
+      disabled.tabIndex = 0;
+      trigger("Services").element().before(hidden, disabled);
+      await expectDirectExitToServices("{ArrowRight}");
+    });
+
+    it("ArrowRight keeps the current menu open when the remaining trigger is inert", async () => {
+      await openSolutions();
+      trigger("Services").element().setAttribute("inert", "");
+      await press("{ArrowRight}");
+      await expectFocus(trigger());
+      await expectPanel(true);
+    });
+
     it("ArrowLeft on an open trigger closes the panel and moves to the previous trigger", async () => {
       await openSolutions(Baseline, "Services");
       await press("{ArrowLeft}");
