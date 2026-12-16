@@ -220,6 +220,9 @@ export default defineConfig({
       trace: process.env.SALT_VERIFY_TRACES
         ? {
             mode: "retain-on-failure",
+            // DOM snapshots copy a growing network log for every test. Keep
+            // actions and screenshots here, and full snapshots in test:components:trace.
+            snapshots: false,
             tracesDir: process.env.SALT_VERIFY_TRACES,
           }
         : undefined,

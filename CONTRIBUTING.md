@@ -270,7 +270,7 @@ node scripts/verify.mjs --task DEMO-421
 
 Each package with changes under `packages/*/src` outside tests needs a release decision in a changed changeset. Use `yarn changeset` for user-facing changes. For an internal change, Changesets accepts `"@salt-ds/core": none` with a summary explaining why no release is needed.
 
-The latest result is in `.verification/report.json`. Each run keeps its own logs, browser results and failure traces in `.verification/run-*/`. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
+The latest result is in `.verification/report.json`. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
 
 To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarizes first attempts, median duration and recurring failures. After review or release, record an observed intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown. Local history contains hashed labels, timings and outcomes. When the same check fails on multiple tasks, compare their logs and turn a repeated cause into an API change or a regression test.
 
