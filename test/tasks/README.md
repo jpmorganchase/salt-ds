@@ -4,6 +4,8 @@ Pick one agent with terminal access, such as Copilot or Claude Code. Use it for 
 
 See [the clean-clone results](./clean-clone.md) for the clone-only diagnosis, offline replay and an independent InteractableCard repair.
 
+See [Dialog #6544](./6544/README.md) for a live investigation that stopped at an accessibility decision after independent keyboard review.
+
 ## Start from GitHub
 
 Use Git and Node.js 24 or later. Keep the branch history so the agent can inspect the original code. No separate test download, package install, tracker or second session is needed for diagnosis.
