@@ -4,4 +4,13 @@
 
 .propsTable {
   table-layout: fixed;
+  min-width: 40rem;
+}
+
+.required {
+  width: 7rem;
+}
+
+.defaultValue {
+  width: 15%;
 }

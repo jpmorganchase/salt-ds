@@ -12,3 +12,21 @@ export function formatPropType(type) {
   }
   return type.raw ?? type.name;
 }
+
+/**
+ * Docgen quotes string literals, so the string "undefined" is still an option.
+ * @param {{ name: string, value?: unknown }} type
+ */
+export function getEnumOptionCount(type) {
+  if (type.name !== "enum" || !Array.isArray(type.value)) return 0;
+  return type.value.filter((item) => item.value !== "undefined").length;
+}
+
+// Docgen flattens union props. A prop required by one variant can still
+// be optional for another, as in MenuGroup.selected.
+export function requiredLabel(required, description) {
+  if (!required) return "No";
+  return /(?:^|\.\s+)Required (?:when|if)\b/.test(description)
+    ? "Conditional"
+    : "Yes";
+}

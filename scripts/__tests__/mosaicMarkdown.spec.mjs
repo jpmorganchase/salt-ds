@@ -2,6 +2,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import {
+  formatPropType,
+  getEnumOptionCount,
+} from "../../site/src/components/components/formatPropType.mjs";
 import { getMarkdownRoute } from "../../site/src/lib/markdownRoutes";
 import { createMarkdownComponents } from "../../site/src/mosaic-plugins/markdownComponents.mjs";
 import propParser from "../propParser.cjs";
@@ -28,6 +32,21 @@ afterEach(async () => {
       .splice(0)
       .map((directory) => rm(directory, { recursive: true, force: true })),
   );
+});
+
+describe("Prop table options", () => {
+  it("counts literal choices without removing undefined from the type", () => {
+    const choices = Array.from({ length: 12 }, (_, i) => `"option-${i}"`);
+    const type = {
+      name: "enum",
+      value: ["undefined", ...choices].map((value) => ({ value })),
+    };
+    expect(getEnumOptionCount(type)).toBe(12);
+    expect(formatPropType(type)).toBe(`undefined | ${choices.join(" | ")}`);
+
+    type.value.push({ value: '"undefined"' });
+    expect(getEnumOptionCount(type)).toBe(13);
+  });
 });
 
 describe("Mosaic Markdown exports", () => {
@@ -150,6 +169,7 @@ export function Calendar(props: CalendarProps) { return null; }
       "| ` onChange ` | ` (date: string \\| undefined) => void ` | No |",
     );
     expect(docs[0].props.selection.required).toBe(true);
+    expect(getEnumOptionCount(docs[0].props.selection.type)).toBe(2);
     expect(docs[0].props.selection.type.value).toContainEqual({
       value: "undefined",
     });
