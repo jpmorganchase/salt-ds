@@ -47,7 +47,10 @@ export function assertSameCandidate(before, after = candidateState()) {
 
 export function extractPackageSources(root, sha) {
   const archive = path.join(root, "source.tar");
+  // Match Git blob bytes even when the client checks out CRLF files.
   git(
+    "-c",
+    "core.autocrlf=false",
     "archive",
     "--format=tar",
     "--output",

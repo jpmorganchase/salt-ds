@@ -31,6 +31,7 @@ it("identifies check definitions and their inputs", () => {
     "test/setup.ts",
     "packages/core/src/button/__tests__/helper.ts",
     "site/tests/helper.mjs",
+    "site/src/examples/table/Variants.tsx",
     "button.spec.tsx",
     "button.stories.tsx",
     "packages/core/stories/fixtures/rows.ts",

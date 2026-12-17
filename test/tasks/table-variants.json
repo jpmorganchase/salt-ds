@@ -1,0 +1,11 @@
+{
+  "task": "DEMO-910",
+  "base": "999faf4a5c4901159c47c3e562bdb6075b990d33",
+  "file": "packages/core/src/__tests__/__e2e__/toggle-button-group/toggle-button-group.browser.test.tsx",
+  "target": "GIVEN a controlled ToggleButtonGroup > returns to the selected button after leaving an uncommitted arrow choice",
+  "message": "Shift+Tab should return to the selected button",
+  "preserve": "GIVEN a ToggleButtonGroup and keyboard navigation > makes the selected button the sole tab stop after activation without focus",
+  "questions": [],
+  "appRequired": true,
+  "journey": "table-variants"
+}

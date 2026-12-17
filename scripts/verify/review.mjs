@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { baselineSha, git } from "../sourceBaseline.mjs";
 
 const verificationInputs = [
+  /^site\/src\/examples\/table\/Variants\.tsx$/,
   /^(?:\.github\/(?:workflows|actions)|\.yarn|tooling|types)\//,
   /^(?:\.changeset\/config\.json|declarations\.d\.ts|salt-workflow-plan\.md|TESTING\.md)$/,
   /(?:^|\/)(?:scripts|test|tests|__tests__|__snapshots__|__mocks__|\.storybook|stories)\//,
