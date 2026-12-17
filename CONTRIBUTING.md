@@ -258,7 +258,7 @@ node scripts/triageComponent.mjs scripts/__tests__/fixtures/mega-menu.jira.json
 node scripts/verify.mjs --plan --base HEAD
 ```
 
-Before going offline, install dependencies with the pinned Yarn release (`yarn install --immutable`) and keep the Git revision to compare. Browser tests also need a local browser. Use `--no-browser` with the doctor for unit work. If prerequisites are missing, report what you could establish from source and which checks still need to run.
+Before going offline, install dependencies with the pinned Yarn release (`yarn install --immutable`) and keep the Git revision to compare. Without a global Yarn command, replace `yarn` with the `node` command the doctor prints for the checked-in release. Both replay commands use Git and tar. Browser tests also need a local browser. Use `--no-browser` with the doctor for unit work. If prerequisites are missing, report what you could establish from source and which checks still need to run.
 
 - **Components** · [Find a suite](#find-browser-tests-from-a-saved-report), run `yarn test:components <file>` and [replay the failing interaction](#verify-a-component-regression). Trace the adjacent behaviour separately.
 - **Package logic** · Run `yarn vitest run <file>` and [replay the regression with a passing control](#verify-a-unit-regression).

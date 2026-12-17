@@ -30,6 +30,7 @@ try {
     "CLAUDE.md",
     "CONTRIBUTING.md",
     "scripts/sourceBaseline.mjs",
+    "scripts/verify/doctor.mjs",
     "scripts/verify/integrity.mjs",
     "scripts/verify/unitReplay.mjs",
   ]);

@@ -51,6 +51,11 @@ afterEach(() => {
 
 it("spots a missing workspace dependency even in a populated node_modules", async () => {
   const checks = await diagnose({ root });
+  expect(checks).toContainEqual({
+    id: "yarn",
+    status: "pass",
+    message: "yarn@4.0.0 via node .yarn/releases/yarn-4.0.0.cjs",
+  });
   expect(checks).toContainEqual(
     expect.objectContaining({
       id: "dependencies",

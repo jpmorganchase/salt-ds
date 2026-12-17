@@ -26,7 +26,7 @@ function yarnCheck(root, pin) {
     fs.existsSync(config) &&
     fs.readFileSync(config, "utf8").match(/^yarnPath:\s*(\S+)/m)?.[1] === cli
   ) {
-    return pass("yarn", pin);
+    return pass("yarn", `${pin} via node ${cli}`);
   }
   return problem(
     "yarn",
