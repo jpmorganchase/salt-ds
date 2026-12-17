@@ -1,0 +1,258 @@
+import { mkdirSync, unlinkSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execa } from "execa";
+import { expect, it } from "vitest";
+import { sha256 } from "../verify/integrity.mjs";
+import { gitFixture } from "./gitFixture.mjs";
+
+const checker = fileURLToPath(
+  new URL("../verify/readiness.mjs", import.meta.url),
+);
+const file = "packages/core/src/__tests__/__e2e__/component.browser.test.tsx";
+const source = "packages/core/src/Component.tsx";
+const dir = ".verification/run";
+const replay = ".vitest/regression";
+const criteriaPath = ".verification/criteria.json";
+const decisions = ".verification/decisions.json";
+const reportPath = `${dir}/report.json`;
+const summaryPath = `${replay}/summary.json`;
+const record = ".verification/evidence.json";
+
+async function fixture(onTestFinished) {
+  const { cwd, commit, write, opts } = await gitFixture(onTestFinished);
+  const json = (file, data) => write(file, JSON.stringify(data));
+  for (const d of [
+    path.dirname(file),
+    dir,
+    `${replay}/before`,
+    `${replay}/after`,
+  ]) {
+    mkdirSync(path.join(cwd, d), { recursive: true });
+  }
+  write(".gitignore", ".verification/\n.vitest/\n");
+  write(source, "old");
+  const base = await commit();
+  write(source, "new");
+  write(file, "test");
+  const head = await commit();
+  const state = { head, dirty: false };
+  const criteria = {
+    task: "DEMO-421",
+    base,
+    file,
+    target: "Menu > moves focus",
+    message: "focus lost",
+    preserve: "Menu > restores focus",
+    appRequired: true,
+    questions: [],
+  };
+  json(criteriaPath, criteria);
+  const gates =
+    "environment changesets icons biome prettier stylelint jsdoc types react19 unit calendar calendar-london build consumer browser candidate";
+  const report = {
+    ...state,
+    base,
+    version: 1,
+    startedAt: new Date(1000).toISOString(),
+    durationMs: 1000,
+    status: "pass",
+    scope: "local",
+    task: criteria.task,
+    changedFiles: [file, source].sort(),
+    verificationReview: { status: "required", files: [file] },
+    selection: {
+      packages: ["@salt-ds/core"],
+      compatibility: true,
+      browser: "all",
+      files: [file],
+      reason: "Full run requested",
+    },
+    checks: gates.split(" ").map((id) => {
+      const log = `${dir}/${id}.log`;
+      write(log, "passed");
+      return { id, status: "pass", log };
+    }),
+    browserReports: [`${dir}/browser.json`],
+  };
+  json(reportPath, report);
+  json(`${dir}/candidate.log`, { before: state, after: state });
+  const regular = {
+    ancestorTitles: ["Menu"],
+    title: "moves focus",
+    status: "passed",
+  };
+  const adjacent = { ...regular, title: "restores focus" };
+  const browser = {
+    success: true,
+    startTime: 1500,
+    numPassedTests: 2,
+    numFailedTests: 0,
+    testResults: [
+      { name: path.join(cwd, file), assertionResults: [regular, adjacent] },
+    ],
+  };
+  json(report.browserReports[0], browser);
+  const summary = {
+    ...state,
+    base,
+    issue: criteria.task,
+    file,
+    testSha256: sha256("test"),
+    message: criteria.message,
+  };
+  for (const phase of ["before", "after"]) {
+    const before = phase === "before";
+    const trace = `${phase}/test.trace.zip`;
+    const status = before ? "failed" : "passed";
+    const failure = before ? criteria.message : undefined;
+    summary[phase] = { name: criteria.target, status, failure, trace };
+    write(`${replay}/${trace}`, `PK\x03\x04trace ${phase}`);
+    const name = path.join(cwd, before ? `${replay}/source` : "", file);
+    const test = {
+      ...regular,
+      status,
+      failureMessages: before ? [`AssertionError: ${failure}`] : [],
+    };
+    json(`${replay}/${phase}/results.json`, {
+      success: !before,
+      numPassedTests: before ? 0 : 1,
+      numFailedTests: before ? 1 : 0,
+      testResults: [{ name, assertionResults: [test] }],
+    });
+  }
+  json(summaryPath, summary);
+  const run = (...args) => execa(process.execPath, [checker, ...args], opts);
+  const seal = async () =>
+    (await run("seal", criteriaPath, reportPath, summaryPath, record)).stdout;
+  const check = (digest, ...external) =>
+    run("check", criteriaPath, record, digest, ...external);
+  return {
+    seal,
+    check,
+    cwd,
+    write,
+    json,
+    commit,
+    criteria,
+    report,
+    browser,
+    adjacent,
+    summary,
+  };
+}
+
+it("requires current external decisions even for a fully verified component", async ({
+  onTestFinished,
+}) => {
+  const { seal, check, json } = await fixture(onTestFinished);
+  const digest = await seal();
+  const pending = await check(digest).catch((error) => error);
+  expect(pending.exitCode).toBe(1);
+  expect(JSON.parse(pending.stdout)).toMatchObject({
+    status: "component verified",
+    pending: ["ci", "app", "verificationReview"],
+  });
+  const pass = { status: "pass", evidence: "test proof" };
+  const approved = { status: "approved", evidence: "independent review" };
+  json(decisions, {
+    digest,
+    ci: pass,
+    app: pass,
+    verificationReview: approved,
+  });
+  const result = await check(digest, decisions);
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    status: "ready for review",
+    pending: [],
+  });
+  json(decisions, {
+    digest: "old",
+    ci: pass,
+    app: pass,
+    verificationReview: approved,
+  });
+  await expect(check(digest, decisions)).rejects.toThrow(/Stale decisions/);
+  json(decisions, {
+    digest,
+    ci: { status: "fail", evidence: "failure" },
+    app: pass,
+    verificationReview: pass,
+  });
+  await expect(check(digest, decisions)).rejects.toMatchObject({
+    exitCode: 1,
+    stdout: expect.stringContaining("verificationReview"),
+  });
+}, 20000);
+
+it("keeps an unresolved product decision visible and blocks handover", async ({
+  onTestFinished,
+}) => {
+  const { json, criteria, seal, check } = await fixture(onTestFinished);
+  json(criteriaPath, {
+    ...criteria,
+    questions: ["Which control should receive focus?"],
+  });
+  const digest = await seal();
+  await expect(check(digest)).rejects.toMatchObject({
+    exitCode: 1,
+    stdout: expect.stringContaining("awaiting human"),
+  });
+});
+
+it("rejects substituted evidence, changed criteria and later commits", async ({
+  onTestFinished,
+}) => {
+  const { seal, check, cwd, json, write, criteria, commit } =
+    await fixture(onTestFinished);
+  const digest = await seal();
+  await expect(check("wrong digest")).rejects.toThrow(/digest mismatch/);
+  const trace = `${replay}/after/test.trace.zip`;
+  write(trace, "PK\x03\x04different trace");
+  await expect(check(digest)).rejects.toThrow(/evidence changed/);
+  unlinkSync(path.join(cwd, trace));
+  await expect(check(digest)).rejects.toThrow(/ENOENT/);
+  write(trace, "PK\x03\x04trace after");
+  json(criteriaPath, { ...criteria, appRequired: false });
+  await expect(check(digest)).rejects.toThrow(/Criteria/);
+  json(criteriaPath, criteria);
+  write(source, "changed");
+  await expect(check(digest)).rejects.toThrow(/Dirty checkout/);
+  await commit();
+  await expect(check(digest)).rejects.toThrow(/Stale candidate/);
+}, 20000);
+
+it("refuses an incomplete, stale or inconsistent run before sealing", async ({
+  onTestFinished,
+}) => {
+  const { seal, json, report, browser, adjacent, summary } =
+    await fixture(onTestFinished);
+  for (const patch of [
+    { task: "DEMO-422" },
+    { scope: "unit" },
+    { checks: report.checks.slice(1) },
+    { verificationReview: { status: "unchanged", files: [] } },
+  ]) {
+    json(reportPath, { ...report, ...patch });
+    await expect(seal()).rejects.toThrow(/AssertionError/);
+  }
+  for (const status of ["skip", "fail"]) {
+    json(reportPath, {
+      ...report,
+      checks: report.checks.map((c) =>
+        c.id === "types" ? { ...c, status } : c,
+      ),
+    });
+    await expect(seal()).rejects.toThrow(/types/);
+  }
+  json(reportPath, report);
+  json(summaryPath, { ...summary, head: summary.base });
+  await expect(seal()).rejects.toThrow(/Stale candidate/);
+  json(summaryPath, summary);
+  json(report.browserReports[0], { ...browser, startTime: 500 });
+  await expect(seal()).rejects.toThrow(/verification window/);
+  browser.numPassedTests = 1;
+  adjacent.status = "skipped";
+  json(report.browserReports[0], browser);
+  await expect(seal()).rejects.toThrow(/Missing or failed/);
+}, 20000);
