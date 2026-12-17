@@ -16,7 +16,7 @@ data:
 
 ## Controlled
 
-Pass `value` and `onChange` to `Input` to control its value.
+Pass `value` to `Input` and use `inputProps.onChange` to update it. This attaches the handler to the native input, so `event.currentTarget.value` contains the text the user entered.
 
 <LivePreview componentName="input" exampleName="Controlled" />
 

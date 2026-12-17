@@ -5,13 +5,13 @@ export const Controlled = (): ReactElement => {
   const [value, setValue] = useState("Value");
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setValue(event.target.value);
+    setValue(event.currentTarget.value);
   };
 
   return (
     <FormField style={{ width: "256px" }}>
       <FormFieldLabel>Name</FormFieldLabel>
-      <Input value={value} onChange={handleChange} />
+      <Input value={value} inputProps={{ onChange: handleChange }} />
     </FormField>
   );
 };
