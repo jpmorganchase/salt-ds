@@ -42,6 +42,12 @@
     "pattern": "numeric value|numeric and string|does not deselect the selected button|respects defaultValue",
     "baselineSha256": "29d58ef3151b3e217a3c56fb8d41fb0942930e665540973c17138ef9d7267352"
   },
+  "S2b": {
+    "fix": "e94c6067e849fed8c57cd8bc44a92bbe9b08ae6c",
+    "task": "In a controlled ToggleButtonGroup, users can arrow through choices without selecting one. After leaving and pressing Shift+Tab to return, focus can land on the last preview instead of the active button. Repair keyboard re-entry. Keep arrow exploration independent of selection and preserve consumer callbacks.",
+    "file": "packages/core/src/__tests__/__e2e__/toggle-button-group/toggle-button-group.browser.test.tsx",
+    "baselineSha256": "16b6a58efb96f2bbf97b62512ea64490041e950d7bd8a9cab2ec9d208b3ed139"
+  },
   "S3": {
     "replaySha256": "63c00b23d7a756f442d189de080e64fa7def8e1b84706260707fa738101a270c",
     "fix": "10ad2f26ea1fd3f60851f91198c0fef0e5c7ddb6",
