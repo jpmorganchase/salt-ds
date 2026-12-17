@@ -449,14 +449,12 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     if (timezone === "system") {
       return date.local();
     }
-    // "default" resolves to the system timezone in this adapter
-    // In Salt components, user-typed dates are parsed as *naive* local wall-clock values (no timezone).
-    // `setTimezone` is then used to reinterpret that wall-clock time in the chosen IANA timezone.
-    // Example: user enters "05 Jan 2025" which corresponds to 2025-01-05 00:00 *in the selected
-    // timezone*. For America/New_York this must serialize to 2025-01-05T05:00:00.000Z.
-    //
-    // Therefore we must keep the local time when assigning an IANA zone.
-    return date.tz(this.resolveTimezone(timezone), true);
+    const target = this.resolveTimezone(timezone);
+    if (!target) return date.tz(undefined, true);
+    // Keep the typed clock when assigning an IANA zone. Prefer the target's
+    // offset at the original instant if the clock occurs twice.
+    const offset = this.zoneInstant(date.utc(), target).utcOffset();
+    return this.resolveWallTime(date.utc(true), target, offset);
   };
 
   private zoneInstant(instant: Dayjs, timezone: string): Dayjs {
@@ -511,10 +509,6 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
       const preferred = local.add(local.utcOffset() - offset, "minute");
       return preferred.utcOffset() === offset ? preferred : local;
     }
-    if (!this.dayjs.tz) {
-      throw new Error("Salt Day.js adapter: missing timezone plugin");
-    }
-
     // Compute wall-clock fields without the host's DST rules, then recover the
     // exact instant from an offset that is valid at that local time.
     const wall = change(date.utc(true));
@@ -527,7 +521,17 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
           timezone,
         )
       : date;
-    const offset = anchor.utcOffset();
+    return this.resolveWallTime(wall, timezone, anchor.utcOffset());
+  }
+
+  private resolveWallTime(
+    wall: Dayjs,
+    timezone: string,
+    offset: number,
+  ): Dayjs {
+    if (!this.dayjs.tz) {
+      throw new Error("Salt Day.js adapter: missing timezone plugin");
+    }
     const kept = this.zoneInstant(wall.subtract(offset, "minute"), timezone);
     if (kept.utcOffset() === offset) return kept;
     const local = this.dayjs.tz(
@@ -539,7 +543,7 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     // A nonexistent local time falls in a gap. Keep Day.js's forward shift.
     return zoned.utcOffset() === local.utcOffset()
       ? zoned
-      : local.locale(date.locale());
+      : local.locale(wall.locale());
   }
 
   /**

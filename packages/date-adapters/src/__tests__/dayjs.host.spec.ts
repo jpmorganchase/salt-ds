@@ -97,3 +97,42 @@ it.each([
     expect(value.format("HH:mm Z")).toBe(expected);
   },
 );
+
+it.each([
+  ["Europe/Berlin", "2025-03-09 00:30 +01:00", "2025-03-08T23:30:00.000Z"],
+  ["America/Toronto", "2025-03-09 00:30 -05:00", "2025-03-09T05:30:00.000Z"],
+])("reassigns a clock skipped by the host to %s", (target, clock, instant) => {
+  useHostZone("America/Havana");
+  const adapter = new AdapterDayjs({ locale: "fr" });
+  const value = adapter.date("2025-03-09T05:30:00Z", "America/New_York");
+  const changed = adapter.setTimezone(value, target);
+  expect(changed.format("YYYY-MM-DD HH:mm Z")).toBe(clock);
+  expect(changed.toISOString()).toBe(instant);
+  expect(adapter.getTimezone(changed)).toBe(target);
+  expect(changed.locale()).toBe("fr");
+  expect(value.format("HH:mm Z")).toBe("00:30 -05:00");
+});
+
+it.each([
+  ["2025-11-02T05:30:00.000Z", "01:30 -04:00"],
+  ["2025-11-02T06:30:00.000Z", "01:30 -05:00"],
+])(
+  "keeps the matching offset when reassigning %s in a repeated hour",
+  (iso, clock) => {
+    useHostZone("UTC");
+    const adapter = new AdapterDayjs();
+    const value = adapter.date(iso, "America/New_York");
+    const changed = adapter.setTimezone(value, "America/Toronto");
+    expect(changed.format("HH:mm Z")).toBe(clock);
+    expect(changed.toISOString()).toBe(iso);
+  },
+);
+
+it("moves a nonexistent target time forward through the target gap", () => {
+  useHostZone("UTC");
+  const adapter = new AdapterDayjs();
+  const value = adapter.date("2025-03-09T02:30:00", "UTC");
+  const changed = adapter.setTimezone(value, "America/Toronto");
+  expect(changed.toISOString()).toBe("2025-03-09T07:30:00.000Z");
+  expect(changed.format("HH:mm Z")).toBe("03:30 -04:00");
+});
