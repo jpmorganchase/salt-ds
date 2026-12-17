@@ -88,3 +88,29 @@ it("keeps partial siblings mixed and ignores disabled siblings", async () => {
     { level: 2, checked: "false", disabled: true },
   ]);
 });
+
+it("reports inferred parents in selection order across branches of different depths", async () => {
+  const selections: string[][] = [];
+  await renderWithSalt(
+    <Tree
+      aria-label="Files"
+      multiselect
+      defaultSelected={["E", "C"]}
+      defaultExpanded={["A", "B", "D"]}
+      onSelectionChange={(_, values) => selections.push([...values])}
+    >
+      <TreeNode value="A" label="A">
+        <TreeNode value="B" label="B">
+          <TreeNode value="C" label="C" />
+        </TreeNode>
+      </TreeNode>
+      <TreeNode value="D" label="D">
+        <TreeNode value="E" label="E" />
+      </TreeNode>
+      <TreeNode value="F" label="F" />
+    </Tree>,
+  );
+
+  await page.getByText("F", { exact: true }).click();
+  expect(selections).toEqual([["E", "C", "B", "D", "A", "F"]]);
+});

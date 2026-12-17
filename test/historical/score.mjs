@@ -122,14 +122,22 @@ export function compare(id, read) {
   };
 }
 
-export function score(id, read) {
+export function score(id, read, replay = false) {
   const result = compare(id, read);
   assert.equal(
     result.baselineSha256,
-    cases[id].baselineSha256,
+    (replay && cases[id].replaySha256) || cases[id].baselineSha256,
     `Unexpected baseline for ${id}`,
   );
   return result;
+}
+
+export function readReport(dir, phase, env) {
+  const base = path.join(dir, phase, env);
+  return {
+    ...JSON.parse(readFileSync(`${base}.json`, "utf8")),
+    exitCode: JSON.parse(readFileSync(`${base}.exit`, "utf8")),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -138,13 +146,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     throw new Error(
       "Usage: node test/historical/score.mjs <case> <report directory>",
     );
-  const result = score(id, (phase, env) => {
-    const base = path.join(dir, phase, env);
-    return {
-      ...JSON.parse(readFileSync(`${base}.json`, "utf8")),
-      exitCode: JSON.parse(readFileSync(`${base}.exit`, "utf8")),
-    };
-  });
-  console.log(JSON.stringify(result, null, 2));
+  // Retain the original comparison for archived v1 results. A comparison
+  // of arbitrary reports cannot attest to the origin of a candidate.
+  const result = score(id, (phase, env) => readReport(dir, phase, env));
+  console.log(JSON.stringify({ ...result, verified: false }, null, 2));
   if (!result.passed) process.exitCode = 1;
 }

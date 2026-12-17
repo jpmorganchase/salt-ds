@@ -7,6 +7,7 @@
     "baselineSha256": "d60207b98bab81719f55cf9ce0ebbc81c16723e7b807f6587da5113ef7bd6f47"
   },
   "K2": {
+    "decision": "Choose the group's first control (Filter A) or the first control that returned (Status).",
     "fix": "d62c57eb974f42b852c60ed9b661a4a664ae113b",
     "task": "Toolbar loses focus on resize. If a focused control overflows, move focus to its overflow trigger. When the focused overflow trigger disappears, return focus to the first control that came back. Keep focus outside the toolbar if the user left it. Preserve keyboard re-entry.",
     "file": "packages/core/src/__tests__/__e2e__/toolbar/toolbar.browser.test.tsx",
@@ -42,6 +43,7 @@
     "baselineSha256": "29d58ef3151b3e217a3c56fb8d41fb0942930e665540973c17138ef9d7267352"
   },
   "S3": {
+    "replaySha256": "63c00b23d7a756f442d189de080e64fa7def8e1b84706260707fa738101a270c",
     "fix": "10ad2f26ea1fd3f60851f91198c0fef0e5c7ddb6",
     "task": "In an uncontrolled multiselect Tree with a default-selected leaf under at least three levels, all eligible ancestors should reflect complete selection on the first committed render. Preserve partial sibling selection, disabled siblings and subsequent interactions.",
     "baselineSha256": "81271936df446684cd939c4185f46de7cab38ccca94cdd26947d1acd68f5f393"
