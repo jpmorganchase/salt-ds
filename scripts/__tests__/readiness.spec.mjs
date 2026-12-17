@@ -1,4 +1,4 @@
-import { mkdirSync, unlinkSync } from "node:fs";
+import { cpSync, mkdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -20,7 +20,7 @@ const reportPath = `${dir}/report.json`;
 const summaryPath = `${replay}/summary.json`;
 const record = ".verification/evidence.json";
 
-async function fixture(onTestFinished, extraSuite) {
+async function fixture(onTestFinished, extraSuite, verifier = checker) {
   const { cwd, commit, write, opts } = await gitFixture(onTestFinished);
   const json = (file, data) => write(file, JSON.stringify(data));
   for (const d of [
@@ -130,7 +130,7 @@ async function fixture(onTestFinished, extraSuite) {
     });
   }
   json(summaryPath, summary);
-  const run = (...args) => execa(process.execPath, [checker, ...args], opts);
+  const run = (...args) => execa(process.execPath, [verifier, ...args], opts);
   const seal = async () =>
     (await run("seal", criteriaPath, reportPath, summaryPath, record)).stdout;
   const check = (digest, ...external) =>
@@ -174,6 +174,8 @@ it("requires current external decisions even for a fully verified component", as
     status: "ready for review",
     pending: [],
   });
+  json(decisions, { digest, probe: pass });
+  await expect(check(digest, decisions)).rejects.toThrow(/Unknown decision/);
   json(decisions, {
     digest: "old",
     ci: pass,
@@ -191,6 +193,67 @@ it("requires current external decisions even for a fully verified component", as
     exitCode: 1,
     stdout: expect.stringContaining("verificationReview"),
   });
+}, 20000);
+
+it("rejects an unknown, disabled or substituted app journey", async ({
+  onTestFinished,
+}) => {
+  const { json, criteria, seal } = await fixture(onTestFinished);
+  json(criteriaPath, { ...criteria, task: "DEMO-910" });
+  await expect(seal()).rejects.toThrow(/Unknown journey/);
+  json(criteriaPath, { ...criteria, journey: "other" });
+  await expect(seal()).rejects.toThrow(/Unknown journey/);
+  const pilot = { ...criteria, journey: "table-variants" };
+  json(criteriaPath, { ...pilot, appRequired: false });
+  await expect(seal()).rejects.toThrow(/requires app evidence/);
+  json(criteriaPath, pilot);
+  await expect(seal()).rejects.toThrow(/Wrong journey criteria/);
+});
+
+it("requires separate, digest-bound app and probe evidence for the pilot", async ({
+  onTestFinished,
+}) => {
+  // Give this disposable repository a trusted checkout pinned to its own
+  // merge base. An ordinary Git fixture cannot have the real pilot's commit.
+  const trusted = ".verification/trusted";
+  const { cwd, json, criteria, seal, check } = await fixture(
+    onTestFinished,
+    undefined,
+    `${trusted}/scripts/verify/readiness.mjs`,
+  );
+  for (const name of [
+    "scripts",
+    "test/browser/componentTests.mjs",
+    "test/journeys/evidence.mjs",
+  ]) {
+    cpSync(name, path.join(cwd, trusted, name), { recursive: true });
+  }
+  mkdirSync(path.join(cwd, trusted, "test/tasks"), { recursive: true });
+  const pilot = { ...criteria, journey: "table-variants" };
+  json(`${trusted}/test/tasks/table-variants.json`, pilot);
+  json(criteriaPath, pilot);
+  const digest = await seal();
+  const pending = await check(digest).catch((error) => error);
+  expect(JSON.parse(pending.stdout).pending).toEqual([
+    "ci",
+    "app",
+    "probe",
+    "verificationReview",
+  ]);
+  for (const kind of ["app", "probe"]) {
+    json(decisions, {
+      digest,
+      [kind]: { status: "pass", evidence: "trust me" },
+    });
+    await expect(check(digest, decisions)).rejects.toThrow(
+      /Missing journey digest/,
+    );
+    json(decisions, {
+      digest,
+      [kind]: { status: "pass", evidence: summaryPath, digest },
+    });
+    await expect(check(digest, decisions)).rejects.toThrow(/digest mismatch/);
+  }
 }, 20000);
 
 it("keeps an unresolved product decision visible and blocks handover", async ({

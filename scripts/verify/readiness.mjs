@@ -154,6 +154,7 @@ async function collect(criteriaFile, reportFile, summaryFile) {
     preserve,
     questions,
     appRequired,
+    journey,
   } = criteria;
   assert.ok(
     [task, base, file, target, message, preserve].every(nonempty),
@@ -162,6 +163,21 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   assert.notEqual(target, preserve, "Choose a distinct adjacent behaviour");
   assert.equal(typeof appRequired, "boolean");
   assert.ok(Array.isArray(questions) && questions.every(nonempty));
+  // Dropping the opt-in field must not downgrade this reserved assignment.
+  if (journey !== undefined || task === "DEMO-910") {
+    assert.equal(journey, "table-variants", "Unknown journey");
+    assert.ok(appRequired, "Journey requires app evidence");
+    // Pin the assignment to the trusted checker, not the writer's checkout.
+    const pinned = new URL(
+      "../../test/tasks/table-variants.json",
+      import.meta.url,
+    );
+    assert.deepEqual(
+      criteria,
+      JSON.parse(read(pinned)),
+      "Wrong journey criteria",
+    );
+  }
   const current = changes(base);
   assert.equal(current.dirty, false, "Dirty checkout");
   assert.equal(current.base, base, "Expected the exact merge base");
@@ -212,6 +228,7 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   assertSameCandidate(current);
   const required = ["ci"];
   if (appRequired) required.push("app");
+  if (journey) required.push("probe");
   if (review.status === "required") required.push("verificationReview");
   return {
     version: 1,
@@ -260,13 +277,30 @@ if (command === "seal") {
   const decisions = third ? JSON.parse(read(third)) : {};
   if (third) assert.equal(decisions.digest, second, "Stale decisions");
   const required = new Set(record.required);
+  const journey = required.has("probe");
   for (const key of Object.keys(decisions)) {
     if (key === "digest") continue;
     assert.ok(
-      ["ci", "app", "verificationReview"].includes(key),
+      ["ci", "app", "verificationReview"].includes(key) ||
+        (journey && key === "probe"),
       "Unknown decision",
     );
     required.add(key);
+    const decision = decisions[key];
+    if (
+      journey &&
+      (key === "app" || key === "probe") &&
+      decision?.status === "pass"
+    ) {
+      assert.ok(nonempty(decision.evidence), "Missing journey evidence");
+      assert.match(
+        decision.digest ?? "",
+        /^[0-9a-f]{64}$/,
+        "Missing journey digest",
+      );
+      const { checkJourney } = await import("../../test/journeys/evidence.mjs");
+      checkJourney(decision.evidence, decision.digest, key, record.head);
+    }
   }
   const pending = [...required].filter((id) => {
     const decision = decisions[id];

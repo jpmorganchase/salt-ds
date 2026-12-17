@@ -207,6 +207,9 @@ function command(argv) {
 function describe(state) {
   const { phase, task, revision } = state;
   const result = { ...state, remaining: limit - state.attempts.length };
+  if (state.criteria.journey === "table-variants") {
+    result.journeyPlan = ["node", "test/journeys/toggle.mjs", "plan"];
+  }
   const invoke = (command, ...rest) => [
     "node",
     "scripts/task.mjs",
