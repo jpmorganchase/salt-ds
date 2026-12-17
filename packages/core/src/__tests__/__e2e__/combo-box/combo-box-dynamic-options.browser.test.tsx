@@ -372,6 +372,72 @@ describe("ComboBox with changing options", () => {
     },
   );
 
+  it.each([
+    {
+      condition: "Shift is pressed before results load",
+      keys: "a{Shift}",
+      hideFirst: false,
+      expected: "Alpha",
+    },
+    {
+      condition: "the first result is hidden",
+      keys: "a",
+      hideFirst: true,
+      expected: "Beta",
+    },
+  ])(
+    "commits $expected when $condition",
+    async ({ keys, hideFirst, expected }) => {
+      const onSelectionChange = vi.fn();
+      const props = {
+        open: true,
+        defaultValue: "",
+        inputProps: { "aria-label": "Letters" },
+        onSelectionChange,
+      };
+      const { rerender } = await renderWithSalt(<ComboBox {...props} />);
+      await input().click();
+      await userEvent.keyboard(keys);
+
+      await rerender(
+        <ComboBox {...props}>
+          <Option
+            value="Alpha"
+            style={hideFirst ? { display: "none" } : undefined}
+          />
+          <Option value="Beta" />
+        </ComboBox>,
+      );
+
+      await userEvent.keyboard("{Enter}");
+      expect(
+        onSelectionChange.mock.lastCall?.[1],
+        `Enter should select ${expected}`,
+      ).toEqual([expected]);
+      expect(onSelectionChange).toHaveBeenCalledOnce();
+      await expect.element(input()).toHaveValue(expected);
+    },
+  );
+
+  it("does not commit a hidden result on Tab when no visible results arrive", async () => {
+    const onSelectionChange = vi.fn();
+    const { rerender } = await renderWithSalt(
+      <SearchComboBox onSelectionChange={onSelectionChange} />,
+    );
+    await input().click();
+    await userEvent.keyboard("a");
+
+    await rerender(
+      <SearchComboBox onSelectionChange={onSelectionChange}>
+        <Option value="Alpha" style={{ display: "none" }} />
+      </SearchComboBox>,
+    );
+
+    await expect.element(input()).not.toHaveAttribute("aria-activedescendant");
+    await userEvent.tab();
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
   it("keeps the highlighted option when typed results still include it", async () => {
     const { rerender } = await renderWithSalt(
       <SearchComboBox>

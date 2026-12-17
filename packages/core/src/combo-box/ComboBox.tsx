@@ -42,6 +42,7 @@ import type { DataAttributes } from "../types";
 import {
   makePrefixer,
   mergeProps,
+  ownerWindow,
   type UseFloatingUIProps,
   useEventCallback,
   useFloatingUI,
@@ -77,6 +78,14 @@ export interface ComboBoxProps<Item = string>
 }
 
 const withBaseName = makePrefixer("saltComboBox");
+
+function isVisibleOption({ element }: OptionAndElement<unknown>) {
+  return (
+    !element.hidden &&
+    element.getClientRects().length > 0 &&
+    ownerWindow(element).getComputedStyle(element).visibility === "visible"
+  );
+}
 
 export const ComboBox = forwardRef(function ComboBox<Item>(
   props: ComboBoxProps<Item>,
@@ -246,12 +255,18 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
 
-    if (!event.repeat) {
-      shouldAutoSelectRef.current = false;
-    }
-
     if (readOnly || isModifiedListControlNavigationKey(event)) {
       return;
+    }
+
+    // Keep pending results eligible for highlighting across modifier presses.
+    if (
+      isListControlNavigationKey(event.key) ||
+      event.key === "Enter" ||
+      event.key === "Tab" ||
+      event.key === "Escape"
+    ) {
+      shouldAutoSelectRef.current = false;
     }
 
     if (!openState) {
@@ -343,7 +358,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     event.persist();
-    if (!listRef.current || !listRef.current.contains(event.relatedTarget)) {
+    if (!listRef.current?.contains(event.relatedTarget)) {
       onBlur?.(event);
       shouldAutoSelectRef.current = false;
     }
@@ -362,11 +377,9 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
     setValueState(value);
 
-    // Clean active item if no text is present.
+    shouldAutoSelectRef.current = value !== "";
     if (value === "") {
       setActive(undefined);
-    } else {
-      shouldAutoSelectRef.current = true;
     }
 
     onChange?.(event);
@@ -402,12 +415,16 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const getAutoSelectOption = useEventCallback(() => {
     if (multiselect || matchingSelectedItem === undefined) {
-      return getFirstOption();
+      let option = getFirstOption();
+      while (option && !isVisibleOption(option)) {
+        option = getOptionAfter(option.data);
+      }
+      return option;
     }
 
     const selectedOption = getOptionsMatching(
       (option) => option.value === matchingSelectedItem,
-    )[0];
+    ).find(isVisibleOption);
     // While the input shows the single selection, wait for it to load so
     // committing the highlight cannot replace it with a cached option.
     return selectedOption;
@@ -458,7 +475,9 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     if (selectedState.length > 0) {
       newActive = getOptionsMatching(
         (option) => option.value === selectedState[0],
-      ).pop();
+      )
+        .filter(isVisibleOption)
+        .pop();
     }
 
     // If we still don't have an active item, we should check if the list has been opened with the keyboard
