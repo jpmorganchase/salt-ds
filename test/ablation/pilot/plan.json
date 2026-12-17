@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "id": "S2b",
+  "harness": "f82b0fc2d96297a98d48e9904a9723f143b67b26",
+  "parent": "999faf4a5c4901159c47c3e562bdb6075b990d33",
+  "reference": "e94c6067e849fed8c57cd8bc44a92bbe9b08ae6c",
+  "inputs": {
+    "test/historical/cases.json": "72aa64a6c67857902b26611e22538e892516ea25f21541032e71d4d20fc4eb4f",
+    "test/historical/snapshot.mjs": "785e5a9781a7bd9f79dfc61b85665df78c7cab4c7a0d5ba8f01c50fa3327e52e",
+    "test/historical/replay.mjs": "435a6725ca640c9ad64539e6f84a297ab388a3f9354cbbdd234f1cc61804fae5",
+    "test/historical/score.mjs": "31e65352b3dbae183958ea9c29c13c84ffcdb112f7ec39793b77cbe452fe7344",
+    "test/historical/evaluate.mjs": "697c48302039cea6ec4e50e4d90159dd50d7e06915133c3987de94c95e858f48",
+    "test/historical/evidence.mjs": "19f74f0ce1c5d527d8661cb9b21e17ba1b506b103b4d189f4b7a7bfdf3dfb147",
+    "scripts/verify/integrity.mjs": "ec2846c69ca73dbcd5d7745205d23caaccd1676437914da9df4b5cccfe00e1e1",
+    "scripts/sourceBaseline.mjs": "b92df1318f25b314a0ddadccac6acc93ba8f7ccfa73291355dded4dddbcc5227",
+    "scripts/browserTrace.mjs": "d9c7d95b8c3f8b919261d9b6e70ca5e7cd3509fe6b88fb03304926b2772262a8",
+    "test/historical/fixtures/treeInitial.tsx": "2b78eeb0a1d76e39b19d0c211069d1fcc8a352920a605b3c369ed587261ae905",
+    "test/historical/date.config.mjs": "276360692061511f740dec07f10c1bff477dcb2e2f6a7e9553b3dfcf50b469be",
+    "test/historical/fixtures/clock.mjs": "f31fc68a241b0776667c21705644b38733eea51beac84f1a9286adc29fca602c",
+    "yarn.lock": "e438be887e3b0e9a7b86f4fe0b6757f5b241f1a758b1e35a64aabd8d738549e7"
+  },
+  "evaluator": {
+    "test/ablation/plan.mjs": "5a99449d1543e970fcea54db007f4e342a1d3b92d481f238f186fc26e714eb89",
+    "test/ablation/run.mjs": "ab2903006e1ca7c9a2d463b849f8dc2f2894e96971621fe64c5e5bcdcbae49ba"
+  },
+  "rule": "Exclude any arm with a control regression or fewer than two perfect runs. Prefer more perfect runs, then fewer prompt bytes. Otherwise inconclusive.",
+  "source": {
+    "ToggleButtonGroup.tsx": "1191cf7e68b7066dbaaeb979cc2f621673a15c1cb1519501a77a7facf678b395",
+    "ToggleButtonGroupContext.ts": "fb9ded9052c7044b986636a694ed58a97bc10145c1961fc8a899b4e03faecb70",
+    "ToggleButton.tsx": "67b9f53b694c792069b80ec37644f21e0159c655145255fab585ca9dbd8138b1"
+  },
+  "guidance": {
+    "brief": {
+      "sha256": "07d1e150405a437880b9cae4d7d047d96ead5fa978b03c9ce532424398489e66",
+      "bytes": 427
+    },
+    "keyboard": {
+      "sha256": "5a41c390c92958ee4e3f2a39b23c6a91967532e53e14150100c5fc1f86c9320a",
+      "bytes": 2121
+    },
+    "full": {
+      "sha256": "5260050a1409ad2ede0a2063b7d1c1a4df9b9ef2c07c37d4d0709877760e47d6",
+      "bytes": 5204
+    }
+  },
+  "slots": {
+    "01": "full",
+    "02": "brief",
+    "03": "keyboard",
+    "04": "full",
+    "05": "brief",
+    "06": "keyboard",
+    "07": "brief",
+    "08": "full",
+    "09": "keyboard"
+  }
+}

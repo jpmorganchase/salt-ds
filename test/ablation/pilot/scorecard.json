@@ -1,0 +1,112 @@
+{
+  "id": "S2b",
+  "planDigest": "adb9a300b7c7f6447c2945ad5a89b2024a8f728453bd69c89e22e9f63c640b51",
+  "evidenceSha256": "21c65eeb294809fcd319b4b289bc9bbdcbc4e0b75fd767f0757bc8203938609f",
+  "rule": "Exclude any arm with a control regression or fewer than two perfect runs. Prefer more perfect runs, then fewer prompt bytes. Otherwise inconclusive.",
+  "slots": {
+    "01": "full",
+    "02": "brief",
+    "03": "keyboard",
+    "04": "full",
+    "05": "brief",
+    "06": "keyboard",
+    "07": "brief",
+    "08": "full",
+    "09": "keyboard"
+  },
+  "outcomes": {
+    "01": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "02": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "03": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "04": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "05": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "06": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "07": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "08": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    },
+    "09": {
+      "candidateSha256": "70bc1c77a92f83b9f2cad849211b0766ab5125ae6625e2215a0fae4ff8e57e67",
+      "targets": 2,
+      "controls": 34,
+      "unresolved": [],
+      "regressions": [],
+      "passed": true
+    }
+  },
+  "results": [
+    {
+      "arm": "brief",
+      "bytes": 427,
+      "perfect": 3,
+      "regressions": 0
+    },
+    {
+      "arm": "keyboard",
+      "bytes": 2121,
+      "perfect": 3,
+      "regressions": 0
+    },
+    {
+      "arm": "full",
+      "bytes": 5204,
+      "perfect": 3,
+      "regressions": 0
+    }
+  ],
+  "recommendation": "brief"
+}
