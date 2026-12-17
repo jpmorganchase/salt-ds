@@ -38,6 +38,10 @@ node scripts/task.mjs status DEMO-902
 - Check the separate trace and `results.json` for one passing test matching `criteria.preserve`. The disabled selection stays checked while the first enabled button receives focus.
 - Record the commit, client and model, any manual corrections and time spent helping. A replay gives local evidence only. Use a fresh clone for a new trial so the prior task journal cannot supply the answer.
 
+## Try a fresh keyboard finding in a consumer app
+
+The [DEMO-910 pilot](../journeys/README.md) tests focus after leaving a controlled group. Run `node test/journeys/toggle.mjs plan` for a clone-only brief. It uses a separate task key, the real table example, a browser replay and one independent review.
+
 ## Run a new assignment
 
 1. Use [the readiness criteria](../readiness.md) in a private file such as `.verification/criteria.json`. Use a local key, Jira key or numeric Salt issue number as a string. A maintainer owns the expected behaviour and unresolved questions. Keep the assignment file available for the duration of the task.

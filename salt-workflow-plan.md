@@ -1,19 +1,22 @@
-# Agent-assisted Salt fixes: workflow and rollout
+# Agent-assisted Salt development
 
 **A maintainer chooses the work and accepts the result. Checks produce evidence for that decision.** Start with defects. They have a clear failing case, and Salt already has the tools to prove a fix. Add new features and prototypes once the defect workflow is trusted.
 
-Each part of this plan is marked **Today** or **Proposed**. Everything marked Today works on `salt-sdlc-guardrails` with any coding agent that can run local commands, drive a browser and read a local task description. Jira through MCP is optional. The same commands work by hand. Build a proposal only when the [historical trial](#2--run-a-historical-trial-with-todays-tools) shows it is needed.
+Use one writer and one agent client per assignment. A fresh reviewer can challenge high-risk behaviour in that client or an independent maintainer can run the same commands. Git and Node are enough to inspect the [single-agent exercise](./test/tasks/README.md) and the [app review plan](./test/journeys/README.md). Browser execution needs installed dependencies and a local browser. Jira through MCP is optional. Store criteria, checkpoints and evidence locally.
+
+**Current pilot** — Start with [DEMO-910](./test/journeys/README.md). It combines a controlled ToggleButtonGroup in the site's table example with one independent review. A reviewer found a keyboard defect beyond the original activation test. The writer reproduced it, fixed it and added regression coverage. The next decision is whether this extra review earns its cost on fresh tasks.
 
 ## 1. The working agreement
 
-| Decision                       | Who owns it                 | Boundary                                                                                                                                                                                        |
-| ------------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Select work                    | Maintainer                  | Assign a local task, Jira key or Salt issue, the affected app if there is one, and one behaviour that must keep working.                                                                        |
-| Investigate and fix            | Agent                       | Work in a dedicated worktree. Reproduce, isolate, repair, add a regression test and a changeset, commit and push the agreed branch. No PR, Jira-write, merge or release permissions.            |
-| Run checks                     | Repository tools            | The regression replay and `yarn verify` locally, then CI on a draft PR. A failed check blocks acceptance.                                                                                       |
-| Review changes to verification | Independent maintainer      | Inspect the diff from a trusted checkout and record approval against the exact base and candidate outside the writer’s control.                                                                 |
-| Resolve exceptions             | Product owner or maintainer | Decide conflicting UX requirements, public API changes, new dependencies, broader scope or changes to the acceptance tests. The agent presents the trade-off and its recommendation.            |
-| Accept the work                | Maintainer                  | Open a draft PR from the pushed branch, review it and its evidence, then accept, request a change or reject it. Acceptance records the review decision only. Merging and releasing stay manual. |
+| Decision                          | Who owns it                 | Boundary                                                                                                                                                                                        |
+| --------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Select work                       | Maintainer                  | Assign a local task, Jira key or Salt issue, the affected app if there is one, and one behaviour that must keep working.                                                                        |
+| Investigate and fix               | Agent                       | Work in a dedicated worktree. Reproduce, isolate, repair, add a regression test and a changeset, commit and push the agreed branch. No PR, Jira-write, merge or release permissions.            |
+| Run checks                        | Repository tools            | The regression replay and `yarn verify` locally, then CI on a draft PR. A failed check blocks acceptance.                                                                                       |
+| Challenge a high-risk interaction | Read-only reviewer          | Investigate one adjacent failure mode on the pinned commit. Supply a runnable probe and observations. The writer verifies the finding. A reviewer cannot approve a change.                      |
+| Review changes to verification    | Independent maintainer      | Inspect the diff from a trusted checkout and record approval against the exact base and candidate outside the writer’s control.                                                                 |
+| Resolve exceptions                | Product owner or maintainer | Decide conflicting UX requirements, public API changes, new dependencies, broader scope or changes to the acceptance tests. The agent presents the trade-off and its recommendation.            |
+| Accept the work                   | Maintainer                  | Open a draft PR from the pushed branch, review it and its evidence, then accept, request a change or reject it. Acceptance records the review decision only. Merging and releasing stay manual. |
 
 ## 2. What exists today
 
@@ -27,7 +30,8 @@ Each part of this plan is marked **Today** or **Proposed**. Everything marked To
 | Identify changes to checks and their inputs                        | Today    | `node scripts/verify/review.mjs <base-sha> <candidate-sha>`                                         |
 | Every applicable browser file passes a test on React 16–19         | Today    | `Browser Tests (React matrix)` in `test.yml`. The panels theme suite requires React 18+.            |
 | Attempts, durations and recurring failures by task                 | Today    | `yarn verify:feedback`                                                                              |
-| Replay the reported app journey                                    | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
+| Replay Table Variants and request a separate reviewer probe        | Today    | [Run the ToggleButtonGroup pilot](./test/journeys/README.md)                                        |
+| Automate other consuming app routes                                | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
 | Check component readiness against evidence and external decisions  | Today    | [Seal and check a run](./test/readiness.md)                                                         |
 | Resume, pause or hand over a task without the previous chat        | Today    | [Run a local task](./test/tasks/README.md)                                                          |
 
@@ -42,9 +46,10 @@ See [Verify a change locally](./CONTRIBUTING.md#verify-a-change-locally) for eac
 3. **Reproduce.** If an app is named, reproduce there first and record its build, route, browser and loaded Salt version. Then repeat the interaction in the closest story and browser test with `yarn test:components:trace`. If only the app fails, investigate app wiring and version skew before changing Salt.
 4. **Repair.** Make the smallest in-scope change. Add a regression test that fails on the base for the expected reason, and a changeset with the release decision. Allow an initial patch and up to two repairs. Stop sooner if the same failure recurs without new evidence.
 5. **Prove the fix.** Commit, then run `yarn test:components:regression <base-sha> <file> <test pattern> <expected assertion text> <key>`. It passes only when that assertion fails on the base and the same test passes on the candidate. Then run `yarn verify --base <base-sha> --task <key>`. A run with `"dirty": true` describes uncommitted edits and does not count.
-6. **Hand over once.** Push the branch and report the expected and adjacent behaviour, the regression summary, the checks run and skipped, and any residual uncertainty. A maintainer opens a draft PR so CI runs the full React 16–19 matrix, and can replay the regression on that branch through `browsers-cron.yml`. Check the current task against the saved criteria before asking for acceptance.
+6. **Challenge the fix selectively.** Use the agreed risk and app at intake. For DEMO-910 the reviewer selects a different keyboard flow. Reproduce each reported problem and keep the cases outside the original score. Use the remaining repair budget for confirmed failures. A new commit invalidates earlier evidence.
+7. **Hand over once.** With permission, push the branch and report the expected and adjacent behaviour, the regression summary, the checks run and skipped, and any residual uncertainty. A maintainer opens a draft PR so CI runs the full React 16–19 matrix, and can replay the regression on that branch through `browsers-cron.yml`. Check the current task against the saved criteria before asking for acceptance.
 
-> **Ready for review** requires current criteria, a clean candidate commit, a passing regression replay and `yarn verify` run for that commit, passing CI on the draft PR, independent approval of changes to verification, and no unresolved verified defect. The [component readiness checker](./test/readiness.md) checks the local evidence and flags missing decisions. A maintainer still owns the decisions and validates external evidence.
+> **Ready for review** requires any assigned app and probe receipts, current criteria, a clean candidate commit, a passing regression replay and `yarn verify` run for that commit, passing CI on the draft PR, independent approval of changes to verification, and no unresolved verified defect. The [component readiness checker](./test/readiness.md) checks the local evidence and flags missing decisions. A maintainer still owns the decisions and validates external evidence.
 
 Salt is public. PR text, workflow inputs and CI artifacts are visible outside the firm. Keep Jira content, internal app traces and anything sensitive in the local `.verification/` and `.vitest/` reports, and summarise them in the PR.
 
@@ -63,6 +68,10 @@ The agent reports one state at a time: **assigned → reproducing → repairing 
 | Human takes over or cancels                   | Stop writing and preserve the diff and logs.                                                          | A resumable checkpoint. No automatic restart after cancellation.                                         |
 
 ## 5. What a reviewer sees · Today
+
+**DEMO-910 · ToggleButtonGroup · Local app and review pilot**
+
+The [comparison and recipe](./test/journeys/README.md) show the table and focus outline before and after the change. Both builds select Secondary. After exploring Tertiary and leaving the group, Shift+Tab previously returned to Tertiary. It now returns to Secondary. The reviewer also toggled Divider off and reactivated the selected variant without moving focus. Both table settings survived. The pilot covers this site example. A report from another application still requires that application's own route and build.
 
 **DEMO-421 · Mega Menu · Component verified, app replay pending**
 
@@ -100,18 +109,22 @@ This branch mixes product fixes, test hardening, CI changes and tooling. Split i
 
 **[Paired reviewer experiment](./test/historical/reviewer-comparison.md)** — 48 writers worked on the same 12 tasks. Each arm passed 20 of 24 attempts with the stricter Tree check. Reviewers identified 11 reproducible failures outside the frozen checks. The writers repaired all 11. Seven of the nine additional scenarios also failed on this branch. The [review results](./test/historical/reviewer-comparison.md) retain the original scores. The seven follow-ups now have regression tests in ToggleButtonGroup, Tabs, ComboBox and the Day.js adapter.
 
-For the next pilot, try a read-only reviewer on fresh selection and date issues. Freeze the evaluation cases first and report reviewer discoveries separately. Keep the same tools and repair limits in both arms. Measure active human minutes, cost, hosted CI outcomes, blocked attempts and false-ready handovers. These remain open after the local experiment.
+Repeat the ToggleButtonGroup pilot on fresh selection and date issues where independent exploration is likely to expose missed behaviour. Freeze the evaluation cases first and report reviewer discoveries separately. Keep the same tools and repair limits in both arms. Measure active human minutes, cost, hosted CI outcomes, blocked attempts and false-ready handovers. These remain open after the local experiment.
 
 ### 3 · Build only what the trial shows is missing
 
-Six writers had to resume after an interruption. The [local task runner](./test/tasks/README.md) now coordinates one assignment per issue across linked worktrees. Its tests race two starts and pass work between independent processes. The remaining proposals depend on pilot findings.
+Six writers had to resume after an interruption. The [local task runner](./test/tasks/README.md) now coordinates one assignment per issue across linked worktrees. Its tests race two starts and pass work between independent processes. The [first consumer journey](./test/journeys/README.md) binds the app and reviewer runs to exact commits, source hashes, served content and retained browser traces. The readiness checker rejects mismatched routes, substituted builds and missing probes for this assignment.
 
-| Proposal                                                                                                      | Build it when the trial shows                      | Proof                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| An app journey recipe with setup, preconditions, actions, observations and teardown, linked to a browser test | Defects reproduce in apps but not in stories       | A second operator replays the case from a fresh checkout. Pointing the app at the wrong build prevents acceptance. |
-| A trusted controller that records human decisions outside the writer's permissions                            | Stale approvals, or writers changing frozen checks | A writer cannot approve itself or alter the frozen checks. A stale approval is rejected.                           |
+For the next tasks, assign the extra review before implementation based on a concrete risk such as controlled selection versus keyboard focus, delayed options or timezone transitions. A routine copy or styling fix needs the normal checks. Give the reviewer a fresh context and no implementation rights. Require the command, expected result and observations. Verify against the original intent and deduplicate findings. Keep a concern with no reproduction separate. An independent operator must establish who ran the review.
 
-Defer a general scheduler until waiting or duplicate work is a measured problem.
+The remaining proposals depend on pilot findings.
+
+| Proposal                                                                                        | Build it when the trial shows                      | Proof                                                                                                              |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Another app recipe with setup, actions, observations and teardown, linked to the component test | Defects reproduce in apps but not in stories       | A second operator replays the case from a fresh checkout. Pointing the app at the wrong build prevents acceptance. |
+| A trusted controller that records human decisions outside the writer's permissions              | Stale approvals, or writers changing frozen checks | A writer cannot approve itself or alter the frozen checks. A stale approval is rejected.                           |
+
+Defer a general orchestration engine until waiting or duplicate work is a measured problem. Use the task runner and bounded retries in the meantime.
 
 ### 4 · Run a live pilot
 

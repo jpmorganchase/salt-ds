@@ -57,3 +57,7 @@ A trusted maintainer may supply a separate decision file as the last argument of
 ```
 
 Only `ready for review` exits zero on check. Acceptance, merge and release remain human decisions.
+
+## Table Variants pilot
+
+[DEMO-910](./journeys/README.md) opts into a specific app and an independent keyboard probe with [pinned criteria](./tasks/table-variants.json). The decision file still uses the operator's retained component digest at the top level. For this task, use the `app` and `probe` objects printed by the journey commands after independent verification. Each needs `status` set to `pass`, the `evidence` path to its summary and that run's retained `digest`. Rechecking validates both roles against the same candidate. A probe cannot replace `verificationReview`. Use the original checkout and keep the evidence directories intact.
