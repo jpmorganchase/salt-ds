@@ -148,7 +148,26 @@ it("rejects a missing or entirely skipped keyboard suite even alongside passing 
   expect(() => verifyBrowserResults(report, [keyboard])).not.toThrow();
 });
 
-it("checks the union of CI shards and keeps focused runs in one browser", () => {
+it("bounds full local browser runs without dropping any shard", () => {
+  for (const [count, shards] of [
+    [72, 3],
+    [73, 4],
+    [172, 8],
+    [241, 11],
+  ]) {
+    const files = Array.from({ length: count }, (_, i) => `suite-${i}`);
+    const runs = browserRuns({ browser: "all", files });
+    expect(runs).toHaveLength(shards);
+    expect(Math.ceil(count / runs.length)).toBeLessThanOrEqual(24);
+    expect(runs).toEqual(
+      Array.from({ length: runs.length }, (_, i) => [
+        `--shard=${i + 1}/${runs.length}`,
+      ]),
+    );
+  }
+});
+
+it("checks the union of shards and keeps focused runs in one browser", () => {
   const files = [keyboard, "other", "integration"];
   expect(browserRuns({ browser: "selected", files })).toEqual([files]);
   expect(browserRuns({ browser: "all", files })).toEqual([

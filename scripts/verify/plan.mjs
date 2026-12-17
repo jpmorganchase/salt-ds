@@ -102,12 +102,17 @@ export async function plan({ base, changedFiles }, full = false) {
   };
 }
 
-// Match CI's three shards to bound the lifetime of each browser process.
+// Long-lived local browsers can disconnect before the last files execute.
+// Keep the three-way split for smaller projects and restart more often as
+// the suite grows. CI controls its own matrix independently.
 // Full runs use Vitest's own discovery, independent of the expected file list.
 export function browserRuns({ browser, files }) {
   if (browser === "selected") return [files];
   if (files.length < 3) return [[]];
-  return [["--shard=1/3"], ["--shard=2/3"], ["--shard=3/3"]];
+  const count = Math.max(3, Math.ceil(files.length / 24));
+  return Array.from({ length: count }, (_, index) => [
+    `--shard=${index + 1}/${count}`,
+  ]);
 }
 
 // Require a passing test in every expected file. Pass the React major under
