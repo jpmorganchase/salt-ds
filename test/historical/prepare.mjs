@@ -29,6 +29,7 @@ try {
     "AGENTS.md",
     "CLAUDE.md",
     "CONTRIBUTING.md",
+    "scripts/browserTrace.mjs",
     "scripts/sourceBaseline.mjs",
     "scripts/verify/doctor.mjs",
     "scripts/verify/integrity.mjs",

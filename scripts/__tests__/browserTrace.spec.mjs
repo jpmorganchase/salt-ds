@@ -54,6 +54,21 @@ it("rejects a passing baseline, a different assertion, and non-assertion errors"
   }
 });
 
+it("explains why a timed-out matcher cannot count as the baseline assertion", () => {
+  const timeout = {
+    name: "Error",
+    message: `${message}: Matcher did not succeed in time.`,
+  };
+  expect(() =>
+    checkOutcome(
+      run([{ state: "failed", errors: [timeout] }]),
+      file,
+      1,
+      message,
+    ),
+  ).toThrow(/AssertionError.*polling timeout.*direct assertion/);
+});
+
 it("rejects empty and ambiguous matches, even if Vitest exits successfully", () => {
   for (const tests of [[], [passed, passed]]) {
     expect(() => checkOutcome(run(tests), file, 0)).toThrow(

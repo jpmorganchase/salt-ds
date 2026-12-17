@@ -123,7 +123,11 @@ export function checkOutcome(
     assert.equal(status, "failed", "Baseline already passes or did not run");
     assert.equal(exitCode, 1);
     assert.equal(errors.length, 1);
-    assert.equal(errors[0].name, "AssertionError");
+    assert.equal(
+      errors[0].name,
+      "AssertionError",
+      `Expected a baseline AssertionError, received ${errors[0].name}. A setup error or polling timeout cannot prove a regression. Once the UI settles, use a direct assertion on the observed value with a distinctive message.`,
+    );
     assert.ok(
       errors[0].message.includes(expectedFailure),
       "Baseline failed for a different reason",
