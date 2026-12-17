@@ -6,7 +6,7 @@ import path from "node:path";
 import { baselineSha, git } from "../../scripts/sourceBaseline.mjs";
 import cases from "./cases.json" with { type: "json" };
 
-import { packagePaths, snapshot } from "./snapshot.mjs";
+import { extract, packagePaths, snapshot } from "./snapshot.mjs";
 
 const [id, ...extra] = process.argv.slice(2);
 if (!Object.hasOwn(cases, id) || extra.length) {
@@ -22,6 +22,17 @@ const local = (...args) => git("-C", dir, ...args).trim();
 
 try {
   snapshot(dir, id, parent);
+  // Give writers the current entry points and the contract that accompanied
+  // the old code. Keep these additions out of all three evaluator phases.
+  extract(dir, parent, ["site/docs/components"]);
+  extract(dir, "HEAD", [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "scripts/sourceBaseline.mjs",
+    "scripts/verify/integrity.mjs",
+    "scripts/verify/unitReplay.mjs",
+  ]);
   writeFileSync(path.join(dir, "TASK.md"), `# ${id}\n\n${task}\n`);
   local("init", "-q", "-b", "main");
   local("-c", "core.autocrlf=false", "add", "--force", ".");
@@ -35,7 +46,7 @@ try {
     "Baseline",
   );
   local("switch", "-qc", "attempt");
-  for (const file of paths) {
+  for (const file of [...paths, ...(cases[id].unscoredDocs ?? [])]) {
     assert.equal(
       local("rev-parse", `HEAD:${file}`),
       git("rev-parse", `${parent}:${file}`).trim(),

@@ -19,6 +19,7 @@ import {
 } from "../../test/historical/evidence.mjs";
 import { compare, readReport } from "../../test/historical/score.mjs";
 import { inventory, sha256 } from "../verify/integrity.mjs";
+import { gitFixture } from "./gitFixture.mjs";
 
 // This Git repository is both the source of the historical revision and the
 // test writer. Keep the fixture independent of clone depth and Salt history.
@@ -30,8 +31,11 @@ vi.mock("../sourceBaseline.mjs", async (original) => {
     baselineSha: (ref) => git("-C", local.root, "rev-parse", ref).trim(),
   };
 });
-vi.mock("../../test/historical/cases.json", () => ({
-  default: { K2: { decision: "Choose the focus target" } },
+vi.mock("../../test/historical/cases.json", async (original) => ({
+  default: {
+    K1: { ...(await original()).default.K1 },
+    K2: { decision: "Choose the focus target" },
+  },
 }));
 
 it("checks committed production files and refuses mismatched historical evidence", ({
@@ -135,4 +139,51 @@ it("checks committed production files and refuses mismatched historical evidence
   git("add", ".");
   git("commit", "-qm", "Outside scope");
   expect(verify).toThrow(/Outside the trial scope/);
+}, 20000);
+
+it("records only the named card page for review and never stages it in the replay", async ({
+  onTestFinished,
+}) => {
+  const { cwd, git, write, commit } = await gitFixture(onTestFinished);
+  local.root = cwd;
+  const src = "packages/core/src/card.tsx";
+  const doc = "site/docs/components/card/accessibility.mdx";
+  for (const file of [src, doc]) {
+    mkdirSync(path.join(cwd, path.dirname(file)), { recursive: true });
+    write(file, "original");
+  }
+  await commit();
+  await git("switch", "-c", "attempt");
+  write(doc, "revised");
+  cases.K1.fix = await commit();
+  cases.K2.fix = cases.K1.fix;
+  expect(() => candidate("K1", cwd)).toThrow(/Missing production change/);
+  write(src, "fixed");
+  await commit();
+  const source = mkdtempSync(path.join(tmpdir(), "salt-replay-"));
+  onTestFinished(() => rmSync(source, { recursive: true, force: true }));
+  const writer = candidate("K1", cwd, source);
+  expect(writer.production).toEqual([src]);
+  expect(writer.unscoredDocs).toEqual([doc]);
+  expect(inventory(source)).toEqual({ [src]: sha256("fixed") });
+  expect(() => candidate("K2", cwd)).toThrow(/Outside the trial scope/);
+
+  const originalFix = cases.K1.fix;
+  cases.K1.fix = writer.head;
+  expect(() => candidate("K1", cwd)).toThrow(/Wrong starting page/);
+  cases.K1.fix = originalFix;
+  write(doc, "another revision");
+  await commit();
+  expect(candidate("K1", cwd)).not.toEqual(writer);
+  await git("config", "core.fileMode", "false");
+  await git("update-index", "--chmod=+x", doc);
+  await git("commit", "-m", "Executable page");
+  expect(() => candidate("K1", cwd)).toThrow(/Expected regular file/);
+  await git("rm", doc);
+  await commit();
+  expect(() => candidate("K1", cwd)).toThrow(/Expected regular file/);
+  await git("restore", "--source=main", "--", doc);
+  write("site/docs/components/card/other.mdx", "another page");
+  await commit();
+  expect(() => candidate("K1", cwd)).toThrow(/Outside the trial scope/);
 }, 20000);

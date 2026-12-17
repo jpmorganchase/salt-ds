@@ -1,5 +1,6 @@
 {
   "K1": {
+    "unscoredDocs": ["site/docs/components/card/accessibility.mdx"],
     "fix": "f68dcb284617ba16d2268f69153e65279f266cd2",
     "task": "InteractableCard ignores a caller’s tabIndex. Respect explicit tabIndex for standalone, disabled and multiselect group cards. Preserve disabled activation prevention and default tab order.",
     "file": "packages/core/src/__tests__/__e2e__/interactable-card/interactable-card.browser.test.tsx",

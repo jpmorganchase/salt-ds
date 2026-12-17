@@ -44,12 +44,29 @@ export function candidate(id, repo, source) {
     .split("\0")
     .filter(Boolean);
   const production = [];
+  const unscoredDocs = [];
   for (const file of files) {
     if (
       file.startsWith(`${prefix}__tests__/`) ||
       /^\.changeset\/[^/]+\.md$/.test(file)
     )
       continue;
+    // Only edits to a named, existing page qualify. The commit binds its
+    // contents for review, but no writer MDX enters the test environment.
+    if (cases[id].unscoredDocs?.includes(file)) {
+      const original = git("ls-tree", parent, "--", file);
+      assert.ok(
+        original.startsWith("100644 blob ") &&
+          local("ls-tree", base, "--", file) === original,
+        `Wrong starting page: ${file}`,
+      );
+      assert.ok(
+        local("ls-tree", head, "--", file).startsWith("100644 blob "),
+        `Expected regular file: ${file}`,
+      );
+      unscoredDocs.push(file);
+      continue;
+    }
     assert.ok(
       file.startsWith(prefix) &&
         /^[\w./-]+\.(tsx?|css)$/.test(file) &&
@@ -78,7 +95,7 @@ export function candidate(id, repo, source) {
     }
   }
   assert.ok(production.length, "Missing production change");
-  return { base, head, production };
+  return { base, head, production, unscoredDocs };
 }
 
 export function criteria(id) {
@@ -100,7 +117,7 @@ export function criteria(id) {
     "yarn.lock",
   ];
   return {
-    version: 2,
+    version: 3,
     id,
     harness,
     parent: baselineSha(`${spec.fix}^`),
@@ -135,5 +152,5 @@ export function check(id, repo, dir, digest) {
   assert.deepEqual(inventory(reports), record.files, "Changed evidence");
   const result = grade(id, reports);
   assert.deepEqual(result, record.result, "Changed score");
-  return result;
+  return { ...result, unscoredDocs: record.candidate.unscoredDocs };
 }

@@ -185,9 +185,31 @@ Measure new work separately: time to the first usable demo, decisions needed, an
 ## 8. Weekly maintenance
 
 1. **Group confirmed causes.** Review `yarn verify:feedback` weekly. Compare logs across distinct tasks. Record a shared cause only after reproducing it. A single confirmed escape also warrants action. Unobserved release outcomes stay unknown.
-2. **Change the environment.** Remove the misleading example or change the API. Add a type, lint, CI check or runtime probe where it will prevent a repeat. For a component fix, replay the original failure and a passing neighbour. [Resolve the local follow-up](./CONTRIBUTING.md#follow-up-on-a-recurring-cause) with the rechecked seal. Keep external decisions separate.
+2. **Change the environment.** Remove the misleading example or change the API. Add a type, lint, CI check or runtime probe where it will prevent a repeat. For a component fix, replay the original failure and a passing neighbour. [Resolve the local follow-up](#follow-up-on-a-recurring-cause) with the rechecked seal. Keep external decisions separate.
 3. **Test remaining guidance.** Compare fresh attempts with the brief alone, focused guidance and the longer instructions. Freeze the checks and decision rule before assigning writers. Use [the ablation procedure](./test/ablation/README.md) to decide what to supply next time. A later recurrence reopens the cause for review.
 
 **First cycle.** In a private copy of local history, seven browser failures involved only one tagged failing task. Review linked two distinct ToggleButtonGroup findings to the tab stop drifting from selection. The [activation case](./test/tasks/toggle-button-group.json) and [re-entry case](./test/tasks/table-variants.json) moved the cause from watching to actionable. Rechecking the DEMO-910 seal at `b802034b1` closed the follow-up with DEMO-902 as the preserved behaviour. The [nine-writer pilot](./test/ablation/pilot/scorecard.json) found one identical solution across all three conditions. Use the brief for this task and repeat on a different failure before generalising.
+
+### Follow up on a recurring cause
+
+Compare failures before grouping them. A failed browser check can have many causes. Once you have confirmed the same cause on two verified tasks, record it with the same private label. For example, [DEMO-902](./test/tasks/toggle-button-group.json) and [DEMO-910](./test/tasks/table-variants.json) both lost the expected tab stop. These examples require prior local verification attempts with those task keys.
+
+```sh
+node scripts/verify/feedback.mjs --task DEMO-902 --event review-finding --cause roving-focus
+node scripts/verify/feedback.mjs --task DEMO-910 --event review-finding --cause roving-focus
+node scripts/verify/feedback.mjs
+```
+
+A cause moves from `watching` to `actionable` on a second distinct task or immediately on one `escaped-regression`. Interventions and escapes can also carry `--cause`. Repeating the same task, event and cause has no effect. Keep the original case-sensitive label privately. The local history hashes task and cause labels and the summary displays a 12-character digest prefix. Hashing predictable names does not make the history safe to share.
+
+Fix the underlying API or example and add a regression check. For a component fix, [seal the local proof](./test/readiness.md) for one open task. From the clean candidate use the trusted feedback script, original criteria, seal and independently retained digest.
+
+```sh
+node /trusted/salt-ds/scripts/verify/feedback.mjs --cause roving-focus --resolve "$criteria" --seal "$record" --digest "$digest"
+```
+
+A valid local replay and passing controls resolve the shared follow-up. The operator judges whether that proof covers the common cause. This leaves tickets, external checks and acceptance decisions untouched. Another distinct observation reopens it and a used digest cannot close it again. For unsealed work keep the observation open. If another observer holds `.verification/feedback.lock`, retry after it finishes. After a crash confirm the recorded process has stopped before removing a stale lock.
+
+For guidance that still requires judgement, [compare three levels of instructions](./test/ablation/README.md).
 
 The approach draws on [PStack's reproducible review](https://github.com/cursor/plugins/blob/ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108/pstack/skills/interrogate/SKILL.md#L13-L31) and [blinded rule evaluation](https://github.com/cursor/plugins/blob/ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108/pstack/skills/no-prose/SKILL.md#L17-L46).

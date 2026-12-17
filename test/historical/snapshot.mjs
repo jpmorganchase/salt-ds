@@ -19,7 +19,7 @@ export function packagePaths(id, parent) {
   return paths;
 }
 
-function extract(dir, revision, files) {
+export function extract(dir, revision, files) {
   const archive = path.join(dir, "snapshot.tar");
   git("archive", "--format=tar", "--output", archive, revision, "--", ...files);
   execFileSync("tar", ["-xf", archive, "-C", dir]);
