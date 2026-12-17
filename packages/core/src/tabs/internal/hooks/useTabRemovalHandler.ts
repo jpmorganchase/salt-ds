@@ -22,15 +22,12 @@ interface UseTabRemovalHandlerArgs {
     getElement: () => HTMLElement | null | undefined,
   ) => void;
   focusWithinRef: MutableRefObject<boolean>;
-  getFirst: TabsContextValue["getFirst"];
-  getIndex: TabsContextValue["getIndex"];
-  getLast: TabsContextValue["getLast"];
+  getNavigableItems: TabsContextValue["getNavigableItems"];
   getRemovedItems: () => Map<string, RemovedItem>;
   getRenderedTab: TabsContextValue["getRenderedTab"];
   getSelectedTabElement: () => HTMLElement | null | undefined;
   isLayoutSettled: boolean;
   item: TabsContextValue["item"];
-  itemAt: TabsContextValue["itemAt"];
   maxRetryAttempts: number;
   menuOpen: boolean;
   overflowButtonRef: RefObject<HTMLButtonElement | null>;
@@ -60,15 +57,12 @@ export function useTabRemovalHandler({
   activeTab,
   focusElementWithRetry,
   focusWithinRef,
-  getFirst,
-  getIndex,
-  getLast,
+  getNavigableItems,
   getRemovedItems,
   getRenderedTab,
   getSelectedTabElement,
   isLayoutSettled,
   item,
-  itemAt,
   maxRetryAttempts,
   menuOpen,
   overflowButtonRef,
@@ -110,22 +104,32 @@ export function useTabRemovalHandler({
   // confirmation dialog, rather than the body.
   const focusRecoveryAllowedRef = useRef(true);
 
-  const getReplacementTab = (baseIndex: number) => {
-    let nextTab =
-      (baseIndex >= 0 ? itemAt(baseIndex) : null) ??
-      (baseIndex > 0 ? itemAt(baseIndex - 1) : null) ??
-      getLast() ??
-      getFirst();
-
-    if (nextTab?.element === overflowButtonRef.current) {
-      const overflowIndex = getIndex(nextTab.id);
-      nextTab =
-        (overflowIndex > 0 ? itemAt(overflowIndex - 1) : null) ??
-        (baseIndex > 0 ? itemAt(baseIndex - 1) : null) ??
-        getFirst();
+  const getReplacementTab = (
+    baseIndex: number,
+    purpose: "selection" | "focus",
+  ) => {
+    // Disabled tabs remain keyboard navigable. Skip them for selection without
+    // changing the index of the removed tab or the order used for focus.
+    let previous: ReturnType<typeof item> = null;
+    for (const [index, tab] of getNavigableItems().entries()) {
+      const { element } = tab;
+      const followsRemoval = baseIndex >= 0 && index >= baseIndex;
+      if (element === overflowButtonRef.current) {
+        if (followsRemoval) break;
+        continue;
+      }
+      if (
+        !element ||
+        element.matches(":disabled") ||
+        (purpose === "selection" &&
+          element.getAttribute("aria-disabled") === "true")
+      ) {
+        continue;
+      }
+      if (followsRemoval) return tab;
+      previous = tab;
     }
-
-    return nextTab?.element ? nextTab : null;
+    return previous;
   };
 
   const afterLayout = (callback: () => void) => {
@@ -156,7 +160,10 @@ export function useTabRemovalHandler({
     }
     if (!removedSelected) return;
 
-    const nextTab = getReplacementTab(removedSelected.staleIndex ?? -1);
+    const nextTab = getReplacementTab(
+      removedSelected.staleIndex ?? -1,
+      "selection",
+    );
     if (!nextTab) return;
 
     replacedRemovalRef.current = removedSelected;
@@ -307,7 +314,7 @@ export function useTabRemovalHandler({
         return;
       }
 
-      const nextTab = getReplacementTab(baseIndex);
+      const nextTab = getReplacementTab(baseIndex, "focus");
       if (!nextTab) return;
 
       // activeTab isn't updated here; focusing the tab updates it through

@@ -243,18 +243,7 @@ export function useCollection({ wrap, targetWindow }: UseCollectionProps) {
       const items = getNavigableItems();
       return items[items.length - 1] ?? null;
     }, [getNavigableItems]),
-    getIndex: useCallback(
-      (current: string): number => {
-        return getNavigableItems().findIndex(({ id }) => id === current);
-      },
-      [getNavigableItems],
-    ),
-    itemAt: useCallback(
-      (index: number): Item | null => {
-        return getNavigableItems()[index] ?? null;
-      },
-      [getNavigableItems],
-    ),
+    getNavigableItems,
     updateItem,
     getRemovedItems,
     peekRemovedItems,

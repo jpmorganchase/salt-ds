@@ -391,6 +391,7 @@ const removableTabs = [
 
 function RemovableTabs({
   labels = removableTabs,
+  disabledLabel,
   width = 520,
   preventFocusOnDismiss = false,
   fillTabList = false,
@@ -398,6 +399,7 @@ function RemovableTabs({
   value,
 }: {
   labels?: string[];
+  disabledLabel?: string;
   width?: number;
   preventFocusOnDismiss?: boolean;
   fillTabList?: boolean;
@@ -423,7 +425,11 @@ function RemovableTabs({
           <TabBar inset divider>
             <TabList style={fillTabList ? { flex: "1 1 auto" } : undefined}>
               {tabs.map((label) => (
-                <Tab key={label} value={label}>
+                <Tab
+                  key={label}
+                  value={label}
+                  disabled={label === disabledLabel}
+                >
                   <TabTrigger
                     onKeyDown={(event) => {
                       if (event.key === "Delete") remove(label);
@@ -1291,6 +1297,58 @@ describe("Given Tabs with removable tabs", () => {
     await waitForFrames();
     await expect.element(removeLoans).toHaveFocus();
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("skips a disabled neighbour when the selected tab is removed externally", async () => {
+    const onChange = vi.fn();
+    await mountTabs(
+      <RemovableTabs
+        labels={["Loans", "Checks", "Tx"]}
+        disabledLabel="Checks"
+        onChange={onChange}
+      />,
+    );
+    await expectSelected("Loans");
+    const removeLoans = page.getByRole("button", { name: "Remove Loans" });
+    await removeLoans.click();
+    await tabCount(2);
+    await waitForFrames();
+    expect(onChange.mock.calls, "Only Tx can replace Loans").toEqual([
+      [null, "Tx"],
+    ]);
+    await expectSelected("Tx");
+    await expect.element(removeLoans).toHaveFocus();
+  });
+
+  it("selects and focuses the previous enabled tab when only disabled tabs follow", async () => {
+    await mountTabs(
+      <RemovableTabs
+        labels={["Home", "Loans", "Checks"]}
+        disabledLabel="Checks"
+      />,
+    );
+    await tab("Loans").click();
+    await userEvent.keyboard("{Delete}");
+    await tabCount(2);
+    await expectSelected("Home");
+    await expect.element(tab("Home")).toHaveFocus();
+  });
+
+  it("does not request a disabled replacement when no enabled tabs remain", async () => {
+    const onChange = vi.fn();
+    await mountTabs(
+      <RemovableTabs
+        labels={["Loans", "Checks"]}
+        disabledLabel="Checks"
+        value="Loans"
+        onChange={onChange}
+      />,
+    );
+    await dismissButton("Loans").click();
+    await tabCount(1);
+    await waitForFrames();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(selectedTabLabel()).toBeUndefined();
   });
 
   it.each(["before interaction", "after blur"] as const)(
