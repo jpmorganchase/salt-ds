@@ -444,8 +444,12 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   // an option if the highlighted one is gone, unless the user has navigated.
   const handleOptionChanges = useEventCallback(() => {
     if (openState && valueState && shouldAutoSelectRef.current) {
-      const next = getAutoSelectOption()?.data;
-      setActive((active) => active ?? next);
+      const current =
+        activeState &&
+        getOptionsMatching((option) => option.id === activeState.id)[0];
+      if (!current || !isVisibleOption(current)) {
+        setActive(getAutoSelectOption()?.data);
+      }
     }
   });
 

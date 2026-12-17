@@ -419,6 +419,31 @@ describe("ComboBox with changing options", () => {
     },
   );
 
+  it("replaces a highlighted result that becomes hidden when results arrive", async () => {
+    const onSelectionChange = vi.fn();
+    const results = (updated: boolean) => (
+      <SearchComboBox onSelectionChange={onSelectionChange}>
+        <Option
+          value="Alpha"
+          style={updated ? { display: "none" } : undefined}
+        />
+        {updated && <Option value="Beta" />}
+      </SearchComboBox>
+    );
+    const { rerender } = await renderWithSalt(results(false));
+    await input().click();
+    await userEvent.keyboard("a");
+    await expect
+      .element(input())
+      .toHaveAttribute("aria-activedescendant", option("Alpha").element().id);
+    await rerender(results(true));
+    await userEvent.keyboard("{Enter}");
+    expect(
+      onSelectionChange.mock.lastCall?.[1],
+      "Only Beta is visible",
+    ).toEqual(["Beta"]);
+  });
+
   it("does not commit a hidden result on Tab when no visible results arrive", async () => {
     const onSelectionChange = vi.fn();
     const { rerender } = await renderWithSalt(
