@@ -640,6 +640,34 @@ describe("GIVEN a ToggleButtonGroup and keyboard navigation", () => {
 });
 
 describe("GIVEN a controlled ToggleButtonGroup", () => {
+  it("keeps the tab stop on the value accepted by the parent", async () => {
+    const group = (value: number) => (
+      <>
+        <button type="button">Before</button>
+        <ToggleButtonGroup value={value} aria-label="Numeric options">
+          <ToggleButton value={1}>One</ToggleButton>
+          <ToggleButton value={0}>Zero</ToggleButton>
+        </ToggleButtonGroup>
+      </>
+    );
+    const { rerender } = await renderWithSalt(group(1));
+    const before = page.getByRole("button", { name: "Before" });
+    const one = page.getByRole("radio", { name: "One" });
+    const zero = page.getByRole("radio", { name: "Zero" });
+    before.element().focus();
+    (zero.element() as HTMLButtonElement).click();
+    await expect.element(one).toHaveAttribute("aria-checked", "true");
+    await userEvent.tab();
+    expect(document.activeElement, "The parent still selects One").toBe(
+      one.element(),
+    );
+
+    before.element().focus();
+    await rerender(group(0));
+    await userEvent.tab();
+    await expect.element(zero).toHaveFocus();
+  });
+
   it("updates value and roving tab index", async () => {
     const onChange = vi.fn();
     await renderWithSalt(<ControlledGroup onChange={onChange} />);

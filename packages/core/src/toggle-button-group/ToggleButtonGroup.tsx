@@ -168,6 +168,12 @@ export const ToggleButtonGroup = forwardRef<
     });
   }, [children]);
 
+  // A button can be activated without focus. Follow the committed selection
+  // so a controlled parent can still decline the change.
+  useIsomorphicLayoutEffect(() => {
+    setFocused(value);
+  }, [value]);
+
   const select = useCallback(
     (
       event: SyntheticEvent<HTMLButtonElement>,
@@ -176,8 +182,6 @@ export const ToggleButtonGroup = forwardRef<
       const newValue =
         values.length === 0 ? event.currentTarget.value : values[0];
       setValue(newValue);
-      // Activation can happen without a preceding focus event.
-      setFocused(newValue);
       if (!isSameValue(value, newValue)) {
         onChange?.(event);
       }
