@@ -350,7 +350,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
+    const value = event.currentTarget.value;
 
     if (!openState) {
       setOpen(true, "input");
@@ -369,7 +369,9 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       shouldAutoSelectRef.current = true;
     }
 
-    onChange?.(event);
+    if (!event.isPropagationStopped()) {
+      onChange?.(event);
+    }
   };
 
   const handlePillRemove = (event: SyntheticEvent, index: number) => {

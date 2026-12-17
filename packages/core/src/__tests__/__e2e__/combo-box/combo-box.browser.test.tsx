@@ -76,6 +76,46 @@ async function expectActive(nameOrIndex: string | number) {
 }
 
 describe("Given a ComboBox", () => {
+  it("calls both change handlers on the native input and opens the options", async () => {
+    const changed = vi.fn();
+    await renderWithSalt(
+      <ComboBox
+        defaultValue=""
+        inputProps={{
+          onChange: (event) => changed("nested", event.currentTarget),
+        }}
+        onChange={(event) => changed("top", event.currentTarget)}
+      >
+        <Option value="Alabama" />
+      </ComboBox>,
+    );
+    await input().fill("A");
+    const field = input().element();
+    expect(changed.mock.calls).toEqual([
+      ["nested", field],
+      ["top", field],
+    ]);
+    await expect.element(input()).toHaveValue("A");
+    await expect.element(listbox()).toBeVisible();
+  });
+
+  it("keeps editing when the nested change handler stops propagation", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <ComboBox
+        defaultValue=""
+        inputProps={{ onChange: (event) => event.stopPropagation() }}
+        onChange={onChange}
+      >
+        <Option value="Alabama" />
+      </ComboBox>,
+    );
+    await input().fill("A");
+    await expect.element(input()).toHaveValue("A");
+    await expect.element(listbox()).toBeVisible();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it.each(["mouse", "keyboard"])(
     "filters and selects with a %s",
     async (interaction) => {

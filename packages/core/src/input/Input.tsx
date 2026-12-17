@@ -5,7 +5,7 @@ import {
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
 import {
-  type ChangeEvent,
+  type ChangeEventHandler,
   type ComponentPropsWithoutRef,
   type FocusEvent,
   forwardRef,
@@ -28,7 +28,7 @@ import inputCss from "./Input.css";
 const withBaseName = makePrefixer("saltInput");
 
 export interface InputProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue">,
+  extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">,
     Pick<
       ComponentPropsWithoutRef<"input">,
       "disabled" | "value" | "defaultValue" | "placeholder"
@@ -55,6 +55,10 @@ export interface InputProps
    * The name applied to the input.
    */
   name?: string;
+  /**
+   * Callback fired when the user edits the `input` element. If supplied, `inputProps.onChange` runs first.
+   */
+  onChange?: ChangeEventHandler<HTMLInputElement>;
   /**
    * If `true`, the component is read only.
    */
@@ -113,6 +117,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       inputProps = {},
       inputRef,
       name,
+      onChange,
       placeholder,
       readOnly: readOnlyProp,
       role,
@@ -175,7 +180,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       "aria-describedby": inputDescribedBy,
       "aria-labelledby": inputLabelledBy,
       onBlur,
-      onChange,
+      onChange: inputOnChange,
       onFocus,
       required: inputPropsRequired,
       ...restInputProps
@@ -192,10 +197,12 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       state: "value",
     });
 
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-      const value = event.target.value;
-      setValue(value);
-      onChange?.(event);
+    const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
+      setValue(event.currentTarget.value);
+      inputOnChange?.(event);
+      if (!event.isPropagationStopped()) {
+        onChange?.(event);
+      }
     };
 
     const handleBlur = (event: FocusEvent<HTMLInputElement>) => {

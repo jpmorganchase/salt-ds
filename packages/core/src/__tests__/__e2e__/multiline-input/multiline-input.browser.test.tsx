@@ -1,6 +1,5 @@
 import { MultilineInput } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import type { ChangeEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -64,17 +63,23 @@ describe("GIVEN an MultilineInput", () => {
     expect(root?.hasAttribute("aria-describedby")).toBe(false);
   });
 
-  it("should allow a default value to be set", async () => {
-    const changeSpy = vi.fn();
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-      event.persist();
-      changeSpy(event);
-    };
-    await renderWithSalt(<Default onChange={handleChange} />);
+  it("updates the default value and calls both change handlers on the native textarea", async () => {
+    const changed = vi.fn();
+    await renderWithSalt(
+      <Default
+        textAreaProps={{
+          onChange: (event) => changed("nested", event.currentTarget),
+        }}
+        onChange={(event) => changed("top", event.currentTarget)}
+      />,
+    );
     await expect.element(textbox()).toHaveValue("Value");
     await textbox().fill("New Value");
-    expect(changeSpy).toHaveBeenCalled();
-    expect(changeSpy.mock.lastCall?.[0].target.value).toBe("New Value");
+    const textarea = textbox().element();
+    expect(changed.mock.calls).toEqual([
+      ["nested", textarea],
+      ["top", textarea],
+    ]);
     await expect.element(textbox()).toHaveValue("New Value");
   });
 
