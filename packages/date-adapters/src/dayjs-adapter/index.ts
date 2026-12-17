@@ -21,6 +21,24 @@ interface ZonedDayjs extends Dayjs {
   $offset?: number;
 }
 
+// A host-local Date cannot hold a clock reading skipped by the host.
+// Derive the fields in UTC, including when Day.js clones or changes locale.
+// Store the actual instant, so the timezone plugin's two offsets must cancel.
+function fromUtcFields(
+  instant: Dayjs,
+  timezone: string,
+  offset: number,
+): Dayjs {
+  const wall = instant.utc().add(offset, "minute").utcOffset(offset, true);
+  return Object.assign(wall, {
+    $d: instant.toDate(),
+    $x: { $timezone: timezone, $localOffset: -offset },
+    clone(this: Dayjs) {
+      return fromUtcFields(this, timezone, offset);
+    },
+  });
+}
+
 type Constructor = {
   (...args: Parameters<typeof defaultDayjs>): Dayjs;
   tz?: {
@@ -382,29 +400,17 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
       millisecond?: number;
     },
   ): Dayjs {
-    let newDate = date.clone();
-    if (day) {
-      newDate = newDate.date(day);
-    }
-    if (month) {
-      newDate = newDate.month(month - 1);
-    }
-    if (year) {
-      newDate = newDate.year(year);
-    }
-    if (hour) {
-      newDate = newDate.hour(hour);
-    }
-    if (minute) {
-      newDate = newDate.minute(minute);
-    }
-    if (second) {
-      newDate = newDate.second(second);
-    }
-    if (millisecond) {
-      newDate = newDate.millisecond(millisecond);
-    }
-    return newDate;
+    return this.applyCalendar(date, (value) => {
+      let result = value.clone();
+      if (day) result = result.date(day);
+      if (month) result = result.month(month - 1);
+      if (year) result = result.year(year);
+      if (hour !== undefined) result = result.hour(hour);
+      if (minute !== undefined) result = result.minute(minute);
+      if (second !== undefined) result = result.second(second);
+      if (millisecond !== undefined) result = result.millisecond(millisecond);
+      return result;
+    });
   }
 
   /**
@@ -453,16 +459,37 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     return date.tz(this.resolveTimezone(timezone), true);
   };
 
-  private zoneInstant(
-    instant: Dayjs,
-    timezone: string | undefined,
-  ): ZonedDayjs {
+  private zoneInstant(instant: Dayjs, timezone: string): Dayjs {
     const zoned: ZonedDayjs = instant.tz(timezone);
     // Day.js computes offsets via the host clock, which can choose the
     // wrong occurrence of a repeated hour. Keep the zone and wall time
     // while correcting any drift from the explicit instant.
     const drift = (zoned.valueOf() - instant.valueOf()) / 60_000;
     if (drift) zoned.$offset = zoned.utcOffset() + drift;
+
+    // A jump in the host clock can shift the displayed time and offset
+    // equally, leaving the epoch unchanged. Day.js can also infer UTC if
+    // the host shift cancels the target offset. Allow two days for zones
+    // on opposite sides of the date line.
+    const time = instant.valueOf();
+    const margin = 2 * 24 * 60 * 60 * 1000;
+    const shift =
+      new Date(time - margin).getTimezoneOffset() -
+      new Date(time + margin).getTimezoneOffset();
+    if (!shift) return zoned;
+
+    // Correct only when the adjusted clock matches the target zone exactly.
+    // Compare both readings in the same locale without parsing either one.
+    const expected = instant
+      .toDate()
+      .toLocaleString("en-US", { timeZone: timezone });
+    for (const delta of [-shift, shift]) {
+      const offset = zoned.utcOffset() + delta;
+      const wall = new Date(time + offset * 60_000);
+      if (wall.toLocaleString("en-US", { timeZone: "UTC" }) === expected) {
+        return fromUtcFields(instant, timezone, offset);
+      }
+    }
     return zoned;
   }
 

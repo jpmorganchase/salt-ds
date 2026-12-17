@@ -1,3 +1,4 @@
+import "dayjs/locale/fr";
 import { afterEach, expect, it, vi } from "vitest";
 import { AdapterDayjs } from "../dayjs-adapter";
 
@@ -34,3 +35,65 @@ it("accepts the new system offset when the hour occurs only once", () => {
   expect(previous.toISOString()).toBe("2024-11-03T04:30:00.000Z");
   expect(previous.format("HH:mm Z")).toBe("00:30 -04:00");
 });
+
+it("preserves New York midnight when the host skips it", () => {
+  useHostZone("America/Havana");
+  const adapter = new AdapterDayjs({ locale: "fr" });
+  const iso = "2025-03-09T05:30:00.000Z";
+  const value = adapter.date(iso, "America/New_York");
+  expect(adapter.toJSDate(value).toISOString()).toBe(iso);
+  expect(value.format("HH:mm Z")).toBe("00:30 -05:00");
+  expect(adapter.getTimezone(value)).toBe("America/New_York");
+  expect(adapter.format(value, "HH:mm")).toBe("00:30");
+  expect(adapter.clone(value).format("HH:mm Z")).toBe("00:30 -05:00");
+  expect(adapter.setTimezone(value, "UTC").format("HH:mm")).toBe("00:30");
+  expect(adapter.startOf(value, "day").toISOString()).toBe(
+    "2025-03-09T05:00:00.000Z",
+  );
+  const later = adapter.set(value, { minute: 45 });
+  expect(later.format("HH:mm Z")).toBe("00:45 -05:00");
+  expect(later.toISOString()).toBe("2025-03-09T05:45:00.000Z");
+  expect(adapter.set(later, { minute: 0 }).toISOString()).toBe(
+    "2025-03-09T05:00:00.000Z",
+  );
+});
+
+it("applies a millisecond across Lord Howe's half-hour gap when the host skips a full hour", () => {
+  useHostZone("Australia/Sydney");
+  const adapter = new AdapterDayjs({ locale: "fr" });
+  const iso = "2025-10-04T15:29:59.999Z";
+  const value = adapter.date(iso, "Australia/Lord_Howe");
+  const next = adapter.add(value, { milliseconds: 1 });
+  expect(next.toISOString()).toBe("2025-10-04T15:30:00.000Z");
+  expect(next.format("HH:mm Z")).toBe("02:30 +11:00");
+  expect(next.locale()).toBe("fr");
+  expect(adapter.getTime(next).hour).toBe(2);
+  expect(next.locale("en").format("HH:mm Z")).toBe("02:30 +11:00");
+  expect(adapter.getTimezone(next)).toBe("Australia/Lord_Howe");
+  expect(adapter.subtract(next, { milliseconds: 1 }).toISOString()).toBe(iso);
+  expect(value.toISOString()).toBe(iso);
+});
+
+it("applies an elapsed hour after a calendar day crossing spring DST", () => {
+  useHostZone("America/New_York");
+  const adapter = new AdapterDayjs();
+  const input = adapter.date("2025-03-08T12:00:00", "America/New_York");
+  const result = adapter.add(input, { days: 1, hours: 1 });
+  expect(result.toISOString()).toBe("2025-03-09T17:00:00.000Z");
+  expect(result.format("HH:mm Z")).toBe("13:00 -04:00");
+});
+
+it.each([
+  ["Europe/Berlin", "2025-03-09T02:30:00.000Z", "03:30 +01:00"],
+  ["Atlantic/Cape_Verde", "2025-11-02T03:30:00.000Z", "02:30 -01:00"],
+  ["Etc/UTC", "2025-03-09T02:30:00.000Z", "02:30 +00:00"],
+])(
+  "distinguishes %s from an accidental zero offset during a host transition",
+  (zone, iso, expected) => {
+    useHostZone("America/New_York");
+    const adapter = new AdapterDayjs();
+    const value = adapter.date(iso, zone);
+    expect(value.toISOString()).toBe(iso);
+    expect(value.format("HH:mm Z")).toBe(expected);
+  },
+);
