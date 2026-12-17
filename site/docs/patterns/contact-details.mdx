@@ -93,7 +93,7 @@ The contact details pattern comprises an avatar and text elements:
 
 ## Using icons
 
-You can use icon descriptors as a visually concise alternative to textual labels—to help users quickly identify the available communication channels. Each icon replaces a label.
+An icon can replace a visible label when space is limited. Keep the label available to screen readers by placing visually hidden text, such as “Phone” or “Email”, immediately before the value. Hide the decorative icon from screen readers with `aria-hidden`.
 
 <GuidanceCallout type="positive" customPillText="Best practices">
   Refrain from using icon descriptors when you have multiple values for similar
@@ -180,7 +180,7 @@ To show as many options as possible, we recommend you keep data points to no mor
 
 The link function won't be able to be applied to the text content (e.g. email or phone number) as it is an list item that users select as a whole option from the dropdown.
 
-- Place the avatar beside the text with `gap={1}` (`--salt-spacing-100`).
+- Place the avatar beside the text with `gap={1}` (`--salt-spacing-100`). If the avatar repeats the contact’s name, set `aria-hidden` on the avatar to avoid announcing the name twice.
 - Use a column `StackLayout` with `gap={0.5}` (`--salt-spacing-50`) between the name and the details below it. The name uses the Body text style with the bolder weight.
 - Display the details below the header in a row with `gap={3}` between them. Place each icon beside its value.
 
