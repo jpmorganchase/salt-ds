@@ -373,21 +373,11 @@ describe("ComboBox with changing options", () => {
   );
 
   it.each([
-    {
-      condition: "Shift is pressed before results load",
-      keys: "a{Shift}",
-      hideFirst: false,
-      expected: "Alpha",
-    },
-    {
-      condition: "the first result is hidden",
-      keys: "a",
-      hideFirst: true,
-      expected: "Beta",
-    },
+    { condition: "Shift is pressed", keys: "a{Shift}", expected: "Alpha" },
+    { condition: "the caret moves", keys: "a{ArrowLeft}", expected: null },
   ])(
-    "commits $expected when $condition",
-    async ({ keys, hideFirst, expected }) => {
+    "commits $expected on Enter when $condition before results load",
+    async ({ keys, expected }) => {
       const onSelectionChange = vi.fn();
       const props = {
         open: true,
@@ -401,67 +391,23 @@ describe("ComboBox with changing options", () => {
 
       await rerender(
         <ComboBox {...props}>
-          <Option
-            value="Alpha"
-            style={hideFirst ? { display: "none" } : undefined}
-          />
+          <Option value="Alpha" />
           <Option value="Beta" />
         </ComboBox>,
       );
 
       await userEvent.keyboard("{Enter}");
-      expect(
-        onSelectionChange.mock.lastCall?.[1],
-        `Enter should select ${expected}`,
-      ).toEqual([expected]);
-      expect(onSelectionChange).toHaveBeenCalledOnce();
-      await expect.element(input()).toHaveValue(expected);
+      if (expected) {
+        expect(onSelectionChange).toHaveBeenCalledOnce();
+        expect(onSelectionChange.mock.lastCall?.[1]).toEqual([expected]);
+        await expect.element(input()).toHaveValue(expected);
+      } else {
+        // Moving the caret is navigation, so the typed text stays as entered.
+        expect(onSelectionChange).not.toHaveBeenCalled();
+        await expect.element(input()).toHaveValue("a");
+      }
     },
   );
-
-  it("replaces a highlighted result that becomes hidden when results arrive", async () => {
-    const onSelectionChange = vi.fn();
-    const results = (updated: boolean) => (
-      <SearchComboBox onSelectionChange={onSelectionChange}>
-        <Option
-          value="Alpha"
-          style={updated ? { display: "none" } : undefined}
-        />
-        {updated && <Option value="Beta" />}
-      </SearchComboBox>
-    );
-    const { rerender } = await renderWithSalt(results(false));
-    await input().click();
-    await userEvent.keyboard("a");
-    await expect
-      .element(input())
-      .toHaveAttribute("aria-activedescendant", option("Alpha").element().id);
-    await rerender(results(true));
-    await userEvent.keyboard("{Enter}");
-    expect(
-      onSelectionChange.mock.lastCall?.[1],
-      "Only Beta is visible",
-    ).toEqual(["Beta"]);
-  });
-
-  it("does not commit a hidden result on Tab when no visible results arrive", async () => {
-    const onSelectionChange = vi.fn();
-    const { rerender } = await renderWithSalt(
-      <SearchComboBox onSelectionChange={onSelectionChange} />,
-    );
-    await input().click();
-    await userEvent.keyboard("a");
-
-    await rerender(
-      <SearchComboBox onSelectionChange={onSelectionChange}>
-        <Option value="Alpha" style={{ display: "none" }} />
-      </SearchComboBox>,
-    );
-
-    await expect.element(input()).not.toHaveAttribute("aria-activedescendant");
-    await userEvent.tab();
-    expect(onSelectionChange).not.toHaveBeenCalled();
-  });
 
   it("keeps the highlighted option when typed results still include it", async () => {
     const { rerender } = await renderWithSalt(

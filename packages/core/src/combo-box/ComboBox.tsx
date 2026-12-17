@@ -42,7 +42,6 @@ import type { DataAttributes } from "../types";
 import {
   makePrefixer,
   mergeProps,
-  ownerWindow,
   type UseFloatingUIProps,
   useEventCallback,
   useFloatingUI,
@@ -79,13 +78,17 @@ export interface ComboBoxProps<Item = string>
 
 const withBaseName = makePrefixer("saltComboBox");
 
-function isVisibleOption({ element }: OptionAndElement<unknown>) {
-  return (
-    !element.hidden &&
-    element.getClientRects().length > 0 &&
-    ownerWindow(element).getComputedStyle(element).visibility === "visible"
-  );
-}
+// Pressing one of these on its own, such as Shift before a capital letter,
+// does not change the input, so pending results stay eligible for highlighting.
+const MODIFIER_KEYS = new Set([
+  "Alt",
+  "AltGraph",
+  "CapsLock",
+  "Control",
+  "Fn",
+  "Meta",
+  "Shift",
+]);
 
 export const ComboBox = forwardRef(function ComboBox<Item>(
   props: ComboBoxProps<Item>,
@@ -255,18 +258,12 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
 
-    if (readOnly || isModifiedListControlNavigationKey(event)) {
-      return;
+    if (!event.repeat && !MODIFIER_KEYS.has(event.key)) {
+      shouldAutoSelectRef.current = false;
     }
 
-    // Keep pending results eligible for highlighting across modifier presses.
-    if (
-      isListControlNavigationKey(event.key) ||
-      event.key === "Enter" ||
-      event.key === "Tab" ||
-      event.key === "Escape"
-    ) {
-      shouldAutoSelectRef.current = false;
+    if (readOnly || isModifiedListControlNavigationKey(event)) {
+      return;
     }
 
     if (!openState) {
@@ -415,16 +412,12 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
 
   const getAutoSelectOption = useEventCallback(() => {
     if (multiselect || matchingSelectedItem === undefined) {
-      let option = getFirstOption();
-      while (option && !isVisibleOption(option)) {
-        option = getOptionAfter(option.data);
-      }
-      return option;
+      return getFirstOption();
     }
 
     const selectedOption = getOptionsMatching(
       (option) => option.value === matchingSelectedItem,
-    ).find(isVisibleOption);
+    )[0];
     // While the input shows the single selection, wait for it to load so
     // committing the highlight cannot replace it with a cached option.
     return selectedOption;
@@ -444,12 +437,8 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   // an option if the highlighted one is gone, unless the user has navigated.
   const handleOptionChanges = useEventCallback(() => {
     if (openState && valueState && shouldAutoSelectRef.current) {
-      const current =
-        activeState &&
-        getOptionsMatching((option) => option.id === activeState.id)[0];
-      if (!current || !isVisibleOption(current)) {
-        setActive(getAutoSelectOption()?.data);
-      }
+      const next = getAutoSelectOption()?.data;
+      setActive((active) => active ?? next);
     }
   });
 
@@ -479,9 +468,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     if (selectedState.length > 0) {
       newActive = getOptionsMatching(
         (option) => option.value === selectedState[0],
-      )
-        .filter(isVisibleOption)
-        .pop();
+      ).pop();
     }
 
     // If we still don't have an active item, we should check if the list has been opened with the keyboard
