@@ -2,7 +2,7 @@
 
 Use this offline exercise to measure whether a writer can reproduce and repair a known defect while preserving nearby behaviour. The evaluator owns the tests and the reference implementation. A passing score gives a maintainer evidence for one task. It grants no permissions or approval.
 
-See the [first 12 repairs](./results.md) and the [paired reviewer experiment](./reviewer-comparison.md) for results and limits.
+See the [first 12 repairs](./results.md), [paired reviewer experiment](./reviewer-comparison.md) and [three-way clean-clone comparison](./three-way/README.md) for results and limits.
 
 ## Prepare one assignment
 
