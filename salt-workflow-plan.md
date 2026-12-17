@@ -28,7 +28,7 @@ Each part of this plan is marked **Today** or **Proposed**. Everything marked To
 | Every applicable browser file passes a test on React 16–19         | Today    | `Browser Tests (React matrix)` in `test.yml`. The panels theme suite requires React 18+.            |
 | Attempts, durations and recurring failures by task                 | Today    | `yarn verify:feedback`                                                                              |
 | Replay the reported app journey                                    | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
-| Decide readiness from a versioned evidence record                  | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
+| Check component readiness against evidence and external decisions  | Today    | [Seal and check a run](./test/readiness.md)                                                         |
 | Resume, pause or hand over a task without the previous chat        | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
 
 See [Verify a change locally](./CONTRIBUTING.md#verify-a-change-locally) for each command's options.
@@ -44,7 +44,7 @@ See [Verify a change locally](./CONTRIBUTING.md#verify-a-change-locally) for eac
 5. **Prove the fix.** Commit, then run `yarn test:components:regression <base-sha> <file> <test pattern> <expected assertion text> <key>`. It passes only when that assertion fails on the base and the same test passes on the candidate. Then run `yarn verify --base <base-sha> --task <key>`. A run with `"dirty": true` describes uncommitted edits and does not count.
 6. **Hand over once.** Push the branch and report the expected and adjacent behaviour, the regression summary, the checks run and skipped, and any residual uncertainty. A maintainer opens a draft PR so CI runs the full React 16–19 matrix, and can replay the regression on that branch through `browsers-cron.yml`. Check the current task against the saved criteria before asking for acceptance.
 
-> **Ready for review** requires current criteria, a clean candidate commit, a passing regression replay and `yarn verify` run for that commit, passing CI on the draft PR, independent approval of changes to verification, and no unresolved verified defect. A maintainer checks this list by hand today. Step 3 automates it only if the trial shows hand checks miss problems.
+> **Ready for review** requires current criteria, a clean candidate commit, a passing regression replay and `yarn verify` run for that commit, passing CI on the draft PR, independent approval of changes to verification, and no unresolved verified defect. The [component readiness checker](./test/readiness.md) checks the local evidence and flags missing decisions. A maintainer still owns the decisions and validates external evidence.
 
 Salt is public. PR text, workflow inputs and CI artifacts are visible outside the firm. Keep Jira content, internal app traces and anything sensitive in the local `.verification/` and `.vitest/` reports, and summarise them in the PR.
 
@@ -62,7 +62,7 @@ The agent reports one state at a time: **assigned → reproducing → repairing 
 | Patch, base or acceptance criteria change     | Treat earlier evidence and acceptance as stale. Rerun the replay and `yarn verify` on the new inputs. | A fresh review request only after the checks pass again.                                                 |
 | Human takes over or cancels                   | Stop writing and preserve the diff and logs.                                                          | A resumable checkpoint. No automatic restart after cancellation.                                         |
 
-## 5. What a reviewer sees · Today, by hand
+## 5. What a reviewer sees · Today
 
 **DEMO-421 · Mega Menu · Component verified, app replay pending**
 
@@ -96,7 +96,7 @@ This branch mixes product fixes, test hardening, CI changes and tooling. Split i
 
 ### 2 · Run a historical trial with today's tools
 
-**First local run** — [11 of 12 candidates passed](./test/historical/results.md). Resolve the Toolbar focus ambiguity before using K2 for acceptance. The [offline replay tools](./test/historical/README.md) cover assignment setup and scoring. Hosted CI, human effort and the reviewer comparison remain open.
+**First local run** — [11 of 12 candidates passed](./test/historical/results.md). Resolve the Toolbar focus ambiguity before using K2 for acceptance. The [offline replay tools](./test/historical/README.md) prepare assignments, replay committed repairs and check the evidence. Hosted CI, human effort and the reviewer comparison remain open.
 
 Choose 12 real defects across keyboard focus, selection and date handling. Hide the later fixes. From a fresh checkout, the agent works from each issue using only the tools in section 2 and pushes a branch. A maintainer starts the Test workflow manually or opens a draft PR to run CI. Score the target behaviour and previously working behaviour on a fresh checkout. Use browser traces for focus, and UTC plus New York comparisons for dates.
 
@@ -104,12 +104,11 @@ Record the outcome, blocked attempts, active human minutes, cost and every false
 
 ### 3 · Build only what the trial shows is missing
 
-| Proposal                                                                                                         | Build it when the trial shows                                                        | Proof                                                                                                                                                                                    |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A versioned evidence record and readiness checker, extending the regression summary and the `yarn verify` report | Reviewers miss stale, mismatched or missing evidence when checking readiness by hand | Replaying DEMO-421 returns “component verified, app pending”. Editing a source file, substituting a trace, skipping a required test or changing the criteria each invalidates readiness. |
-| An app journey recipe with setup, preconditions, actions, observations and teardown, linked to a browser test    | Defects reproduce in apps but not in stories                                         | A second operator replays the case from a fresh checkout. Pointing the app at the wrong build prevents acceptance.                                                                       |
-| A task runner with one lock per issue, atomic checkpoints and start, status, resume, pause and cancel            | Duplicated work, or interrupted tasks that cannot resume                             | Interrupt after reproduction and resume elsewhere. A duplicate start cannot acquire a second writer.                                                                                     |
-| A trusted controller that records human decisions outside the writer's permissions                               | Stale approvals, or writers changing frozen checks                                   | A writer cannot approve itself or alter the frozen checks. A stale approval is rejected.                                                                                                 |
+| Proposal                                                                                                      | Build it when the trial shows                            | Proof                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| An app journey recipe with setup, preconditions, actions, observations and teardown, linked to a browser test | Defects reproduce in apps but not in stories             | A second operator replays the case from a fresh checkout. Pointing the app at the wrong build prevents acceptance. |
+| A task runner with one lock per issue, atomic checkpoints and start, status, resume, pause and cancel         | Duplicated work, or interrupted tasks that cannot resume | Interrupt after reproduction and resume elsewhere. A duplicate start cannot acquire a second writer.               |
+| A trusted controller that records human decisions outside the writer's permissions                            | Stale approvals, or writers changing frozen checks       | A writer cannot approve itself or alter the frozen checks. A stale approval is rejected.                           |
 
 Defer a general scheduler until waiting or duplicate work is a measured problem.
 

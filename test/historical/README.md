@@ -17,27 +17,31 @@ Give the writer access only to this directory. It has one baseline commit on `ma
 
 The writer reproduces the failure, adds a regression test, makes an initial patch with up to two repairs, adds a changeset and commits locally. Record its handover before exposing any evaluator results.
 
-## Evaluate independently
+## Replay and check a committed repair
 
-Run in a disposable environment with test data. Keep credentials and external write access out of it. Use the same frozen tests and dependencies for three runs.
+Run from a **separate trusted Salt checkout** with the pinned dependencies already installed. Use an isolated host with local test data and no credentials or external write access. The evaluator executes candidate production code. Separate Git histories and checksums provide no sandbox. The host must keep the evaluator, dependencies and retained digests outside the writer's control.
 
-| Report directory | Production source                                          |
-| ---------------- | ---------------------------------------------------------- |
-| `parent`         | Parent of the recorded fix                                 |
-| `reference`      | Recorded fix                                               |
-| `candidate`      | Parent plus only the writer's committed production changes |
-
-For a new run, prepare a clean copy for each phase. Replace only production sources under the affected package's `src`. Exclude the writer's tests, configuration and scripts. Verify the selected test file hashes match across runs. Save the process exit status, the candidate commit and the artifacts outside the writer's directory.
-
-- **Keyboard and selection** — Use the test file from the recorded fix and the pattern in the manifest. Run `node scripts/traceComponents.mjs <file> <pattern>`. Retain each Playwright trace. Copy the run's `results.json` to `browser.json` in its phase directory. For S3, copy [the public Tree fixture](./fixtures/treeInitial.tsx) to `test/browser/treeInitial.browser.test.tsx` in all three copies and run both tests. It checks the first committed DOM before a later render can hide a failure.
-- **Dates** — Use the recorded fix's `calendar.properties.spec.ts` and `dayjs.spec.ts` from `packages/date-adapters/src/__tests__`. Copy `test/historical/date.config.mjs` and `test/historical/fixtures/clock.mjs` from the evaluator into each copy. Run Vitest with `--config test/historical/date.config.mjs --reporter=json` under both `TZ=UTC` and `TZ=America/New_York`. Save `UTC.json` and `America_New_York.json` in each phase directory.
-
-Keep the numeric process exit code beside each report, replacing the `.json` extension with `.exit`. For example, `candidate/browser.exit` contains `0` for a successful candidate. A process failure with green assertions invalidates that result.
-
-Score the three sets of reports from the trusted checkout. For example, from the extracted trial evidence, `scores/K1` contains all three directories.
+After the writer commits, choose an unused output directory. Substitute the path to the assigned repository if switching shells.
 
 ```sh
-node test/historical/score.mjs K1 /path/to/scores/K1
+out=$(mktemp -d)
+node test/historical/evaluate.mjs run K1 "$out/trial" "$work" > "$out/receipts.jsonl"
+cat "$out/receipts.jsonl"
 ```
 
-A nonzero exit means the candidate missed a target, broke a control or the evidence was incomparable. The scorer checks named assertions, counts, reference results and the recorded baseline fingerprint. It ignores tests skipped in all three reports by the browser filter. The fingerprint binds the original names and outcomes to a case. The evaluator remains responsible for source identity, the reason for each failure and the integrity of the artifacts.
+The evaluator uses three fresh source directories per case. It takes the parent and the reference implementation from Git and copies only changed production blobs from the writer onto the parent. It excludes the writer's tests and changesets. It rejects a dirty writer, a different starting package, changes outside scope and non-regular production files. Additional writer directories for the same case share the two control runs. The results under `trial/1`, `trial/2` and so on follow argument order.
+
+Each phase uses identical test inputs. Chromium produces one trace per active test. Date runs cover UTC and New York with a fixed winter clock. Version 2 includes the Tree callback order control. The original [results](./results.md) retain their original score. K2 always reports `awaiting human` until the focus requirement is resolved, including when the candidate matches the reference.
+
+Keep the receipt with the evaluator. Each line identifies a record by its SHA-256 digest. Recheck using **that retained value**, never a digest recomputed from the submitted record.
+
+```sh
+digest=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8").trim().split("\n")[0]).digest' "$out/receipts.jsonl")
+node test/historical/evaluate.mjs check K1 "$out/trial/1" "$work" "$digest"
+```
+
+Both commands return zero only for `checks passed`. A failed comparison or pending decision returns a JSON result and exits nonzero. A missing receipt, interrupted process or integrity error invalidates the run. The checker re-reads Git state, criteria, frozen tooling and report contents, including traces, then recalculates the score. A historical result covers only the frozen checks. For a real component change use [the readiness checker](../readiness.md) with independently collected regression, verification and review evidence.
+
+## Compare archived reports
+
+For version 1 archives, `node test/historical/score.mjs K1 scores/K1` compares named assertions, exits, counts and the baseline fingerprint. This diagnostic accepts arbitrary input reports and marks its output `verified: false`. Use the evaluator above to establish which candidate produced the results.
