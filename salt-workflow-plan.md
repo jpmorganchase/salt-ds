@@ -2,7 +2,7 @@
 
 **A maintainer chooses the work and accepts the result. Checks produce evidence for that decision.** Start with defects. They have a clear failing case, and Salt already has the tools to prove a fix. Add new features and prototypes once the defect workflow is trusted.
 
-Each part of this plan is marked **Today** or **Proposed**. Everything marked Today works on `codex/salt-sdlc-guardrails` with any coding agent that can run local commands, drive a browser and read a local task description. Jira through MCP is optional. The same commands work by hand. Build a proposal only when the [historical trial](#2--run-a-historical-trial-with-todays-tools) shows it is needed.
+Each part of this plan is marked **Today** or **Proposed**. Everything marked Today works on `salt-sdlc-guardrails` with any coding agent that can run local commands, drive a browser and read a local task description. Jira through MCP is optional. The same commands work by hand. Build a proposal only when the [historical trial](#2--run-a-historical-trial-with-todays-tools) shows it is needed.
 
 ## 1. The working agreement
 
@@ -29,7 +29,7 @@ Each part of this plan is marked **Today** or **Proposed**. Everything marked To
 | Attempts, durations and recurring failures by task                 | Today    | `yarn verify:feedback`                                                                              |
 | Replay the reported app journey                                    | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
 | Check component readiness against evidence and external decisions  | Today    | [Seal and check a run](./test/readiness.md)                                                         |
-| Resume, pause or hand over a task without the previous chat        | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
+| Resume, pause or hand over a task without the previous chat        | Today    | [Run a local task](./test/tasks/README.md)                                                          |
 
 See [Verify a change locally](./CONTRIBUTING.md#verify-a-change-locally) for each command's options.
 
@@ -50,7 +50,7 @@ Salt is public. PR text, workflow inputs and CI artifacts are visible outside th
 
 ## 4. When the agent should stop · Today
 
-The agent reports one state at a time: **assigned → reproducing → repairing → verifying → ready for review → accepted**. A failed check returns to repair within budget. A missing prerequisite enters **blocked**. A product decision enters **awaiting human**. A human may pause or cancel at any point. Today the agent states these in its handover. A runner that records them is proposed in step 3.
+The agent reports one state at a time: **assigned → reproducing → repairing → verifying → ready for review → accepted**. A failed check returns to repair within budget. A missing prerequisite enters **blocked**. A product decision enters **awaiting human**. A human may pause or cancel at any point. The [local runner](./test/tasks/README.md) checkpoints assignments, replays and handovers. It stops at component verification. A maintainer evaluates external evidence and decides whether to accept.
 
 | Situation                                     | Automatic response                                                                                    | What reaches the human                                                                                   |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -98,17 +98,18 @@ This branch mixes product fixes, test hardening, CI changes and tooling. Split i
 
 **First local run** — [11 of 12 candidates passed](./test/historical/results.md). Resolve the Toolbar focus ambiguity before using K2 for acceptance. The [offline replay tools](./test/historical/README.md) prepare assignments, replay committed repairs and check the evidence.
 
-**[Paired reviewer experiment](./test/historical/reviewer-comparison.md)** — 48 writers worked on the same 12 tasks. Each arm passed 20 of 24 attempts with the stricter Tree check. Reviewers identified 11 reproducible failures outside the frozen checks. The writers repaired all 11. Seven of the nine additional scenarios also failed on this branch. Confirm the expected behaviour before adding them to the suite.
+**[Paired reviewer experiment](./test/historical/reviewer-comparison.md)** — 48 writers worked on the same 12 tasks. Each arm passed 20 of 24 attempts with the stricter Tree check. Reviewers identified 11 reproducible failures outside the frozen checks. The writers repaired all 11. Seven of the nine additional scenarios also failed on this branch. The [review results](./test/historical/reviewer-comparison.md) retain the original scores. The seven follow-ups now have regression tests in ToggleButtonGroup, Tabs, ComboBox and the Day.js adapter.
 
 For the next pilot, try a read-only reviewer on fresh selection and date issues. Freeze the evaluation cases first and report reviewer discoveries separately. Keep the same tools and repair limits in both arms. Measure active human minutes, cost, hosted CI outcomes, blocked attempts and false-ready handovers. These remain open after the local experiment.
 
 ### 3 · Build only what the trial shows is missing
 
-| Proposal                                                                                                      | Build it when the trial shows                            | Proof                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| An app journey recipe with setup, preconditions, actions, observations and teardown, linked to a browser test | Defects reproduce in apps but not in stories             | A second operator replays the case from a fresh checkout. Pointing the app at the wrong build prevents acceptance. |
-| A task runner with one lock per issue, atomic checkpoints and start, status, resume, pause and cancel         | Duplicated work, or interrupted tasks that cannot resume | Interrupt after reproduction and resume elsewhere. A duplicate start cannot acquire a second writer.               |
-| A trusted controller that records human decisions outside the writer's permissions                            | Stale approvals, or writers changing frozen checks       | A writer cannot approve itself or alter the frozen checks. A stale approval is rejected.                           |
+Six writers had to resume after an interruption. The [local task runner](./test/tasks/README.md) now coordinates one assignment per issue across linked worktrees. Its tests race two starts and pass work between independent processes. The remaining proposals depend on pilot findings.
+
+| Proposal                                                                                                      | Build it when the trial shows                      | Proof                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| An app journey recipe with setup, preconditions, actions, observations and teardown, linked to a browser test | Defects reproduce in apps but not in stories       | A second operator replays the case from a fresh checkout. Pointing the app at the wrong build prevents acceptance. |
+| A trusted controller that records human decisions outside the writer's permissions                            | Stale approvals, or writers changing frozen checks | A writer cannot approve itself or alter the frozen checks. A stale approval is rejected.                           |
 
 Defer a general scheduler until waiting or duplicate work is a measured problem.
 
