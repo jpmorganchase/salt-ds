@@ -201,3 +201,23 @@ it("rejects malformed history instead of reporting partial statistics", () => {
   writeFileSync(path.join(dir, "history.jsonl"), "{", { flag: "a" });
   expect(() => feedback()).toThrow(/history.jsonl line 2/);
 });
+
+it("prevents concurrent observers from resolving the same history snapshot", () => {
+  run("DEMO-1", 1, 50, { browser: "pass" });
+  const lock = path.join(dir, "feedback.lock");
+  writeFileSync(lock, "");
+  const note = () =>
+    feedback(
+      "--task",
+      "DEMO-1",
+      "--event",
+      "review-finding",
+      "--cause",
+      "focus",
+    );
+  expect(note).toThrow(/feedback.lock/);
+  expect(feedback().causes).toEqual([]);
+  rmSync(lock);
+  expect(() => feedback("--cause", "bad")).toThrow(/Supply/);
+  expect(note().causes).toHaveLength(1);
+});

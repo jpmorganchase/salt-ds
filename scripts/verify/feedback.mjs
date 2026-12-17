@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -308,15 +314,24 @@ function observation(args, causes) {
 
 export function feedback(dir, args) {
   const state = { attempts: new Set(), seen: new Set(), causes: new Map() };
-  const rows = history(dir, state);
-  if (args.length) {
+  if (!args.length) return summarize(history(dir, state), state.causes);
+
+  // Resolution can spend seconds rechecking evidence. A second observation
+  // must not be cleared unseen or append a second resolution for the same work.
+  mkdirSync(dir, { recursive: true });
+  const lock = path.join(dir, "feedback.lock");
+  writeFileSync(lock, String(process.pid), { flag: "wx", mode: 0o600 });
+  try {
+    const rows = history(dir, state);
     const entry = observation(args, state.causes);
     if (applyRow(state, entry)) {
       append(dir, entry);
       rows.push(entry);
     }
+    return summarize(rows, state.causes);
+  } finally {
+    unlinkSync(lock);
   }
-  return summarize(rows, state.causes);
 }
 
 if (
