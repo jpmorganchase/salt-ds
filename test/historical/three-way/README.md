@@ -36,7 +36,7 @@ Both submitted patches remained `awaiting human`. A team that permits independen
 
 ### Why the two repair counts differ
 
-The card brief approved an explicit `tabIndex` override, including on disabled cards. The card docs said disabled cards could never receive focus. All three writers clarified the default versus the override in `site/docs/components/card/accessibility.mdx`. The [candidate validator](../evidence.mjs) accepts package code, package tests and changesets. It rejects a site edit before it runs the tests. Each submission therefore received zero credit on K1 under the frozen rule. The doc changes addressed the ticket and count as related edits.
+The card brief approved an explicit `tabIndex` override, including on disabled cards. The card docs said disabled cards could never receive focus. All three writers clarified the default versus the override in `site/docs/components/card/accessibility.mdx`. The [version 2 validator](https://github.com/jpmorganchase/salt-ds/blob/7f378fb56cb8e7085a1ac34c51c4437c09bb6738/test/historical/evidence.mjs) accepted package code, package tests and changesets. It rejected a site edit before running the tests. Each submission therefore received zero credit on K1 under the frozen rule. The doc changes addressed the ticket and count as related edits.
 
 For a separate diagnostic, the evaluator created a new local commit per card writer without that one Markdown file. It checked that the affected source tree, including tests, and changeset tree had identical Git object IDs to the submission. It then ran the same hidden checks. These results explain the scope failures and leave the primary scores unchanged. No writer received feedback or a second attempt.
 

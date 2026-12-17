@@ -14,7 +14,7 @@ if (!Object.hasOwn(cases, id) || extra.length) {
     `Usage: node test/historical/prepare.mjs <${Object.keys(cases).join("|")}>`,
   );
 }
-const { fix, task } = cases[id];
+const { fix, task, unscoredDocs = [] } = cases[id];
 const parent = baselineSha(`${fix}^`);
 const paths = packagePaths(id, parent);
 const dir = mkdtempSync(path.join(tmpdir(), "salt-trial-"));
@@ -33,7 +33,10 @@ try {
     "scripts/verify/integrity.mjs",
     "scripts/verify/unitReplay.mjs",
   ]);
-  writeFileSync(path.join(dir, "TASK.md"), `# ${id}\n\n${task}\n`);
+  const scope = unscoredDocs.length
+    ? `You may also edit ${unscoredDocs.join(", ")} for separate review.`
+    : "Documentation is read-only for this assignment.";
+  writeFileSync(path.join(dir, "TASK.md"), `# ${id}\n\n${task}\n\n${scope}\n`);
   local("init", "-q", "-b", "main");
   local("-c", "core.autocrlf=false", "add", "--force", ".");
   local(
@@ -46,7 +49,7 @@ try {
     "Baseline",
   );
   local("switch", "-qc", "attempt");
-  for (const file of [...paths, ...(cases[id].unscoredDocs ?? [])]) {
+  for (const file of [...paths, ...unscoredDocs]) {
     assert.equal(
       local("rev-parse", `HEAD:${file}`),
       git("rev-parse", `${parent}:${file}`).trim(),

@@ -2,7 +2,7 @@
   "K1": {
     "unscoredDocs": ["site/docs/components/card/accessibility.mdx"],
     "fix": "f68dcb284617ba16d2268f69153e65279f266cd2",
-    "task": "InteractableCard ignores a caller’s tabIndex. Respect explicit tabIndex for standalone, disabled and multiselect group cards. Preserve disabled activation prevention and default tab order.",
+    "task": "A dashboard sets tabIndex on InteractableCard to manage its own keyboard order. The supplied value is ignored. The approved requirement is to honour an explicit tabIndex on standalone, disabled and multi-select group cards. Preserve disabled activation prevention and default tab order when no override is supplied.",
     "file": "packages/core/src/__tests__/__e2e__/interactable-card/interactable-card.browser.test.tsx",
     "pattern": "consumer-provided tabIndex|does not focus or activate a disabled card|tabs through cards without wrapping",
     "baselineSha256": "d60207b98bab81719f55cf9ce0ebbc81c16723e7b807f6587da5113ef7bd6f47"
