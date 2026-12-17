@@ -60,7 +60,7 @@ export interface PillInputProps
    */
   name?: string;
   /**
-   * Callback fired when the user edits the `input` element. If supplied, `inputProps.onChange` runs first.
+   * Callback fired when the user edits the `input` element.
    */
   onChange?: ChangeEventHandler<HTMLInputElement>;
   /**

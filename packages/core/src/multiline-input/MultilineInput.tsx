@@ -50,7 +50,7 @@ export interface MultilineInputProps
    */
   name?: string;
   /**
-   * Callback fired when the user edits the `textarea` element. If supplied, `textAreaProps.onChange` runs first.
+   * Callback fired when the user edits the `textarea` element.
    */
   onChange?: ChangeEventHandler<HTMLTextAreaElement>;
   /**

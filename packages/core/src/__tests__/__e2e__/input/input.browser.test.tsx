@@ -199,7 +199,7 @@ describe("GIVEN an Input", () => {
     });
   });
 
-  it("calls both change handlers once on the native input, nested first", async () => {
+  it("calls both change handlers once on the native input", async () => {
     const changed = vi.fn();
     await renderWithSalt(
       <Input
