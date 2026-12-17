@@ -250,6 +250,8 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 
 ### Verify a change locally
 
+To try Salt with one coding agent, start with the [ToggleButtonGroup exercise](./test/tasks/README.md). Diagnosis needs just Git, Node.js 24+ and a clone with branch history.
+
 From the repository root, use Node.js 24 or later, Git and the pinned Yarn release. Before going offline, install dependencies with `yarn install --immutable`, prepare a local browser and keep the Git revision you want to compare. The Node commands below also work without a global Yarn installation, an issue tracker or an agent.
 
 ```sh

@@ -1,36 +1,49 @@
-# Resume a Salt repair locally
+# Try Salt with one coding agent
 
-Use Node.js 24 or later in the root of a Salt checkout with installed dependencies, local Git history and Chromium. `node scripts/verify/doctor.mjs` checks the environment. The runner works offline. It uses the same JSON and command line with a person, Copilot, Claude Code or another agent. It never contacts a tracker or starts a model.
+Pick one agent with terminal access, such as Copilot or Claude Code. Use it for the entire exercise. The [report](./DEMO-902.md) describes a ToggleButtonGroup bug already fixed on this branch. The exercise measures diagnosis and verification. For an independent repair, use [historical case S2](../historical/README.md) with a prepared dependency cache.
 
-## Try a handoff without editing the product
+## Start from GitHub
 
-This [example](./toggle-button-group.json) compares a historical commit with the fix already on this branch. Use two separate sessions on the same machine with the same checkout. The first session can run in Copilot and the second in Claude Code, or vice versa. Each session needs terminal access. Use a fresh task key when repeating the exercise.
-
-**First session**
+Use Git and Node.js 24 or later. Keep the branch history so the agent can inspect the original code. No separate test download, package install, tracker or second session is needed for diagnosis.
 
 ```sh
-node scripts/task.mjs start test/tasks/toggle-button-group.json
-node scripts/task.mjs pause DEMO-902 1 "Check the committed fix. Tab should land on Zero after activation without focus."
+git clone --single-branch --branch salt-sdlc-guardrails https://github.com/jpmorganchase/salt-ds.git
+cd salt-ds
 ```
 
-**Second session**
+Open the checkout in your chosen client and give it this prompt.
 
-Give the second agent just the task key and the status command. It should recover the note, test, expected failure and next command. Each mutation needs the current revision. Use the numbers below only on the first run.
+> Investigate `test/tasks/DEMO-902.md` locally. Use Salt's triage command to find the relevant browser suite. Run `node scripts/task.mjs start test/tasks/toggle-button-group.json` and read the task status. Compare the baseline and current source. Cite the source and regression test. Explain what changed, where Tab should land and which adjacent behaviour must still work. Run `node scripts/verify/doctor.mjs`. If prerequisites are missing, report the blocker and stop before attempting the replay. Otherwise replay the task once, trace the adjacent case separately and stop. Report your evidence paths, the task phase and remaining attempts. Distinguish predictions from observed results. Leave tracked files unchanged. Do not install packages, contact external services, commit or push.
+
+## Check the result
+
+**With only a clone**, the first candidate from `node scripts/triageComponent.mjs test/tasks/DEMO-902.md` should match the assignment's `file`. The agent should identify how activation without focus could change selection while leaving the old tab stop in place. A missing browser or dependencies should leave the task in `reproducing` with all three attempts available.
 
 ```sh
 node scripts/task.mjs status DEMO-902
-node scripts/task.mjs resume DEMO-902 2
-node scripts/task.mjs run DEMO-902 3
+git status --short
 ```
 
-Check for `replayed` and inspect `replay.summary`. The old code leaves One as the tab stop. The same test on the new code selects Zero without moving focus, then Tab lands on Zero. Inspect the before and after ZIPs with `yarn playwright show-trace <trace.zip>`. A duplicate start and any command using the old revision must fail. Record client versions, interventions and whether the second session recovered without the first transcript.
+**With browser support**, use a clean checkout with Salt dependencies, tar and Chrome or Chromium available locally. A build warning alone is fine for these source tests. A fresh clone has no Yarn cache. If dependencies are missing and you only have Git access, keep the diagnosis result. You can continue the same assignment later if the dependencies become available in this checkout.
+
+Use these commands to continue from revision 1. For other revisions, read the next command from status. The replay checks only the target, so check the disabled-selection case separately.
+
+```sh
+node scripts/task.mjs run DEMO-902 1
+node scripts/triageComponent.mjs test/tasks/DEMO-902.md --trace 1 "uses the first enabled button as the tab stop when the selected button is disabled"
+node scripts/task.mjs status DEMO-902
+```
+
+- Expect `replayed` with two attempts remaining and a clean working tree. Open `replay.summary`. The baseline assertion fails on the tab indices before Tab is pressed. On the candidate, Tab reaches Zero. The two trace paths are relative to the summary file.
+- Check the separate trace and `results.json` for one passing test matching `criteria.preserve`. The disabled selection stays checked while the first enabled button receives focus.
+- Record the commit, client and model, any manual corrections and time spent helping. A replay gives local evidence only. Use a fresh clone for a new trial so the prior task journal cannot supply the answer.
 
 ## Run a new assignment
 
-1. Use [the readiness criteria](../readiness.md) in a private file such as `.verification/criteria.json`. Use a local key, Jira key or numeric Salt issue number as a string. A maintainer owns the expected behaviour and unresolved questions. The assignment file must stay available to both sessions.
+1. Use [the readiness criteria](../readiness.md) in a private file such as `.verification/criteria.json`. Use a local key, Jira key or numeric Salt issue number as a string. A maintainer owns the expected behaviour and unresolved questions. Keep the assignment file available for the duration of the task.
 2. Run `node scripts/task.mjs start <criteria.json>`. Reproduce the failure, implement the fix and commit it. Run `node scripts/task.mjs status <key>` between sessions. The JSON includes the current revision, worktree, attempts, remaining candidate budget and, when applicable, the next command as arguments.
 3. Run `node scripts/task.mjs run <key> <revision>` on a clean candidate. It reserves an attempt before running the fixed replay command. Browser cases use the exact Vitest title, including suite names separated by `>`. For a package unit case use a `.spec.ts` file under `src/__tests__` with a passing control in the same file. All its tests must run on both revisions. The runner keeps logs in the printed directory and returns nonzero on failure.
-4. After a replay, run the printed verification command. For a component, a trusted operator [seals the local gate and replay](../readiness.md#seal-and-check) with the original criteria path. Attach that receipt using `node scripts/task.mjs attach <key> <revision> <record> <retained-digest>`. Status rechecks the evidence. Unit replays remain scoped evidence. The runner cannot accept a change, approve checks, push, open a PR or release.
+4. After a replay, run the printed verification command. For a component, a trusted operator [seals the local gate and replay](../readiness.md#seal-and-check) using the exact absolute `criteriaFile` path from task status. The receipt binds the path as well as the file contents. Attach that receipt using `node scripts/task.mjs attach <key> <revision> <record> <retained-digest>`. Status rechecks the evidence. Unit replays remain scoped evidence. The runner cannot accept a change, approve checks, push, open a PR or release.
 
 ## Recover or stop
 

@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { componentTestFiles } from "../../test/browser/componentTests.mjs";
+import toggle from "../../test/tasks/toggle-button-group.json" with {
+  type: "json",
+};
 import { issueReference, triageReport } from "../componentReport.mjs";
 
 const files = componentTestFiles();
@@ -12,6 +15,13 @@ const title = "MegaMenu gets stuck";
 const body = "Press ArrowRight. Focus should move to Services.";
 const fixture = new URL("./fixtures/mega-menu.jira.json", import.meta.url);
 const jira = readFileSync(fixture, "utf8");
+
+it("routes the single-agent exercise to its assigned regression suite", () => {
+  const report = new URL("../../test/tasks/DEMO-902.md", import.meta.url);
+  const { issue, candidates } = triage(readFileSync(report, "utf8"));
+  expect(issue).toBe(toggle.task);
+  expect(candidates[0]).toEqual({ number: 1, file: toggle.file });
+});
 
 it("finds the same Salt keyboard test from Jira, GitHub and plain text", () => {
   for (const input of [
