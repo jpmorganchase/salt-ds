@@ -46,4 +46,6 @@ Both commands return zero only for `checks passed`. A failed comparison or pendi
 
 ## Compare archived reports
 
+Version 2 receipts bind the entire case manifest and evaluator. Recheck with the original trusted revision. The [S2b guidance pilot](../ablation/README.md) was added separately after the first 12 cases. For receipts created immediately before that addition the earlier manifest is available at `b802034b1`.
+
 For version 1 archives, `node test/historical/score.mjs K1 scores/K1` compares named assertions, exits, counts and the baseline fingerprint. This diagnostic accepts arbitrary input reports and marks its output `verified: false`. Use the evaluator above to establish which candidate produced the results.

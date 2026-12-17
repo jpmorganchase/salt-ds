@@ -280,7 +280,29 @@ Each package with changes under `packages/*/src` outside tests needs a release d
 
 The latest result is in `.verification/report.json`. Full local browser runs use sequential shards sized for at most 24 expected files each. CI controls its own matrix. The report lists their JSON files in `browserReports` and verification requires a passing test in every applicable file. The panels theme suite requires React 18 or later. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
 
-To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarizes first attempts, median duration and recurring failures. After review or release, record an observed intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown. Local history contains hashed labels, timings and outcomes. When the same check fails on multiple tasks, compare their logs and turn a repeated cause into an API change or a regression test.
+To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarises first attempts, median duration and failures by distinct task. After review or release, record an intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown.
+
+### Follow up on a recurring cause
+
+Compare failures before grouping them. A failed browser check can have many causes. Once you have confirmed the same cause on two verified tasks, record it with the same private label. For example, [DEMO-902](./test/tasks/toggle-button-group.json) and [DEMO-910](./test/tasks/table-variants.json) both lost the expected tab stop. These examples require prior local verification attempts with those task keys.
+
+```sh
+node scripts/verify/feedback.mjs --task DEMO-902 --event review-finding --cause roving-focus
+node scripts/verify/feedback.mjs --task DEMO-910 --event review-finding --cause roving-focus
+node scripts/verify/feedback.mjs
+```
+
+A cause moves from `watching` to `actionable` on a second distinct task or immediately on one `escaped-regression`. Interventions and escapes can also carry `--cause`. Repeating the same task, event and cause has no effect. Keep the original case-sensitive label privately. The local history hashes task and cause labels and the summary displays a 12-character digest prefix. Hashing predictable names does not make the history safe to share.
+
+Fix the underlying API or example and add a regression check. For a component fix, [seal the local proof](./test/readiness.md) for one open task. From the clean candidate use the trusted feedback script, original criteria, seal and independently retained digest.
+
+```sh
+node /trusted/salt-ds/scripts/verify/feedback.mjs --cause roving-focus --resolve "$criteria" --seal "$record" --digest "$digest"
+```
+
+A valid local replay and passing controls resolve the shared follow-up. The operator judges whether that proof covers the common cause. This leaves tickets, external checks and acceptance decisions untouched. Another distinct observation reopens it and a used digest cannot close it again. For unsealed work keep the observation open. If another observer holds `.verification/feedback.lock`, retry after it finishes. After a crash confirm the recorded process has stopped before removing a stale lock.
+
+For guidance that still requires judgement, [compare three levels of instructions](./test/ablation/README.md).
 
 ### Find browser tests from a saved report
 
