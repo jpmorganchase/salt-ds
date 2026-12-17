@@ -2,6 +2,8 @@
 
 Pick one agent with terminal access, such as Copilot or Claude Code. Use it for the entire exercise. The [report](./DEMO-902.md) describes a ToggleButtonGroup bug already fixed on this branch. The exercise measures diagnosis and verification. For an independent repair, use [historical case S2](../historical/README.md) with a prepared dependency cache.
 
+See [the clean-clone results](./clean-clone.md) for the clone-only diagnosis, offline replay and an independent InteractableCard repair.
+
 ## Start from GitHub
 
 Use Git and Node.js 24 or later. Keep the branch history so the agent can inspect the original code. No separate test download, package install, tracker or second session is needed for diagnosis.
