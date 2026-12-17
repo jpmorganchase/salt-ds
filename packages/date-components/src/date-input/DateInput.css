@@ -191,9 +191,15 @@
   align-self: stretch;
   display: inline-flex;
   padding-left: var(--salt-spacing-100);
-  padding-right: var(--saltDateInput-paddingRight, var(--salt-spacing-100));
-  margin-right: calc(-1 * var(--saltDateInput-paddingRight, var(--salt-spacing-100)));
   column-gap: var(--salt-spacing-100);
+}
+
+.saltDateInput-withEndAdornment {
+  padding-right: 0;
+}
+
+.saltDateInput-withEndAdornment .saltDateInput-endAdornmentContainer {
+  padding-right: var(--saltDateInput-paddingRight, var(--salt-spacing-100));
 }
 
 .saltDateInput-endAdornmentContainer .saltButton ~ .saltButton {

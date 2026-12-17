@@ -371,6 +371,7 @@ export const DateInputSingle = forwardRef<HTMLDivElement, DateInputSingleProps>(
             [withBaseName("readOnly")]: isReadOnly,
             [withBaseName(validationStatus ?? "")]: validationStatus,
             [withBaseName("bordered")]: bordered,
+            [withBaseName("withEndAdornment")]: Boolean(endAdornment),
           },
           className,
         )}
