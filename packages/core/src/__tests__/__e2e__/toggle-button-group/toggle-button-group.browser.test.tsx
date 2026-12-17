@@ -462,6 +462,33 @@ describe("GIVEN a ToggleButtonGroup and keyboard navigation", () => {
     }
   });
 
+  it("makes the selected button the sole tab stop after activation without focus", async () => {
+    await renderWithSalt(
+      <>
+        <button type="button">Before</button>
+        <ToggleButtonGroup aria-label="Numeric options">
+          <ToggleButton value={1}>One</ToggleButton>
+          <ToggleButton value={0}>Zero</ToggleButton>
+        </ToggleButtonGroup>
+      </>,
+    );
+
+    const before = page.getByRole("button", { name: "Before" });
+    const one = page.getByRole("radio", { name: "One" });
+    const zero = page.getByRole("radio", { name: "Zero" });
+    before.element().focus();
+    // Native click activates a button without first dispatching a focus event.
+    (zero.element() as HTMLButtonElement).click();
+    await expect.element(zero).toHaveAttribute("aria-checked", "true");
+    await expect.element(before).toHaveFocus();
+    expect(
+      [one.element().tabIndex, zero.element().tabIndex],
+      "Only Zero should be reachable with Tab",
+    ).toEqual([-1, 0]);
+    await userEvent.tab();
+    await expect.element(zero).toHaveFocus();
+  });
+
   it("keeps a single tab stop when a numeric value is 0", async () => {
     await renderWithSalt(
       <ToggleButtonGroup defaultValue={0} aria-label="Numeric options">
