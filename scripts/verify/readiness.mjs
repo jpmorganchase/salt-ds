@@ -87,7 +87,7 @@ function regression(criteria, summary, dir, capture) {
   assert.equal(traces.size, 2, "Reused trace");
 }
 
-function browserEvidence(criteria, report, dir, capture) {
+function browserEvidence(criteria, report, dir, capture, react) {
   const runs = browserRuns(report.selection);
   const paths = runs.map((_, index) =>
     path.join(
@@ -113,7 +113,7 @@ function browserEvidence(criteria, report, dir, capture) {
     assert.equal(active.length, result.numPassedTests);
     assert.ok(active.every((t) => t.status === "passed"));
   }
-  verifyBrowserResults(results, report.selection.files);
+  verifyBrowserResults(results, report.selection.files, { react });
   for (const [file, required] of [
     [criteria.file, criteria.target],
     [criteria.preserveFile ?? criteria.file, criteria.preserve],
@@ -203,7 +203,11 @@ async function collect(criteriaFile, reportFile, summaryFile) {
       assert.deepEqual(JSON.parse(data), { before: state, after: state });
     }
   }
-  browserEvidence(criteria, report, dir, capture);
+  const { version } = JSON.parse(capture("node_modules/react/package.json"));
+  const react = Number.parseInt(version, 10);
+  assert.ok(Number.isInteger(react), "Missing candidate React version");
+  assert.equal(summary.react, version, "Replay used a different React version");
+  browserEvidence(criteria, report, dir, capture, react);
   regression(criteria, summary, path.dirname(summaryFile), capture);
   assertSameCandidate(current);
   const required = ["ci"];

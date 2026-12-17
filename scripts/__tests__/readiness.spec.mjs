@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { expect, it } from "vitest";
+import { minimumReact } from "../../test/browser/componentTests.mjs";
 import { sha256 } from "../verify/integrity.mjs";
 import { gitFixture } from "./gitFixture.mjs";
 
@@ -19,18 +20,24 @@ const reportPath = `${dir}/report.json`;
 const summaryPath = `${replay}/summary.json`;
 const record = ".verification/evidence.json";
 
-async function fixture(onTestFinished) {
+async function fixture(onTestFinished, extraSuite) {
   const { cwd, commit, write, opts } = await gitFixture(onTestFinished);
   const json = (file, data) => write(file, JSON.stringify(data));
   for (const d of [
     path.dirname(file),
+    "node_modules/react",
     dir,
     `${replay}/before`,
     `${replay}/after`,
   ]) {
     mkdirSync(path.join(cwd, d), { recursive: true });
   }
-  write(".gitignore", ".verification/\n.vitest/\n");
+  write(".gitignore", ".verification/\n.vitest/\nnode_modules/\n");
+  if (extraSuite) {
+    mkdirSync(path.join(cwd, path.dirname(extraSuite)), { recursive: true });
+    write(extraSuite, "panels");
+  }
+  json("node_modules/react/package.json", { version: "18.3.1" });
   write(source, "old");
   const base = await commit();
   write(source, "new");
@@ -65,7 +72,7 @@ async function fixture(onTestFinished) {
       packages: ["@salt-ds/core"],
       compatibility: true,
       browser: "all",
-      files: [file],
+      files: extraSuite ? [file, extraSuite].sort() : [file],
       reason: "Full run requested",
     },
     checks: gates.split(" ").map((id) => {
@@ -97,6 +104,7 @@ async function fixture(onTestFinished) {
     ...state,
     base,
     issue: criteria.task,
+    react: "18.3.1",
     file,
     testSha256: sha256("test"),
     message: criteria.message,
@@ -255,4 +263,16 @@ it("refuses an incomplete, stale or inconsistent run before sealing", async ({
   adjacent.status = "skipped";
   json(report.browserReports[0], browser);
   await expect(seal()).rejects.toThrow(/Missing or failed/);
+}, 20000);
+
+it("uses the candidate React version for skips and rejects a mismatched replay", async ({
+  onTestFinished,
+}) => {
+  const [panels] = Object.keys(minimumReact);
+  const { seal, json, summary } = await fixture(onTestFinished, panels);
+  await expect(seal()).rejects.toThrow(/No browser tests passed in/);
+  json("node_modules/react/package.json", { version: "17.0.2" });
+  await expect(seal()).rejects.toThrow(/React version/);
+  json(summaryPath, { ...summary, react: "17.0.2" });
+  await expect(seal()).resolves.toMatch(/^[0-9a-f]{64}$/);
 }, 20000);

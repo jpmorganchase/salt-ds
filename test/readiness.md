@@ -21,7 +21,14 @@ Save the expected behaviour, a different behaviour to preserve and the exact mer
 
 ## Seal and check
 
-Run [the regression replay](../CONTRIBUTING.md#verify-a-component-regression) and `yarn verify --base <base> --task <task>` in the candidate checkout. Use `--full` if the selected browser files omit the adjacent behaviour. Supply the paths printed for those specific runs. Keep the record in a private location or the ignored `.verification` directory.
+Run [the regression replay](../CONTRIBUTING.md#verify-a-component-regression) and local checks on the clean candidate with the same installed React version. Include the task key on **both** commands.
+
+```sh
+yarn test:components:regression 404d97fb08 packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content before the next trigger' 'Focus should move directly to Services' DEMO-421
+yarn verify --base 404d97fb08 --task DEMO-421
+```
+
+Use `--full` if the selected browser files omit the adjacent behaviour. Supply the paths printed for those specific runs. Keep the record in a private location or the ignored `.verification` directory.
 
 ```sh
 checker=/trusted/salt-ds/scripts/verify/readiness.mjs
