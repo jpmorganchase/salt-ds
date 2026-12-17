@@ -3,6 +3,7 @@ import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
 import {
   type ComponentPropsWithoutRef,
+  type FocusEvent,
   forwardRef,
   type KeyboardEvent,
   type SyntheticEvent,
@@ -106,6 +107,7 @@ export const ToggleButtonGroup = forwardRef<
     value: valueProp,
     defaultValue,
     disabled,
+    onBlur,
     onChange,
     onKeyDown,
     orientation = "horizontal",
@@ -246,6 +248,14 @@ export const ToggleButtonGroup = forwardRef<
     ],
   );
 
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    // Arrow keys move focus independently of selection while inside the group.
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setFocused(value);
+    }
+    onBlur?.(event);
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // Leave modified arrow keys (e.g. browser history shortcuts) to the browser.
     if (event.altKey || event.ctrlKey || event.metaKey) {
@@ -296,6 +306,7 @@ export const ToggleButtonGroup = forwardRef<
         )}
         role="radiogroup"
         ref={handleRef}
+        onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         {...rest}
       >

@@ -640,6 +640,59 @@ describe("GIVEN a ToggleButtonGroup and keyboard navigation", () => {
 });
 
 describe("GIVEN a controlled ToggleButtonGroup", () => {
+  it("returns to the selected button after leaving an uncommitted arrow choice", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <>
+        <Group value="search" onChange={onChange} />
+        <button type="button">After</button>
+      </>,
+    );
+    const search = page.getByRole("radio", { name: "Search" });
+    const print = page.getByRole("radio", { name: "Print" });
+    await userEvent.tab();
+    await expect.element(search).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(print).toHaveFocus();
+    await expect.element(print).toHaveAttribute("tabindex", "0");
+    await expect.element(search).toHaveAttribute("aria-checked", "true");
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "After" }))
+      .toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    expect(
+      document.activeElement,
+      "Shift+Tab should return to the selected button",
+    ).toBe(search.element());
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("restores the first enabled tab stop after leaving a disabled selection", async () => {
+    const onBlur = vi.fn();
+    await renderWithSalt(
+      <>
+        <button type="button">Before</button>
+        <Group value="home" onBlur={onBlur} />
+      </>,
+    );
+    const before = page.getByRole("button", { name: "Before" });
+    before.element().focus();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect
+      .element(page.getByRole("radio", { name: "Search" }))
+      .toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect.element(before).toHaveFocus();
+    expect(onBlur).toHaveBeenCalledTimes(2);
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("radio", { name: "Alert" }))
+      .toHaveFocus();
+  });
+
   it("keeps the tab stop on the value accepted by the parent", async () => {
     const group = (value: number) => (
       <>
