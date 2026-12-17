@@ -609,6 +609,7 @@ export const DateInputRange = forwardRef<HTMLDivElement, DateInputRangeProps>(
             [withBaseName("readOnly")]: isReadOnly,
             [withBaseName(validationStatus ?? "")]: validationStatus,
             [withBaseName("bordered")]: bordered,
+            [withBaseName("withEndAdornment")]: Boolean(endAdornment),
           },
           className,
         )}
