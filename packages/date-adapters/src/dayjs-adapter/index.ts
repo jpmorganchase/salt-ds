@@ -472,8 +472,17 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
     boundary?: "start" | "end",
   ): Dayjs {
     const timezone = this.getTimezone(date);
-    if (timezone === "UTC" || timezone === "system" || !date.isValid()) {
+    if (timezone === "UTC" || !date.isValid()) {
       return change(date);
+    }
+    if (timezone === "system") {
+      // Native Date picks the first occurrence of a repeated hour. The same
+      // clock reading may also exist with the original offset.
+      const local = change(date);
+      const offset = date.utcOffset();
+      if (boundary || local.utcOffset() === offset) return local;
+      const preferred = local.add(local.utcOffset() - offset, "minute");
+      return preferred.utcOffset() === offset ? preferred : local;
     }
     if (!this.dayjs.tz) {
       throw new Error("Salt Day.js adapter: missing timezone plugin");
