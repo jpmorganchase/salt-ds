@@ -146,7 +146,12 @@ jobs:
           git merge-base --is-ancestor "$HEAD_SHA" HEAD
           git switch --detach "$HEAD_SHA"
 
-      - name: Fetch pull request commit metadata without checking it out
+      # TurboSnap diffs HEAD and the working tree against earlier builds, so
+      # move both to the pull request commit. This job holds the Chromatic
+      # token, and the Chromatic CLI loads `.storybook/main` and runs the package
+      # manager from the working directory, so only component source reaches
+      # the disk. TurboSnap needs some of it there to check the stats paths.
+      - name: Select the pull request commit with only component source on disk
         if: github.event.workflow_run.event == 'pull_request'
         env:
           PR_NUMBER: ${{ needs.context.outputs.issueNumber }}
@@ -156,6 +161,10 @@ jobs:
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
           [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
+          git sparse-checkout set --no-cone '/packages/*/src/'
+          git switch --quiet --detach "$HEAD_SHA"
+          # Fail if anything other than component source reached the disk.
+          [[ "$(LC_ALL=C ls -A)" == $'.git\npackages' ]]
       - name: Determine if Chromatic can be skipped for this commit
         id: changed_files
         if: needs.context.outputs.isMainPush == 'true'
@@ -189,11 +198,10 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           exitOnceUploaded: true
-          # TurboSnap uses the checked-out Git history. PR uploads use a full
-          # visual pass rather than putting PR files in the credentialed job.
-          # Keep the main guard for files the Vite stats do not cover.
-          onlyChanged: ${{ needs.context.outputs.isMainPush == 'true' }}
-          externals: ${{ needs.context.outputs.isMainPush == 'true' && '(packages/(theme|ag-grid-theme/src/(css|fonts))|docs/public)/**' || '' }}
+          # TurboSnap uses the Git history selected above. Externals cover
+          # files the Vite stats do not.
+          onlyChanged: true
+          externals: "(packages/(theme|ag-grid-theme/src/(css|fonts))|docs/public)/**"
           # Skip the build on main commits that only touch non-visual files;
           # otherwise fall back to the existing changeset-release/* skip glob.
           skip: ${{ steps.changed_files.outputs.skipChromatic == 'true' && '**' || 'changeset-release/*' }}
@@ -201,7 +209,7 @@ jobs:
           ignoreLastBuildOnBranch: "**"
           # Expanded tracing lists individual modules in dependency diagnostics;
           # it does not change which stories TurboSnap selects.
-          traceChanged: ${{ needs.context.outputs.isMainPush == 'true' && 'expanded' || '' }}
+          traceChanged: expanded
           storybookBuildDir: ${{ runner.temp }}/storybook-static
           # workflow_run belongs to the base repository, even for a fork.
           # The action sets CHROMATIC_SLUG from its repositorySlug input.
@@ -211,6 +219,9 @@ jobs:
           debug: true
         env:
           LOG_LEVEL: "debug"
+          # TurboSnap 2.0 hashes files on disk, which pull requests don't
+          # have, so TurboSnap 1.0 traces their changes from Git instead.
+          CHROMATIC_TURBOSNAP_DISABLE_HASHES: ${{ needs.context.outputs.isMainPush != 'true' }}
 
   remove-chromatic-label:
     name: Remove Chromatic Label
