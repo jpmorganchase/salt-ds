@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -123,9 +124,10 @@ it("balances each block, hides evaluation inputs and rejects leaks or changed co
     expect(prompt.includes("Usage")).toBe(plan.slots[slot] === "full");
   }
   expect(() => prepare(dir)).toThrow();
-  expect(() => collect(dir, digest)).toThrow(/audit.json/);
   const auditFile = path.join(dir, "audit.json");
-  writeJSON(auditFile, { ...audit, "01": "leak" });
+  expect(Object.values(readJSON(auditFile))).toEqual(Array(9).fill("pending"));
+  expect(() => collect(dir, digest)).toThrow(/compromised/);
+  writeFileSync(auditFile, JSON.stringify({ ...audit, "01": "leak" }));
   expect(() => evaluate(dir, digest)).toThrow(/compromised/);
   writeFileSync(auditFile, JSON.stringify(audit));
   expect(() => collect(dir, "0".repeat(64))).toThrow(/digest/);
@@ -137,7 +139,7 @@ it("regrades every submitted source and binds raw reports, traces and the scorec
   onTestFinished,
 }) => {
   const { dir, digest, plan, slots, file, audit } = setup(onTestFinished);
-  writeJSON(path.join(dir, "audit.json"), audit);
+  writeFileSync(path.join(dir, "audit.json"), JSON.stringify(audit));
   const replacements = {
     brief: ["original", "original", "fixed"],
     keyboard: ["original", "fixed", "fixed"],
@@ -168,6 +170,14 @@ it("regrades every submitted source and binds raw reports, traces and the scorec
   expect(verify()).toEqual(receipt);
   writeFileSync(path.join(dir, "reports/01/browser.exit"), "1");
   expect(verify).toThrow(/exit disagrees/);
+});
+
+it("rejects a linked submission before following it", ({ onTestFinished }) => {
+  const { dir, digest, file, audit } = setup(onTestFinished);
+  writeFileSync(path.join(dir, "audit.json"), JSON.stringify(audit));
+  rmSync(file("01"));
+  symlinkSync("missing.tsx", file("01"));
+  expect(() => collect(dir, digest)).toThrow(/regular file/);
 });
 
 it("prefers more perfect runs, breaks ties by bytes and abstains when no condition qualifies", ({

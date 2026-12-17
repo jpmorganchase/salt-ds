@@ -110,6 +110,12 @@ export function prepare(dir) {
     }))
       writeFileSync(path.join(packet, file), text, { flag: "wx" });
   }
+  writeJSON(
+    path.join(dir, "audit.json"),
+    Object.fromEntries(
+      Object.keys(plan.slots).map((slot) => [slot, "pending"]),
+    ),
+  );
   return writeJSON(path.join(dir, "plan.json"), plan);
 }
 
@@ -131,6 +137,8 @@ export function collect(dir, digest) {
     "Missing or compromised writer. Discard this trial.",
   );
   const packets = path.join(dir, "packets");
+  // Reject links and special files before reading a writer's submission.
+  const files = inventory(packets);
   const expected = {};
   const submissions = {};
   for (const [slot, arm] of Object.entries(plan.slots)) {
@@ -141,7 +149,7 @@ export function collect(dir, digest) {
         name === editable ? sha256(content) : digest;
     expected[`${slot}/TASK.md`] = plan.guidance[arm].sha256;
   }
-  assert.deepEqual(inventory(packets), expected, "Changed packet inputs");
+  assert.deepEqual(files, expected, "Changed packet inputs");
   return { plan, submissions };
 }
 
