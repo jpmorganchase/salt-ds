@@ -373,10 +373,27 @@ describe("ComboBox with changing options", () => {
   );
 
   it.each([
-    { condition: "Shift is pressed", keys: "a{Shift}", expected: "Alpha" },
-    { condition: "the caret moves", keys: "a{ArrowLeft}", expected: null },
+    {
+      action: "commits Alpha",
+      key: "Shift",
+      keys: "a{Shift}",
+      expected: "Alpha",
+    },
+    {
+      action: "commits Alpha",
+      key: "Control",
+      keys: "a{Control}",
+      expected: "Alpha",
+    },
+    { action: "commits Alpha", key: "Alt", keys: "a{Alt}", expected: "Alpha" },
+    {
+      action: "keeps the typed text",
+      key: "ArrowLeft",
+      keys: "a{ArrowLeft}",
+      expected: null,
+    },
   ])(
-    "commits $expected on Enter when $condition before results load",
+    "$action on Enter when $key is pressed on its own before results load",
     async ({ keys, expected }) => {
       const onSelectionChange = vi.fn();
       const props = {
