@@ -207,9 +207,7 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
       setValue(event.currentTarget.value);
       textAreaOnChange?.(event);
       changeHeight();
-      if (!event.isPropagationStopped()) {
-        onChange?.(event);
-      }
+      onChange?.(event);
     };
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: We want to run this effect when value changes in a controlled component.

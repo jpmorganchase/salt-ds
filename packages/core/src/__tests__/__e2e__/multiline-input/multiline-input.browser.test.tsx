@@ -64,22 +64,24 @@ describe("GIVEN an MultilineInput", () => {
   });
 
   it("updates the default value and calls both change handlers on the native textarea", async () => {
-    const changed = vi.fn();
+    const textAreaOnChange = vi.fn();
+    const onChange = vi.fn();
     await renderWithSalt(
       <Default
         textAreaProps={{
-          onChange: (event) => changed("nested", event.currentTarget),
+          onChange: (event) => {
+            event.stopPropagation();
+            textAreaOnChange(event.currentTarget);
+          },
         }}
-        onChange={(event) => changed("top", event.currentTarget)}
+        onChange={(event) => onChange(event.currentTarget)}
       />,
     );
     await expect.element(textbox()).toHaveValue("Value");
     await textbox().fill("New Value");
     const textarea = textbox().element();
-    expect(changed.mock.calls).toEqual([
-      ["nested", textarea],
-      ["top", textarea],
-    ]);
+    expect(textAreaOnChange).toHaveBeenCalledExactlyOnceWith(textarea);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(textarea);
     await expect.element(textbox()).toHaveValue("New Value");
   });
 

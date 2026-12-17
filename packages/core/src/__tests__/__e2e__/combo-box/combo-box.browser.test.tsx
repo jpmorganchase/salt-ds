@@ -77,29 +77,28 @@ async function expectActive(nameOrIndex: string | number) {
 
 describe("Given a ComboBox", () => {
   it("calls both change handlers on the native input and opens the options", async () => {
-    const changed = vi.fn();
+    const inputOnChange = vi.fn();
+    const onChange = vi.fn();
     await renderWithSalt(
       <ComboBox
         defaultValue=""
         inputProps={{
-          onChange: (event) => changed("nested", event.currentTarget),
+          onChange: (event) => inputOnChange(event.currentTarget),
         }}
-        onChange={(event) => changed("top", event.currentTarget)}
+        onChange={(event) => onChange(event.currentTarget)}
       >
         <Option value="Alabama" />
       </ComboBox>,
     );
     await input().fill("A");
     const field = input().element();
-    expect(changed.mock.calls).toEqual([
-      ["nested", field],
-      ["top", field],
-    ]);
+    expect(inputOnChange).toHaveBeenCalledExactlyOnceWith(field);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(field);
     await expect.element(input()).toHaveValue("A");
     await expect.element(listbox()).toBeVisible();
   });
 
-  it("keeps editing when the nested change handler stops propagation", async () => {
+  it("keeps editing and calls onChange when the edit does not bubble", async () => {
     const onChange = vi.fn();
     await renderWithSalt(
       <ComboBox
@@ -113,7 +112,7 @@ describe("Given a ComboBox", () => {
     await input().fill("A");
     await expect.element(input()).toHaveValue("A");
     await expect.element(listbox()).toBeVisible();
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledOnce();
   });
 
   it.each(["mouse", "keyboard"])(

@@ -369,9 +369,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
       shouldAutoSelectRef.current = true;
     }
 
-    if (!event.isPropagationStopped()) {
-      onChange?.(event);
-    }
+    onChange?.(event);
   };
 
   const handlePillRemove = (event: SyntheticEvent, index: number) => {

@@ -200,35 +200,38 @@ describe("GIVEN an Input", () => {
   });
 
   it("calls both change handlers once on the native input", async () => {
-    const changed = vi.fn();
+    const inputOnChange = vi.fn();
+    const onChange = vi.fn();
     await renderWithSalt(
       <Input
         inputProps={{
-          onChange: (event) => changed("nested", event.currentTarget),
+          onChange: (event) => inputOnChange(event.currentTarget),
         }}
-        onChange={(event) => changed("top", event.currentTarget)}
+        onChange={(event) => onChange(event.currentTarget)}
       />,
     );
     await textbox().fill("Salt");
     const input = textbox().element();
-    expect(changed.mock.calls).toEqual([
-      ["nested", input],
-      ["top", input],
-    ]);
+    expect(inputOnChange).toHaveBeenCalledExactlyOnceWith(input);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(input);
     await expect.element(textbox()).toHaveValue("Salt");
   });
 
-  it("respects stopPropagation in the nested change handler", async () => {
+  it("calls onChange even when the edit does not bubble to the form", async () => {
     const onChange = vi.fn();
+    const onFormChange = vi.fn();
     await renderWithSalt(
-      <Input
-        inputProps={{ onChange: (event) => event.stopPropagation() }}
-        onChange={onChange}
-      />,
+      <form onChange={onFormChange}>
+        <Input
+          inputProps={{ onChange: (event) => event.stopPropagation() }}
+          onChange={onChange}
+        />
+      </form>,
     );
     await textbox().fill("Salt");
     await expect.element(textbox()).toHaveValue("Salt");
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(onFormChange).not.toHaveBeenCalled();
   });
 
   it("ignores adornment changes without stopping them from bubbling to parents", async () => {

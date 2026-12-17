@@ -200,9 +200,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
     const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
       setValue(event.currentTarget.value);
       inputOnChange?.(event);
-      if (!event.isPropagationStopped()) {
-        onChange?.(event);
-      }
+      onChange?.(event);
     };
 
     const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
