@@ -96,11 +96,11 @@ This branch mixes product fixes, test hardening, CI changes and tooling. Split i
 
 ### 2 · Run a historical trial with today's tools
 
-**First local run** — [11 of 12 candidates passed](./test/historical/results.md). Resolve the Toolbar focus ambiguity before using K2 for acceptance. The [offline replay tools](./test/historical/README.md) prepare assignments, replay committed repairs and check the evidence. Hosted CI, human effort and the reviewer comparison remain open.
+**First local run** — [11 of 12 candidates passed](./test/historical/results.md). Resolve the Toolbar focus ambiguity before using K2 for acceptance. The [offline replay tools](./test/historical/README.md) prepare assignments, replay committed repairs and check the evidence.
 
-Choose 12 real defects across keyboard focus, selection and date handling. Hide the later fixes. From a fresh checkout, the agent works from each issue using only the tools in section 2 and pushes a branch. A maintainer starts the Test workflow manually or opens a draft PR to run CI. Score the target behaviour and previously working behaviour on a fresh checkout. Use browser traces for focus, and UTC plus New York comparisons for dates.
+**[Paired reviewer experiment](./test/historical/reviewer-comparison.md)** — 48 writers worked on the same 12 tasks. Each arm passed 20 of 24 attempts with the stricter Tree check. Reviewers identified 11 reproducible failures outside the frozen checks. The writers repaired all 11. Seven of the nine additional scenarios also failed on this branch. Confirm the expected behaviour before adding them to the suite.
 
-Record the outcome, blocked attempts, active human minutes, cost and every false-ready handover. To test a second, read-only reviewer, run the same writer with and without it, twice each: 48 runs. Hold tools and budgets constant and vary the run order.
+For the next pilot, try a read-only reviewer on fresh selection and date issues. Freeze the evaluation cases first and report reviewer discoveries separately. Keep the same tools and repair limits in both arms. Measure active human minutes, cost, hosted CI outcomes, blocked attempts and false-ready handovers. These remain open after the local experiment.
 
 ### 3 · Build only what the trial shows is missing
 

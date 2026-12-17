@@ -2,6 +2,8 @@
 
 Use this offline exercise to measure whether a writer can reproduce and repair a known defect while preserving nearby behaviour. The evaluator owns the tests and the reference implementation. A passing score gives a maintainer evidence for one task. It grants no permissions or approval.
 
+See the [first 12 repairs](./results.md) and the [paired reviewer experiment](./reviewer-comparison.md) for results and limits.
+
 ## Prepare one assignment
 
 From a trusted Salt checkout, use Node.js 24+, Git, tar, the local history named in [cases.json](./cases.json), a populated Yarn cache and a local Chromium installation. Run this command from the repository root.
