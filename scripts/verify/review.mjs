@@ -4,7 +4,7 @@ import { baselineSha, git } from "../sourceBaseline.mjs";
 const verificationInputs = [
   /^site\/src\/examples\/table\/Variants\.tsx$/,
   /^(?:\.github\/(?:workflows|actions)|\.yarn|tooling|types)\//,
-  /^(?:\.changeset\/config\.json|declarations\.d\.ts|salt-workflow-plan\.md|TESTING\.md)$/,
+  /^(?:\.changeset\/config\.json|declarations\.d\.ts|(?:AGENTS|CLAUDE|salt-workflow-plan|TESTING)\.md)$/,
   /(?:^|\/)(?:scripts|test|tests|__tests__|__snapshots__|__mocks__|\.storybook|stories)\//,
   /\.(?:test|spec|stories|config)\.[cm]?[jt]sx?$/,
   /(?:^|\/)(?:package\.json|yarn\.lock|package-lock\.json|pnpm-lock\.yaml|\.yarnrc\.yml|\.npmrc)$/,

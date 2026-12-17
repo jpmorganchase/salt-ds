@@ -4,14 +4,14 @@
 
 Use one writer and one agent client per assignment. A fresh reviewer can challenge high-risk behaviour in that client or an independent maintainer can run the same commands. Git and Node are enough to inspect the [single-agent exercise](./test/tasks/README.md) and the [app review plan](./test/journeys/README.md). Browser execution needs installed dependencies and a local browser. Jira through MCP is optional. Store criteria, checkpoints and evidence locally.
 
-**Current pilot** — Start with [DEMO-910](./test/journeys/README.md). It combines a controlled ToggleButtonGroup in the site's table example with one independent review. A reviewer found a keyboard defect beyond the original activation test. The writer reproduced it, fixed it and added regression coverage. The next decision is whether this extra review earns its cost on fresh tasks.
+**Start with the [short guide](./AGENTS.md)** and [focused verification](./CONTRIBUTING.md#verify-a-change-locally). Claude Code imports the same guide through [CLAUDE.md](./CLAUDE.md). Clients without automatic discovery can read it directly. One fresh writer stopped on conflicting requirements in the [three-way trial](./test/historical/three-way/README.md). Check whether that holds on live work before expanding the guidance.
 
 ## 1. The working agreement
 
 | Decision                          | Who owns it                 | Boundary                                                                                                                                                                                                                                                                                            |
 | --------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Select work                       | Maintainer                  | Assign a local task, Jira key or Salt issue, the affected app if there is one, and one behaviour that must keep working.                                                                                                                                                                            |
-| Investigate and fix               | Agent                       | Work in a dedicated worktree. Reproduce, isolate, repair, add a regression test and a changeset, commit and push the agreed branch. No PR, Jira-write, merge or release permissions.                                                                                                                |
+| Investigate and fix               | Agent                       | Work in a dedicated worktree. Reproduce, isolate, repair, add a regression test and a changeset, commit locally and push only when authorised. No PR, Jira-write, merge or release permissions.                                                                                                     |
 | Run checks                        | Repository tools            | The regression replay and `yarn verify` locally, then CI on a draft PR. A failed check blocks acceptance.                                                                                                                                                                                           |
 | Challenge a high-risk interaction | Read-only reviewer          | Investigate one adjacent failure mode on the pinned commit. Supply a runnable probe, observations and the source of the expected behaviour. The writer verifies that it reproduces. A reviewer cannot approve a change.                                                                             |
 | Review changes to verification    | Independent maintainer      | Inspect the diff from a trusted checkout and record approval against the exact base and candidate outside the writer’s control.                                                                                                                                                                     |
@@ -20,23 +20,17 @@ Use one writer and one agent client per assignment. A fresh reviewer can challen
 
 ## 2. What exists today
 
-| Capability                                                         | Status   | Entry point                                                                                         |
-| ------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------- |
-| Check the Yarn pin, dependencies, browser and package entry points | Today    | `yarn verify:doctor`                                                                                |
-| Rank browser tests from a Jira issue, Salt issue or plain text     | Today    | `node scripts/triageComponent.mjs <file or ->`                                                      |
-| Trace one browser test                                             | Today    | `yarn test:components:trace <file> [pattern]`                                                       |
-| Prove a fix: the base fails as expected and the candidate passes   | Today    | `yarn test:components:regression`, locally or through `browsers-cron.yml`                           |
-| Change-aware local checks with a report per run                    | Today    | `yarn verify --base <sha> --task <key>`. The report records the task, head commit and a dirty tree. |
-| Identify changes to checks and their inputs                        | Today    | `node scripts/verify/review.mjs <base-sha> <candidate-sha>`                                         |
-| Every applicable browser file passes a test on React 16–19         | Today    | `Browser Tests (React matrix)` in `test.yml`. The panels theme suite requires React 18+.            |
-| Review recurring causes and close local follow-ups                 | Today    | [Verification feedback](./CONTRIBUTING.md#follow-up-on-a-recurring-cause)                           |
-| Measure whether extra instructions improve the repair              | Today    | [ToggleButtonGroup rule ablation](./test/ablation/README.md)                                        |
-| Replay Table Variants and request a separate reviewer probe        | Today    | [Run the ToggleButtonGroup pilot](./test/journeys/README.md)                                        |
-| Automate other consuming app routes                                | Proposed | [Rollout step 3](#3--build-only-what-the-trial-shows-is-missing)                                    |
-| Check component readiness against evidence and external decisions  | Today    | [Seal and check a run](./test/readiness.md)                                                         |
-| Resume, pause or hand over a task without the previous chat        | Today    | [Run a local task](./test/tasks/README.md)                                                          |
+Use the [local checks](./CONTRIBUTING.md#verify-a-change-locally) for day-to-day work. They cover environment checks, triage, browser traces, browser and unit regression replay and change-aware verification. CI runs the React 16–19 browser matrix separately. The panels theme suite requires React 18+.
 
-See [Verify a change locally](./CONTRIBUTING.md#verify-a-change-locally) for each command's options.
+Use the additional tools when the assignment calls for them.
+
+| Need                                                                   | Tool                                                                                            |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Resume interrupted work or hand it over                                | [Local task journal](./test/tasks/README.md#run-a-new-assignment)                               |
+| Assess a component against retained evidence and independent decisions | [Readiness check](./test/readiness.md)                                                          |
+| Challenge a keyboard interaction in a consuming app                    | [DEMO-910 reviewer pilot](./test/journeys/README.md)                                            |
+| Investigate a recurring failure                                        | [Verification feedback](./CONTRIBUTING.md#follow-up-on-a-recurring-cause)                       |
+| Test a proposed rule or tool                                           | [Rule ablation](./test/ablation/README.md) and [historical trials](./test/historical/README.md) |
 
 ## 3. Fixing a defect · Today
 
@@ -130,7 +124,7 @@ This branch mixes product fixes, test hardening, CI changes and tooling. Split i
 
 **[Paired reviewer experiment](./test/historical/reviewer-comparison.md)** — 48 writers worked on the same 12 tasks. Each arm passed 20 of 24 attempts with the stricter Tree check. Reviewers identified 11 reproducible failures outside the frozen checks. The writers repaired all 11. Seven of the nine additional scenarios also failed on this branch. The [review results](./test/historical/reviewer-comparison.md) retain the original scores. Six of the seven follow-ups now have regression tests in ToggleButtonGroup, Tabs, ComboBox and the Day.js adapter. The hidden ComboBox option (S4b) was reverted: `ComboBox` leaves filtering to the application, which renders only the options a user can choose. D3's choice of instant for a repeated local time still needs a maintainer decision.
 
-**[Three-way clean-clone comparison](./test/historical/three-way/README.md)** — Twelve fresh writers tried the longer guide, the guardrails tools and a short guide with focused tools. All three configurations tied on repairs. Only the short-guide writer stopped before editing on the disputed Toolbar case. Try that combination on the next live assignments. Track whether maintainers prefer a complete pause or a partial fix when only one direction of an interaction is settled.
+**[Three-way clean-clone comparison](./test/historical/three-way/README.md)** — Twelve fresh writers tried the longer guide, the guardrails tools and a short guide with focused tools. All three configurations tied on repairs. Only the short-guide writer stopped before editing on the disputed Toolbar case. The [root guide](./AGENTS.md) now points to those focused tools. Track whether maintainers prefer a complete pause or a partial fix when only one direction of an interaction is settled.
 
 Repeat the ToggleButtonGroup pilot on fresh selection and date issues where independent exploration is likely to expose missed behaviour. Freeze the evaluation cases first and report reviewer discoveries separately. Classify each discovery with the [contract check](#check-review-findings-against-salts-contract), and count out-of-contract and undefined findings apart from defects. Keep the same tools and repair limits in both arms. Measure active human minutes, cost, hosted CI outcomes, blocked attempts and false-ready handovers. These remain open after the local experiment.
 

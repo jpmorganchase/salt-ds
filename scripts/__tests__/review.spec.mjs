@@ -43,6 +43,8 @@ it("identifies check definitions and their inputs", () => {
     "packages/core/package.json",
     "yarn.lock",
     "salt-workflow-plan.md",
+    "AGENTS.md",
+    "CLAUDE.md",
   ];
   expect(
     verificationReview({ base: "main", changedFiles: [...files, "README.md"] }),

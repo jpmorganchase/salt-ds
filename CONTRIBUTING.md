@@ -250,23 +250,25 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 
 ### Verify a change locally
 
-To try Salt with one coding agent, start with the [ToggleButtonGroup exercise](./test/tasks/README.md). Diagnosis needs just Git, Node.js 24+ and a clone with branch history.
-
-From the repository root, use Node.js 24 or later, Git and the pinned Yarn release. Before going offline, install dependencies with `yarn install --immutable`, prepare a local browser and keep the Git revision you want to compare. The Node commands below also work without a global Yarn installation, an issue tracker or an agent.
+From the repository root, Git and Node.js 24+ are enough to check prerequisites, locate a browser suite and inspect the verification plan. Use a local file or pipe a report to `node scripts/triageComponent.mjs -`. No tracker credentials or downloads are needed for discovery.
 
 ```sh
 node scripts/verify/doctor.mjs
-node scripts/verify.mjs --plan
-node scripts/verify.mjs --task DEMO-421
+node scripts/triageComponent.mjs test/tasks/DEMO-902.md
+node scripts/verify.mjs --plan --base HEAD
 ```
+
+Before going offline, install dependencies with the pinned Yarn release (`yarn install --immutable`) and keep the Git revision to compare. Browser tests also need a local browser. Use `--no-browser` with the doctor for unit work. If prerequisites are missing, report what you could establish from source and which checks still need to run.
+
+- **Components** · [Find a suite](#find-browser-tests-from-a-saved-report), run `yarn test:components <file>` and [replay the failing interaction](#verify-a-component-regression). Trace the adjacent behaviour separately.
+- **Package logic** · Run `yarn vitest run <file>` and [replay the regression with a passing control](#verify-a-unit-regression).
+- **Wider checks** · Run `yarn verify --base <local-ref>` for the whole change. Add `--task <key>` to group attempts locally.
 
 `yarn verify` compares the working tree with its merge base with the local `origin/main` or `main`. It includes staged, unstaged and untracked files. Use `--base HEAD` for uncommitted work or `--base <local-ref>` for another branch. A missing explicit ref fails. Without a local main branch, verification runs the full suite and checks changesets for uncommitted work. `--plan` previews the selection without running checks.
 
 Verification, visual comparisons and regression replays check HEAD and the working tree at the start and end. A changed HEAD or a switch between clean and dirty fails the run. Use a dedicated, clean checkout for review evidence. Dirty runs are for iteration.
 
 `verificationReview` lists changes to tests, workflows and other verification inputs. To check a candidate independently, run `node scripts/verify/review.mjs <base-sha> <candidate-sha>` from a trusted Salt checkout containing both commits. The command needs only Git and Node.js.
-
-The [agent-assisted fix workflow](./salt-workflow-plan.md) builds on these commands. It describes what an agent may do, the evidence a maintainer reviews and how the rollout is measured.
 
 | Command                          | Coverage                                                                                                                                                                                                                                                                            |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -279,30 +281,6 @@ The [agent-assisted fix workflow](./salt-workflow-plan.md) builds on these comma
 Each package with changes under `packages/*/src` outside tests needs a release decision in a changed changeset. Use `yarn changeset` for user-facing changes. For an internal change, Changesets accepts `"@salt-ds/core": none` with a summary explaining why no release is needed.
 
 The latest result is in `.verification/report.json`. Full local browser runs use sequential shards sized for at most 24 expected files each. CI controls its own matrix. The report lists their JSON files in `browserReports` and verification requires a passing test in every applicable file. The panels theme suite requires React 18 or later. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
-
-To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarises first attempts, median duration and failures by distinct task. After review or release, record an intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown.
-
-### Follow up on a recurring cause
-
-Compare failures before grouping them. A failed browser check can have many causes. Once you have confirmed the same cause on two verified tasks, record it with the same private label. For example, [DEMO-902](./test/tasks/toggle-button-group.json) and [DEMO-910](./test/tasks/table-variants.json) both lost the expected tab stop. These examples require prior local verification attempts with those task keys.
-
-```sh
-node scripts/verify/feedback.mjs --task DEMO-902 --event review-finding --cause roving-focus
-node scripts/verify/feedback.mjs --task DEMO-910 --event review-finding --cause roving-focus
-node scripts/verify/feedback.mjs
-```
-
-A cause moves from `watching` to `actionable` on a second distinct task or immediately on one `escaped-regression`. Interventions and escapes can also carry `--cause`. Repeating the same task, event and cause has no effect. Keep the original case-sensitive label privately. The local history hashes task and cause labels and the summary displays a 12-character digest prefix. Hashing predictable names does not make the history safe to share.
-
-Fix the underlying API or example and add a regression check. For a component fix, [seal the local proof](./test/readiness.md) for one open task. From the clean candidate use the trusted feedback script, original criteria, seal and independently retained digest.
-
-```sh
-node /trusted/salt-ds/scripts/verify/feedback.mjs --cause roving-focus --resolve "$criteria" --seal "$record" --digest "$digest"
-```
-
-A valid local replay and passing controls resolve the shared follow-up. The operator judges whether that proof covers the common cause. This leaves tickets, external checks and acceptance decisions untouched. Another distinct observation reopens it and a used digest cannot close it again. For unsealed work keep the observation open. If another observer holds `.verification/feedback.lock`, retry after it finishes. After a crash confirm the recorded process has stopped before removing a stale lock.
-
-For guidance that still requires judgement, [compare three levels of instructions](./test/ablation/README.md).
 
 ### Find browser tests from a saved report
 
@@ -353,6 +331,46 @@ gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
 ```
 
 Omit all inputs to run the usual Firefox and WebKit suite.
+
+### Verify a unit regression
+
+For a tracked `packages/<package>/src/__tests__/…/*.spec.ts`, save a private JSON object with six strings in `.verification/criteria.json`. Use `task` for the local key, `base` for the full ancestor SHA and `file` for the spec path. Give `target` and `preserve` the full names of two tests in that file, joining suites and titles with `>`. Set `message` to a distinctive part of the expected assertion failure.
+
+After committing the fix and test, use a clean checkout and a new output directory.
+
+```sh
+node scripts/verify/unitReplay.mjs .verification/criteria.json .verification/unit-1
+```
+
+Inspect `summary.json` and both Vitest reports. The target must fail as expected on the base, the control must pass on both revisions and every test in the spec must pass on the candidate.
+
+### Optional workflow exercises
+
+Try the [single-agent ToggleButtonGroup exercise](./test/tasks/README.md) with one clone. The [rollout plan](./salt-workflow-plan.md#2-what-exists-today) covers handovers, independent review and historical trials. Routine checks work without a task journal or a reviewer.
+
+### Follow up on a recurring cause
+
+To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarises first attempts, median duration and failures by distinct task. After review or release, record an intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown.
+
+Compare failures before grouping them. A failed browser check can have many causes. Once you have confirmed the same cause on two verified tasks, record it with the same private label. For example, [DEMO-902](./test/tasks/toggle-button-group.json) and [DEMO-910](./test/tasks/table-variants.json) both lost the expected tab stop. These examples require prior local verification attempts with those task keys.
+
+```sh
+node scripts/verify/feedback.mjs --task DEMO-902 --event review-finding --cause roving-focus
+node scripts/verify/feedback.mjs --task DEMO-910 --event review-finding --cause roving-focus
+node scripts/verify/feedback.mjs
+```
+
+A cause moves from `watching` to `actionable` on a second distinct task or immediately on one `escaped-regression`. Interventions and escapes can also carry `--cause`. Repeating the same task, event and cause has no effect. Keep the original case-sensitive label privately. The local history hashes task and cause labels and the summary displays a 12-character digest prefix. Hashing predictable names does not make the history safe to share.
+
+Fix the underlying API or example and add a regression check. For a component fix, [seal the local proof](./test/readiness.md) for one open task. From the clean candidate use the trusted feedback script, original criteria, seal and independently retained digest.
+
+```sh
+node /trusted/salt-ds/scripts/verify/feedback.mjs --cause roving-focus --resolve "$criteria" --seal "$record" --digest "$digest"
+```
+
+A valid local replay and passing controls resolve the shared follow-up. The operator judges whether that proof covers the common cause. This leaves tickets, external checks and acceptance decisions untouched. Another distinct observation reopens it and a used digest cannot close it again. For unsealed work keep the observation open. If another observer holds `.verification/feedback.lock`, retry after it finishes. After a crash confirm the recorded process has stopped before removing a stale lock.
+
+For guidance that still requires judgement, [compare three levels of instructions](./test/ablation/README.md).
 
 ### Pull requests
 
