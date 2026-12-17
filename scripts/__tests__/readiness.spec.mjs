@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { expect, it } from "vitest";
 import { minimumReact } from "../../test/browser/componentTests.mjs";
+import { feedback, recordRun } from "../verify/feedback.mjs";
 import { sha256 } from "../verify/integrity.mjs";
 import { gitFixture } from "./gitFixture.mjs";
 
@@ -149,6 +150,64 @@ async function fixture(onTestFinished, extraSuite, verifier = checker) {
     summary,
   };
 }
+
+it("resolves only the matching open cause from rechecked local evidence and reopens on recurrence", async ({
+  onTestFinished,
+}) => {
+  const { cwd, report, seal, write } = await fixture(onTestFinished);
+  const history = path.join(cwd, ".verification");
+  const cause = ["--cause", "focus"];
+  const observe = (task, event = "escaped-regression") => {
+    recordRun({ ...report, task }, history);
+    return feedback(history, ["--task", task, "--event", event, ...cause])
+      .causes[0];
+  };
+  const digest = await seal();
+  const resolve = (hash) =>
+    execa(
+      process.execPath,
+      [
+        path.join(path.dirname(checker), "feedback.mjs"),
+        ...cause,
+        "--resolve",
+        criteriaPath,
+        "--seal",
+        record,
+        "--digest",
+        hash,
+      ],
+      { cwd },
+    );
+  recordRun(report, history);
+  observe("DEMO-422");
+  await expect(resolve(digest)).rejects.toThrow(/open task/);
+  observe(report.task);
+  await expect(resolve("0".repeat(64))).rejects.toThrow(
+    /recheck current component evidence/,
+  );
+  expect(feedback(history, []).causes[0].resolutions).toBe(0);
+  const result = JSON.parse((await resolve(digest)).stdout);
+  expect(result.causes[0]).toMatchObject({
+    status: "resolved",
+    tasks: 2,
+    openTasks: 0,
+    resolutions: 1,
+  });
+  expect(observe(report.task).status).toBe("resolved");
+  expect(observe("DEMO-423")).toMatchObject({
+    status: "actionable",
+    tasks: 3,
+    openTasks: 1,
+    resolutions: 1,
+  });
+  await expect(resolve(digest)).rejects.toThrow(/open task/);
+  observe(report.task, "review-finding");
+  await expect(resolve(digest)).rejects.toThrow(/already used/);
+  write(source, "dirty");
+  await expect(resolve(digest)).rejects.toThrow(
+    /recheck current component evidence/,
+  );
+}, 20000);
 
 it("requires current external decisions even for a fully verified component", async ({
   onTestFinished,
