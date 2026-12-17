@@ -1,7 +1,10 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatPropType } from "../components/components/formatPropType.mjs";
+import {
+  formatPropType,
+  requiredLabel,
+} from "../components/components/formatPropType.mjs";
 
 const sourceRoot = new URL("../", import.meta.url);
 const repositoryExamples =
@@ -28,15 +31,6 @@ function tableCell(value) {
     .replaceAll("\\", "\\\\")
     .replaceAll("|", "\\|")
     .replace(/\r?\n/g, "<br />");
-}
-
-// Docgen flattens union props. A prop required by one variant can still
-// be optional for another, as in MenuGroup.selected.
-function requiredLabel(required, description) {
-  if (!required) return "No";
-  return /(?:^|\.\s+)Required (?:when|if)\b/.test(description)
-    ? "Conditional"
-    : "Yes";
 }
 
 function inlineCode(value) {
