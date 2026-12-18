@@ -4,6 +4,7 @@ Armaan
 Blaise
 Brailescu
 Cathrine
+columnrange
 dataviz
 Embla
 EMEA
