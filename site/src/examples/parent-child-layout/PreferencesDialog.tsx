@@ -107,28 +107,22 @@ function AccountSettings({ preferences, update }: SettingsProps) {
         <FormFieldLabel>Full name</FormFieldLabel>
         <Input
           value={preferences.fullName}
-          inputProps={{
-            onChange: (event) => update({ fullName: event.target.value }),
-          }}
+          onChange={(event) => update({ fullName: event.currentTarget.value })}
         />
       </FormField>
       <FormField labelPlacement="left">
         <FormFieldLabel>Company ID</FormFieldLabel>
         <Input
           value={preferences.companyId}
-          inputProps={{
-            onChange: (event) => update({ companyId: event.target.value }),
-          }}
+          onChange={(event) => update({ companyId: event.currentTarget.value })}
         />
       </FormField>
       <FormField labelPlacement="left">
         <FormFieldLabel>Email</FormFieldLabel>
         <Input
           value={preferences.email}
-          inputProps={{
-            type: "email",
-            onChange: (event) => update({ email: event.target.value }),
-          }}
+          inputProps={{ type: "email" }}
+          onChange={(event) => update({ email: event.currentTarget.value })}
         />
       </FormField>
       <FormField labelPlacement="left">
@@ -176,9 +170,7 @@ function ExportSettings({ preferences, update }: SettingsProps) {
         <FormFieldLabel>Suffix</FormFieldLabel>
         <Input
           value={preferences.suffix}
-          inputProps={{
-            onChange: (event) => update({ suffix: event.target.value }),
-          }}
+          onChange={(event) => update({ suffix: event.currentTarget.value })}
         />
       </FormField>
       <FormField labelPlacement="left">
