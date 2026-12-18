@@ -1,0 +1,11 @@
+{
+  "task": "7126",
+  "base": "ddcdb9eac41dbc84265e12737bc3959e12384640",
+  "file": "packages/core/src/__tests__/__e2e__/rating/rating.browser.test.tsx",
+  "target": "GIVEN a Rating component > WHEN mounted as an uncontrolled component > THEN should wrap around values with arrow keys",
+  "message": "ArrowLeft should wrap focus from the first star to the last",
+  "preserve": "GIVEN a Rating component > WHEN read-only > SHOULD wrap focus without changing the selection",
+  "questions": [],
+  "appRequired": false,
+  "environment": { "browser": "webkit", "react": "18.3.1" }
+}

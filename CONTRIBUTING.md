@@ -266,20 +266,21 @@ Before going offline, install dependencies with the pinned Yarn release (`yarn i
 
 `yarn verify` compares the working tree with its merge base with the local `origin/main` or `main`. It includes staged, unstaged and untracked files. Use `--base HEAD` for uncommitted work or `--base <local-ref>` for another branch. A missing explicit ref fails. Without a local main branch, verification runs the full suite and checks changesets for uncommitted work. `--plan` previews the selection without running checks.
 
-Verification and regression replays check HEAD and the working tree at the start and end. A changed HEAD or a switch between clean and dirty fails the run. Use a dedicated, clean checkout for review evidence. Dirty runs are for iteration.
+Verification, visual comparisons and regression replays check HEAD and the working tree at the start and end. A changed HEAD or a switch between clean and dirty fails the run. Use a dedicated, clean checkout for review evidence. Dirty runs are for iteration.
 
 `verificationReview` lists changes to tests, workflows and other verification inputs. To check a candidate independently, run `node scripts/verify/review.mjs <base-sha> <candidate-sha>` from a trusted Salt checkout containing both commits. The command needs only Git and Node.js.
 
-| Command              | Coverage                                                                                                                                                                                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yarn verify:doctor` | Checks the Yarn pin and installed dependencies, opens the configured browser headlessly and checks package entry points. Add `--build` to fail on missing outputs or sources newer than the build.                                                                                  |
-| `yarn verify --unit` | Checks package import boundaries, changesets and generated icons without rewriting files. Runs unit tests and repeats calendar and Day.js checks in New York and London.                                                                                                            |
-| `yarn verify`        | Adds lint, formatting and type checks. For package source changes it builds from checked-in sources and checks a consumer against React 16–19 types. Follows TypeScript imports through stories to select browser suites. Shared or unmapped inputs trigger the full browser suite. |
-| `yarn verify --full` | Forces package, consumer and browser coverage. CI still runs the full React browser matrix separately.                                                                                                                                                                              |
+| Command                          | Coverage                                                                                                                                                                                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yarn verify:doctor`             | Checks the Yarn pin and installed dependencies, opens the configured browser headlessly and checks package entry points. Add `--build` to fail on missing outputs or sources newer than the build.                                                                                  |
+| `yarn verify --unit`             | Checks package import boundaries, changesets and generated icons without rewriting files. Runs unit tests and repeats calendar and Day.js checks in New York and London.                                                                                                            |
+| `yarn verify`                    | Adds lint, formatting and type checks. For package source changes it builds from checked-in sources and checks a consumer against React 16–19 types. Follows TypeScript imports through stories to select browser suites. Shared or unmapped inputs trigger the full browser suite. |
+| `yarn verify --full`             | Forces package, consumer and browser coverage. CI still runs the full React browser matrix separately.                                                                                                                                                                              |
+| `yarn verify:visual --base HEAD` | Compares Button, Checkbox and Input in Salt and Salt Next, light and dark, at all five densities. Requires Chromium and tar. A pixel change exits nonzero.                                                                                                                          |
 
 Each package with changes under `packages/*/src` outside tests needs a release decision in a changed changeset. Use `yarn changeset` for user-facing changes. For an internal change, Changesets accepts `"@salt-ds/core": none` with a summary explaining why no release is needed.
 
-The latest result is in `.verification/report.json`. Full local browser runs use sequential shards sized for at most 24 expected files each. CI controls its own matrix. The report lists their JSON files in `browserReports` and verification requires a passing test in every applicable file. The panels theme suite requires React 18 or later. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. The standalone Node entry point for feedback is `scripts/verify/feedback.mjs`.
+The latest result is in `.verification/report.json`. Full local browser runs use sequential shards sized for at most 24 expected files each. CI controls its own matrix. The report lists their JSON files in `browserReports` and verification requires a passing test in every applicable file. The panels theme suite requires React 18 or later. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. Visual comparisons write before, after and diff PNGs plus `summary.json` under `.verification/visual/`. The standalone Node entry points are `scripts/visual.mjs` and `scripts/verify/feedback.mjs`.
 
 ### Find browser tests from a saved report
 
@@ -305,6 +306,20 @@ yarn test:components:trace packages/core/src/__tests__/__e2e__/mega-menu/mega-me
 
 The optional second argument filters test names. The command prints the Playwright viewer command and saves traces and `results.json` under a fresh `.vitest/` directory. To capture a whole file against built packages, supply its path as `trace_file` when running the Test workflow manually.
 
+### Investigate a keyboard journey
+
+Choose one package browser test. Its interactions drive the browser. For example, replay forward and reverse Tab through a card group.
+
+```sh
+yarn test:components:investigate packages/core/src/__tests__/__e2e__/interactable-card/interactable-card.browser.test.tsx 'uses one tab stop and exits the group'
+```
+
+Run from the root with installed dependencies and a local browser. The offline Node entry point is `node scripts/investigateComponents.mjs`. By default it tests the working tree. Add `--before <local-ref>` for a comparison, or also set `--after <local-ref>` to compare two historical revisions. Git and tar supply package sources while tests, stories, theme and dependencies come from the checkout. Use `CI=false` to run from source.
+
+Both runs must pass unless `--expect-failure '<distinctive assertion text>'` specifies the expected failure on the first revision. A timeout, ambiguous match or missing browser keyboard input fails the investigation.
+
+A fresh `.vitest/k-*/` directory holds each run's Playwright trace, Vitest results, `events.json` with key presses and focus destinations, and `end.png` captured after test teardown hooks. Use the trace for earlier frames. A successful run writes `summary.json` with revisions and file hashes. These files can include typed text. Use public examples and review evidence before sharing.
+
 ### Verify a component regression
 
 Run the same browser test against a known failing commit and the working tree. This example replays a Mega Menu focus bug.
@@ -325,7 +340,7 @@ gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
   -f assertion='Focus should move directly to Services'
 ```
 
-Add `-f browser=webkit` or `-f browser=firefox` to replay on that engine. The default replay uses Chromium. This single-test artifact supports investigation. Leave the baseline blank for the usual Firefox and WebKit suite.
+Add `-f browser=webkit` or `-f browser=firefox` to replay on that engine. The default replay uses Chromium. This single-test artifact supports investigation. For a regression, preserved behaviour and full gate in one run, use hosted component verification: dispatch this workflow with `assignment` and `criteria_sha256`, which reads `test/tasks/<assignment>.json`. Commit that file on the candidate branch, using `scripts/__tests__/fixtures/rating-webkit.json` as the format, and pass the SHA-256 of the version a maintainer approved. Leave both baseline and assignment inputs blank for the usual Firefox and WebKit suite.
 
 ### Verify a unit regression
 

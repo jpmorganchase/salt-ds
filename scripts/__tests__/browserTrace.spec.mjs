@@ -1,6 +1,7 @@
 import { version } from "react";
 import { expect, it } from "vitest";
 import { checkOutcome } from "../browserTrace.mjs";
+import { investigation, keyboardOutcome } from "../investigateComponents.mjs";
 
 const file = "menu.browser.test.tsx";
 const message = "Focus should move directly to Services";
@@ -108,4 +109,47 @@ it("rejects incomplete or inconsistent evidence", () => {
   expect(() => checkOutcome(run([failed]), file, 1)).toThrow(
     /still reproduces/,
   );
+});
+
+it("compares a passing keyboard journey with a passing baseline", () => {
+  const timeline = [{ event: "keydown", key: "Tab", trusted: true }];
+  for (const phase of ["before", "after"]) {
+    const result = keyboardOutcome(run([passed]), { file, phase, timeline });
+    expect(result.trace).toBe(`${phase}/menu.trace.zip`);
+  }
+});
+
+it("requires browser keyboard input even when the right assertion fails", () => {
+  for (const timeline of [
+    undefined,
+    [],
+    [{ event: "focusin", trusted: true }],
+    [{ event: "keydown", trusted: false }],
+  ]) {
+    expect(() =>
+      keyboardOutcome(run([failed]), {
+        file,
+        phase: "before",
+        timeline,
+        exitCode: 1,
+        failure: message,
+      }),
+    ).toThrow(/keyboard input/);
+  }
+});
+
+it("requires a baseline for an expected failure and rejects ambiguous comparisons", () => {
+  const test = [
+    "packages/core/src/__tests__/__e2e__/dialog/dialog.browser.test.tsx",
+    "traps focus",
+  ];
+  expect(investigation(test)).toMatchObject({ before: null, after: null });
+  for (const args of [
+    ["--expect-failure", message],
+    ["--before", "HEAD", "--expect-failure", " "],
+    ["--before", "HEAD", "--after", "HEAD"],
+    ["--after", ""],
+  ]) {
+    expect(() => investigation([...test, ...args])).toThrow();
+  }
 });
