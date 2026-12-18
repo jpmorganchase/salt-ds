@@ -3,16 +3,19 @@ import type { ReactElement } from "react";
 import { MemoryRouter, Link as RouterLink } from "react-router";
 import styles from "./index.module.css";
 
+const guide =
+  "/salt/getting-started/render-prop#render-with-a-callback-function";
+
 export const RoutingLibraries = (): ReactElement => (
   <MemoryRouter>
     <Link
-      href="/reports"
+      href={guide}
       className={styles.linkExample}
       render={({ href, ...props }) => (
-        <RouterLink {...props} to={href ?? "/reports"} />
+        <RouterLink {...props} to={href ?? guide} reloadDocument />
       )}
     >
-      View reports
+      See how to use a render callback
     </Link>
   </MemoryRouter>
 );

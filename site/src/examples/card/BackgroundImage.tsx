@@ -16,15 +16,14 @@ export const BackgroundImage = (): ReactElement => {
       <CardContent>
         <StackLayout align="start">
           <StackLayout gap={1}>
-            <H3 color="inherit">Sustainable investing products</H3>
+            <H3 color="inherit">Dark mode</H3>
             <Text as="p" color="inherit">
-              We have a commitment to provide a wide range of investment
-              solutions to enable you to align your financial goals to your
-              values.
+              Compare the background colors Salt uses for pages and content in
+              dark mode.
             </Text>
           </StackLayout>
-          <Link href="#" IconComponent={null} color="inherit">
-            Learn more
+          <Link href="/salt/foundations/modes#dark-mode" color="inherit">
+            View dark mode colors
           </Link>
         </StackLayout>
       </CardContent>

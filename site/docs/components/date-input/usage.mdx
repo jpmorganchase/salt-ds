@@ -10,7 +10,7 @@ data:
 
 ## Using the component
 
-Allow enough space for the full date format and any status icon. For a range, allow space for both dates and the separator. See the [forms pattern](/salt/patterns/forms) for layout guidance.
+When [sizing the field](/salt/patterns/forms#standard-layout), allow enough space for the full date format and any status icon. For a range, allow space for both dates and the separator.
 
 ### When to use
 
@@ -19,7 +19,7 @@ Allow enough space for the full date format and any status icon. For a range, al
 
 ### When not to use
 
-Use [`DatePicker`](../date-picker) when users need a calendar to compare dates or see which dates are available.
+Use [`DatePicker`](../date-picker/usage#when-to-use) when users need a calendar to compare dates or see which dates are available.
 
 ## Import
 
@@ -41,7 +41,7 @@ import { DateInputRange } from "@salt-ds/date-components";
 
 ### Setting the date
 
-Wrap date inputs in a [`LocalizationProvider`](../localization-provider) with the adapter for your date library. Choose which value your application needs to manage.
+Wrap date inputs in a [`LocalizationProvider`](../localization-provider/usage) with the adapter for your date library. Choose which value your application needs to manage.
 
 | Value                                       | Uncontrolled initial value | Controlled props                |
 | ------------------------------------------- | -------------------------- | ------------------------------- |

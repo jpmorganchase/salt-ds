@@ -34,13 +34,13 @@ Use `FormFieldLabel` to describe what users should enter, ideally in three words
 
 ## Label placement left
 
-In a [compact form](/salt/patterns/forms#left-placement), place the label beside the control to save vertical space. Set `labelPlacement="left"` for left-aligned text, as shown here, or `labelPlacement="right"` for right-aligned text. Both keep the label to the left of the control.
+To save vertical space, [place labels beside their controls](/salt/patterns/forms#left-placement). Set `labelPlacement="left"` for left-aligned text, as shown here, or `labelPlacement="right"` for right-aligned text. Both keep the label to the left of the control.
 
 <LivePreview componentName="form-field" exampleName="LabelLeft" />
 
 ## Label as question
 
-Set `intent="sentence"` on `FormFieldLabel` for a [full question](/salt/patterns/forms#label-or-question).
+Set `intent="sentence"` on `FormFieldLabel` for a [full question](/salt/patterns/forms#question).
 
 <LivePreview componentName="form-field" exampleName="LabelQuestion" />
 
@@ -54,7 +54,7 @@ You can display multiple controls within a single form field. Wrap the controls 
 
 Set `necessity="required"`, `necessity="asterisk"` or `necessity="optional"` to display “Required”, “\*” or “Optional” beside the label. This example compares both ways to mark required fields. Choose one convention for your form and explain an asterisk before the first field.
 
-If a field requires a choice, [validate the selection](/salt/getting-started/form-integration#combobox) as well as displaying the indicator.
+If a required field is empty when users submit the form, [explain how to correct the error](/salt/getting-started/form-integration#validation-and-accessible-feedback).
 
 <LivePreview componentName="form-field" exampleName="NecessityLabel" />
 
@@ -96,7 +96,7 @@ Right-align the text to keep labels of different lengths close to their controls
 
 ## Grouped with multiple columns
 
-Use multiple [stack layouts](../layouts/stack-layout) inside a group to create a multiple column layout.
+Use a `StackLayout` for each row of related fields. This example stacks the fields vertically on narrow screens.
 
 <LivePreview
   componentName="form-field"
@@ -105,7 +105,7 @@ Use multiple [stack layouts](../layouts/stack-layout) inside a group to create a
 
 ## Grouped with empty slot
 
-Use [`GridLayout`](../layouts/grid-layout) within a group to create multiple columns where empty slots may be present.
+Use `GridLayout` to align fields across columns when a row has an empty slot.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithEmptySlot" />
 

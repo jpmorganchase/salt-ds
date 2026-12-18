@@ -8,12 +8,7 @@ data:
   $ref: ./#/data
 ---
 
-<Callout title="Note">
-
-All date components require a [LocalizationProvider](/salt/components/localization-provider/examples) to be set up in your application.
-For the purpose of the examples, we use type `DateFrameworkType` so the examples can be used across all date adapters. For your own code you can replace this type with the type of your date object (e.g luxon would use `DateTime` type instead).
-
-</Callout>
+Wrap your date inputs in a [`LocalizationProvider`](../localization-provider/usage) for your date library. In these examples, you can replace `DateFrameworkType` with your library's date type, such as `DateTime` for Luxon.
 
 ## DateInputSingle
 
@@ -55,7 +50,7 @@ A custom parser can be provided through the `parse` prop.
 
 ### Locale
 
-A `DateInputSingle` component will use the locale defined by the nearest [LocalizationProvider](../localization-provider) to determine locale specifics, such as date format.
+Set the [locale on `LocalizationProvider`](../localization-provider/usage#locale-and-time-zone) to use Spanish month names in the date input.
 
 <LivePreview
   componentName="date-input"
@@ -103,7 +98,7 @@ A `DateInputRange` component with a border provides a visually distinct input fi
 
 ### Locale
 
-A `DateInputRange` component will use the locale defined by the nearest [LocalizationProvider](../localization-provider) to determine locale specifics, such as date format.
+Both dates use the locale set on `LocalizationProvider`. This example uses Spanish month names.
 
 <LivePreview
   componentName="date-input"

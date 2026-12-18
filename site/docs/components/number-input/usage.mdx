@@ -10,7 +10,7 @@ data:
 
 ## Using the component
 
-To avoid misleading users, set the width to correlate to the length of the value you’re expecting. For example, an input for a three-digit value shouldn't be wide enough to accommodate a sentence worth of characters. See forms pattern for more information on layout.
+[Size the field](/salt/patterns/forms#standard-layout) to fit the expected value. Allow room for signs, decimal places and any formatting the field applies.
 
 ### When to use
 
@@ -22,11 +22,11 @@ To avoid misleading users, set the width to correlate to the length of the value
 
 ### When not to use
 
-- When users need the flexibility to enter any (subjective) value, including those outside a predefined range. Instead, use [Input](/salt/components/input) or [Multiline input](/salt/components/multiline-input).
-- When an approximate value on a scale is good enough, such as a volume level. Instead, use [Slider](/salt/components/slider).
-- When users need to select a single date or select a date range, between a start and end date. Instead, use [Date input](/salt/components/date-input).
-- When users need to select an item from a large list of options without scrolling. Instead, use [Combo box](/salt/components/combo-box).
-- To choose one value from a short list of options that doesn't need filtering. Instead, use [Dropdown](/salt/components/dropdown).
+- For free text, use [`Input`](/salt/components/input/usage#when-to-use) or [`MultilineInput`](/salt/components/multiline-input/usage#when-to-use).
+- For an approximate value on a scale, such as a volume level, use [`Slider`](/salt/components/slider/usage#when-to-use).
+- For a date or date range, use a [date input](/salt/components/date-input/usage#when-to-use).
+- To find an item in a long list by typing, use [`ComboBox`](/salt/components/combo-box/usage#when-to-use).
+- To choose one value from a short list of options that doesn't need filtering, use [`Dropdown`](/salt/components/dropdown/usage#when-to-use).
 
 ### Accepted characters
 

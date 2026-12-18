@@ -4,15 +4,18 @@ import styles from "./index.module.css";
 
 export const Underline = (): ReactElement => (
   <StackLayout align="start">
-    <Link href="/salt/components/breadcrumbs" className={styles.linkExample}>
-      View breadcrumbs documentation
+    <Link
+      href="/salt/components/breadcrumbs/usage#when-to-use"
+      className={styles.linkExample}
+    >
+      When to use breadcrumbs
     </Link>
     <Link
-      href="/salt/components/navigation-item"
+      href="/salt/patterns/navigation#horizontal-navigation"
       underline="never"
       className={styles.linkExample}
     >
-      View navigation guidance
+      Explore horizontal navigation
     </Link>
   </StackLayout>
 );

@@ -43,12 +43,9 @@ Button can display both an icon and text to visually reinforce the meaning of th
 
 ## Icon only
 
-Use an icon-only button without text when screen space is limited, and the icon is easily understood by users.
+Use an icon-only button when space is limited and users recognize the icon. Otherwise, keep the label visible.
 
-### Best practices
-
-- **Self-Explanatory Icons**: An icon-only button should use well-known symbols that are self-explanatory. If the icon's purpose isn't clear on its own, include a text description.
-- **Tooltips**: Add a [`Tooltip`](/salt/components/tooltip) to an icon-only button to describe the action, such as “Edit this form”, “Print this document”, or “Lock document state”.
+Give the button an [accessible name](./accessibility#accessible-name) and add a `Tooltip` describing the action, such as “Print document”.
 
 <LivePreview componentName="button" exampleName="IconOnly" />
 

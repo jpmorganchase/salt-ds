@@ -38,7 +38,7 @@ For default dialogs, `DialogHeader` renders an accent bar in the header of the d
 
 ## Header
 
-`DialogHeader` follows our standardized header for container components and app regions, and it can be added to provide a structured header for dialog. The header includes a title and actions that follows our [Header Block pattern](/salt/patterns/header-block).
+`DialogHeader` groups the title and actions as shown in the [header block pattern](/salt/patterns/header-block#anatomy).
 
 <LivePreview componentName="dialog" exampleName="WithHeader" />
 
@@ -92,7 +92,7 @@ A success icon displays alongside a header and supporting message.
 
 Set `disableDismiss` to keep the dialog open when users click outside it. Pressing <kbd>Escape</kbd> still closes the dialog and returns focus to the button that opened it.
 
-In this example, [`initialFocus`](./accessibility#focus-sequence) moves focus to **Cancel** even when the buttons stack on a narrow screen.
+In this example, [`initialFocus`](./accessibility#initial-focus) moves focus to **Cancel** even when the buttons stack on a narrow screen.
 
 <LivePreview componentName="dialog" exampleName="PreventAccidentalDismissal" />
 

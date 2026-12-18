@@ -6,7 +6,7 @@ sidebar:
   label: Form integration
 ---
 
-Use a native form, React 19 Actions or a form library to submit Salt controls. Your application decides when to validate fields and what to do with the results. See the [forms pattern](/salt/patterns/forms#submission-and-recovery) for guidance on helping users recover from errors.
+Use a native form, React 19 Actions or a form library to submit Salt controls. Your application decides when to validate fields and [how to show feedback](/salt/patterns/forms#choosing-feedback).
 
 ## Validation and accessible feedback
 
@@ -16,11 +16,11 @@ Check that assistive technology can identify the invalid control and read its er
 
 ## Bind the value that the user is choosing
 
-For native form submission, set `type="submit"` on the [submit button](/salt/components/button/usage) and give each input a `name`. `FormData` includes named read-only inputs and omits disabled inputs and unchecked checkboxes and radio buttons.
+For native form submission, set `type="submit"` on the `Button` and give each input a `name`. `FormData` includes named read-only inputs and omits disabled inputs and unchecked checkboxes and radio buttons.
 
-- For one choice from a set of form options, use [`RadioButtonGroup`](/salt/components/radio-button).
+- For one choice from a small set of form options, use [`RadioButtonGroup`](/salt/components/radio-button/usage#when-to-use).
 - For `Dropdown` and `ListBox`, add the selected identifiers to `FormData` yourself. Use a stable identifier even if two options have the same label.
-- For dates, check whether your service expects the displayed text or a [parsed date](/salt/components/date-input/usage#setting-the-date).
+- For dates, check whether your service expects the [displayed text or a parsed date](/salt/components/date-input/usage#setting-the-date).
 - For `FileDropZone`, include both dropped files and files the user selects by browsing. Keep them in your application until submission.
 
 ### NumberInput

@@ -25,7 +25,7 @@ return (
 
 ## When to use
 
-- When you use [date inputs](../date-input), a [date picker](../date-picker) or a [calendar](../calendar).
+- When you use date inputs, a date picker or a calendar.
 - To configure a custom date adapter or use a different locale for a group of date controls.
 
 ## When not to use
@@ -36,13 +36,13 @@ If your application has no date controls, you can omit the provider.
 
 Set `locale` on `LocalizationProvider` to control how dates are parsed and displayed. For example, Luxon accepts `locale="es-ES"`. With date-fns, import `es` from `date-fns/locale` and pass `locale={es}`. [Compare locales and adapters](./examples#adapters).
 
-Set `timezone` on the date control when the date depends on a location, such as the trading day in New York. Use `timezone="America/New_York"` for that location, `timezone="UTC"` for UTC, `timezone="system"` for the user's system or `timezone="default"` for your date library's default. Support varies by adapter. For date-fns, use [`AdapterDateFnsTZ`](#date-fns).
+Set `timezone` on the date control when the date depends on a location, such as the trading day in New York. Use `timezone="America/New_York"` for that location, `timezone="UTC"` for UTC, `timezone="system"` for the user's system or `timezone="default"` for your date library's default. Support varies by adapter. For date-fns, use [`AdapterDateFnsTZ`](#date-fns-with-timezone-support).
 
 If you store a calendar date as text, such as `2025-05-23`, you can preserve the date without converting it to a timestamp. [Parse](#parse) the text to get a date object for the control, then [format](#format) the selected date with the same format when saving it.
 
 ## Use in React Server Components
 
-Server Components can’t pass classes, ordinary functions or objects that contain them to Client Components. This includes the `DateAdapter` and `instance` props, and date-fns locales. To use the date components in [React Server Components](/salt/getting-started/server-components), set up `LocalizationProvider` in your own Client Component, marked with `"use client"`:
+Server Components can’t pass classes, ordinary functions or objects that contain them to Client Components. This includes the `DateAdapter` and `instance` props, and date-fns locales. Set up `LocalizationProvider` in your own Client Component, marked with `"use client"`.
 
 ```tsx
 "use client";
@@ -60,7 +60,7 @@ export function DateProvider({ children }: { children: ReactNode }) {
 }
 ```
 
-Then render it from a Server Component, such as your root layout, around the components that need it.
+Render the provider from a Server Component, such as your root layout, around the components that need it. If you render a calendar on the server, [keep calendar dates consistent during hydration](/salt/getting-started/server-components#keep-calendar-dates-consistent-during-hydration).
 
 # Usage
 
@@ -126,7 +126,7 @@ const dateFnsAdapter = new AdapterDateFns({ locale: enUS });
 
 ### date-fns (with timezone support)
 
-then import the `AdapterDateFnsTZ` and construct the adapter.
+Install `@date-fns/tz` alongside `date-fns` and use `AdapterDateFnsTZ`.
 
 ```js
 import { AdapterDateFnsTZ } from "@salt-ds/date-adapters/date-fns-tz";

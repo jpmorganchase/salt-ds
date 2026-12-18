@@ -37,7 +37,7 @@ Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the avail
 
 ## Within form field
 
-Give the range a visible label with `FormFieldLabel`. Show the expected format for both dates and identify which one needs correcting. Keep [helper text visible](../examples#within-form-field) in the calendar with the `helperText` prop on `DatePickerRangePanel`.
+Give the range a visible label with `FormFieldLabel`. Show the expected format for both dates and identify which one needs correcting. Pass the same message to the `helperText` prop on `DatePickerRangePanel` so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithFormField" />
 
@@ -91,7 +91,7 @@ Set `locale="es-ES"` on [`LocalizationProvider`](../../localization-provider/usa
 
 ## Timezone
 
-Select a range to compare both dates in the [chosen time zone](../../localization-provider/usage#locale-and-time-zone) and your local time zone.
+Select a range to compare both dates in the chosen time zone and your local time zone.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithTimezone" />
 

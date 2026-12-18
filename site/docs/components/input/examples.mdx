@@ -76,15 +76,15 @@ You can add custom adornments at the beginning or end of the Input field using t
 
 Start adornments typically describe the purpose of the field (e.g., a phone number input, or a currency), while end adornments typically indicate a reveal of more information (e.g., using an arrow icon) or to trigger a new user interface (such as a date picker).
 
-You can use [text](/salt/components/text) and [icons](/salt/foundations/assets) to add Salt styled alphanumeric text or symbols as adornments. Wrap multiple start or end adornments in a parent container and pass them to the respective prop as a single fragment. Adornments can be dynamic, with their value depending on the current state.
+Use text or icons as adornments. To combine several adornments, such as a phone icon and a country code, pass them together in a fragment.
 
-**Note:** Don't rely on static adornments for labelling, screen readers will not read them out.
+Include essential information in the label or helper text so screen reader users can access it.
 
 <LivePreview componentName="input" exampleName="StaticAdornments" />
 
 ## Button adornments
 
-You can use [`Button`](/salt/components/button) at the beginning or end of the input field with the `startAdornment` and `endAdornment` props. Buttons can allow for custom interactivity within the input field itself or elsewhere in the app via the input field.
+Use `startAdornment` or `endAdornment` to place a `Button` at the beginning or end of the field.
 
 Disable your interactive buttons or make them read-only should they match the state of the containing input field.
 

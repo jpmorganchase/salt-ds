@@ -10,16 +10,16 @@ data:
 
 ## Using the component
 
-`Button` defaults to `type="button"`. Set `type="submit"` to [submit a form](/salt/getting-started/form-integration#submission-and-reset). The button prevents submission while `loading` is set.
+`Button` defaults to `type="button"`. Set `type="submit"` to [submit a form](/salt/getting-started/form-integration#bind-the-value-that-the-user-is-choosing). The button prevents submission while `loading` is set.
 
 ### When to use
 
-To allow the user to execute an action, such as “submit”, “merge” or “upload”. Buttons are typically placed in components and contexts such as [dialogs](../dialog), [cards](../card) and [forms](/salt/patterns/forms).
+Use a button for an action such as submitting a form, merging records or uploading a file.
 
 ### When not to use
 
-- To turn a feature on or off, such as showing filters or marking an item as a favorite. Instead, use [`ToggleButton`](../toggle-button) to show and announce the selected state. For an on/off setting, use [`Switch`](../switch).
-- When the interaction navigates the user to a different destination rather than triggering an on-page action. Instead, use [`Link`](../link) for inline or lower-priority navigation, or [`LinkButton`](../link-button) when navigation stands alone, should stand out from inline links, or sits alongside buttons and should share their visual weight and alignment.
+- To show or hide filters or mark an item as a favorite, use a [standalone toggle button](../toggle-button/examples#standalone-toggle-button) to show and announce the selected state. For an on/off setting, use [`Switch`](../switch/usage#when-to-use).
+- To navigate to a destination, use [`Link`](../link/usage#when-to-use) for an inline link or [`LinkButton`](../link-button/usage#when-to-use) when the link needs the same prominence as a button.
 
 ## Import
 
@@ -53,4 +53,4 @@ import { Button, OnSolidButton } from "@salt-ds/core";
 
 ## References
 
-- Button Pattern (https://www.w3.org/WAI/ARIA/apg/patterns/button/) W3C
+- [W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
