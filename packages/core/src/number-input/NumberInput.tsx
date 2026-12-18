@@ -110,6 +110,7 @@ export interface NumberInputProps
   increment?: (value: string, step: number, stepMultiplier: number) => string;
   /**
    * Props applied to the `input` element, such as its [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#Attributes).
+   * `inputProps.onChange` receives each edit, including values rejected by `pattern`.
    */
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
   /**
@@ -358,6 +359,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
       "aria-labelledby": inputLabelledBy,
       className: inputClassName,
       onBlur: inputOnBlur,
+      onChange: inputOnChange,
       onFocus: inputOnFocus,
       required: inputRequired,
       onKeyDown: inputOnKeyDown,
@@ -430,6 +432,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
 
     const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
       const inputValue = event.currentTarget.value;
+      inputOnChange?.(event);
 
       if (!inputValue.length) {
         setValue("");
@@ -440,7 +443,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
 
       if (validValue) {
         setIsEditing(true);
-        onChange?.(event, event.target.value);
+        onChange?.(event, inputValue);
         setValue(inputValue);
       } else {
         event.preventDefault();
