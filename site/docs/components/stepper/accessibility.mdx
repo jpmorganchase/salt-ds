@@ -20,10 +20,8 @@ Improve accessibility by customizing the `aria-label` prop to provide additional
 </Stepper>
 ```
 
-- **How steps are identified to screen reader users:** the current step (`stage="active"`) is marked with `aria-current="step"`. Completed, pending, locked and in-progress steps are announced with their stage as text after the label and description. A warning or error status replaces the stage in the announcement, so a step with `status="error"` is announced as "error" rather than its stage.
-- **Label and description text:** pass plain text to `label` and `description`. Screen readers announce them together, so other content, such as an element, isn't announced correctly.
-- **Example announcement:** a current step labeled "Payment" with the description "Card declined" and `status="error"` is announced as "Payment Card declined error", along with the current step indication from `aria-current`. Exact wording varies by screen reader.
-- **If a step is a parent:** focus stays on the expand/collapse button, and `aria-expanded` updates to match.
+- Pass plain text to `label` and `description`. Screen readers announce them together, so other content, such as an element, isn't announced correctly.
+- Don't repeat the stage or status in `label` or `description`. The stepper already conveys it to screen readers.
 
 ## Keyboard interactions
 
