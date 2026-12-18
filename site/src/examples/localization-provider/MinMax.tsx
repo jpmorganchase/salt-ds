@@ -5,86 +5,64 @@ import {
   CalendarGrid,
   CalendarNavigation,
   DateInputRange,
-  type DateInputRangeDetails,
-  type DateRangeSelection,
   LocalizationProvider,
 } from "@salt-ds/date-components";
-import { enUS as dateFnsEnUs } from "date-fns/locale";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { enUS } from "date-fns/locale";
+import { useState } from "react";
 
-export const MinMax = (): ReactElement => {
-  const dateAdapter = new AdapterDateFns({ locale: dateFnsEnUs });
-  const defaultMinDate = dateAdapter.parse("01 Jan 2026", "DD MMM YYYY").date;
-  const defaultMaxDate = dateAdapter.parse("31 Mar 2026", "DD MMM YYYY").date;
-  const defaultHelperText =
-    "Enter the first and last available dates in DD MMM YYYY format.";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const [selectedDate, setSelectedDate] = useState<DateRangeSelection | null>({
-    startDate: defaultMinDate,
-    endDate: defaultMaxDate,
-  });
-  const handleDateChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: DateRangeSelection | null,
-      details: DateInputRangeDetails | undefined,
-    ) => {
-      const { startDate, endDate } = date ?? {};
-      const {
-        startDate: {
-          value: startDateOriginalValue = undefined,
-          errors: startDateErrors = undefined,
-        } = {},
-        endDate: {
-          value: endDateOriginalValue = undefined,
-          errors: endDateErrors = undefined,
-        } = {},
-      } = details || {};
-      setSelectedDate({
-        startDate:
-          startDateOriginalValue?.trim().length === 0 ? null : startDate,
-        endDate: endDateOriginalValue?.trim().length === 0 ? null : endDate,
-      });
-      if (startDateErrors?.length && startDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - start date ${startDateErrors[0].message}`,
-        );
-      } else if (endDateErrors?.length && endDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - end date ${endDateErrors[0].message}`,
-        );
-      } else {
-        setValidationStatus(undefined);
-        setHelperText(defaultHelperText);
-      }
-    },
-    [],
-  );
+const initialRange = {
+  startDate: new Date(2026, 0, 1),
+  endDate: new Date(2026, 2, 31),
+};
+
+export const MinMax = () => {
+  const [limits, setLimits] = useState(initialRange);
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const helperText = invalid.start
+    ? "Enter a valid start date on or before the end date."
+    : invalid.end
+      ? "Enter a valid end date, for example 31 Mar 2026."
+      : "Enter the first and last available dates.";
 
   return (
     <LocalizationProvider
       DateAdapter={AdapterDateFns}
-      locale={dateFnsEnUs}
-      minDate={(selectedDate?.startDate as Date) ?? defaultMinDate}
-      maxDate={(selectedDate?.endDate as Date) ?? defaultMaxDate}
+      locale={enUS}
+      minDate={limits.startDate}
+      maxDate={limits.endDate}
     >
-      <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-        <FormFieldLabel>Available dates</FormFieldLabel>
-        <DateInputRange date={selectedDate} onDateChange={handleDateChange} />
+      <FormField
+        style={{ width: 256 }}
+        validationStatus={invalid.start || invalid.end ? "error" : undefined}
+      >
+        <FormFieldLabel>Available dates (DD MMM YYYY)</FormFieldLabel>
+        <DateInputRange
+          defaultDate={initialRange}
+          startInputProps={{ "aria-invalid": invalid.start }}
+          endInputProps={{ "aria-invalid": invalid.end }}
+          onDateChange={(_event, range, details) => {
+            const startDate = range?.startDate ?? initialRange.startDate;
+            const endDate = range?.endDate ?? initialRange.endDate;
+            const start = Boolean(
+              details.startDate?.value && details.startDate.errors?.length,
+            );
+            const end = Boolean(
+              details.endDate?.value && details.endDate.errors?.length,
+            );
+            if (startDate instanceof Date && endDate instanceof Date) {
+              setInvalid({ start: start || startDate > endDate, end });
+              if (!start && !end && startDate <= endDate) {
+                setLimits({ startDate, endDate });
+              }
+            }
+          }}
+        />
         <FormFieldHelperText>{helperText}</FormFieldHelperText>
       </FormField>
-      <Calendar selectionVariant="single" defaultVisibleMonth={defaultMinDate}>
+      <Calendar
+        selectionVariant="single"
+        defaultVisibleMonth={initialRange.startDate}
+      >
         <CalendarNavigation />
         <CalendarGrid />
       </Calendar>

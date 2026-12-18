@@ -39,7 +39,7 @@ import {
 
 ### Setting the date
 
-Use `defaultSelectedDate` to set the initial selection. To control the selection, pass `selectedDate` and update it with `onSelectionChange`. The [Today button example](./examples#with-today-button) shows how a shortcut can update the selection and announce it to screen reader users.
+Wrap `Calendar` in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Use `defaultSelectedDate` to set the initial selection.
 
 ```tsx
 import { DateTime } from "luxon";
@@ -58,6 +58,8 @@ import {
   </Calendar>
 </LocalizationProvider>;
 ```
+
+To control the selection, pass `selectedDate` and update it with `onSelectionChange`. The [Today button](./examples#with-today-button) selects the current date and announces it to screen reader users.
 
 For localized month names and dates, see [locale and time zone settings](../localization-provider/usage#locale-and-time-zone).
 

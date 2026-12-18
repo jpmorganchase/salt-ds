@@ -8,7 +8,7 @@ data:
   $ref: ./#/data
 ---
 
-Wrap your calendar in a [`LocalizationProvider`](../localization-provider/usage) for your date library.
+Wrap your calendar in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Single date selection
 
@@ -47,7 +47,7 @@ Use `isDayUnselectable` to explain why a date is unavailable. This calendar limi
 
 ## Highlighted dates
 
-Use `isDayHighlighted` to mark dates that need attention. The triangle on the first day of each month indicates a reminder. Hover over the date to read it.
+Use `isDayHighlighted` to mark dates that need attention. The triangle on the first day of each month indicates a reminder. Focus or hover over the date to read it.
 
 <LivePreview componentName="calendar" exampleName="HighlightedDates" />
 
@@ -77,7 +77,7 @@ Set `bordered` on the month and year dropdowns to distinguish them from the cale
 
 ## Twin calendars
 
-The Twin Calendars example demonstrates how to use the `Calendar` component with the `minDate` and `maxDate` props to create an effective date range picker. By configuring two `Calendar` components side by side, users can easily select a start date and an end date within a specified range.
+These two calendars share one selection. Choose a start date in the first calendar and an end date in the second to see the range across both months. To limit which dates users can select, see [constrained date selection](#constrained-date-selection).
 
 <LivePreview componentName="calendar" exampleName="TwinCalendars" />
 

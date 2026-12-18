@@ -73,7 +73,9 @@ Salt date inputs use `DD MMM YYYY` by default. Show the expected format with the
 | `MM/DD/YYYY`  | 05/23/2025            |
 | `YYYY-MM-DD`  | 2025-05-23            |
 
-When a service expects a calendar date without a time, keep the date in the agreed format to avoid shifting it across time zones. For example, use `dateAdapter.parse(value, "YYYY-MM-DD")` to read a stored date. Check the result for errors before using its `date`, then use `dateAdapter.format(date, "YYYY-MM-DD")` to save the selected date.
+To access the configured adapter, import `useLocalization` from `@salt-ds/date-components`. In a component inside `LocalizationProvider`, use `const { dateAdapter } = useLocalization()`.
+
+If a service stores dates without times, keep the agreed date format to avoid shifting the date across time zones. For example, read a stored date with `dateAdapter.parse(value, "YYYY-MM-DD")`. Check the result for errors before using its `date`, then save the selection with `dateAdapter.format(date, "YYYY-MM-DD")`.
 
 ## Props
 

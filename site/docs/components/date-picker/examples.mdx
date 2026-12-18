@@ -8,7 +8,7 @@ data:
   $ref: ./#/data
 ---
 
-Wrap the picker in a [`LocalizationProvider`](../localization-provider/usage) for your date library.
+Wrap the picker in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Default
 
@@ -37,13 +37,13 @@ Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the avail
 
 ## Within form field
 
-Use `FormFieldLabel` to show the expected format and `DatePickerHelperText` for instructions or validation feedback. Pass the same message to the panel’s `helperText` prop so it stays visible when the calendar opens.
+Use [`FormFieldLabel`](../form-field/examples#label) to show the expected format and `DatePickerHelperText` for instructions or validation feedback. Pass the same message to the panel’s `helperText` prop so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithFormField" />
 
 ## Initial error
 
-If the initial date is invalid, set `validationStatus="error"` on `FormField` and explain how to correct the date.
+If the initial date is invalid, set `validationStatus="error"` on [`FormField`](../form-field/usage#validation-state) and explain how to correct the date.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithInitialError" />
 
@@ -73,7 +73,7 @@ Use `isDayHighlighted` to draw attention to dates users can still select. In thi
 
 ## Custom content
 
-Use the shortcuts beside the calendar to add years to the selected date. If the input is empty, the shortcuts count from today, even if today is unavailable. A shortcut is disabled if its resulting date is unavailable.
+Under **Add years**, choose **5 years** to move the selected date forward five years. If the input is empty, the picker counts from today, even if today is unavailable. Options that lead to unavailable dates are disabled.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithCustomPanel" />
 

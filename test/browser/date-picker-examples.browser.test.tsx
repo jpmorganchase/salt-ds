@@ -1,11 +1,15 @@
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import { expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { RangeWithTimezone } from "../../site/src/examples/date-input/RangeWithTimezone";
 import { ControlledOpen } from "../../site/src/examples/date-picker/ControlledOpen";
+import { RangeWithCustomPanel } from "../../site/src/examples/date-picker/RangeWithCustomPanel";
 import { RangeWithFormField } from "../../site/src/examples/date-picker/RangeWithFormField";
 import { RangeWithInitialError } from "../../site/src/examples/date-picker/RangeWithInitialError";
+import { RangeWithLocaleEsES } from "../../site/src/examples/date-picker/RangeWithLocaleEsES";
 import { RangeWithUnselectableDates } from "../../site/src/examples/date-picker/RangeWithUnselectableDates";
 import { SingleWithUnselectableDates } from "../../site/src/examples/date-picker/SingleWithUnselectableDates";
+import { MinMax } from "../../site/src/examples/localization-provider/MinMax";
 import { renderWithSalt } from "./render";
 
 async function openPicker() {
@@ -89,6 +93,42 @@ it("identifies the invalid end date and keeps the valid start date after correct
   await expect.element(end).not.toHaveAttribute("aria-invalid", "true");
   await expect.element(start).toHaveValue("10 Jun 2024");
 });
+
+it.each([
+  ["Spanish locale", RangeWithLocaleEsES, "23 ago 2025", "25 ago 2025"],
+  ["custom panel", RangeWithCustomPanel, "10 Jun 2024", "14 Jun 2024"],
+  ["calendar limits", MinMax, "15 Jan 2026", "20 Feb 2026"],
+  ["time zone", RangeWithTimezone, "10 Jun 2024", "14 Jun 2024"],
+] as const)(
+  "marks only the invalid date and preserves the other value in the %s example",
+  async (_, Example, first, last) => {
+    await renderWithSalt(<Example />, { dateAdapter: new AdapterLuxon() });
+    const start = page.getByRole("textbox", { name: /start date/i });
+    const end = page.getByRole("textbox", { name: /end date/i });
+    await start.fill(first);
+    await end.fill("bad date");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(end).toHaveAttribute("aria-invalid", "true");
+    await expect.element(end).toHaveAccessibleDescription(/end date/i);
+    await expect.element(start).not.toHaveAttribute("aria-invalid", "true");
+
+    await end.fill(last);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(end).not.toHaveAttribute("aria-invalid", "true");
+    await expect.element(start).toHaveValue(first);
+
+    await start.fill("bad date");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(start).toHaveAttribute("aria-invalid", "true");
+    await expect.element(start).toHaveAccessibleDescription(/start date/i);
+    await expect.element(end).not.toHaveAttribute("aria-invalid", "true");
+
+    await start.fill(first);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(start).not.toHaveAttribute("aria-invalid", "true");
+    await expect.element(end).toHaveValue(last);
+  },
+);
 
 it.each([
   ["single", SingleWithUnselectableDates],

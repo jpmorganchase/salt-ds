@@ -41,7 +41,7 @@ import { DateInputRange } from "@salt-ds/date-components";
 
 ### Setting the date
 
-Wrap date inputs in a [`LocalizationProvider`](../localization-provider/usage) with the adapter for your date library. Choose which value your application needs to manage.
+Wrap date inputs in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Choose which value your application needs to manage.
 
 | Value                                       | Uncontrolled initial value | Controlled props                |
 | ------------------------------------------- | -------------------------- | ------------------------------- |
@@ -119,11 +119,11 @@ export function ReportingPeriod() {
 
 An empty input produces `null`. In a range, either endpoint can be `null`. Invalid text produces an invalid date object from the configured date library. Check `dateAdapter.isValid(date)` to distinguish a valid date from an invalid or empty one.
 
-Use the `parse` prop to supply a custom parser.
+Use the `parse` prop to accept other ways of entering a date. The [custom parser example](./examples#custom-parsing) accepts day offsets such as `+7`.
 
 ### Formatting
 
-When the input loses focus or the user presses <kbd>Enter</kbd>, Salt formats valid dates using `DD MMM YYYY` by default. Use the `format` prop to change the format.
+When the input loses focus or the user presses <kbd>Enter</kbd>, Salt formats valid dates using `DD MMM YYYY` by default. Set `format` to use another [supported format](../localization-provider/usage#supported-formats).
 
 ### Locale and time zone
 

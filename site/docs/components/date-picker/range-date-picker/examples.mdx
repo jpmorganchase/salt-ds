@@ -8,7 +8,7 @@ data:
   $ref: ./#/data
 ---
 
-Wrap the picker in a [`LocalizationProvider`](../../localization-provider/usage) for your date library.
+Wrap the picker in a [`LocalizationProvider`](../../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Default
 
@@ -37,7 +37,7 @@ On a narrow screen, stack two months in one column so users can still see both s
 
 ## Within form field
 
-Give the range a visible label with `FormFieldLabel`. Show the expected format for both dates and identify which one needs correcting. Pass the same message to the `helperText` prop on `DatePickerRangePanel` so it stays visible when the calendar opens.
+Give the range a visible label with [`FormFieldLabel`](../../form-field/examples#label). Show the expected format for both dates and identify which one needs correcting. Pass the same message to the `helperText` prop on `DatePickerRangePanel` so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithFormField" />
 
@@ -73,7 +73,7 @@ Set `minDate` and `maxDate` to limit both ends of the range. Here, both dates mu
 
 ## Custom content
 
-The shortcuts add years to the start date to set the end date. If the start date is empty, the range starts today. A shortcut is available only when both dates are selectable.
+Under **Range length**, choose **5 years** to set the end date five years after the start date. If the start date is empty, the range starts today. An option is available only when both dates are selectable.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithCustomPanel" />
 
