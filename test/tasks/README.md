@@ -6,7 +6,7 @@ See [the clean-clone results](./clean-clone.md) for the clone-only diagnosis, of
 
 Two independently reviewed investigations cover keyboard focus in Dialog. [#6544](./6544/README.md) follows Tab from the Close button. [#6543](./6543/README.md) tracks where focus lands on opening and when Salt stopped skipping selectable cards in short dialogs.
 
-The [Rating repair for #7126](./7126/README.md) compares native WebKit arrow navigation before and after the fix and includes a Chromium replay for machines with one browser.
+The [Rating repair for #7126](./7126/README.md) compares native WebKit arrow navigation before and after the fix. Its [WebKit assignment](./rating-webkit.json) requires [evidence from that environment](../readiness.md#require-a-specific-environment). A separate Chromium replay exercises the fallback.
 
 ## Start from GitHub
 

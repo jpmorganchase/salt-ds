@@ -19,9 +19,46 @@ Save the expected behaviour, a different behaviour to preserve and the exact mer
 }
 ```
 
+## Require a specific environment
+
+For a browser-specific defect, add `"environment": { "browser": "webkit", "react": "18.3.1" }` to the assignment before the first attempt. Choose one Playwright engine (`chromium`, `firefox` or `webkit`) and the exact React version. WebKit on Linux does not establish Safari behavior on macOS. Older assignments without this field retain their existing scope.
+
+Use the [Rating assignment](./tasks/rating-webkit.json) in a fresh clone with dependencies and the requested browser available locally.
+
+```sh
+node scripts/task.mjs start test/tasks/rating-webkit.json
+node scripts/task.mjs run 7126 1
+node scripts/task.mjs status 7126
+```
+
+The runner checks prerequisites before spending an attempt. After replay, follow the command in `next`. For this example it runs `node scripts/verify.mjs --criteria test/tasks/rating-webkit.json`. The criteria supply the task, base and browser for the local gate. Add `--plan` for a clone-only preview. Both replay phases and the passing assertions in the gate must report the required browser and React version. The target and preserved test must each pass exactly once. Seal the resulting reports as below, using the absolute criteria path from status.
+
+### Consumer app observations
+
+For an environment-specific assignment with `appRequired` set to `true`, include `"app": { "name": "Orders", "route": "/orders" }` inside `environment`. The app stays pending until a trusted maintainer reviews the observation and supplies an `app` decision with `status` set to `pass`, `evidence` pointing to a local JSON summary and `digest` containing the SHA-256 of that file. A link alone cannot satisfy this check.
+
+The observer records the deployed Salt source revision actually loaded by the app, the runtime, and a sibling log, PNG screenshot or ZIP trace. Copy `task`, `base`, `head` and `criteriaDigest` from the sealed record. For example, the summary for a WebKit run could look like this.
+
+```json
+{
+  "version": 1,
+  "task": "DEMO-421",
+  "base": "<base commit>",
+  "head": "<candidate commit>",
+  "criteriaDigest": "<SHA-256 of criteria bytes>",
+  "loadedSaltSha": "<observed Salt source commit>",
+  "runtime": { "browser": "webkit", "react": "18.3.1" },
+  "app": { "name": "Orders", "route": "/orders" },
+  "status": "pass",
+  "artifact": { "file": "focus.log", "sha256": "<SHA-256 of log bytes>" }
+}
+```
+
+The checker verifies identities and hashes on each check. The maintainer must verify who ran the app, how the loaded revision was established and whether the artifact demonstrates the required behaviors. The [Table Variants pilot](#table-variants-pilot) retains its own stricter journey checks.
+
 ## Seal and check
 
-Run [the regression replay](../CONTRIBUTING.md#verify-a-component-regression) and local checks on the clean candidate with the same installed React version. Include the task key on **both** commands.
+For assignments without a required environment, run [the regression replay](../CONTRIBUTING.md#verify-a-component-regression) and local checks on the clean candidate with the same installed React version. Include the task key on **both** commands.
 
 ```sh
 yarn test:components:regression 404d97fb08 packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content before the next trigger' 'Focus should move directly to Services' DEMO-421

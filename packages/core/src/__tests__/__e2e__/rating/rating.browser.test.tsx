@@ -177,7 +177,10 @@ describe("GIVEN a Rating component", () => {
         ["ArrowUp", "ArrowDown"],
       ]) {
         await userEvent.keyboard(`{${previous}}`);
-        await expect.element(radio("5 Stars")).toHaveFocus();
+        expect(
+          document.activeElement,
+          `${previous} should wrap focus from the first star to the last`,
+        ).toBe(radio("5 Stars").element());
         await expect.element(radio("5 Stars")).toBeChecked();
         expectChange(spy, 5);
         await userEvent.keyboard(`{${next}}`);

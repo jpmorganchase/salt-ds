@@ -16,6 +16,8 @@ On the repair, a controlled three-star group wrapped on Up and Down. A read-only
 
 ## Reproduce from the branch
 
+Use the [WebKit assignment](../rating-webkit.json) and [environment-specific replay](../../readiness.md#require-a-specific-environment) to check the native five-star interaction. This requires Playwright WebKit and React 18.3.1. The Chromium exercise below checks the fallback separately. Its evidence cannot satisfy the WebKit assignment.
+
 With dependencies and Chromium installed, run this from the repository root. The controlled test cancels the browser default in a parent after Rating receives the key. That exposes the missing fallback on engines that normally wrap. The separate five-star test runs with browser defaults intact on every engine.
 
 ```sh
