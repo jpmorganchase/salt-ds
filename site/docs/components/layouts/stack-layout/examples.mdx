@@ -34,15 +34,9 @@ The separator will span across the layout component if the `direction` is `colum
 
 ## Responsive layout
 
-`StackLayout` supports responsive props, so you can define different behaviors based on viewport size (e.g., switching `direction` of a card stack with separators across screen size). You can use the default [Salt breakpoints](/salt/foundations/responsiveness/breakpoints) or pass in your own using [`SaltProvider`](/salt/components/salt-provider/).
+Use the [responsive `direction` prop](/salt/foundations/responsiveness/breakpoints#responsive-props) to place the time below the payment status on narrow screens.
 
-### Responsive props
-
-A responsive prop takes either multiple values (one value per breakpoint) or a single value that would take effect across all different screen sizes. For example, this is a layout that will responsively change direction from row to column at specific breakpoints or viewport sizes:
-
-```js
-direction={{ xs: "column", sm: "column", lg: "row", md: "row ", xl: "row" }}
-```
+Widen your browser to the `md` breakpoint (960px) to see the status and time side by side. The separator changes from horizontal to vertical.
 
 <LivePreview componentName="stack-layout" exampleName="ResponsiveLayout" />
 

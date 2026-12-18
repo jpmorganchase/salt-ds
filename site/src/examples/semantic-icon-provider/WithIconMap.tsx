@@ -28,7 +28,7 @@ export const WithIconMap = (): ReactElement => {
           ExpandIcon: DoubleChevronDownIcon,
         }}
       >
-        <Dropdown>
+        <Dropdown aria-label="State">
           {usStates.map((state) => (
             <Option value={state} key={state} />
           ))}

@@ -10,46 +10,29 @@ data:
 
 ## Default
 
-`GridLayout` defaults to a 12-column grid with one row.
+By default, `GridLayout` starts with one row of 12 columns. Items wrap to a new row when the current row is full.
 
-Content in `GridLayout` is inside `GridItem` components. This helps control the size and position of content.
-
-### Best practices
-
-- We recommend `GridItem` components for displaying content in the layout. If the layout is very simple (i.e., doesn't span multiple columns or rows), you can place content (e.g., components, text, divs, etc) directly into the `GridLayout` component.
-- Any items displayed beyond 12 columns (or the number of defined columns) will wrap to a subsequent row.
-- Use `columnGap` and `rowGap` properties to set a specific gap in a particular dimension or `gap` to update both values simultaneously.
+Use `GridItem` to control the size or position of an item. If each item occupies a single cell, you can place content directly inside `GridLayout`.
 
 <LivePreview componentName="grid-layout" exampleName="Default" />
 
 ## Columns and rows
 
-Use grid layout `column` and `row` properties to control the number of columns and rows in the layout.
+Use the `columns` and `rows` props to control the number of columns and rows in the layout.
 
 <LivePreview componentName="grid-layout" exampleName="ColumnsAndRows" />
 
 ## Responsive layout
 
-The grid layout’s responsive properties allow you to customize specific properties of the grid (such as the number of columns and rows) per breakpoint.
+Use the [responsive `columns` prop](/salt/foundations/responsiveness/breakpoints#responsive-props) to fit more items on each row as the viewport widens.
 
-You can use the default [Salt breakpoints](/salt/foundations/responsiveness/breakpoints) or pass in your own using [`SaltProvider`](/salt/components/salt-provider).
-
-A responsive property is a property that takes either multiple values (one value per breakpoint) or a single value that would take effect across all different screen sizes. An example is a layout that will responsively change from 12 columns to two and then to one as the space decreases:
-
-```js
-columns={{ xs: 1, sm: 2, lg: 12, md: 12, xl: 12 }}
-```
-
-### Best practices
-
-- Use the grid layout’s responsive properties when the flow of the grid is dependent on the viewport size, such as when a user typically resizes their application or webpage and content needs to remain visible.
-- Define specific layout behaviors per breakpoint to optimize the content display across different device sizes.
+Resize your browser to see the months in one column below `sm` (600px), two columns from `sm` and three from `md` (960px).
 
 <LivePreview componentName="grid-layout" exampleName="ResponsiveLayout" />
 
 ## Spanning columns and rows
 
-Although it is possible to use `GridLayout` without using `GridItem`, we strongly recommend that you wrap items with the `GridItem` component. Using a grid item, you can control the size and position of content in the grid. By default, a grid item will span one column and one row. Use the `colSpan` and `rowSpan` props to increase the size of individual items to span multiple rows and columns.
+A `GridItem` occupies one column and one row by default. Use the `colSpan` and `rowSpan` props to make an item span multiple columns or rows.
 
 ### Best practices
 
@@ -80,7 +63,8 @@ The `columns` and `rows` props allow you to pass a string to define a column or 
 
 ## Spacing
 
-Grid layout displays items with a gap between items that is a multiple of the [Salt base unit](/salt/foundations/spacing) controlled by the `gap`, `columnGap` and `rowGap` properties and is by default set to 3.
-The spacing properties `padding` and `margin` are set to 0 by default and can be used to control the layout's inner and outer spacing (also as multiples of the Salt base unit).
+Use `gap` to set the space between items in both directions or `columnGap` and `rowGap` to set them separately. The default gap is 3 times the [Salt base unit](/salt/foundations/spacing).
+
+Use `padding` for space inside the grid and `margin` for space around it. Both default to 0.
 
 <LivePreview componentName="grid-layout" exampleName="Spacing" />

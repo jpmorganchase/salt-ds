@@ -1,0 +1,27 @@
+---
+title:
+  $ref: ./#/title
+layout: DetailComponent
+sidebar:
+  exclude: true
+data:
+  $ref: ./#/data
+---
+
+## Using the component
+
+Follow the [J.P. Morgan theme setup](/salt/getting-started/developing#using-the-jp-morgan-theme-recommended) to load Amplitude, import the theme CSS and apply the brand settings. Without these settings, the root provider uses a blue accent, sharp corners and Open Sans.
+
+For the Legacy theme, use [`SaltProvider`](../salt-provider/usage).
+
+## Import
+
+To import `SaltProviderNext` from the core Salt package, use:
+
+```js
+import { SaltProviderNext } from "@salt-ds/core";
+```
+
+## Props
+
+<PropsTable packageName="core" componentName="SaltProviderNext" />
