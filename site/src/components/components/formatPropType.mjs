@@ -1,3 +1,6 @@
+// Shared by PropsTable and the docs generated for coding agents
+// (tooling/agent-docs), so both show the same types.
+
 /**
  * Keep every literal in the union. TypeScript can truncate the raw type
  * or show only its alias, hiding the allowed values from readers.

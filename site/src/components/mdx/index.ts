@@ -20,6 +20,9 @@ const h2 = withAnchorHeading(Heading2);
 const h3 = withAnchorHeading(Heading3);
 const h4 = withAnchorHeading(Heading4);
 
+// Render site-only guidance without adding an element to the page.
+export { Fragment as SiteOnly } from "react";
+
 export {
   a,
   code,
