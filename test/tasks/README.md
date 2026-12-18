@@ -4,7 +4,7 @@ Pick one agent with terminal access, such as Copilot or Claude Code. Use it for 
 
 See [the clean-clone results](./clean-clone.md) for the clone-only diagnosis, offline replay and an independent InteractableCard repair.
 
-See [Dialog #6544](./6544/README.md) for a live investigation that stopped at an accessibility decision after independent keyboard review.
+Two independently reviewed investigations cover keyboard focus in Dialog. [#6544](./6544/README.md) follows Tab from the Close button. [#6543](./6543/README.md) tracks where focus lands on opening and when Salt stopped skipping selectable cards in short dialogs.
 
 ## Start from GitHub
 
