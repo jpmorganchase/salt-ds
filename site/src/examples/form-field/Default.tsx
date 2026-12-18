@@ -10,9 +10,11 @@ import type { ReactElement } from "react";
 export const Default = (): ReactElement => (
   <FlowLayout style={{ width: "256px" }}>
     <FormField>
-      <FormFieldLabel>Form Field label</FormFieldLabel>
-      <Input defaultValue="Value" />
-      <FormFieldHelperText>Helper text</FormFieldHelperText>
+      <FormFieldLabel>Full name</FormFieldLabel>
+      <Input defaultValue="Alex Chen" />
+      <FormFieldHelperText>
+        Enter your name as it appears on your ID.
+      </FormFieldHelperText>
     </FormField>
   </FlowLayout>
 );

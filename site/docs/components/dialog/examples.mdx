@@ -88,17 +88,17 @@ A success icon displays alongside a header and supporting message.
 
 <LivePreview componentName="dialog" exampleName="Success" />
 
-## Mandatory action
+## Prevent accidental dismissal
 
-Use `disableDismiss` to prevent accidental dismissal by clicking outside the dialog. Escape still closes the dialog and returns focus to its trigger; this prop does not require the user to confirm the action.
+Set `disableDismiss` to keep the dialog open when users click outside it. Pressing <kbd>Escape</kbd> still closes the dialog and returns focus to the button that opened it.
 
-In this destructive example, `initialFocus` points to Cancel so the [documented focus order](./accessibility#focus-sequence) is preserved when the actions stack.
+In this example, [`initialFocus`](./accessibility#focus-sequence) moves focus to **Cancel** even when the buttons stack on a narrow screen.
 
-<LivePreview componentName="dialog" exampleName="MandatoryAction" />
+<LivePreview componentName="dialog" exampleName="PreventAccidentalDismissal" />
 
 ## Deletion with focus
 
-When confirming a deletion removes the button that opened the dialog, use `returnFocus` to move focus to a surviving control. This example focuses the next record's Delete button, the previous record's when the last record is deleted, or Add record when no records remain. Cancel receives initial focus, and Cancel or Escape returns focus to the Delete button that opened the dialog. A status message announces the result.
+When confirming a deletion removes the button that opened the dialog, use `returnFocus` to move focus to a surviving control. This example focuses the next record's Delete button, the previous record's when the last record is deleted, or Add record when no records remain. **Cancel** receives initial focus. Choosing **Cancel** or pressing <kbd>Escape</kbd> returns focus to the **Delete** button that opened the dialog. A status message announces the result.
 
 <LivePreview componentName="dialog" exampleName="DeletionWithFocus" />
 

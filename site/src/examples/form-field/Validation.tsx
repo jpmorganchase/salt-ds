@@ -10,19 +10,21 @@ import type { ReactElement } from "react";
 export const Validation = (): ReactElement => (
   <FlowLayout style={{ width: "256px" }}>
     <FormField validationStatus="error">
-      <FormFieldLabel>Error Form Field</FormFieldLabel>
-      <Input defaultValue="Input value" />
-      <FormFieldHelperText>Helper text</FormFieldHelperText>
+      <FormFieldLabel>Email address</FormFieldLabel>
+      <Input defaultValue="alex@" inputProps={{ "aria-invalid": true }} />
+      <FormFieldHelperText>Enter a domain after the @.</FormFieldHelperText>
     </FormField>
     <FormField validationStatus="warning">
-      <FormFieldLabel>Warning Form Field</FormFieldLabel>
-      <Input defaultValue="Input value" />
-      <FormFieldHelperText>Helper text</FormFieldHelperText>
+      <FormFieldLabel>Display name</FormFieldLabel>
+      <Input defaultValue="Alex" />
+      <FormFieldHelperText>
+        Another user has this name. Consider adding your last name.
+      </FormFieldHelperText>
     </FormField>
     <FormField validationStatus="success">
-      <FormFieldLabel>Success Form Field</FormFieldLabel>
-      <Input defaultValue="Input value" />
-      <FormFieldHelperText>Helper text</FormFieldHelperText>
+      <FormFieldLabel>Username</FormFieldLabel>
+      <Input defaultValue="alex.chen" />
+      <FormFieldHelperText>This username is available.</FormFieldHelperText>
     </FormField>
   </FlowLayout>
 );

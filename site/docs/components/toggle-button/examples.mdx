@@ -10,12 +10,11 @@ data:
 
 ## Toggle button group
 
-A `ToggleButtonGroup` lets users select one option from a set of two or more related, mutually exclusive options. The change applies immediately. Once selected, an option can be replaced by another option, but pressing it again won't clear it.
+This `ToggleButtonGroup` shows an urgency filter. Select **High**, **Medium** or **Low** to change the selection. Selecting the same option again keeps it active.
 
 ### Best practices
 
-- To reduce visual noise and mitigate alignment issues, use icons in toggle button labels consistently across all options in a toggle button group.
-- A toggle button group should always contain two or more options related by function or context. For example, text alignment (left, center, right, justified).
+If you include icons in the labels, use them consistently across the group so the labels align.
 
 <LivePreview
   componentName="toggle-button"
@@ -24,16 +23,7 @@ A `ToggleButtonGroup` lets users select one option from a set of two or more rel
 
 ## View switching
 
-Switch the same incident records between List and Cards with `ToggleButtonGroup`.
-The filter and selected record belong to the application and survive the switch.
-The view controls stay mounted so keyboard focus remains on the selected control.
-See [view-switching guidance](./usage#view-switching) for component alternatives,
-[list and card composition](./usage#list-and-card-composition), and state ownership.
-
-The list uses [`ListBox`](../list-box) to select a record. The cards follow the
-[selectable-card pattern](/salt/patterns/selectable-card), including the title and
-selection indicator. Filtering keeps card column widths stable; the available
-viewport determines how many columns fit.
+Filter the incidents, select one and switch from **List** to **Cards**. The same incident stays selected in the filtered results. The list uses [`ListBox`](../list-box) and the cards follow the [selectable card pattern](/salt/patterns/selectable-card).
 
 <LivePreview
   componentName="toggle-button"
@@ -53,9 +43,7 @@ In a vertical group, every toggle button is the same width as the widest button.
 
 ## Read-only group
 
-Set `readOnly` to show the selected option without letting users change it. For example, when users can see a setting but don't have permission to change it.
-
-If a toggle button is in a selected state within a read-only toggle button group, it will retain its visual style to indicate selection and remain focusable via keyboard navigation, ensuring that users can perceive the selection through assistive technologies.
+Set `readOnly` when users need to know which option is selected but can't change it. The selected option stays visible, and keyboard users can still focus each button.
 
 <LivePreview
   componentName="toggle-button"
@@ -64,12 +52,7 @@ If a toggle button is in a selected state within a read-only toggle button group
 
 ## Disabled group
 
-Set `disabled` to turn off every toggle button in the group.
-
-**Disabled or read-only:**
-
-- Disable the group when it isn't relevant or available at this point in the user's task. Users can't focus a disabled group with the keyboard.
-- Make the group read-only when users need to know which option is selected, even though they can't change it. Users can still focus the selected toggle button.
+Set `disabled` when the entire group is unavailable. Users can't focus any of its buttons. To keep the selection accessible to keyboard users, use a [read-only group](#read-only-group).
 
 <LivePreview
   componentName="toggle-button"
@@ -78,7 +61,7 @@ Set `disabled` to turn off every toggle button in the group.
 
 ## Group sentiments
 
-Sentiment can be set on a toggle button group or individual buttons within a group by using the `sentiment` prop. Note that this enables individual toggle buttons to use different sentiments in the same group.
+Set `sentiment` on the group to apply it to all the buttons. You can also set a different sentiment on each button.
 
 <LivePreview
   componentName="toggle-button"
@@ -87,11 +70,7 @@ Sentiment can be set on a toggle button group or individual buttons within a gro
 
 ## Appearance
 
-Use the `appearance` prop on the group to set the appearance of every toggle button in the group.
-
-### Best practices
-
-- **Set Appearance on the Group:** Although it's possible to mix sentiment within a group, it isn't recommended to do the same with appearance as it can lead to visual inconsistency and diminish clarity for the user.
+Set `appearance` on the group to give every button the same selected style. Compare the solid and bordered groups below.
 
 <LivePreview
   componentName="toggle-button"
@@ -100,7 +79,7 @@ Use the `appearance` prop on the group to set the appearance of every toggle but
 
 ## Controlled group
 
-You can manage the state of the toggle button group externally using the `value` and `onChange` props. This approach provides greater control over the component's behavior and enables synchronization with other parts of your application.
+Use `value` and `onChange` to keep the selected button in sync with a filter. This example starts with **Sell** selected.
 
 <LivePreview
   componentName="toggle-button"
@@ -109,17 +88,6 @@ You can manage the state of the toggle button group externally using the `value`
 
 ## Standalone toggle button
 
-Standalone toggle buttons should be used sparingly, as other selection controls are often preferred. They are best for switching between two distinct states (i.e, yes/no, like/dislike, show/hide). Consider alternative controls to enhance user experience based on the context.
-
-### Alternative controls
-
-- [`Switch`](/salt/components/switch): Provides a clear visual indication of the current state and is commonly used to turn features on or off.
-- [`RadioButtonGroup`](/salt/components/radio-button): Preferred for boolean selections in forms or data input, especially when additional choices like "yes", "no" or "not applicable" are needed.
-- [`Dropdown`](/salt/components/dropdown): Ideal for boolean options when space is limited, favoring clear text labels over a simple switch.
-
-### Best practices
-
-- Switching icon variants or entire icons based on the selection state of the toggle button can help communicate the current state of the button.
-- Follow [`Button`](/salt/components/button)'s best practices for accessibility and interaction.
+Press **Like** to fill the icon and press it again to return to the outline. Keep the [accessible name](./accessibility#best-practices) **Like** in both states so screen readers can announce the same control and its current pressed state.
 
 <LivePreview componentName="toggle-button" exampleName="ToggleButtonDefault" />

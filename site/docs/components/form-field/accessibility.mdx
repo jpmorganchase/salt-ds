@@ -13,6 +13,7 @@ data:
 - Use `FormFieldLabel` for the visible name and `FormFieldHelperText` for the description. Pass additional `aria-labelledby` or `aria-describedby` references to the control.
 - A rendered `FormFieldLabel` takes precedence over an `Input`'s `aria-label`. Use `aria-labelledby` to add words after the visible label ([WCAG 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)).
 - In a `CheckboxGroup` or `RadioButtonGroup`, the field label and description apply to the group. Give each option its own label.
+- Group related fields with a `fieldset` and a descriptive `legend`, or give a container with `role="group"` an accessible name.
 
 ## Keyboard interactions
 

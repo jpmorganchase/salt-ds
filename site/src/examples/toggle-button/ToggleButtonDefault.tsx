@@ -8,7 +8,7 @@ export const ToggleButtonDefault = (): ReactElement => {
   return (
     <Tooltip content="Like" placement="top">
       <ToggleButton
-        aria-label={liked ? "Like" : "Unlike"}
+        aria-label="Like"
         selected={liked}
         onChange={() => setLiked((old) => !old)}
         value="toggle"

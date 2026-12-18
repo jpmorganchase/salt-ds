@@ -10,9 +10,11 @@ import type { ReactElement } from "react";
 export const HelperText = (): ReactElement => (
   <FlowLayout style={{ width: "256px" }}>
     <FormField>
-      <FormFieldLabel>Form Field label</FormFieldLabel>
-      <Input defaultValue="Value" />
-      <FormFieldHelperText>Helper text</FormFieldHelperText>
+      <FormFieldLabel>Booking reference</FormFieldLabel>
+      <Input name="bookingReference" />
+      <FormFieldHelperText>
+        Enter the six characters from your confirmation email.
+      </FormFieldHelperText>
     </FormField>
   </FlowLayout>
 );

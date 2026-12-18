@@ -10,41 +10,24 @@ data:
 
 ## Using the component
 
-`DatePicker` provides a context to the `children` contained within it and a composable API that enables you to create your own date picker controls.
+### When to use
 
-Salt provides the following `children` for convenience:
+- To let users choose a start and end date, such as the first and last days of a reporting period.
+- When users need to compare dates or check availability across several months.
 
-- `DatePickerOverlay` - a container component for the content of the `DatePicker` overlay.
+### When not to use
 
-<LivePreview componentName="date-picker" exampleName="Single" />
+- To select one date. Instead, use a [single date picker](../usage).
+- When users already know both dates and only need to type them. Instead, use [`DateInputRange`](../../date-input).
 
 ### Date range selection
 
-When `selectionVariant` is "range":
+Set `selectionVariant="range"` and use `DatePickerRangeInput`. Choose a calendar layout based on the task.
 
-- `DatePickerRangeInput` - a composable [DateInputRange](../../date-input) pre-wired to the `DatePicker` selection context.
-- `DatePickerRangeGridPanel` - composable [Calendar](../../calendar) grid pre-wired to the `DatePicker` selection context.
-  - Opt for `DatePickerRangeGridPanel` when dealing with short date ranges or when displaying the dates in-between enhances the user experience.
-- `DatePickerRangePanel` - composable dual [Calendar](../../calendar) view pre-wired to the `DatePicker` selection context.
-  - Choose `DatePickerRangePanel` for long date ranges or when the focus is primarily on the start and end dates, rather than the dates in-between.
+- Use [`DatePickerRangeGridPanel`](./examples#calendar-grid-view) for short ranges when users need to see the days between the two dates.
+- Use [`DatePickerRangePanel`](./examples#default) for longer ranges when the start and end dates matter most.
 
-A composable API enables you to use provided child components, such as `DatePickerRangeInput` and `DatePickerRangePanel`.
-
-<LivePreview componentName="date-picker" exampleName="Range" />
-
-### Custom overlay content
-
-Combine `DatePickerRangePanel` with your own controls inside `DatePickerOverlay`. In this example, the shortcuts add years to the start date to set the end date. If the start date is empty, the range starts today. A shortcut is available only when both dates are selectable.
-
-<LivePreview componentName="date-picker" exampleName="RangeWithCustomPanel" />
-
-### When to use
-
-- Use a `DatePicker` component when you need a visual and intuitive interface for selecting single dates or date ranges, making it ideal for financial applications, event scheduling, and project management. In contrast, use a `Dropdown` when the dates are pre-determined, the selection is infrequent, or a compact interface is required, such as selecting a birth year or a specific month in a form.
-
-### Best practices
-
-To improve consistency and simplify your messaging, recommend a single acceptable date format in the form field label and helper text—preferably the one most frequently used in your application.
+Show the expected format for both dates in the [form field](./examples#within-form-field). For common periods, consider adding [range shortcuts](./examples#custom-content).
 
 ## Import
 
@@ -56,15 +39,12 @@ import { DatePicker } from "@salt-ds/date-components";
 
 ### Setting the date
 
-Date controls, require your application to contain a [LocalizationProvider](../../localization-provider).
-
-Pass a range object from your configured date framework using the `defaultDate` or `date` props.
+Use `defaultSelectedDate` with `startDate` and `endDate` to set an initial range. To [control the range](./examples#controlled), pass `selectedDate` and update it with `onSelectionChange`.
 
 ```tsx
 import { DateTime } from "luxon";
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import {
-  DateInputRange,
   DatePicker,
   DatePickerOverlay,
   DatePickerRangeGridPanel,
@@ -77,8 +57,8 @@ import {
   <DatePicker
     selectionVariant="range"
     defaultSelectedDate={{
-      startDate: DateTime.fromFormat("23-06-2025", "dd-MM-yyyy"),
-      endDate: DateTime.fromFormat("25-06-2025", "dd-MM-yyyy"),
+      startDate: DateTime.local(2025, 6, 23),
+      endDate: DateTime.local(2025, 6, 25),
     }}
   >
     <DatePickerTrigger>
@@ -91,28 +71,13 @@ import {
 </LocalizationProvider>;
 ```
 
-### Locale
-
-`DatePicker` uses the locale of the nearest [`LocalizationProvider`](../../localization-provider). Configure the locale for your date library. For example, with date-fns, import a locale such as `es` or `fr` from `date-fns/locale`.
-
-### Timezone
-
-Use the `timezone` prop to set the time zone for both dates in the range. Supported values depend on the adapter. They include `"default"` for the date library's default, `"system"` for the system time zone, `"UTC"` and IANA names such as `"America/New_York"`. For time zone support with date-fns, use `AdapterDateFnsTZ`.
+Both dates use the same time zone. See [locale and time zone settings](../../localization-provider/usage#locale-and-time-zone) for your date library.
 
 ## Props
 
 ### DatePicker
 
 <PropsTable packageName="date-components" componentName="DatePicker" />
-
-### DatePickerSingleInput
-
-<PropsTable
-  packageName="date-components"
-  componentName="DatePickerSingleInput"
-/>
-
-`DatePickerSingleInput` composes a [DateInputSingle](../../date-input) that uses the `DatePicker` context for single date selection.
 
 ### DatePickerRangeInput
 
@@ -121,16 +86,12 @@ Use the `timezone` prop to set the time zone for both dates in the range. Suppor
   componentName="DatePickerRangeInput"
 />
 
-`DatePickerRangeInput` composes a [DateInputRange](../../date-input) that uses the `DatePicker` context for date range selection.
-
-### DatePickerSingleGridPanel
+### DatePickerRangeGridPanel
 
 <PropsTable
   packageName="date-components"
-  componentName="DatePickerSingleGridPanel"
+  componentName="DatePickerRangeGridPanel"
 />
-
-`DatePickerSingleGridPanel` composes a [Calendar](../../calendar) that uses the `DatePicker` context for single date selection.
 
 ### DatePickerRangePanel
 
@@ -139,42 +100,8 @@ Use the `timezone` prop to set the time zone for both dates in the range. Suppor
   componentName="DatePickerRangePanel"
 />
 
-`DatePickerRangePanel` composes a [Calendar](../../calendar) that uses the `DatePicker` context for date range selection.
+### Custom controls
 
-### DatePickerOverlay
+For the shared [overlay](../usage#datepickeroverlay), [confirmation buttons](../usage#datepickeractions) and [helper text](../usage#datepickerhelpertext), see the date picker reference.
 
-<PropsTable packageName="date-components" componentName="DatePickerOverlay" />
-
-`DatePickerOverlay` is the container component for the `DatePicker` overlay.
-
-### DatePickerActions
-
-<PropsTable packageName="date-components" componentName="DatePickerActions" />
-
-`DatePickerActions` provides the controls to apply or cancel a date selection.
-
-When using a modal `DatePicker` with confirmation controls, you must explicitly set `enableApply={true}` on the `DatePicker` component to enable apply mode. This ensures that date selections are not committed until the user explicitly applies them through the confirmation controls (e.g., Apply button).
-
-If you are creating your own confirmation controls instead of using `DatePickerActions`, you must also explicitly set `enableApply={true}` on the `DatePicker` component.
-
-### DatePickerHelperText
-
-`DatePickerHelperText` is `FormFieldHelperText` for a `DatePicker` in a
-`FormField`, and takes the same props. Place it inside `DatePicker`: it reads the
-overlay's state and is hidden while the calendar is open, so give the panel the
-same text through its `helperText` prop.
-
-### useDatePickerContext
-
-The `useDatePickerContext` hook provides `state` and `helpers` from the surrounding `DatePicker`. Call it within a descendant component and pass `selectionVariant: "range"` to match the picker.
-
-<PropsTable
-  packageName="date-components"
-  componentName="useDatePickerContext"
-/>
-
-### useDatePickerOverlay
-
-The `useDatePickerOverlay` hook provides `state` and `helpers` to manage the `DatePickerOverlay` state. It accepts no arguments. Call `useDatePickerOverlay()` within a descendant of `DatePicker`, which supplies its `DatePickerOverlayProvider`.
-
-See the [overlay context types and hook source](https://github.com/jpmorganchase/salt-ds/blob/main/packages/date-components/src/date-picker/DatePickerOverlayProvider.tsx) for the returned state and helpers.
+See the [range shortcuts example](./examples#custom-content) for how to use [`useDatePickerContext`](../usage#usedatepickercontext) with `selectionVariant: "range"`. Use [`useDatePickerOverlay`](../usage#usedatepickeroverlay) to open or close the calendar.

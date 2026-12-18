@@ -20,6 +20,7 @@ import {
   type PropsWithChildren,
   type ReactNode,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import "./dialog.stories.css";
@@ -427,10 +428,15 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
       "row",
     );
 
-  const initialFocusButtonIndex = direction === "column" ? 0 : 1;
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   const cancel = (
-    <Button appearance="bordered" sentiment="accented" onClick={handleClose}>
+    <Button
+      ref={cancelRef}
+      appearance="bordered"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Cancel
     </Button>
   );
@@ -451,12 +457,12 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
         role="alertdialog"
         open={open}
         onOpenChange={onOpenChange}
-        initialFocus={initialFocusButtonIndex}
+        initialFocus={cancelRef}
         disableDismiss
       >
-        <DialogHeader header="Delete Transaction" />
+        <DialogHeader header="Delete transaction?" />
         <DialogContent>
-          Are you sure you want to permanently delete this transaction
+          This will permanently delete transaction 1428.
         </DialogContent>
         <DialogActions>
           {direction === "column" ? (
@@ -475,6 +481,8 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
     </>
   );
 };
+
+MandatoryAction.storyName = "Prevent accidental dismissal";
 
 function FakeWindow({ children }: PropsWithChildren) {
   return (

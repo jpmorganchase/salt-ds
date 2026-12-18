@@ -38,13 +38,7 @@ By default:
 
 ### Controlled/uncontrolled
 
-Just like native input elements in React, number inputs can be controlled or uncontrolled. By default a number input is uncontrolled. Use the `defaultValue` prop to control the default value of the number input.
-
-If you want to control the value of the number input:
-
-- Use the `value` prop to provide the current value.
-- Keep the draft string in sync with `onChange`, including when `clamp` corrects it on blur.
-- Use `onNumberChange` to receive committed numbers, not to synchronize the draft. For example, if the last commit was `5` and a correction produces `5.0`, `onNumberChange` can report `5` again. If the correction produces `5`, only `onChange` reports the corrected draft.
+Use `defaultValue` for an initial value. To control the input, pass `value` and update it with [`onChange`](#listening-to-changes).
 
 ### Custom parsers
 
@@ -70,11 +64,11 @@ By default the accepted characters must match a signed decimal numbers, eg. +23.
 
 ### Listening to changes
 
-Use the second argument of `onChange(event, value)` to keep the draft string in sync with accepted edits and corrections on blur. Use `inputProps.onChange` only if you also need to observe raw edits, including values rejected by `pattern`.
+Use the second argument of `onChange(event, value)` to keep the draft text in sync with accepted edits and corrections on blur. To observe raw edits, including values that `pattern` rejects, use `inputProps.onChange`.
 
-On increment, decrement, or blur, `onNumberChange` fires if the resulting input string differs from the last committed string. It reports the committed number, or `null` when there is no valid number to commit.
+Use `onNumberChange` for the number committed on increment, decrement or blur. It fires when the committed text changes, even if the number stays the same, such as when `5` becomes `5.0`. It reports `null` for an empty input.
 
-Pressing **Enter** can submit a form before the field loses focus. Parse and validate the current input text on submit so you send the value the user sees. See [NumberInput form integration](/salt/getting-started/form-integration#numberinput).
+If users can submit with <kbd>Enter</kbd>, [validate the current text on submit](/salt/getting-started/form-integration#numberinput).
 
 ## Props
 

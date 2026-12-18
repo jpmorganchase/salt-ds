@@ -12,10 +12,10 @@ import {
 } from "@salt-ds/core";
 import { type ElementType, type ReactElement, useRef, useState } from "react";
 
-export const MandatoryAction = (): ReactElement => {
+export const PreventAccidentalDismissal = (): ReactElement => {
   const [open, setOpen] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const id = useId();
+  const descriptionId = useId();
 
   const handleRequestOpen = () => {
     setOpen(true);
@@ -57,7 +57,7 @@ export const MandatoryAction = (): ReactElement => {
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Open Mandatory Action Dialog</Button>
+      <Button onClick={handleRequestOpen}>Delete transaction</Button>
       <Dialog
         open={open}
         onOpenChange={onOpenChange}
@@ -65,11 +65,11 @@ export const MandatoryAction = (): ReactElement => {
         disableDismiss
         size="small"
         status="error"
-        id={id}
+        aria-describedby={descriptionId}
       >
-        <DialogHeader header="Delete Transaction" />
-        <DialogContent>
-          Are you sure you want to permanently delete transaction?
+        <DialogHeader header="Delete transaction?" />
+        <DialogContent id={descriptionId}>
+          This will permanently delete transaction 1428.
         </DialogContent>
         <DialogActions>
           {direction === "column" ? (
