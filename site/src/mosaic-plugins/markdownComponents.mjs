@@ -10,6 +10,9 @@ const sourceRoot = new URL("../", import.meta.url);
 const repositoryExamples =
   "https://github.com/jpmorganchase/salt-ds/tree/main/site/src/examples";
 
+// Mosaic trims each converted child and joins adjacent rows without a separator.
+const keyboardRowStart = "<!-- KeyboardControl -->";
+
 function nameAttribute(attributes, name, fallback) {
   const value = attributes[name] ?? fallback;
   if (typeof value !== "string" || !/^[\w-]+$/.test(value)) {
@@ -63,6 +66,16 @@ export function createMarkdownComponents({
   }
 
   return {
+    KeyboardControls({ children }) {
+      return children.replaceAll(keyboardRowStart, "\n\n").trim();
+    },
+
+    KeyboardControl({ attributes, children }) {
+      const keys = attributes.keyOrCombos;
+      if (typeof keys !== "string" || !keys.trim()) return;
+      return `${keyboardRowStart}${inlineCode(keys.trim())}\n\n${children}`;
+    },
+
     QuickLinks({ attributes }, page) {
       // Read the same frontmatter as the grid without executing MDX expressions.
       if (attributes.links?.expression?.trim() !== "meta.data.links") return;

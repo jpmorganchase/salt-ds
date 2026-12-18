@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { toMarkdown } from "@jpmorganchase/mosaic-plugins/utils/toMarkdown";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   formatPropType,
@@ -50,6 +51,56 @@ describe("Prop table options", () => {
 });
 
 describe("Mosaic Markdown exports", () => {
+  it("keeps keyboard shortcuts with their instructions in reading order", async () => {
+    const markdown = await toMarkdown(
+      {
+        route: "/salt/components/toggle-button/accessibility",
+        content: `<KeyboardControls>
+<KeyboardControl keyOrCombos="Shift + Tab">
+
+Move to the previous control.
+
+</KeyboardControl>
+<KeyboardControl keyOrCombos="Space / Enter">
+
+- Toggle the **focused** button.
+- Keep focus on the button.
+
+</KeyboardControl>
+<KeyboardControl keyOrCombos="*">
+
+Expand all siblings.
+
+</KeyboardControl>
+</KeyboardControls>`,
+      },
+      { components: createMarkdownComponents() },
+    );
+
+    expect(markdown).toBe(
+      [
+        "` Shift + Tab `",
+        "Move to the previous control.",
+        "` Space / Enter `",
+        "- Toggle the **focused** button.\n- Keep focus on the button.",
+        "` * `",
+        "Expand all siblings.",
+      ].join("\n\n"),
+    );
+  });
+
+  it("preserves instructions without evaluating dynamic key labels", async () => {
+    const markdown = await toMarkdown(
+      {
+        route: "/salt/components/button/accessibility",
+        content:
+          "<KeyboardControl keyOrCombos={getKeys()}>Activate the button.</KeyboardControl>",
+      },
+      { components: createMarkdownComponents() },
+    );
+    expect(markdown).toBe("Activate the button.");
+  });
+
   it("includes the example's actual source and a link to supporting files", async () => {
     const { examplesDir, components } = await fixture();
     const source =
