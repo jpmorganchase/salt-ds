@@ -10,7 +10,7 @@ data:
 
 ## Default
 
-The dialog displays with a header, content area, and action bar. The component is modal, meaning it prevents interaction with the rest of the UI while open and must be addressed by clicking one of the action buttons or dismissing with the close button in `DialogHeader`. If the content of the dialog extends beyond the end of the screen, the `DialogContent` area will become scrollable.
+While a modal dialog is open, users can interact only with the dialog. In this example, scroll through the terms in `DialogContent`, then choose **Accept** or **Cancel**. You can also press <kbd>Escape</kbd> or click outside the dialog to dismiss it.
 
 <LivePreview componentName="dialog" exampleName="Default" />
 
@@ -38,7 +38,7 @@ For default dialogs, `DialogHeader` renders an accent bar in the header of the d
 
 ## Header
 
-`DialogHeader` groups the title and actions as shown in the [header block pattern](/salt/patterns/header-block#anatomy).
+`DialogHeader` groups the title and actions as shown in the [header block pattern](/salt/patterns/header-block#anatomy). Use `actions` to add a close button with an [accessible name](../button/accessibility#accessible-name), such as “Close dialog”.
 
 <LivePreview componentName="dialog" exampleName="WithHeader" />
 
@@ -110,8 +110,6 @@ Use the `disableScrim` prop to prevent the scrim from rendering.
 
 ## Deprecated Close button
 
-You can also render the `DialogCloseButton` as a child of the `Dialog` component to render a close button in the top right corner of the dialog. You can pass the `onClick` prop like with any `Button` component to handle the close button click.
-
-**Note:** `DialogCloseButton` is deprecated. Use the prop `actions` within `DialogHeader` instead.
+`DialogCloseButton` is deprecated. Replace it with a button in `DialogHeader` as shown in the [header example](#header).
 
 <LivePreview componentName="dialog" exampleName="CloseButton" />

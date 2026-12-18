@@ -1,4 +1,5 @@
 import { Link, StackLayout } from "@salt-ds/core";
+import { ArrowRightIcon } from "@salt-ds/icons";
 import type { ReactElement } from "react";
 import styles from "./index.module.css";
 
@@ -15,7 +16,7 @@ export const Underline = (): ReactElement => (
       underline="never"
       className={styles.linkExample}
     >
-      Explore horizontal navigation
+      Explore horizontal navigation <ArrowRightIcon aria-hidden />
     </Link>
   </StackLayout>
 );

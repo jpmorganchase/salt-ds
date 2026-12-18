@@ -17,9 +17,11 @@ button's accessible name using `aria-label` or `aria-labelledby`. For example,
 an **Inspect** button in the Risk calculator row could be named “Inspect Risk calculator”.
 
 Keep the label visible unless space is limited and users recognize the icon.
+If an icon repeats the visible label, hide it from screen readers with `aria-hidden`.
+
 For an icon-only button, describe the action with `aria-label` and hide the icon
-with `aria-hidden`. Add a `Tooltip` to explain the icon. The button still needs
-its own accessible name.
+with `aria-hidden`. Add a [`Tooltip`](../tooltip/examples#default) to explain
+the action on focus or hover. The button still needs its own accessible name.
 
 ### Focusable disabled button
 

@@ -55,7 +55,7 @@ Cards use the default border color for their variant when `borderColor` isn't se
 
 ## Actions
 
-Use a button for an action within a static card and a link to take users to another page. Select **Show figures** to see the revenue comparison or **Explore dashboard layouts** to open the design guidance.
+Use [`Button`](../button/usage#when-to-use) for an action within a static card and [`Link`](../link/usage#when-to-use) to take users to another page. Select **Show figures** to see the revenue comparison or **Explore dashboard layouts** to open the design guidance.
 
 <LivePreview componentName="card" exampleName="Actions" />
 
@@ -71,9 +71,9 @@ Sections must be direct children of `Card`, `LinkCard`, or `InteractableCard`; d
 
 ## Collapsible card
 
-Use `Collapsible` to show or hide a card's content while keeping its header and footer visible.
+Use [`Collapsible`](../collapsible/examples#custom-root-element) to show or hide a card's content while keeping its header and footer visible.
 
-- Set `render={<CardContent />}` on `CollapsiblePanel` to merge both components onto one root element, preserving Card's direct-child section styling.
+- To collapse the whole content section, set `render={<CardContent />}` on `CollapsiblePanel`.
 - To collapse only part of the content, render `CollapsiblePanel` normally inside `CardContent` instead.
 - Add `role="group"` to `CollapsiblePanel` and set `aria-labelledby` to the trigger's `id`, so screen reader users know which trigger the content belongs to.
 
