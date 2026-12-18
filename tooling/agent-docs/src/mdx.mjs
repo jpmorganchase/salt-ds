@@ -907,12 +907,17 @@ function literalQuickLinks(attribute) {
           : property.key.value;
       link[key] = property.value.value;
     }
-    if (typeof link.title !== "string" || typeof link.href !== "string") {
-      return undefined;
-    }
     links.push(link);
   }
   return links;
+}
+
+function isQuickLink(link) {
+  return (
+    typeof link?.title === "string" &&
+    typeof link.href === "string" &&
+    Object.values(link).every((value) => typeof value === "string")
+  );
 }
 
 async function quickLinks(node, ctx) {
@@ -929,11 +934,15 @@ async function quickLinks(node, ctx) {
         attribute.type === "mdxJsxAttribute" && attribute.name === "links",
     );
     if (attribute) {
-      const links = literalQuickLinks(attribute);
-      if (!links) {
+      const links =
+        attribute.value?.type === "mdxJsxAttributeValueExpression" &&
+        attribute.value.value.trim() === "meta.data.links"
+          ? ctx.frontmatterLinks
+          : literalQuickLinks(attribute);
+      if (!Array.isArray(links) || !links.every(isQuickLink)) {
         ctx.error(
           node,
-          "QuickLinks links must be an array of literal objects with string title, href and optional description/action fields.",
+          "QuickLinks links must use meta.data.links or an array of literal objects. Each link requires string title and href fields. Optional description and action fields must also be strings.",
         );
         return [];
       }

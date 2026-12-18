@@ -14,7 +14,7 @@ export function createPropsProvider({ packagesDir }) {
   // The React props each component inherits, which the tables leave out:
   // component name -> interface (such as TdHTMLAttributes) -> prop names.
   let inherited = new Map();
-  // Matches site/propsGen.js so the props match the website's props tables.
+  // Keep the parser settings in sync with scripts/propParser.cjs.
   const options = {
     propFilter: (prop, component) => {
       if (!fromReactTypes(prop)) return true;
@@ -26,10 +26,13 @@ export function createPropsProvider({ packagesDir }) {
       return false;
     },
     shouldExtractLiteralValuesFromEnum: true,
-    shouldRemoveUndefinedFromOptional: true,
   };
   // Resolve cross-package types from source even before packages are built.
-  const configPath = path.resolve(packagesDir, "..", "tsconfig.json");
+  const root = path.resolve(packagesDir, "..");
+  const propsConfig = path.join(root, "scripts", "tsconfig.props.json");
+  const configPath = existsSync(propsConfig)
+    ? propsConfig
+    : path.join(root, "tsconfig.json");
   const parser = existsSync(configPath)
     ? docgen.withCustomConfig(configPath, options)
     : docgen.withDefaultConfig(options);

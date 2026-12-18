@@ -1,11 +1,16 @@
-import { Table, TBody, TD, TH, THead, TR } from "@salt-ds/core";
+import { Table, TableContainer, TBody, TD, TH, THead, TR } from "@salt-ds/core";
 import dynamic from "next/dynamic";
 import { type FC, useEffect, useState } from "react";
 import { Code } from "../mdx/code";
-import { formatPropType } from "./formatPropType.mjs";
+import {
+  formatPropType,
+  getEnumOptionCount,
+  requiredLabel,
+} from "./formatPropType.mjs";
 import styles from "./PropsTable.module.css";
 
 const Markdown = dynamic(() => import("../markdown/Markdown"));
+const MAX_INLINE_OPTIONS = 12;
 
 type PropsTableType = {
   /**
@@ -24,12 +29,27 @@ type PropType = {
   value?: unknown;
 };
 
+function PropTypeCell({ type }: { type: PropType }) {
+  const code = <Code>{formatPropType(type)}</Code>;
+  const optionCount = getEnumOptionCount(type);
+  if (optionCount > MAX_INLINE_OPTIONS) {
+    return (
+      <details>
+        <summary>{optionCount} options</summary>
+        {code}
+      </details>
+    );
+  }
+  return code;
+}
+
 type JSONData = {
   props: Record<
     string,
     {
       name: string;
       type: PropType;
+      required: boolean;
       description: string;
       defaultValue?: { value: string };
     }
@@ -72,34 +92,41 @@ export const PropsTable: FC<PropsTableType> = ({
   }
 
   return (
-    <Table className={styles.propsTable}>
-      <THead>
-        <TR>
-          <TH>Name</TH>
-          <TH>Type</TH>
-          <TH>Description</TH>
-          <TH>Default</TH>
-        </TR>
-      </THead>
-      <TBody>
-        {props &&
-          Object.values(props).map(
-            ({ name, type, description, defaultValue }) => (
-              <TR key={name}>
-                <TD className={styles.overflowWrap}>{name}</TD>
-                <TD>
-                  <Code>{formatPropType(type)}</Code>
-                </TD>
-                <TD>
-                  <Markdown>{description}</Markdown>
-                </TD>
-                <TD>
-                  <Code>{defaultValue ? defaultValue.value : "-"}</Code>
-                </TD>
-              </TR>
-            ),
-          )}
-      </TBody>
-    </Table>
+    <TableContainer>
+      <Table
+        className={styles.propsTable}
+        aria-label={`${componentName} props`}
+      >
+        <THead>
+          <TR>
+            <TH>Name</TH>
+            <TH>Type</TH>
+            <TH className={styles.required}>Required</TH>
+            <TH>Description</TH>
+            <TH className={styles.defaultValue}>Default</TH>
+          </TR>
+        </THead>
+        <TBody>
+          {props &&
+            Object.values(props).map(
+              ({ name, type, required, description, defaultValue }) => (
+                <TR key={name}>
+                  <TD className={styles.overflowWrap}>{name}</TD>
+                  <TD>
+                    <PropTypeCell type={type} />
+                  </TD>
+                  <TD>{requiredLabel(required, description)}</TD>
+                  <TD>
+                    <Markdown>{description}</Markdown>
+                  </TD>
+                  <TD>
+                    <Code>{defaultValue ? defaultValue.value : "-"}</Code>
+                  </TD>
+                </TR>
+              ),
+            )}
+        </TBody>
+      </Table>
+    </TableContainer>
   );
 };

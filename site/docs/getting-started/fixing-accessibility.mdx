@@ -43,10 +43,20 @@ the destination can receive focus after the dialog closes and the view updates.
 
 ### Announcing an update
 
-When content changes away from the user's focus, call `announce` from
-`useAriaAnnouncer` once the outcome is known. Check that the user hears it
-only once. The [view switching example](/salt/components/toggle-button/examples#view-switching)
-shows how to announce a result count after the user pauses typing.
+When content changes away from the user's focus, first check whether the update
+is already announced. Give each message one source.
+
+- For a result count, call `announce` from `useAriaAnnouncer` once the result is
+  known. The [view switching example](/salt/components/toggle-button/examples#view-switching)
+  waits until the user pauses typing.
+- For a [banner](/salt/components/banner/accessibility#announcing-a-dynamic-banner)
+  or [toast](/salt/components/toast/accessibility#announcing-a-routine-update),
+  check the live region. Some screen readers miss a polite update if the
+  application adds the region and its message together. Keep the empty region
+  mounted and update its content.
+
+Repeat the same action twice. Check that users hear each outcome once and that
+an earlier success or error clears when they start a new attempt.
 
 ## Identify who owns the repair
 

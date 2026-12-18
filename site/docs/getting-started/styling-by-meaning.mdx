@@ -1,67 +1,61 @@
 ---
 title: Styling by meaning
-description: "Salt styles elements by what they are, not by the value asked for. When a request names a color, weight, size or spacing, use the Salt variant or the token Salt's guidance gives for that use."
+description: Choose Salt component props and design tokens for color, emphasis and spacing across themes, modes and densities.
 layout: DetailTechnical
 sidebar:
   label: Styling by meaning
 ---
 
-Salt styles an element by what it is. A button's color comes from its
-sentiment, a container's padding from its size, and every value from a Salt
-theme, so the same element looks the same across an application and follows the
-mode and density. When a request names a value, such as a hex color, a font
-weight or a number of pixels, find what the element is and use the Salt variant
-or token for that, rather than the value or the nearest token to it.
+Start with the purpose of the element. A request for a red button might mean
+that an action deletes a record. Set `sentiment="negative"` to convey that
+risk and choose the button's appearance based on the importance of the action.
+The Salt theme supplies the colors for each mode.
 
 ## Color and emphasis
 
-Choose the variant for the element's role, and let it give the color and the
-emphasis:
+Use component props first. They keep the styling consistent when the theme or
+mode changes.
 
-- A call to action: [`Button`](/salt/components/button) with
-  `sentiment="accented"` and `appearance="solid"`.
-- An action with negative, cautionary or positive outcomes: `sentiment="negative"`,
-  `"caution"` or `"positive"`.
-- Text: [`Text`](/salt/components/text)'s `color` and `styleAs` props, such as
-  `color="secondary"` for less important text.
+| Intent                            | Component and props                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| Highlight the main call to action | [`Button`](/salt/components/button) with `sentiment="accented"` and `appearance="solid"` |
+| Indicate the outcome of an action | `Button` with `sentiment="negative"`, `"caution"` or `"positive"`                        |
+| De-emphasize supporting text      | [`Text`](/salt/components/text) with `color="secondary"`                                 |
+| Increase visual emphasis          | `Text` with `fontWeight="bolder"`                                                        |
 
-In a group of actions, such as a [button bar](/salt/patterns/button-bar), keep
-one solid button for the main path, and give the others, whatever their
-sentiment, a bordered or transparent appearance.
+In a [button bar](/salt/patterns/button-bar), reserve the solid appearance for
+the main action. Use a bordered or transparent appearance for the other
+actions. For example, a **Delete** button can use `appearance="transparent"`
+in an editor and `appearance="solid"` in the confirmation dialog. Both use
+`sentiment="negative"`.
 
-Don't add a color or font weight of your own on top of the variant: the
-variant already sets them, and a value of your own doesn't follow the mode or
-the theme.
+For typography, use `styleAs` to apply a Salt text style. When the text conveys
+importance, use a semantic element such as `<strong>` so the meaning is
+available to assistive technologies.
 
 When no component prop covers the styling, choose a semantic characteristic
 token for the element's role, such as content, container, status or sentiment.
-Raw color foundation tokens, including RGB and alpha variants, and color
-palette tokens are theme implementation details. Don't use them directly in
-application CSS, even when their current value matches the requested color.
+Avoid raw color foundation and palette tokens in application CSS, including
+RGB and alpha variants. Their values can change across themes.
 
-Charts follow the same rule: use the semantic
-[category tokens](/salt/themes/design-tokens/category-characteristic#categories-and-data-visualization),
-such as `--salt-category-1-dataviz`, for categorical series. Their colors can
-change with the theme without changing the category's meaning.
+For categorical chart series, use
+[category tokens](/salt/themes/design-tokens/category-characteristic#categories-and-data-visualization)
+such as `--salt-category-1-dataviz`. Label each series so readers can identify
+it even when the theme changes its color.
 
 ### Brand colors
 
-A brand's colors come from its Salt theme. Don't set or override Salt's design
-tokens in an application to match a brand color:
-[extended styling](/salt/themes/extended-styling) explains that Salt strongly
-recommends against custom themes made by overriding tokens. If a request names a
-brand color, use the variant for the element's role, and tell the requester
-that the color comes from their Salt theme.
+Use your application's approved Salt theme for brand colors. Avoid overriding
+Salt tokens to match a specific hex value.
+[Extended styling](/salt/themes/extended-styling) explains the accessibility
+and maintenance risks of custom themes.
 
 ## Size and spacing
 
-Non-color foundation tokens can be used directly where their guidance says
-to do so, such as spacing tokens. The restriction on raw color foundations
-does not prohibit these documented uses.
-
-Use the token that Salt's guidance gives for the use, not the token nearest the
-value asked for. For example, [spacing](/salt/foundations/spacing) pads
-containers by their size:
+You can use foundation tokens directly where Salt recommends them. For
+example, choose [container padding](/salt/foundations/spacing#container-padding)
+by the size of the container, even if a different token is closer to a
+requested pixel value.
 
 | Container size | Padding              |
 | -------------- | -------------------- |
@@ -69,12 +63,29 @@ containers by their size:
 | Medium         | `--salt-spacing-200` |
 | Small          | `--salt-spacing-100` |
 
-So a request for 13px of padding in a small summary panel is
-`--salt-spacing-100` or `--salt-spacing-200`, depending on the panel, not
-`--salt-spacing-150`, which is nearer to 13px. A layout's `padding` and `gap`
-props take the same steps.
+On layouts such as `StackLayout` and `GridLayout`, numeric values for `padding`,
+`margin` and `gap` multiply `--salt-spacing-100`. At mobile density,
+`padding={2}` gives 32px, while `--salt-spacing-200` gives 20px.
+
+Pass the token as a CSS value when you want its spacing at every density.
+This medium container uses the recommended padding and the
+[layout gap](/salt/foundations/responsiveness#layout-tokens) between items.
+
+```tsx
+import { StackLayout, Text } from "@salt-ds/core";
+
+export function AccountSummary() {
+  return (
+    <StackLayout padding="var(--salt-spacing-200)" gap="var(--salt-layout-gap)">
+      <Text>Current account</Text>
+      <Text color="secondary">Updated today</Text>
+    </StackLayout>
+  );
+}
+```
 
 ## Say what you used
 
-When you use a Salt variant or token in place of a value someone asked for, say
-which one and why, so they can confirm it or take it to the design system team.
+When a design specifies a fixed value, share the prop or token you chose and
+why. For example, “I used `--salt-spacing-200` for the medium panel. That gives
+it 16px of padding at medium density and 20px at mobile density.”

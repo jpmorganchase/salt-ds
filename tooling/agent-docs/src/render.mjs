@@ -95,6 +95,7 @@ function location(page, node) {
 async function convertPage(page, doc, shared) {
   const ctx = {
     sitePath: page.sitePath,
+    frontmatterLinks: page.frontmatter.data?.links,
     packageName: doc.packageName,
     docPath: doc.docPath,
     links: shared.links,

@@ -5,7 +5,7 @@ export const Controlled = (): ReactElement => {
   const [value, setValue] = useState("Value");
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setValue(event.target.value);
+    setValue(event.currentTarget.value);
   };
 
   return (

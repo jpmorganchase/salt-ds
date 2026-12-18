@@ -118,13 +118,11 @@ export const ErrorSummary = () => {
               inputRef={(input) => {
                 inputRefs.current[name] = input;
               }}
-              inputProps={{
-                "aria-invalid": isInvalid || undefined,
-                onChange: (event) => {
-                  const value = event.currentTarget.value;
-                  setValues((previous) => ({ ...previous, [name]: value }));
-                  setIsSuccessful(false);
-                },
+              inputProps={{ "aria-invalid": isInvalid || undefined }}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                setValues((previous) => ({ ...previous, [name]: value }));
+                setIsSuccessful(false);
               }}
             />
             {isInvalid && <FormFieldHelperText>{error}</FormFieldHelperText>}

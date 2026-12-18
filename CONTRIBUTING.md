@@ -285,7 +285,7 @@ The Markdown generated from `site/docs` ships inside Salt packages. When a docum
 
 ##### Pull requests
 
-Add the `chromatic` label once your pull request is ready for review and you have tested it locally. Chromatic snapshots all enabled stories on labeled pull requests. Each snapshot has a cost. On pushes to `main`, TurboSnap limits snapshots to affected stories.
+Add the `chromatic` label once your pull request is ready for review and you have tested it locally. On labeled pull requests and pushes to `main`, TurboSnap limits snapshots to the stories your changes affect. Each snapshot has a cost.
 
 ##### QA stories
 

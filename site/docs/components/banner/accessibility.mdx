@@ -10,13 +10,19 @@ data:
 
 ## Best practices
 
-`Banner` does not add an announcement role or live region, or move focus automatically. Its `status` controls appearance, not announcement urgency. Describe the issue and any recovery action in text rather than relying on color or the status icon.
+`Banner` uses the `status` prop to set its color and icon. It doesn't add a live region or move focus. Describe the issue and any recovery action in text so users can understand the message without seeing the color or icon.
 
-For dynamic feedback, use `role="status"` for a polite update or `role="alert"` when the message needs immediate announcement. Choose the announcement behavior for the situation; an error does not always require an assertive announcement. Avoid duplicating feedback already announced by another live region or focus change. For form validation, follow the [error summary pattern](/salt/patterns/forms#error-summary).
+### Announcing a dynamic banner
 
-Test dynamic announcements with the browsers and screen readers you support. If a newly inserted `role="status"` region is not announced, mount an empty live region before updating its content and test again.
+Use `role="status"` for a polite update, such as confirmation that changes were saved. Reserve `role="alert"` for messages that need immediate attention. Even an error can wait if the user can continue their task.
 
-Check keyboard access to any links and actions included in the banner. Adding an announcement role does not make its actions receive focus.
+**Note:** Some screen readers can miss a banner added at the same time as its `role="status"` region. Mount an empty container with `role="status"` before the message is available. Keep the container mounted and render the banner inside it when the message arrives. Put the role on the container only. See the [success example](./examples#success).
+
+Test announcements with the browsers and screen readers you support. Avoid repeating a message already announced by another live region or a focus change. For form validation, follow the [error summary pattern](/salt/patterns/forms#error-summary).
+
+### Keyboard access and focus
+
+Test every focusable element in the banner with the keyboard. An announcement doesn't move focus to a link or action. If dismissing the banner removes the focused control, move focus to a logical place, such as the button that triggered the banner.
 
 ## Keyboard interactions
 

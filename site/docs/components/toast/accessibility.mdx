@@ -10,11 +10,19 @@ data:
 
 ## Best practices
 
-`Toast` defaults to `role="alert"`. For routine, non-urgent updates, override this with `role="status"` to request a polite announcement. Its visual `status` does not change the announcement role or determine urgency. Describe the outcome in text rather than relying on color or the status icon.
+`Toast` defaults to `role="alert"` for messages that need immediate attention. The `status` prop controls the visual treatment. Describe the outcome in text so users can understand it without seeing the color or icon.
 
-Avoid announcing the same message through both a toast and another live region. Test announcements with the browsers and screen readers you support; an announcement role does not move focus to the toast or its actions.
+### Announcing a routine update
 
-Check keyboard access to every action and dismiss control. Keep actionable toasts available while the user reads or interacts with them, and ensure dismissal leaves a sensible focus position. The host application owns timing and dismissal; follow the [persistence and dismissal guidance](./usage#persistence-and-dismissal) and keep essential information and recovery actions accessible elsewhere.
+Use `role="status"` for a polite announcement. If the toast is already mounted, set the role on the toast and update its content.
+
+**Note:** Some screen readers can miss a live region added at the same time as its message. If the toast appears with its content, keep an empty container with `role="status"` mounted and render the toast inside it. Set `role="none"` on `Toast` to remove its default alert role and avoid a second announcement. See the [success toast example](./examples#success-toast).
+
+Test announcements with the browsers and screen readers you support. If another live region announces the message, remove the alert role from the toast and avoid adding another live region.
+
+### Keyboard access and focus
+
+An announcement doesn't move focus to the toast. Check keyboard access to every action and dismiss control. If dismissing the toast removes the focused control, move focus to a logical place in the current task. Keep actionable toasts available while users read or interact with them. Follow the [persistence and dismissal guidance](./usage#persistence-and-dismissal).
 
 ## Keyboard interactions
 

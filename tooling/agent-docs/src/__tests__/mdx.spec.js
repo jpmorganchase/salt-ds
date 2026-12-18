@@ -579,12 +579,55 @@ Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
     expect(markdown).toBe("- [Forms](./forms): Form guidance\n");
   });
 
-  it("rejects dynamic QuickLinks data instead of silently dropping it", async () => {
-    const ctx = createContext();
-    await toMarkdown("<QuickLinks links={getLinks()} />", ctx);
-    expect(ctx.errors).toHaveLength(1);
-    expect(ctx.errors[0]).toContain("literal objects");
+  it("resolves Get started QuickLinks from the page's frontmatter", async () => {
+    const ctx = createContext({
+      frontmatterLinks: [
+        {
+          title: "AI coding agents",
+          href: "/salt/getting-started/ai-coding-agents",
+          description: "Use version-matched documentation.",
+          action: "Set up coding agents",
+        },
+        { title: "Developing", href: "/salt/getting-started/developing" },
+      ],
+      links: {
+        resolve: (url) => `${url.replace("/salt/getting-started/", "./")}.md`,
+      },
+    });
+    const markdown = await toMarkdown(
+      "<QuickLinks links={meta.data.links} />",
+      ctx,
+    );
+    expect(markdown).toBe(
+      "- [AI coding agents](./ai-coding-agents.md): Use version-matched documentation.\n- [Developing](./developing.md)\n",
+    );
+    expect(ctx.errors).toEqual([]);
   });
+
+  it.each([
+    { frontmatterLinks: undefined },
+    { frontmatterLinks: "invalid" },
+    { frontmatterLinks: [null] },
+    { frontmatterLinks: [{ title: "Missing href" }] },
+    { frontmatterLinks: [{ title: "Forms", href: "./forms", description: 1 }] },
+  ])("rejects invalid QuickLinks frontmatter %j", async (data) => {
+    const ctx = createContext(data);
+    await toMarkdown("<QuickLinks links={meta.data.links} />", ctx);
+    expect(ctx.errors).toHaveLength(1);
+    expect(ctx.errors[0]).toContain("meta.data.links");
+  });
+
+  it.each(["getLinks()", "meta.data.other", "meta.data.links.slice(1)"])(
+    "rejects dynamic QuickLinks expression %s even with frontmatter links",
+    async (expression) => {
+      const ctx = createContext({
+        frontmatterLinks: [{ title: "Forms", href: "./forms" }],
+      });
+      await toMarkdown(`<QuickLinks links={${expression}} />`, ctx);
+      expect(ctx.errors).toHaveLength(1);
+      expect(ctx.errors[0]).toContain("literal objects");
+    },
+  );
 
   it("keeps a disclosure's id as an anchor that links can target", async () => {
     const markdown = await toMarkdown(

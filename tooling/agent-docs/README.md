@@ -106,7 +106,9 @@ Each MDX component used on the site needs a handler in [`src/mdx.mjs`](./src/mdx
 
 To keep content on the site only, wrap the entire instruction or component, including any links, in `<SiteOnly>…</SiteOnly>`. Put block tags on their own lines around complete paragraphs. Generation and archive checks reject leftover tags and HTTP(S) URLs with single-label hostnames, including in examples and metadata. This filter cannot identify arbitrary private text or links. Only use content approved for the public website in this repository.
 
-JavaScript expressions are dropped with a warning, except string literals, literal `QuickLinks` arrays, and the `meta.data.items` list that a section's overview page uses to list the pages below it, which becomes a list of links to those pages. Unsupported dynamic `QuickLinks` data fails generation rather than silently losing navigation. An overview page titled "Overview" is indexed under its sidebar group, such as "Layouts overview".
+The generator converts `QuickLinks` into a Markdown list. Supply a literal array or use `links={meta.data.links}` to read the list from the page's frontmatter. Other expressions for `links` fail generation.
+
+The generator also keeps string literals and turns the `meta.data.items` list on a section's overview page into links to its child pages. It drops other JavaScript expressions with a warning. An overview page titled "Overview" is indexed under its sidebar group, such as "Layouts overview".
 
 CI runs `yarn build:agent-docs --check` in the Lint job, so docs changes that would fail generation fail there first.
 

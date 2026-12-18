@@ -2,7 +2,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
 import {
-  type ChangeEvent,
+  type ChangeEventHandler,
   type ComponentPropsWithoutRef,
   type FocusEvent,
   forwardRef,
@@ -32,7 +32,7 @@ import multilineInputCss from "./MultilineInput.css";
 const withBaseName = makePrefixer("saltMultilineInput");
 
 export interface MultilineInputProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue">,
+  extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">,
     Pick<
       ComponentPropsWithoutRef<"textarea">,
       "disabled" | "value" | "defaultValue" | "placeholder"
@@ -49,6 +49,10 @@ export interface MultilineInputProps
    * The name applied to the textarea.
    */
   name?: string;
+  /**
+   * Callback fired when the user edits the `textarea` element.
+   */
+  onChange?: ChangeEventHandler<HTMLTextAreaElement>;
   /**
    * If `true`, the component is read only.
    */
@@ -97,6 +101,7 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
       endAdornment,
       id,
       name,
+      onChange,
       placeholder,
       readOnly,
       role,
@@ -143,7 +148,7 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
       "aria-describedby": textAreaDescribedBy,
       "aria-labelledby": textAreaLabelledBy,
       onBlur,
-      onChange,
+      onChange: textAreaOnChange,
       onFocus,
       required: textAreaRequired,
       ...restTextAreaProps
@@ -198,11 +203,11 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
       }
     }, [inputElement]);
 
-    const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-      const value = event.target.value;
-      setValue(value);
-      onChange?.(event);
+    const handleChange: ChangeEventHandler<HTMLTextAreaElement> = (event) => {
+      setValue(event.currentTarget.value);
+      textAreaOnChange?.(event);
       changeHeight();
+      onChange?.(event);
     };
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: We want to run this effect when value changes in a controlled component.

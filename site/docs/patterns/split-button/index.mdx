@@ -91,13 +91,13 @@ The same composition can show several direct actions of equal importance alongsi
 
 ## Icon-only
 
-The main action is represented by an icon-only button to minimize the width of the entire split button. Label the icon with a tooltip.
+An icon-only main button saves space. Give the button an [accessible name](/salt/components/button/accessibility#accessible-name) such as `aria-label="Paste"` and hide the decorative icon with `aria-hidden`. Name the menu trigger separately, for example, `aria-label="More paste options"`.
 
 <GuidanceCallout type="positive" customPillText="Best practices">
 
 - Avoid using an icon-only split button if your target audience is unlikely to recognize the proposed icons.
 - Use a textual label if your main action is high priority. This ensures users are more likely to see it.
-- Use a [tooltip](/salt/components/tooltip) to describe or label the action.
+- Use a [tooltip](/salt/components/tooltip) to explain the action. It provides a description while open and does not supply the button’s accessible name.
 
 </GuidanceCallout>
 

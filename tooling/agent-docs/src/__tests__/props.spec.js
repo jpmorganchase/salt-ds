@@ -17,7 +17,12 @@ it("resolves inherited props from another package's source before a build", asyn
   const root = await mkdtemp(path.join(tmpdir(), "salt-agent-props-"));
   roots.push(root);
   const files = {
+    "scripts/tsconfig.props.json": JSON.stringify({
+      extends: "../tsconfig.json",
+      compilerOptions: { exactOptionalPropertyTypes: true },
+    }),
     "tsconfig.json": JSON.stringify({
+      include: ["packages"],
       compilerOptions: {
         strict: true,
         jsx: "react-jsx",
@@ -36,6 +41,7 @@ it("resolves inherited props from another package's source before a build", asyn
     export interface ControlProps extends BaseProps, Pick<ComponentPropsWithoutRef<"button">, "className" | "onClick"> {
       /** Number of items. */
       count: number;
+      resolve?: () => string | undefined;
     }
     export function Control({ tone, count }: ControlProps) {
       return <div data-tone={tone}>{count}</div>;
@@ -60,6 +66,10 @@ it("resolves inherited props from another package's source before a build", asyn
     required: false,
     description: "The visual emphasis.",
     type: { name: "enum", value: [{ value: '"quiet"' }, { value: '"loud"' }] },
+  });
+  expect(props.resolve).toMatchObject({
+    required: false,
+    type: { name: "() => string | undefined" },
   });
   expect(props.count).toMatchObject({
     required: true,
