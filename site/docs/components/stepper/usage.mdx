@@ -8,35 +8,21 @@ data:
   $ref: ./#/data
 ---
 
-| Aspect          | Horizontal          | Vertical           | Compact            |
-| --------------- | ------------------- | ------------------ | ------------------ |
-| Step count      | 3-6 optimal         | Any count          | Any count          |
-| Space available | Wide layouts        | Normal/Constrained | Very tight/minimal |
-| Layout          | Left-to-right       | Top-to-bottom      | Inline             |
-| Expandable      | No                  | Yes                | No                 |
-| Title           | Concise (1-2 words) | Can be long        | Concise            |
-| Descriptions    | Below steps         | Beside steps       | Below tracker      |
-
 ## When to use
 
-- Horizontal stepper: for wide layouts and desktop applications where you want to show all steps simultaneously and let users scan progress at a glance; best with 3–6 steps and no nested substeps.
-- Vertical stepper: for step-by-step guided experiences that need detailed, multi-line descriptions per step, or expandable (accordion-style) step content; works well with longer label text.
-- Compact stepper: Use Compact Stepper exclusively in dedicated, constrained viewports or linear forms where a simplified progress indicator is required from the start across all supported screen sizes
+- To show progress through a linear, multi-step process with distinct, closely related steps, such as a checkout or onboarding flow.
+- To break a long form into small, manageable pieces.
 
 ## When not to use
 
-- Horizontal stepper
-  - Avoid in sidebars/panels or narrow containers; it should only be placed above form/page content, not within constrained-width regions.
-  - Do not swap Horizontal Stepper with Compact Stepper at smaller viewports/media queries. Dropping step names, descriptions, and statuses upon screen resize or browser zoom (320px / 400% zoom) constitutes an accessibility failure under WCAG 1.4.10 Reflow (Loss of Information).
-- Vertical stepper
-  - Avoid when horizontal space is abundant and steps have minimal content; the extra vertical real estate isn't justified for short, simple step sequences. It should ideally be used in a 2 column page layout
-- Compact stepper
-  - Avoid when step descriptions or expandable substeps are needed; its condensed format drops detail, so use Horizontal or Vertical instead when more context per step is required
-  - Do not use Compact Stepper as a downscaled responsive breakpoint fallback for Horizontal Stepper unless an accessible progressive disclosure pattern (such as an expandable step directory) is provided to prevent loss of step information under WCAG 1.4.10
+- Use [`Accordion`](/salt/components/accordion) when users expand and collapse sections of content to read them. A stepper shows progress through a sequence and doesn't reveal content.
+- Use [`Tabs`](/salt/components/tabs) when users need to move freely between sections of related content, such as Overview, Activity and Settings, in any order. A stepper shows an ordered sequence with a current position.
+- Use [`Breadcrumbs`](/salt/components/breadcrumbs) to show where a page sits in a hierarchy, such as Home > Products > Shoes. A stepper shows progress through a process, not a location.
+- Use [progress](/salt/components/progress) to show how much of a single task is done, such as a file upload, without naming individual steps. A stepper labels each step and shows which are complete.
 
 ## Content
 
-- Pass plain text to `label` and `description`. They're combined into the text that screen readers announce, so other content, such as an element, isn't announced correctly.
+- Keep labels brief and meaningful, and use plain text so screen readers announce them correctly.
 - Labels and descriptions wrap and never truncate.
 
 ## Import
@@ -45,12 +31,6 @@ To import `Stepper` and `Step` from the core Salt package, use:
 
 ```js
 import { Stepper, Step } from "@salt-ds/core";
-```
-
-To import `CompactStepper` and `CompactStep` from the lab Salt package, use:
-
-```js
-import { CompactStepper, CompactStep } from "@salt-ds/lab";
 ```
 
 ## Props
@@ -62,11 +42,3 @@ import { CompactStepper, CompactStep } from "@salt-ds/lab";
 ### `Step`
 
 <PropsTable packageName="core" componentName="Step" />
-
-### `CompactStepper`
-
-<PropsTable packageName="lab" componentName="CompactStepper" />
-
-### `CompactStep`
-
-<PropsTable packageName="lab" componentName="CompactStep" />
