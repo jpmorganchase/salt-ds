@@ -5,6 +5,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import { minimumReact } from "../../test/browser/componentTests.mjs";
 import { feedback, recordRun } from "../verify/feedback.mjs";
+import { bundle } from "../verify/hostedEvidence.mjs";
 import { sha256 } from "../verify/integrity.mjs";
 import { gitFixture } from "./gitFixture.mjs";
 
@@ -171,6 +172,82 @@ async function environmentFixture(onTestFinished) {
   }
   return context;
 }
+
+it("rechecks a hosted gate in a clean clone without dependencies or external approvals", async ({
+  onTestFinished,
+}) => {
+  const { cwd, seal, report, browser, adjacent, json } =
+    await environmentFixture(onTestFinished);
+  await seal();
+  const clone = path.join(cwd, ".verification/clone");
+  await execa("git", ["clone", "--no-hardlinks", cwd, clone]);
+  const archived = path.join(clone, ".verification/hosted");
+  mkdirSync(path.dirname(archived));
+  cpSync(path.join(cwd, criteriaPath), path.join(clone, criteriaPath));
+  const digest = bundle(
+    JSON.parse(readFileSync(path.join(cwd, record))),
+    criteriaPath,
+    archived,
+    {
+      workspace: cwd,
+      repository: "jpmorganchase/salt-ds",
+      runId: "123",
+      attempt: "1",
+    },
+  );
+  const receipt = path.join(archived, "record.json");
+  const check = () =>
+    execa(process.execPath, [checker, "check", criteriaPath, receipt, digest], {
+      cwd: clone,
+    });
+  const pending = await check().catch((error) => error);
+  expect(pending.exitCode).toBe(1);
+  expect(JSON.parse(pending.stdout)).toMatchObject({
+    head: report.head,
+    status: "component verified",
+    pending: ["ci", "app", "verificationReview"],
+  });
+
+  await execa("git", ["checkout", report.base], { cwd: clone });
+  await expect(check()).rejects.toThrow(/Stale candidate/);
+  await execa("git", ["checkout", report.head], { cwd: clone });
+  const results = path.join(archived, report.browserReports[0]);
+  adjacent.status = "skipped";
+  browser.numPassedTests = 1;
+  json(path.relative(cwd, results), browser);
+  await expect(check()).rejects.toThrow(
+    /Missing or failed: Menu > restores focus/,
+  );
+  unlinkSync(results);
+  await expect(check()).rejects.toThrow(/ENOENT/);
+}, 20000);
+
+it("requires the original AssertionError when WebKit reports only stack frames", async ({
+  onTestFinished,
+}) => {
+  const { seal, json, cwd, criteria } =
+    await environmentFixture(onTestFinished);
+  const file = `${replay}/before/results.json`;
+  const result = JSON.parse(readFileSync(path.join(cwd, file), "utf8"));
+  const test = result.testResults[0].assertionResults[0];
+  const stack = "@[native code]\n@http://localhost:63315/test.tsx:207:105";
+  const assertion = { name: "AssertionError", message: criteria.message };
+  for (const [failure, raw] of [
+    [undefined, stack],
+    [{ ...assertion, message: "other failure" }, stack],
+    [{ ...assertion, name: "Error" }, stack],
+    [assertion, "AssertionError: other failure"],
+  ]) {
+    test.meta.saltFailure = failure;
+    test.failureMessages = [raw];
+    json(file, result);
+    await expect(seal()).rejects.toThrow(/Wrong assertion/);
+  }
+  test.failureMessages = [stack];
+  test.meta.saltFailure = assertion;
+  json(file, result);
+  await expect(seal()).resolves.toMatch(/^[0-9a-f]{64}$/);
+}, 20000);
 
 it("requires the requested browser and React in both replays and the gate, including the preserved behavior", async ({
   onTestFinished,

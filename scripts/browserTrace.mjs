@@ -36,6 +36,15 @@ export async function traceComponents(
   );
   let outcome;
   const reporter = {
+    // Vitest's JSON reporter prefers the stack, which omits the error
+    // name and message in WebKit. Keep both on the failing test itself.
+    onTestCaseResult(test) {
+      const { state, errors } = test.result();
+      if (state === "failed" && errors.length === 1) {
+        const [{ name, message }] = errors;
+        test.meta().saltFailure = { name, message };
+      }
+    },
     onTestRunEnd(modules, unhandledErrors, reason) {
       outcome = { modules, unhandledErrors, reason };
     },

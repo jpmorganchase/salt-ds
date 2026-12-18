@@ -9,6 +9,7 @@ import {
   validateCriteria,
   verifyAssignedTests,
 } from "./criteria.mjs";
+import { artifactPath, checkHost, rebaseSuite } from "./hostedEvidence.mjs";
 import { checkDigest, sha256 } from "./integrity.mjs";
 import { browserRuns, changes, plan, verifyBrowserResults } from "./plan.mjs";
 import { verificationReview } from "./review.mjs";
@@ -46,14 +47,15 @@ function read(file) {
   return data;
 }
 
-function regression(criteria, summary, dir, capture) {
+function regression(criteria, summary, dir, capture, workspace) {
   const { task, file, target, message } = criteria;
   assert.equal(summary.issue, issueReference(task));
   assert.equal(summary.file, file);
   assert.equal(summary.message, message);
-  assert.equal(sha256(capture(file)), summary.testSha256, "Changed test");
+  assert.equal(sha256(capture(file, true)), summary.testSha256, "Changed test");
   assert.ok(summary.before.failure.includes(message), "Wrong failure");
 
+  const paths = workspace ? path.posix : path;
   const traces = new Set();
   for (const phase of ["before", "after"]) {
     const before = phase === "before";
@@ -61,12 +63,13 @@ function regression(criteria, summary, dir, capture) {
     const result = summary[phase];
     assert.equal(result.name, target);
     assert.equal(result.status, status);
-    const raw = JSON.parse(capture(path.join(dir, phase, "results.json")));
+    const raw = JSON.parse(capture(paths.join(dir, phase, "results.json")));
     assert.equal(raw.success, !before);
     assert.equal(raw.numPassedTests, before ? 0 : 1);
     assert.equal(raw.numFailedTests, before ? 1 : 0);
     assert.equal(raw.testResults.length, 1);
     const [suite] = raw.testResults;
+    if (workspace) rebaseSuite(suite, workspace);
     const root = before ? path.join(dir, "source") : process.cwd();
     assert.equal(suite.name, path.resolve(root, file));
     const active = suite.assertionResults.filter((t) => t.status !== "skipped");
@@ -76,28 +79,44 @@ function regression(criteria, summary, dir, capture) {
     assert.equal(testName(active[0]), target);
     assert.equal(active[0].status, status);
     if (before) {
-      const messages = active[0].failureMessages;
+      const { failureMessages: messages, meta } = active[0];
       assert.equal(messages.length, 1);
-      assert.ok(
-        messages[0].includes(summary.before.failure),
-        "Wrong assertion",
-      );
+      const stackOnly =
+        summary.browser === "webkit" &&
+        meta?.salt?.browser === "webkit" &&
+        messages[0]
+          .split("\n")
+          .every((line) =>
+            /^[^@\s]*@(?:\[native code\]|https?:\/\/\S+:\d+:\d+)$/.test(line),
+          );
+      if (stackOnly || meta?.saltFailure !== undefined)
+        assert.deepEqual(
+          meta.saltFailure,
+          { name: "AssertionError", message: summary.before.failure },
+          "Wrong assertion",
+        );
+      if (!stackOnly)
+        assert.ok(
+          messages[0].includes(summary.before.failure),
+          "Wrong assertion",
+        );
     }
     assert.equal(path.posix.dirname(result.trace), phase);
     assert.ok(
       result.trace.endsWith(".trace.zip") && !result.trace.includes("\\"),
     );
-    const trace = capture(path.join(dir, result.trace));
+    const trace = capture(paths.join(dir, result.trace));
     assert.equal(trace.readUInt32LE(0), 0x04034b50, "Expected a ZIP trace");
     traces.add(sha256(trace));
   }
   assert.equal(traces.size, 2, "Reused trace");
 }
 
-function browserEvidence(criteria, report, dir, capture, react) {
+function browserEvidence(criteria, report, dir, capture, react, workspace) {
+  const pathsApi = workspace ? path.posix : path;
   const runs = browserRuns(report.selection);
   const paths = runs.map((_, index) =>
-    path.join(
+    pathsApi.join(
       dir,
       runs.length === 1 ? "browser.json" : `browser-${index + 1}.json`,
     ),
@@ -106,6 +125,8 @@ function browserEvidence(criteria, report, dir, capture, react) {
   const results = paths.map((file) => JSON.parse(capture(file)));
   const start = Date.parse(report.startedAt);
   for (const result of results) {
+    if (workspace)
+      for (const suite of result.testResults) rebaseSuite(suite, workspace);
     assert.ok(
       Number.isFinite(report.durationMs) &&
         result.startTime >= start &&
@@ -129,15 +150,20 @@ function browserEvidence(criteria, report, dir, capture, react) {
 
 // Parse and hash the same bytes. Resolve the run's expected paths from the
 // operator's inputs instead of following arbitrary log paths in a report.
-async function collect(criteriaFile, reportFile, summaryFile) {
+async function collect(criteriaFile, reportFile, summaryFile, hosted, archive) {
+  if (hosted) checkHost(hosted);
+  const paths = hosted ? path.posix : path;
   const hashes = new Map();
-  function capture(file) {
-    const data = read(file);
+  function capture(file, checkout = false) {
+    const data = read(
+      hosted && !checkout ? path.join(archive, artifactPath(file)) : file,
+    );
     hashes.set(file, sha256(data));
     return data;
   }
-  const criteria = JSON.parse(capture(criteriaFile));
+  const criteria = JSON.parse(capture(criteriaFile, true));
   validateCriteria(criteria);
+  if (hosted) assert.ok(criteria.environment, "Missing hosted environment");
   const { task, base, questions, appRequired, journey } = criteria;
   // Dropping the opt-in field must not downgrade this reserved assignment.
   if (journey !== undefined || task === "DEMO-910") {
@@ -184,7 +210,7 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   assert.ok(selection.packages.length, "No component source changes");
   assert.deepEqual(report.selection, selection);
 
-  const dir = path.dirname(reportFile);
+  const dir = paths.dirname(reportFile);
   assert.deepEqual(
     report.checks.map((check) => check.id),
     gates,
@@ -192,7 +218,7 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   );
   for (const check of report.checks) {
     assert.equal(check.status, "pass", check.id);
-    assert.equal(check.log, path.join(dir, `${check.id}.log`));
+    assert.equal(check.log, paths.join(dir, `${check.id}.log`));
     const data = capture(check.log);
     if (check.id === "candidate") {
       const state = { head, dirty: false };
@@ -203,8 +229,14 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   const react = Number.parseInt(version, 10);
   assert.ok(Number.isInteger(react), "Missing candidate React version");
   assert.equal(summary.react, version, "Replay used a different React version");
-  browserEvidence(criteria, report, dir, capture, react);
-  regression(criteria, summary, path.dirname(summaryFile), capture);
+  browserEvidence(criteria, report, dir, capture, react, hosted?.workspace);
+  regression(
+    criteria,
+    summary,
+    paths.dirname(summaryFile),
+    capture,
+    hosted?.workspace,
+  );
   assertSameCandidate(current);
   const required = ["ci"];
   if (appRequired) required.push("app");
@@ -212,6 +244,7 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   if (review.status === "required") required.push("verificationReview");
   return {
     version: 1,
+    ...(hosted && { hosted }),
     task,
     base,
     head,
@@ -254,6 +287,8 @@ if (command === "seal") {
     criteria,
     record.reportFile,
     record.summaryFile,
+    record.hosted,
+    path.dirname(first),
   );
   assert.deepEqual(current, record, "Criteria or evidence changed");
   // External findings must come from a trusted maintainer. A digest binds
