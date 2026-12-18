@@ -48,7 +48,7 @@ Submit the identifiers of the selected options. A named combo box submits the se
 
 For a required multiselect, check that the user has selected at least one option. Native `required` checks the search text, which can be empty after a selection or contain text without a selection. Use `<form noValidate>` only if your application validates every field.
 
-To let users select several options with <kbd>Enter</kbd>, prevent submission only when the key selects an option. Users can still press <kbd>Enter</kbd> to submit when the list is closed. This example uses `const [selected, setSelected] = useState<string[]>([])`.
+If pressing <kbd>Enter</kbd> to select or deselect an option also submits your form, prevent the default action in `onSelectionChange` for that key. Users can still press <kbd>Enter</kbd> to submit when the list is closed. This example uses `const [selected, setSelected] = useState<string[]>([])`.
 
 ```tsx
 <ComboBox
