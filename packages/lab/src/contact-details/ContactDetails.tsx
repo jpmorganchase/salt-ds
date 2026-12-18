@@ -16,7 +16,11 @@ export type ContactDetailsVariant = "default" | "compact" | "mini";
 /**
  * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
-export interface ContactDetailsProps extends HTMLAttributes<HTMLDivElement> {
+export interface ContactDetailsProps
+  extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "role" | "aria-roledescription"
+  > {
   variant?: ContactDetailsVariant;
   stackAtBreakpoint?: number;
   embedded?: boolean;

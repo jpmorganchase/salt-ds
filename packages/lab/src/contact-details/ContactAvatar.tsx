@@ -8,7 +8,10 @@ const withBaseName = makePrefixer("saltContactAvatar");
 /**
  * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
-export type ContactAvatarProps = AvatarProps;
+export type ContactAvatarProps = Omit<
+  AvatarProps,
+  "size" | "aria-hidden" | "children"
+>;
 
 /**
  * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.

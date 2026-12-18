@@ -8,15 +8,13 @@ import {
 /**
  * @deprecated It will be removed in the next release, with no replacement.
  */
-export type WindowProps = {
-  open?: boolean;
-} & ComponentPropsWithoutRef<"div">;
+export type WindowProps = ComponentPropsWithoutRef<"div">;
 
 /**
  * @deprecated It will be removed in the next release, with no replacement.
  */
 export const Window = forwardRef<HTMLDivElement, WindowProps>(function Window(
-  { children, open, ...props },
+  { children, ...props },
   ref,
 ) {
   return (

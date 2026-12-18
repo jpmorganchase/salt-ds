@@ -11,7 +11,8 @@ const withBaseName = makePrefixer("saltTabPanel");
 /**
  * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
-export interface TabPanelProps extends HTMLAttributes<HTMLDivElement> {
+export interface TabPanelProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "role" | "tabIndex"> {
   enableClose?: boolean;
   label: string;
 }
@@ -20,7 +21,13 @@ export interface TabPanelProps extends HTMLAttributes<HTMLDivElement> {
  * @deprecated Use `Tabs` from `@salt-ds/core` instead.
  */
 export const TabPanel = forwardRef(function TabPanel(
-  { children, className, enableClose, ...htmlAttributes }: TabPanelProps,
+  {
+    children,
+    className,
+    enableClose: _enableClose,
+    label: _label,
+    ...htmlAttributes
+  }: TabPanelProps,
   forwardedRef: ForwardedRef<HTMLDivElement>,
 ) {
   const targetWindow = useWindow();

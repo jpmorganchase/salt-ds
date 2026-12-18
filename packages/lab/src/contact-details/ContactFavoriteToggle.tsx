@@ -9,7 +9,16 @@ import {
  * @deprecated Follow the [contact details pattern](https://www.saltdesignsystem.com/salt/patterns/contact-details) instead.
  */
 export interface ContactFavoriteToggleProps
-  extends FavoriteToggleWithTooltipProps {
+  extends Omit<
+    FavoriteToggleWithTooltipProps,
+    | "aria-label"
+    | "isFocusVisible"
+    | "isFocused"
+    | "isHighlighted"
+    | "isSelected"
+    | "onChange"
+    | "tooltipTitle"
+  > {
   isFavorite?: boolean;
   defaultIsFavorite?: boolean;
   onChange?: (isFavorite: boolean) => void;

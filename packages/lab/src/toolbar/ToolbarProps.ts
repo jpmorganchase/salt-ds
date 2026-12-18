@@ -1,10 +1,4 @@
-import type { TooltipProps } from "@salt-ds/core";
-import type {
-  ComponentType,
-  HTMLAttributes,
-  ReactElement,
-  ReactNode,
-} from "react";
+import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 
 /**
  * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
@@ -24,10 +18,6 @@ export interface ToolbarAlignmentProps {
  * @deprecated Use `Toolbar` from `@salt-ds/core` instead.
  */
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
-  /**
-   * Used by custom elements to render a custom tooltip
-   */
-  TooltipComponent?: ComponentType<Partial<TooltipProps>>;
   /**
    * The content of the component.
    */
