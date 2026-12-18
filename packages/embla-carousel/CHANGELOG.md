@@ -1,5 +1,36 @@
 # @salt-ds/embla-carousel
 
+## 1.2.0
+
+### Minor Changes
+
+- 27433a7: Added the `"use client"` directive to modules that use React, so Salt components can be imported directly from React Server Components, such as pages in the Next.js App Router. Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can still be called on the server. Utilities that access browser APIs still require a browser environment. Utilities and constants defined alongside components or hooks, such as `DEFAULT_ICON_SIZE`, can only be used in Client Components.
+
+  You can replace imports from a wrapper that only re-exports Salt components with direct imports from the Salt package. Keep a Client Component when it supplies handlers, hooks or a date adapter. See the [React Server Components guide](https://www.saltdesignsystem.com/salt/getting-started/server-components) for examples.
+
+### Patch Changes
+
+- Updated dependencies [4ab4cb3]
+- Updated dependencies [ff4da1a]
+- Updated dependencies [ff4da1a]
+- Updated dependencies [9c73d47]
+- Updated dependencies [398b1b0]
+- Updated dependencies [0364cdd]
+- Updated dependencies [83ff188]
+- Updated dependencies [d1dcfbc]
+- Updated dependencies [fdede25]
+- Updated dependencies [a6f8adb]
+- Updated dependencies [234cfe9]
+- Updated dependencies [234cfe9]
+- Updated dependencies [ed8a548]
+- Updated dependencies [cb7ff84]
+- Updated dependencies [fdede25]
+- Updated dependencies [fbe5374]
+- Updated dependencies [27433a7]
+  - @salt-ds/core@1.78.0
+  - @salt-ds/styles@0.4.4
+  - @salt-ds/window@0.1.4
+
 ## 1.1.8
 
 ### Patch Changes
