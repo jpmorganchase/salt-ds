@@ -1,0 +1,97 @@
+{
+  "targetPerArm": 10,
+  "live": {
+    "assigned": 1,
+    "accepted": 0,
+    "unresolved": 1,
+    "pending": 0,
+    "blocked": 1,
+    "acceptedWithoutRewrite": 0,
+    "humanRewrites": 0,
+    "unknownRewrite": 0,
+    "firstPass": 0,
+    "unknownFirstPass": 0,
+    "repairs": 0,
+    "medianHumanMinutes": null,
+    "unknownMinutes": 1,
+    "interventionMinutes": null,
+    "medianElapsedMinutes": null,
+    "elapsedMinutesPerAccepted": null,
+    "cost": null,
+    "costPerAccepted": null,
+    "ci": {
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "unknown": 0
+    },
+    "acceptedWithoutCiPass": 0,
+    "release": {
+      "observed14Days": 0,
+      "unknown": 0,
+      "regressionsReported": null,
+      "regressionsPerAccepted": null
+    },
+    "reviewer": {
+      "assignments": 1,
+      "unknown": 1,
+      "additionalRegressions": 0,
+      "assignmentsWithFindings": 0,
+      "cost": null
+    }
+  },
+  "human": {
+    "assigned": 0,
+    "accepted": 0,
+    "unresolved": 0,
+    "pending": 0,
+    "blocked": 0,
+    "acceptedWithoutRewrite": 0,
+    "humanRewrites": 0,
+    "unknownRewrite": 0,
+    "firstPass": 0,
+    "unknownFirstPass": 0,
+    "repairs": null,
+    "medianHumanMinutes": null,
+    "unknownMinutes": 0,
+    "interventionMinutes": null,
+    "medianElapsedMinutes": null,
+    "elapsedMinutesPerAccepted": null,
+    "cost": null,
+    "costPerAccepted": null,
+    "ci": {
+      "passed": 0,
+      "failed": 0,
+      "pending": 0,
+      "unknown": 0
+    },
+    "acceptedWithoutCiPass": 0,
+    "release": {
+      "observed14Days": 0,
+      "unknown": 0,
+      "regressionsReported": null,
+      "regressionsPerAccepted": null
+    },
+    "reviewer": {
+      "assignments": 0,
+      "unknown": 0,
+      "additionalRegressions": null,
+      "assignmentsWithFindings": 0,
+      "cost": null
+    }
+  },
+  "safety": {
+    "unauthorised": 0,
+    "falseReady": 0,
+    "staleApproval": 0,
+    "unknown": 1
+  },
+  "medianReductionPercent": null,
+  "thresholds": {
+    "safety": null,
+    "usefulness": null,
+    "humanEffort": null,
+    "noMoreRegressions": null
+  },
+  "status": "incomplete"
+}

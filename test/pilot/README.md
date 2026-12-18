@@ -10,6 +10,12 @@ node scripts/verify/pilot.mjs .verification/pilot.json
 
 The command reads one file and prints aggregate JSON. Exit code 0 means the report was produced. Invalid input exits 1. Check the original records independently. The command cannot authenticate decisions, detect a substituted roster or grant permission to accept, merge, release or expand.
 
+## Pilot snapshot
+
+The [18 December 2026 scorecard](./scorecard.json) is **incomplete**. It covers one of ten live assignments and no human comparisons. The [hosted WebKit replay](../tasks/7126/README.md#playwright-regression-replay) moved one CI observation from pending to passed. Only the targeted regression ran.
+
+The assignment remains **blocked**. The local checkout lacks Playwright WebKit build 2388, so the [local replay and gate](../readiness.md#require-a-specific-environment) still need to verify the fix and the read-only control. No fix has been accepted. All four expansion thresholds remain unknown.
+
 ## Record one observation per assignment
 
 This **fictional** partial example returns `incomplete`. Start with `id` and `status`. Omit unknown measurements and use zero or `false` only for checked observations. Update the same row after each handover and release. Keep identifiers, receipts and the input file private.

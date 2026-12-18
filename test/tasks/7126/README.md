@@ -4,6 +4,21 @@ The [keyboard guide](../../../site/docs/components/rating/accessibility.mdx) req
 
 ## Observed in WebKit
 
+### Playwright regression replay
+
+[Run 50259409385](https://github.com/jpmorganchase/salt-ds/actions/runs/50259409385/job/155014057421) on 18 December 2026 ran the [assigned five-star test](../rating-webkit.json) on Linux with Playwright 1.65.2, WebKit 27.2 (build 2388) and React 18.3.1. Both traces contain the same [test source](https://github.com/jpmorganchase/salt-ds/blob/f71f6446b8caaa55a995cb60f54a87d46da768d5/packages/core/src/__tests__/__e2e__/rating/rating.browser.test.tsx#L170-L192).
+
+| Revision    | Trace frame after Tab, Left             | Test result                                                                                       |
+| ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `ddcdb9eac` | [Focus stayed on 1](./before-left.jpeg) | Failed at `ArrowLeft should wrap focus from the first star to the last`. Expected 5, received 1.  |
+| `f71f6446b` | [Focus wrapped to 5](./after-left.jpeg) | Passed. Left, Right, Up and Down moved focus and selection to 5, 1, 5, 1 with one change per key. |
+
+The job log shows the focus mismatch. Each Vitest report confirms one executed test and 29 skipped, including the read-only control. The [pilot scorecard](../../pilot/README.md#pilot-snapshot) counts this hosted replay only. The [local gate](../../readiness.md#require-a-specific-environment) still needs both behaviours on WebKit. Safari on macOS remains unverified.
+
+The two frames above come from the [component-regression archive](https://github.com/jpmorganchase/salt-ds/actions/runs/50259409385/artifacts/17209901697), retained until 25 December 2026. Its verified SHA-256 is `93ff2c2ed7876f28ece4c94bd096aad2c26285760748f0a1d62b542cfca6a1a8`.
+
+### WebKitGTK story checks
+
 WebKitGTK MiniBrowser 2.52.6 on Linux ran the [Default story](../../../packages/core/stories/rating/rating.stories.tsx) with React 18.3.1 and trusted WebDriver key events. The same fixture used each revision's source with native defaults enabled. The table shows the focused star, checked value and values sent to `onChange`. FormData matched the checked value in each case.
 
 | Keys from a fresh page        | Before · `ddcdb9eac`     | After · `739331694`  |
@@ -12,7 +27,7 @@ WebKitGTK MiniBrowser 2.52.6 on Linux ran the [Default story](../../../packages/
 | Tab, Left, Right              | 2, checked 2, [2]        | 1, checked 1, [5, 1] |
 | Tab, Right with 5 preselected | 5, checked 5, no changes | 1, checked 1, [1]    |
 
-On the repair, a controlled three-star group wrapped on Up and Down. A read-only group moved focus 1 → 3 → 1 while keeping value 1 and emitting no changes. Right-to-left horizontal wrapping and ordinary interior moves also passed. Safari on macOS and the pinned Playwright WebKit build remain unverified.
+On the repair, a controlled three-star group wrapped on Up and Down. A read-only group moved focus 1 → 3 → 1 while keeping value 1 and emitting no changes. Right-to-left horizontal wrapping and ordinary interior moves also passed.
 
 ## Reproduce from the branch
 
