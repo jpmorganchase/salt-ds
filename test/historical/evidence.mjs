@@ -109,6 +109,7 @@ export function criteria(id) {
     "test/historical/evaluate.mjs",
     "test/historical/evidence.mjs",
     "scripts/verify/integrity.mjs",
+    "scripts/verify/runtime.mjs",
     "scripts/sourceBaseline.mjs",
     "scripts/browserTrace.mjs",
     "test/historical/fixtures/treeInitial.tsx",

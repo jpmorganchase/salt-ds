@@ -31,9 +31,10 @@ export function checkBrowserCoverage(dir, { react, shards, files }) {
     const shard = matrixId(match[2], file);
     if (!groups.has(version) || shard > shardCount)
       throw new Error(`Unexpected React ${version} result ${file}`);
-    groups
-      .get(version)
-      .set(shard, JSON.parse(readFileSync(path.join(dir, file), "utf8")));
+    const result = JSON.parse(readFileSync(path.join(dir, file), "utf8"));
+    if (result.success !== true || result.numFailedTests !== 0)
+      throw new Error(`Failed browser matrix result ${file}`);
+    groups.get(version).set(shard, result);
   }
   for (const [version, results] of groups) {
     for (let shard = 1; shard <= shardCount; shard++) {

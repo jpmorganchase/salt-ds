@@ -33,7 +33,9 @@ try {
     "scripts/sourceBaseline.mjs",
     "scripts/verify/doctor.mjs",
     "scripts/verify/integrity.mjs",
+    "scripts/verify/runtime.mjs",
     "scripts/verify/unitReplay.mjs",
+    "test/browser/setup.ts",
   ]);
   const scope = unscoredDocs.length
     ? `You may also edit ${unscoredDocs.join(", ")} for separate review.`

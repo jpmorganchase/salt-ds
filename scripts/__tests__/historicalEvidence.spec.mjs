@@ -107,8 +107,11 @@ it("checks committed production files and refuses mismatched historical evidence
   cases.K2.baselineSha256 = compare("K2", read).baselineSha256;
   const trace = path.join(reports, "candidate", "one.trace.zip");
   put(trace, "original");
+  const protocol = criteria("K2");
+  const runtime = "scripts/verify/runtime.mjs";
+  expect(protocol.inputs[runtime]).toBe(sha256(readFileSync(runtime)));
   const record = JSON.stringify({
-    criteria: criteria("K2"),
+    criteria: protocol,
     candidate: writer,
     files: inventory(reports),
     result: grade("K2", reports),

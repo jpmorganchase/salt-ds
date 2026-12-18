@@ -13,6 +13,8 @@ const keyboard =
   "packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx";
 
 const result = (name, status = "passed", react = 18) => ({
+  success: true,
+  numFailedTests: 0,
   numPassedTests: status === "passed" ? 1 : 0,
   testResults: [
     {
@@ -44,6 +46,21 @@ it("lists only browser files that exist, including React-gated suites", () => {
     expect(existsSync(file), file).toBe(true);
     expect(files).toContain(file);
   }
+});
+
+it("rejects a failed shard even when a test passed in every file", ({
+  onTestFinished,
+}) => {
+  const dir = results(onTestFinished, {
+    "react-18-shard-1.json": {
+      ...result(keyboard),
+      success: false,
+      numFailedTests: 1,
+    },
+  });
+  expect(() =>
+    checkBrowserCoverage(dir, { react: [18], shards: 1, files: [keyboard] }),
+  ).toThrow("Failed browser matrix result");
 });
 
 it("requires every file on every React version across the shards", ({
