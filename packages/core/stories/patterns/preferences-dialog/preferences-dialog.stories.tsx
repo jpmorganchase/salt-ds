@@ -19,6 +19,7 @@ import {
   StackLayout,
   Switch,
   Text,
+  useId,
   useResponsiveProp,
   VerticalNavigation,
   VerticalNavigationItem,
@@ -316,6 +317,8 @@ const PreferencesDialogTemplate: StoryFn = () => {
     setDraft((current) => ({ ...current, ...changes }));
   };
   const [open, setOpen] = useState(false);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const discardMessageId = useId();
   const [currentSection, setCurrentSection] = useState(sections[0]);
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"parent" | "child">("parent");
@@ -359,12 +362,31 @@ const PreferencesDialogTemplate: StoryFn = () => {
   };
 
   const handleOpen = () => {
-    // Start each session with the last saved settings. Closing via Cancel,
-    // Escape or the scrim leaves those settings untouched.
     setDraft(saved);
+    setConfirmingDiscard(false);
     pendingFocus.current = null;
     setView("parent");
     setOpen(true);
+  };
+
+  const focusKeepEditing = useCallback((node: HTMLButtonElement | null) => {
+    node?.focus();
+  }, []);
+
+  const keepEditing = () => {
+    pendingFocus.current =
+      collapsed && view === "parent" ? "category" : "settings";
+    setConfirmingDiscard(false);
+  };
+
+  const requestClose = () => {
+    if (confirmingDiscard) {
+      keepEditing();
+    } else if (JSON.stringify(draft) !== JSON.stringify(saved)) {
+      setConfirmingDiscard(true);
+    } else {
+      setOpen(false);
+    }
   };
 
   const handleSave = () => {
@@ -382,7 +404,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
     setOpen(false);
   };
 
-  const backButton = collapsed && view === "child" && (
+  const backButton = !confirmingDiscard && collapsed && view === "child" && (
     <Button
       sentiment="accented"
       appearance="transparent"
@@ -392,61 +414,79 @@ const PreferencesDialogTemplate: StoryFn = () => {
       Back
     </Button>
   );
-  const cancelButton = (
+  const secondaryAction = (
     <Button
+      key={confirmingDiscard ? "keep" : "cancel"}
+      ref={confirmingDiscard ? focusKeepEditing : undefined}
+      aria-describedby={confirmingDiscard ? discardMessageId : undefined}
       sentiment="accented"
       appearance="bordered"
-      onClick={() => setOpen(false)}
+      onClick={requestClose}
       style={{ width: stackActions ? "100%" : undefined }}
     >
-      Cancel
+      {confirmingDiscard ? "Keep editing" : "Cancel"}
     </Button>
   );
-  const saveButton = (
+  const primaryAction = (
     <Button
       sentiment="accented"
       appearance="solid"
-      onClick={handleSave}
+      onClick={confirmingDiscard ? () => setOpen(false) : handleSave}
       style={{ width: stackActions ? "100%" : undefined }}
     >
-      Save
+      {confirmingDiscard ? "Discard changes" : "Save"}
     </Button>
   );
 
   return (
     <>
       <Button onClick={handleOpen}>Open Preferences Dialog</Button>
-      <Dialog style={{ minHeight: "60%" }} open={open} onOpenChange={setOpen}>
-        <DialogHeader header="Preferences" />
+      <Dialog
+        style={{ minHeight: "60%" }}
+        open={open}
+        disableDismiss={confirmingDiscard}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) requestClose();
+        }}
+      >
+        <DialogHeader
+          header={confirmingDiscard ? "Discard changes?" : "Preferences"}
+        />
         <DialogContent>
-          <ParentChildLayout
-            gap={3}
-            onCollapseChange={setCollapsed}
-            visibleView={view}
-            parent={
-              <PreferencesNavigation
-                location={currentSection}
-                onChange={handleSectionChange}
-                currentItemRef={focusCategory}
-              />
-            }
-            child={
-              <PreferencesContent
-                currentSection={currentSection}
-                headingRef={focusSettings}
-                widthRef={widthRef}
-                invalidWidth={invalidWidth}
-                draft={draft}
-                update={update}
-              />
-            }
-          />
+          {confirmingDiscard ? (
+            <Text id={discardMessageId}>
+              You’ll lose your unsaved changes across all preference sections.
+            </Text>
+          ) : (
+            <ParentChildLayout
+              gap={3}
+              onCollapseChange={setCollapsed}
+              visibleView={view}
+              parent={
+                <PreferencesNavigation
+                  location={currentSection}
+                  onChange={handleSectionChange}
+                  currentItemRef={focusCategory}
+                />
+              }
+              child={
+                <PreferencesContent
+                  currentSection={currentSection}
+                  headingRef={focusSettings}
+                  widthRef={widthRef}
+                  invalidWidth={invalidWidth}
+                  draft={draft}
+                  update={update}
+                />
+              }
+            />
+          )}
         </DialogContent>
         <DialogActions>
           {stackActions ? (
             <StackLayout gap={1} style={{ width: "100%" }}>
-              {saveButton}
-              {cancelButton}
+              {primaryAction}
+              {secondaryAction}
               {backButton}
             </StackLayout>
           ) : (
@@ -454,8 +494,8 @@ const PreferencesDialogTemplate: StoryFn = () => {
               startItem={backButton}
               endItem={
                 <StackLayout direction="row" gap={1}>
-                  {cancelButton}
-                  {saveButton}
+                  {secondaryAction}
+                  {primaryAction}
                 </StackLayout>
               }
             />
