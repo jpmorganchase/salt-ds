@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { assertSameCandidate, candidateState } from "./sourceBaseline.mjs";
+import { validateCriteria, verifyAssignedTests } from "./verify/criteria.mjs";
 import { diagnose } from "./verify/doctor.mjs";
 import { recordRun } from "./verify/feedback.mjs";
 import {
@@ -25,16 +26,31 @@ import {
   verifyBrowserResults,
 } from "./verify/plan.mjs";
 import { verificationReview } from "./verify/review.mjs";
+import { checkInstalledReact } from "./verify/runtime.mjs";
 
 const { values } = parseArgs({
   options: {
     base: { type: "string" },
     task: { type: "string" },
+    criteria: { type: "string" },
     plan: { type: "boolean" },
     full: { type: "boolean" },
     unit: { type: "boolean" },
   },
 });
+let criteria;
+if (values.criteria !== undefined) {
+  if (values.unit || values.base !== undefined || values.task !== undefined)
+    throw new Error("Use --criteria alone or with --plan or --full.");
+  criteria = JSON.parse(readFileSync(values.criteria, "utf8"));
+  validateCriteria(criteria);
+  if (!criteria.environment)
+    throw new Error("Supply environment requirements with --criteria.");
+  values.task = criteria.task;
+  values.base = criteria.base;
+  process.env.TEST_BROWSER = criteria.environment.browser;
+}
+const environment = criteria?.environment;
 if (values.full && values.unit)
   throw new Error("Choose either --unit or --full.");
 if (values.task !== undefined && !values.task.trim())
@@ -149,12 +165,20 @@ async function verify() {
       }
     : await plan(report, values.full);
   report.selection = selection;
+  if (environment) {
+    if (report.base !== values.base || selection.browser === "skip")
+      throw new Error(
+        "Expected a browser change with the exact assignment base.",
+      );
+    report.runtime = { browser: environment.browser, react: environment.react };
+  }
   if (values.plan) {
     console.log(json(report));
     return;
   }
   const browser = !values.unit && selection.browser !== "skip";
   const ready = await check("environment", async (_, log) => {
+    if (environment) checkInstalledReact(environment);
     report.environment = await diagnose({ browser });
     log(json(report.environment));
     if (report.environment.some((item) => item.status === "fail"))
@@ -256,19 +280,17 @@ async function verify() {
       }
       if (failures.length) throw new Error(failures.join("\n"));
       const { version } = createRequire(import.meta.url)("react/package.json");
-      verifyBrowserResults(
-        report.browserReports.map((file) =>
-          JSON.parse(readFileSync(file, "utf8")),
-        ),
-        selection.files,
-        {
-          react: Number.parseInt(version, 10),
-          runtime: {
-            browser: process.env.TEST_BROWSER ?? "chromium",
-            react: version,
-          },
-        },
+      const results = report.browserReports.map((file) =>
+        JSON.parse(readFileSync(file, "utf8")),
       );
+      if (criteria) verifyAssignedTests(criteria, selection.files, results);
+      verifyBrowserResults(results, selection.files, {
+        react: Number.parseInt(version, 10),
+        runtime: {
+          browser: process.env.TEST_BROWSER ?? "chromium",
+          react: version,
+        },
+      });
     },
     !browser ? selection.reason : isCI && !built && "Build failed",
   );

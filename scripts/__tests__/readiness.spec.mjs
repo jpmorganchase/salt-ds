@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, unlinkSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -150,6 +150,115 @@ async function fixture(onTestFinished, extraSuite, verifier = checker) {
     summary,
   };
 }
+
+const runtime = { browser: "webkit", react: "18.3.1" };
+const app = { name: "Orders", route: "/orders" };
+
+async function environmentFixture(onTestFinished) {
+  const context = await fixture(onTestFinished);
+  const { json, criteria, cwd, browser, summary, report } = context;
+  json(criteriaPath, { ...criteria, environment: { ...runtime, app } });
+  json(summaryPath, { ...summary, browser: runtime.browser });
+  json(reportPath, { ...report, runtime });
+  for (const test of browser.testResults[0].assertionResults)
+    test.meta = { salt: runtime };
+  json(report.browserReports[0], browser);
+  for (const phase of ["before", "after"]) {
+    const name = `${replay}/${phase}/results.json`;
+    const result = JSON.parse(readFileSync(path.join(cwd, name), "utf8"));
+    result.testResults[0].assertionResults[0].meta = { salt: runtime };
+    json(name, result);
+  }
+  return context;
+}
+
+it("requires the requested browser and React in both replays and the gate, including the preserved behavior", async ({
+  onTestFinished,
+}) => {
+  const { seal, json, cwd, summary, report, browser } =
+    await environmentFixture(onTestFinished);
+  json(summaryPath, { ...summary, browser: "chromium" });
+  await expect(seal()).rejects.toThrow(
+    /Replay requires webkit, observed chromium/,
+  );
+  json(summaryPath, { ...summary, browser: runtime.browser });
+  json(reportPath, report);
+  await expect(seal()).rejects.toThrow(
+    /Local gate requires webkit, observed no browser/,
+  );
+  json(reportPath, { ...report, runtime: { ...runtime, react: "19.0.0" } });
+  await expect(seal()).rejects.toThrow(/Local gate requires React 18.3.1/);
+  json(reportPath, { ...report, runtime });
+  for (const phase of ["before", "after"]) {
+    const file = `${replay}/${phase}/results.json`;
+    const results = JSON.parse(readFileSync(path.join(cwd, file), "utf8"));
+    const test = results.testResults[0].assertionResults[0];
+    test.meta.salt =
+      phase === "before" ? { ...runtime, browser: "firefox" } : undefined;
+    json(file, results);
+    await expect(seal()).rejects.toThrow(`${phase} requires webkit`);
+    test.meta.salt = runtime;
+    json(file, results);
+  }
+  browser.testResults[0].assertionResults[1].meta.salt = {
+    ...runtime,
+    react: "18.2.0",
+  };
+  json(report.browserReports[0], browser);
+  await expect(seal()).rejects.toThrow(/requires React 18.3.1/);
+}, 20000);
+
+it("keeps a named consumer app pending until its retained observation rechecks", async ({
+  onTestFinished,
+}) => {
+  const { seal, check, json, write, report, cwd } =
+    await environmentFixture(onTestFinished);
+  const digest = await seal();
+  const approvals = {
+    digest,
+    ci: { status: "pass", evidence: "CI run" },
+    verificationReview: {
+      status: "approved",
+      evidence: "Independent maintainer",
+    },
+  };
+  json(decisions, approvals);
+  const pending = await check(digest, decisions).catch((error) => error);
+  expect(JSON.parse(pending.stdout).pending).toEqual(["app"]);
+  json(decisions, {
+    ...approvals,
+    app: { status: "pass", evidence: "a link" },
+  });
+  await expect(check(digest, decisions)).rejects.toThrow();
+  const observation = {
+    version: 1,
+    task: report.task,
+    base: report.base,
+    head: report.head,
+    runtime,
+    app,
+    status: "pass",
+    criteriaDigest: sha256(readFileSync(path.join(cwd, criteriaPath))),
+    loadedSaltSha: report.head,
+    artifact: { file: "focus.log", sha256: sha256("focus moved") },
+  };
+  const evidence = ".verification/observation.json";
+  json(evidence, observation);
+  write(".verification/focus.log", "focus moved");
+  json(decisions, {
+    ...approvals,
+    app: {
+      status: "pass",
+      evidence,
+      digest: sha256(JSON.stringify(observation)),
+    },
+  });
+  expect(JSON.parse((await check(digest, decisions)).stdout).pending).toEqual(
+    [],
+  );
+  write(".verification/focus.log", "focus stayed");
+  await expect(check(digest, decisions)).rejects.toThrow(/digest mismatch/);
+}, 20000);
 
 it("resolves only the matching open cause from rechecked local evidence and reopens on recurrence", async ({
   onTestFinished,

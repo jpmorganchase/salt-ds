@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { candidateState, git } from "./sourceBaseline.mjs";
+import { assertSameCandidate, candidateState, git } from "./sourceBaseline.mjs";
 import { checkpoint, latest } from "./verify/checkpoints.mjs";
+import { validateCriteria } from "./verify/criteria.mjs";
+import { browserCheck } from "./verify/doctor.mjs";
 import { checkDigest, sha256 } from "./verify/integrity.mjs";
+import { checkInstalledReact } from "./verify/runtime.mjs";
 import { logDirectory, replay, validate } from "./verify/taskReplay.mjs";
 
 const limit = 3;
@@ -14,28 +17,8 @@ function start(input, previous) {
   const criteriaFile = path.resolve(input);
   const bytes = readFileSync(criteriaFile);
   const criteria = JSON.parse(bytes);
-  const {
-    task,
-    base,
-    file,
-    target,
-    preserve,
-    message,
-    questions,
-    appRequired,
-  } = criteria;
-  assert.ok(
-    [task, base, file, target, preserve, message].every(nonempty),
-    "Incomplete criteria",
-  );
-  assert.match(base, /^[a-f0-9]{40}$/);
-  assert.match(
-    file,
-    /^packages\/[\w-]+\/src\/__tests__\/(?:[\w-]+\/)*[\w.-]+(?:\.spec\.ts|\.browser\.test\.tsx)$/,
-  );
-  assert.notEqual(target, preserve);
-  assert.equal(typeof appRequired, "boolean");
-  assert.ok(Array.isArray(questions) && questions.every(nonempty));
+  validateCriteria(criteria);
+  const { task, base, questions } = criteria;
   if (previous) {
     assert.equal(task, previous.task);
     assert.equal(base, previous.criteria.base, "Base changed");
@@ -63,7 +46,7 @@ function start(input, previous) {
   );
 }
 
-function run(state) {
+async function run(state) {
   checkDigest(state.criteriaDigest, readFileSync(state.criteriaFile));
   const { head, dirty } = candidateState();
   const { base } = state.criteria;
@@ -85,7 +68,15 @@ function run(state) {
     assert.ok(attempts.length < limit, "Repair budget exhausted");
     attempts.push(head);
   }
-  // Reserve this attempt before starting any child. A pause or cancellation
+  // A missing browser or React version costs no candidate attempt.
+  const { environment } = state.criteria;
+  if (environment) {
+    checkInstalledReact(environment);
+    const check = await browserCheck(environment.browser);
+    assert.equal(check.status, "pass", `${check.message}. ${check.remedy}`);
+    assertSameCandidate({ head, dirty });
+  }
+  // Reserve this attempt before starting the replay. A pause or cancellation
   // during execution wins over a late result via the same revision check.
   const dir = logDirectory();
   const active = checkpoint(state, {
@@ -238,14 +229,16 @@ function describe(state) {
     return result;
   }
   if (phase === "replayed") {
-    result.next = [
-      "node",
-      "scripts/verify.mjs",
-      "--base",
-      state.criteria.base,
-      "--task",
-      task,
-    ];
+    result.next = state.criteria.environment
+      ? ["node", "scripts/verify.mjs", "--criteria", state.criteriaFile]
+      : [
+          "node",
+          "scripts/verify.mjs",
+          "--base",
+          state.criteria.base,
+          "--task",
+          task,
+        ];
     if (!state.criteria.file.endsWith(".browser.test.tsx"))
       result.next.push("--unit");
   } else if (phase !== "component verified") {
@@ -259,7 +252,7 @@ function describe(state) {
 
 try {
   console.log(
-    JSON.stringify(describe(command(process.argv.slice(2))), null, 2),
+    JSON.stringify(describe(await command(process.argv.slice(2))), null, 2),
   );
 } catch (error) {
   console.error(error.message);

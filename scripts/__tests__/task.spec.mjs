@@ -94,6 +94,51 @@ it("admits a single writer and passes a paused task to another worktree", async 
   expect((await run("status", task)).phase).toBe("cancelled");
 }, 20000);
 
+it("rejects unsupported or contradictory runtime requirements before creating a journal", async ({
+  onTestFinished,
+}) => {
+  const { spec, save, criteria, run } = await fixture(onTestFinished);
+  const environment = { browser: "webkit", react: "18.3.1" };
+  for (const patch of [
+    { environment: null },
+    { environment: { ...environment, browser: "safari" } },
+    { environment: { ...environment, react: "latest" } },
+    { environment: { ...environment, app: { name: "Orders", route: "/" } } },
+    { environment: { ...environment, extra: true } },
+    { environment, appRequired: true },
+    { environment, file: "packages/core/src/__tests__/unit.spec.ts" },
+  ]) {
+    save({ ...criteria, ...patch });
+    await expect(run("start", spec)).rejects.toThrow();
+  }
+  save({ ...criteria, environment });
+  expect((await run("start", spec)).revision).toBe(1);
+}, 20000);
+
+it("keeps the repair budget intact when React differs from the task", async ({
+  onTestFinished,
+}) => {
+  const { spec, save, criteria, run, cwd, write, commit } =
+    await fixture(onTestFinished);
+  save({ ...criteria, environment: { browser: "webkit", react: "19.1.1" } });
+  const start = await run("start", spec);
+  mkdirSync(path.join(cwd, "node_modules/react"), { recursive: true });
+  write(
+    "node_modules/react/package.json",
+    JSON.stringify({ version: "18.3.1" }),
+  );
+  write(".gitignore", ".verification/\nnode_modules/\n");
+  await commit();
+  await expect(run("run", task, start.revision)).rejects.toThrow(
+    /requires React 19.1.1, installed 18.3.1/,
+  );
+  expect(await run("status", task)).toMatchObject({
+    revision: start.revision,
+    attempts: [],
+    remaining: 3,
+  });
+});
+
 it("refuses changed criteria before launching the replay", async ({
   onTestFinished,
 }) => {

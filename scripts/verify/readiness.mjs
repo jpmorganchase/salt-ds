@@ -3,9 +3,16 @@ import { lstatSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { issueReference } from "../componentReport.mjs";
 import { assertSameCandidate } from "../sourceBaseline.mjs";
+import { checkAppEvidence } from "./appEvidence.mjs";
+import {
+  testName,
+  validateCriteria,
+  verifyAssignedTests,
+} from "./criteria.mjs";
 import { checkDigest, sha256 } from "./integrity.mjs";
 import { browserRuns, changes, plan, verifyBrowserResults } from "./plan.mjs";
 import { verificationReview } from "./review.mjs";
+import { checkRuntime } from "./runtime.mjs";
 
 // These are the local gates for a component source change. Unit-only runs or
 // documentation-only plans cannot establish that a production fix was tested.
@@ -39,8 +46,6 @@ function read(file) {
   return data;
 }
 
-const name = (test) => [...test.ancestorTitles, test.title].join(" > ");
-
 function regression(criteria, summary, dir, capture) {
   const { task, file, target, message } = criteria;
   assert.equal(summary.issue, issueReference(task));
@@ -66,7 +71,9 @@ function regression(criteria, summary, dir, capture) {
     assert.equal(suite.name, path.resolve(root, file));
     const active = suite.assertionResults.filter((t) => t.status !== "skipped");
     assert.equal(active.length, 1);
-    assert.equal(name(active[0]), target);
+    if (criteria.environment)
+      checkRuntime(active[0].meta?.salt, criteria.environment, phase);
+    assert.equal(testName(active[0]), target);
     assert.equal(active[0].status, status);
     if (before) {
       const messages = active[0].failureMessages;
@@ -113,26 +120,11 @@ function browserEvidence(criteria, report, dir, capture, react) {
     assert.equal(active.length, result.numPassedTests);
     assert.ok(active.every((t) => t.status === "passed"));
   }
-  verifyBrowserResults(results, report.selection.files, { react });
-  for (const [file, required] of [
-    [criteria.file, criteria.target],
-    [criteria.preserveFile ?? criteria.file, criteria.preserve],
-  ]) {
-    assert.ok(
-      report.selection.files.includes(file),
-      `Unverified file: ${file}`,
-    );
-    const tests = results
-      .flatMap((r) => r.testResults)
-      .filter((s) => s.name === path.resolve(file))
-      .flatMap((s) => s.assertionResults)
-      .filter((t) => name(t) === required);
-    assert.deepEqual(
-      tests.map((t) => t.status),
-      ["passed"],
-      `Missing or failed: ${required}`,
-    );
-  }
+  verifyBrowserResults(results, report.selection.files, {
+    react,
+    runtime: criteria.environment,
+  });
+  verifyAssignedTests(criteria, report.selection.files, results);
 }
 
 // Parse and hash the same bytes. Resolve the run's expected paths from the
@@ -145,24 +137,8 @@ async function collect(criteriaFile, reportFile, summaryFile) {
     return data;
   }
   const criteria = JSON.parse(capture(criteriaFile));
-  const {
-    task,
-    base,
-    file,
-    target,
-    message,
-    preserve,
-    questions,
-    appRequired,
-    journey,
-  } = criteria;
-  assert.ok(
-    [task, base, file, target, message, preserve].every(nonempty),
-    "Incomplete criteria",
-  );
-  assert.notEqual(target, preserve, "Choose a distinct adjacent behaviour");
-  assert.equal(typeof appRequired, "boolean");
-  assert.ok(Array.isArray(questions) && questions.every(nonempty));
+  validateCriteria(criteria);
+  const { task, base, questions, appRequired, journey } = criteria;
   // Dropping the opt-in field must not downgrade this reserved assignment.
   if (journey !== undefined || task === "DEMO-910") {
     assert.equal(journey, "table-variants", "Unknown journey");
@@ -184,6 +160,10 @@ async function collect(criteriaFile, reportFile, summaryFile) {
   const { head } = current;
   const report = JSON.parse(capture(reportFile));
   const summary = JSON.parse(capture(summaryFile));
+  if (criteria.environment) {
+    checkRuntime(summary, criteria.environment, "Replay");
+    checkRuntime(report.runtime, criteria.environment, "Local gate");
+  }
   for (const input of [report, summary]) {
     assert.equal(input.dirty, false);
     assert.equal(input.base, base);
@@ -238,6 +218,10 @@ async function collect(criteriaFile, reportFile, summaryFile) {
     reportFile,
     summaryFile,
     hashes: Object.fromEntries(hashes),
+    ...(criteria.environment && {
+      environment: criteria.environment,
+      criteriaDigest: hashes.get(criteriaFile),
+    }),
     required,
     questions,
   };
@@ -287,6 +271,8 @@ if (command === "seal") {
     );
     required.add(key);
     const decision = decisions[key];
+    if (key === "app" && record.environment?.app && decision?.status === "pass")
+      checkAppEvidence(decision, record, record.environment);
     if (
       journey &&
       (key === "app" || key === "probe") &&

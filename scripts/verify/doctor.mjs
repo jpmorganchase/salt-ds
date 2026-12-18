@@ -60,8 +60,9 @@ function buildProblem(dir, { typings, publishConfig }) {
   }
 }
 
-async function browserCheck() {
-  const name = process.env.TEST_BROWSER ?? "chromium";
+export async function browserCheck(
+  name = process.env.TEST_BROWSER ?? "chromium",
+) {
   const id = "browser";
   if (!["chromium", "firefox", "webkit"].includes(name)) {
     return problem(

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { issueReference } from "../componentReport.mjs";
 import { assertSameCandidate } from "../sourceBaseline.mjs";
 import { checkDigest, inventory, sha256 } from "./integrity.mjs";
+import { checkRuntime } from "./runtime.mjs";
 
 const tool = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const read = (file) => JSON.parse(readFileSync(file));
@@ -40,6 +41,9 @@ export function replay({ criteria, criteriaFile, head }, dir) {
     const run = spawnSync(process.execPath, args, {
       env: {
         ...process.env,
+        ...(criteria.environment && {
+          TEST_BROWSER: criteria.environment.browser,
+        }),
         CI: "false",
         YARN_ENABLE_NETWORK: "0",
         GITHUB_OUTPUT: output,
@@ -59,6 +63,7 @@ export function replay({ criteria, criteriaFile, head }, dir) {
   }
   const summary = path.join(result, "summary.json");
   const data = read(summary);
+  if (criteria.environment) checkRuntime(data, criteria.environment, "Replay");
   if (browser) assert.equal(data.issue, issueReference(task));
   else assert.equal(data.task, task);
   assert.equal(data.base, base);

@@ -51,6 +51,42 @@ it("plans committed, staged, unstaged and untracked changes from a local Git bas
   expect(report()).toMatchObject({ status: "fail", checks: [] });
 }, 20000);
 
+it("plans the assignment's base and runtime without requiring a browser or dependencies", async ({
+  onTestFinished,
+}) => {
+  const { cwd, git, write, run } = await fixture(onTestFinished);
+  const file = "packages/core/src/__tests__/__e2e__/example.browser.test.tsx";
+  const criteria = {
+    task: "LOCAL-123",
+    target: "Example > focus",
+    preserve: "Example > selection",
+    message: "Wrong focus",
+    questions: [],
+    base: (await git("rev-parse", "HEAD")).stdout,
+    file,
+    appRequired: false,
+    environment: { browser: "webkit", react: "18.3.1" },
+  };
+  mkdirSync(path.join(cwd, path.dirname(file)), { recursive: true });
+  write(file, "example");
+  write(".gitignore", ".verification/");
+  mkdirSync(path.join(cwd, ".verification"));
+  const spec = ".verification/criteria.json";
+  write(spec, JSON.stringify(criteria));
+  const args = ["--criteria", spec, "--plan"];
+  const result = JSON.parse((await run(...args)).stdout);
+  expect(result).toMatchObject({
+    base: criteria.base,
+    task: criteria.task,
+    runtime: criteria.environment,
+  });
+  for (const flags of [["--task", "extra"], ["--base", "HEAD"], ["--unit"]]) {
+    await expect(run(...args, ...flags)).rejects.toThrow(
+      /Use --criteria alone/,
+    );
+  }
+});
+
 it("marks new files dirty even when Git hides them from status", async ({
   onTestFinished,
 }) => {
