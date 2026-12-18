@@ -24,7 +24,7 @@ Use `selectedDate` and `onSelectionChange` when another part of your application
 
 ## Calendar grid view
 
-Use `DatePickerSingleGridPanel` to provide a grid of multiple calendars, enabling the user to select the date from a wider range of visible months.
+Use `DatePickerSingleGridPanel` to show multiple months. Adjust the columns, visible months and how many months the navigation buttons move at a time.
 
 <LivePreview componentName="date-picker" exampleName="SingleGridPanel" />
 
@@ -37,7 +37,7 @@ Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the avail
 
 ## Within form field
 
-Use `FormFieldLabel` for a visible label and `DatePickerHelperText` inside `DatePicker` for instructions or validation feedback. The field hides its helper text when the calendar opens. Pass the same message to the panel’s `helperText` prop so users can still read it.
+Use `FormFieldLabel` to show the expected format and `DatePickerHelperText` for instructions or validation feedback. Pass the same message to the panel’s `helperText` prop so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithFormField" />
 
@@ -85,13 +85,13 @@ Choose **Select Today** to jump to the current date without navigating between m
 
 ## With confirmation
 
-Set `enableApply` on `DatePicker` when users need to confirm their selection, including when you provide custom confirmation controls. **Apply** confirms the date and **Cancel** restores the previous selection.
+Set `enableApply` when users need to review a date before confirming it. **Apply** confirms the date and **Cancel** restores the previous selection.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithConfirmation" />
 
 ## Custom parser
 
-Try entering `+7` to move forward a week from the selected date. If there’s no valid selection, the parser counts from today.
+Enter `+7` to move forward a week or `-3` to move back three days. The parser counts from the selected date, or from today if there’s no valid selection.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithCustomParser" />
 
@@ -103,7 +103,7 @@ Set `locale="en-US"` on [`LocalizationProvider`](../localization-provider/usage#
 
 ## Timezone
 
-Choose a time zone, then select a date. Compare the selected date with its local and UTC equivalents.
+Choose a date adapter and time zone, then select a date. Compare the time in that zone with your local time and UTC.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithTimezone" />
 

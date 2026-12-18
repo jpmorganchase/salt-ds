@@ -1,11 +1,5 @@
-import { FormField, FormFieldLabel as FormLabel } from "@salt-ds/core";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
-  DateDetailError,
-  type DateFrameworkType,
-  type ParserResult,
-} from "@salt-ds/date-adapters";
-import {
-  type DateInputSingleDetails,
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
@@ -15,96 +9,47 @@ import {
   type SingleDateSelection,
   useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { useState } from "react";
 
-export const SingleWithCustomParser = (): ReactElement => {
+export const SingleWithCustomParser = () => {
   const { dateAdapter } = useLocalization();
-  const defaultHelperText =
-    "Date format DD MMM YYYY (e.g. 09 Jun 2024) or +/-D (e.g. +7)";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
+  const [selectedDate, setSelectedDate] = useState<SingleDateSelection | null>(
+    null,
   );
-  const [selectedDate, setSelectedDate] = useState<
-    SingleDateSelection | null | undefined
-  >(null);
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-      if (errors?.length && details?.value?.length) {
-        setHelperText(`${errorHelperText} - ${errors[0].message}`);
-        setValidationStatus("error");
-      } else {
-        setHelperText(defaultHelperText);
-        setValidationStatus(undefined);
-      }
-      setSelectedDate(date ?? null);
-    },
-    [dateAdapter],
-  );
-
-  const customParser = useCallback(
-    (inputDate: string, format: string): ParserResult<DateFrameworkType> => {
-      if (!inputDate?.length) {
-        const parsedDate = dateAdapter.parse("invalid date", "DD/MMM/YYYY");
-        return {
-          date: parsedDate.date,
-          value: inputDate,
-          errors: [
-            { type: DateDetailError.UNSET, message: "no date provided" },
-          ],
-        };
-      }
-      const parsedDate = inputDate;
-      const offsetMatch = parsedDate?.match(/^([+-]?\d+)$/);
-      if (offsetMatch) {
-        const offsetDays = Number.parseInt(offsetMatch[1], 10);
-        let offsetDate = dateAdapter.isValid(selectedDate)
-          ? selectedDate
-          : dateAdapter.today();
-        offsetDate = dateAdapter.add(offsetDate, { days: offsetDays });
-        return {
-          date: offsetDate,
-          value: inputDate,
-        };
-      }
-      return dateAdapter.parse(parsedDate || "", format);
-    },
-    [dateAdapter, selectedDate],
-  );
+  const [invalid, setInvalid] = useState(false);
+  const helperText = invalid
+    ? "Enter a valid date or a day offset, such as +7."
+    : "Enter a date or a day offset, such as +7 or -3.";
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel>Select a date</FormLabel>
+    <FormField
+      style={{ width: "256px" }}
+      validationStatus={invalid ? "error" : undefined}
+    >
+      <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="single"
-        onSelectionChange={handleSelectionChange}
+        selectedDate={selectedDate}
+        onSelectionChange={(_event, date, details) => {
+          setInvalid(Boolean(details?.value && details.errors?.length));
+          setSelectedDate(date);
+        }}
       >
         <DatePickerTrigger>
-          <DatePickerSingleInput parse={customParser} />
+          <DatePickerSingleInput
+            parse={(value, format) => {
+              if (!/^[+-]?\d+$/.test(value)) {
+                return dateAdapter.parse(value, format);
+              }
+              const start = dateAdapter.isValid(selectedDate)
+                ? selectedDate
+                : dateAdapter.today();
+              return {
+                date: dateAdapter.add(start, { days: Number(value) }),
+                value,
+              };
+            }}
+          />
         </DatePickerTrigger>
         <DatePickerOverlay>
           <DatePickerSingleGridPanel helperText={helperText} />

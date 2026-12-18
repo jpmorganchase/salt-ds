@@ -24,11 +24,11 @@ Use `selectedDate` and `onSelectionChange` to track both dates. The range can be
 
 ## Calendar grid view
 
-Use `DatePickerRangeGridPanel` to provide a grid of multiple calendars, enabling the user to select the date from a wider range of visible months.
+Use `DatePickerRangeGridPanel` to show the days between two dates across several months. Set **Months** to 3 and **Months per step** to 3 to move through the year a quarter at a time.
 
 <LivePreview componentName="date-picker" exampleName="RangeGridPanel" />
 
-Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the available space.
+On a narrow screen, stack two months in one column so users can still see both sides of a month boundary. Widen the preview to see more months side by side.
 
 <LivePreview
   componentName="date-picker"
@@ -79,7 +79,7 @@ The shortcuts add years to the start date to set the end date. If the start date
 
 ## With confirmation
 
-Use `enableApply` when users need to review both dates before confirming the range. **Apply** confirms the selection and **Cancel** restores the previous range.
+Use `enableApply` when users need to review both dates. In this example, **Apply** becomes available once both dates are valid. **Cancel** restores the range shown when the calendar opened.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithConfirmation" />
 
