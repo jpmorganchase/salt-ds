@@ -46,7 +46,7 @@ Set `intent="sentence"` on `FormFieldLabel` for a [full question](/salt/patterns
 
 ## Multiple children
 
-You can display multiple controls within a single form field. Wrap the controls in `StackLayout` for the correct styling.
+When two inputs share a field label, give each one a distinct visible name. Here, `aria-labelledby` adds “Minimum” or “Maximum” to “Order quantity” for screen reader users.
 
 <LivePreview componentName="form-field" exampleName="MultipleChildren" />
 
@@ -67,6 +67,8 @@ Set `readOnly` on `FormField` to show a value users can review but can't change.
 ## Validation
 
 Use an error when users must correct a value to continue, a warning when they can proceed despite a potential problem, and success to confirm a valid entry. Explain the result in text so users can understand it without seeing the icon or color.
+
+Try correcting the email address. Editing the display name or username clears the previous feedback until the new value can be checked.
 
 <LivePreview componentName="form-field" exampleName="Validation" />
 

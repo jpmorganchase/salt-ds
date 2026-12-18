@@ -8,6 +8,7 @@ export const WithChangeEvents = () => {
   return (
     <StackLayout style={{ width: "80%" }}>
       <Slider
+        aria-label="Volume"
         minLabel="0"
         maxLabel="100"
         defaultValue={50}

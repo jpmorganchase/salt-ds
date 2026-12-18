@@ -18,13 +18,11 @@ import {
 } from "react";
 
 export const MinMax = (): ReactElement => {
-  // Create a 3 month range of selectable dates
-  // biome-ignore lint/suspicious/noExplicitAny: any is more flexible for adding new date frameworks
-  const dateAdapter = new AdapterDateFns(dateFnsEnUs as any);
+  const dateAdapter = new AdapterDateFns({ locale: dateFnsEnUs });
   const defaultMinDate = dateAdapter.parse("01 Jan 2026", "DD MMM YYYY").date;
   const defaultMaxDate = dateAdapter.parse("31 Mar 2026", "DD MMM YYYY").date;
   const defaultHelperText =
-    "Define the Calendar Min/Max date in DD MMM YYYY format";
+    "Enter the first and last available dates in DD MMM YYYY format.";
   const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
   const [helperText, setHelperText] = useState(defaultHelperText);
   const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
@@ -82,7 +80,7 @@ export const MinMax = (): ReactElement => {
       maxDate={(selectedDate?.endDate as Date) ?? defaultMaxDate}
     >
       <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-        <FormFieldLabel>Calendar's Min/Max Date Range</FormFieldLabel>
+        <FormFieldLabel>Available dates</FormFieldLabel>
         <DateInputRange date={selectedDate} onDateChange={handleDateChange} />
         <FormFieldHelperText>{helperText}</FormFieldHelperText>
       </FormField>

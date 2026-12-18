@@ -12,6 +12,7 @@ export const RoutingLibraries = (): ReactElement => (
       href={guide}
       className={styles.linkExample}
       render={({ href, ...props }) => (
+        // Omit reloadDocument in your app. It lets this preview leave MemoryRouter.
         <RouterLink {...props} to={href ?? guide} reloadDocument />
       )}
     >

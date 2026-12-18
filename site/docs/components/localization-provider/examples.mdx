@@ -10,14 +10,12 @@ data:
 
 ## Adapters
 
-Select a date library and switch between English and Chinese. Compare the month names and the first day of the week in the calendar. For an example with date-fns, see the [Spanish calendar](../calendar/examples#locale).
-
-Choose the adapter for your date library. We recommend [Luxon](./usage#luxon-recommended) for new projects. Salt also supports [date-fns](./usage#date-fns) and [Day.js](./usage#dayjs). Use [Moment.js](./usage#moment-legacy) for legacy projects.
+Select a date library and switch between English and Chinese. Compare the month names and the first day of the week in the calendar. See [which packages and adapter to use](./usage#choose-a-date-adapter) for your date library.
 
 <LivePreview componentName="localization-provider" exampleName="Locale" />
 
 ## Min/max dates
 
-Set `minDate` and `maxDate` on `LocalizationProvider` to limit date selection across your application. A date control can override either limit. This example allows users to select dates within a three-month period.
+Set `minDate` and `maxDate` on `LocalizationProvider` to limit date selection across several controls. Change either date in the range to see which days are available in the calendar. An individual control can override either limit.
 
 <LivePreview componentName="localization-provider" exampleName="MinMax" />

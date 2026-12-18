@@ -1,17 +1,18 @@
 import { Card, CardContent, H3, Link, StackLayout, Text } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
 
 export const BackgroundImage = (): ReactElement => {
   return (
     <Card
-      style={{
-        backgroundImage: 'url("/img/examples/backgroundImg.png")',
-        backgroundSize: "cover",
-        // Make sure text meets color contrast standards in both light and dark
-        // modes. The example image is dark, so the card's text and link use the
-        // bold foreground color, which they inherit.
-        color: "var(--salt-content-bold-foreground)",
-      }}
+      style={
+        {
+          backgroundImage: 'url("/img/examples/backgroundImg.png")',
+          backgroundSize: "cover",
+          // Keep text and visited links legible over the dark image in both modes.
+          color: "var(--salt-content-bold-foreground)",
+          "--saltLink-color-visited": "var(--salt-content-bold-foreground)",
+        } as CSSProperties
+      }
     >
       <CardContent>
         <StackLayout align="start">
