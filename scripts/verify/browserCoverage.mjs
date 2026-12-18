@@ -43,7 +43,10 @@ export function checkBrowserCoverage(dir, { react, shards, files }) {
         );
     }
     try {
-      verifyBrowserResults([...results.values()], files, { react: version });
+      verifyBrowserResults([...results.values()], files, {
+        react: version,
+        runtime: { browser: "chromium", react: version },
+      });
     } catch (error) {
       throw new Error(`React ${version}: ${error.message}`);
     }

@@ -1,7 +1,7 @@
 import { setProjectAnnotations } from "@storybook/react-vite";
 import { version as reactVersion } from "react";
 import { afterEach, beforeEach } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, server } from "vitest/browser";
 import * as globalStorybookConfig from "../../.storybook/preview";
 import "./browser.css";
 
@@ -70,10 +70,18 @@ afterEach(() => {
   }
 });
 
-beforeEach(async () => {
+beforeEach(async ({ task }) => {
+  // Keep the runtime with each assertion, including a failing baseline.
+  task.meta.salt = { browser: server.browser, react: reactVersion };
   window.focus();
   await commands.parkPointer();
 });
+
+declare module "vitest" {
+  interface TaskMeta {
+    salt?: { browser: string; react: string };
+  }
+}
 
 declare module "vitest/browser" {
   interface BrowserCommands {

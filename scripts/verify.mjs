@@ -255,16 +255,19 @@ async function verify() {
         );
       }
       if (failures.length) throw new Error(failures.join("\n"));
-      const react = Number.parseInt(
-        createRequire(import.meta.url)("react/package.json").version,
-        10,
-      );
+      const { version } = createRequire(import.meta.url)("react/package.json");
       verifyBrowserResults(
         report.browserReports.map((file) =>
           JSON.parse(readFileSync(file, "utf8")),
         ),
         selection.files,
-        { react },
+        {
+          react: Number.parseInt(version, 10),
+          runtime: {
+            browser: process.env.TEST_BROWSER ?? "chromium",
+            react: version,
+          },
+        },
       );
     },
     !browser ? selection.reason : isCI && !built && "Build failed",

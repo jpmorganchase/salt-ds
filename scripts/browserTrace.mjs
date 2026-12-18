@@ -10,6 +10,7 @@ import path from "node:path";
 import { isCI } from "ci-info";
 import { version } from "react";
 import { startVitest } from "vitest/node";
+import { checkRuntime } from "./verify/runtime.mjs";
 
 export async function traceComponents(
   file,
@@ -148,6 +149,11 @@ export function checkOutcome(
   }
   assert.equal(reason, status, "Test run interrupted or inconsistent");
   assert.equal(traces.length, 1, "Expected one Playwright trace");
+  checkRuntime(
+    test.meta().salt,
+    { browser: process.env.TEST_BROWSER ?? "chromium", react: version },
+    phase,
+  );
   return {
     name: test.fullName,
     status,

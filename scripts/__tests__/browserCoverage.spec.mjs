@@ -12,9 +12,19 @@ const [panels] = Object.keys(minimumReact);
 const keyboard =
   "packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx";
 
-const result = (name, status = "passed") => ({
+const result = (name, status = "passed", react = 18) => ({
   numPassedTests: status === "passed" ? 1 : 0,
-  testResults: [{ name: path.resolve(name), assertionResults: [{ status }] }],
+  testResults: [
+    {
+      name: path.resolve(name),
+      assertionResults: [
+        {
+          status,
+          meta: { salt: { browser: "chromium", react: `${react}.0.0` } },
+        },
+      ],
+    },
+  ],
 });
 
 function results(onTestFinished, entries) {
@@ -42,7 +52,7 @@ it("requires every file on every React version across the shards", ({
   const files = [keyboard, panels];
   const options = { react: [17, 18], shards: 2, files };
   const passing = {
-    "react-17-shard-1.json": result(keyboard),
+    "react-17-shard-1.json": result(keyboard, "passed", 17),
     "react-17-shard-2.json": result(panels, "skipped"),
     "react-18-shard-1.json": result(keyboard),
     "react-18-shard-2.json": result(panels),
@@ -60,7 +70,10 @@ it("requires every file on every React version across the shards", ({
   expect(() =>
     checkBrowserCoverage(results(onTestFinished, skipped), options),
   ).toThrow(`React 18: No browser tests passed in ${panels}`);
-  const missing = { ...passing, "react-17-shard-1.json": result(panels) };
+  const missing = {
+    ...passing,
+    "react-17-shard-1.json": result(panels, "passed", 17),
+  };
   expect(() =>
     checkBrowserCoverage(results(onTestFinished, missing), options),
   ).toThrow(`React 17: No browser tests passed in ${keyboard}`);
@@ -75,6 +88,27 @@ it("requires every file on every React version across the shards", ({
       react: [17],
     }),
   ).toThrow("Unexpected React 18 result");
+});
+
+it("rejects mislabeled shards even when another assertion ran on the right runtime", ({
+  onTestFinished,
+}) => {
+  for (const salt of [
+    undefined,
+    { browser: "webkit", react: "18.3.1" },
+    { browser: "chromium", react: "17.0.2" },
+  ]) {
+    const report = result(keyboard);
+    report.testResults[0].assertionResults.push({
+      status: "passed",
+      meta: { salt },
+    });
+    report.numPassedTests++;
+    const dir = results(onTestFinished, { "react-18-shard-1.json": report });
+    expect(() =>
+      checkBrowserCoverage(dir, { react: [18], shards: 1, files: [keyboard] }),
+    ).toThrow(/requires (chromium|React 18)/);
+  }
 });
 
 it("cannot cover a skipped file with an extra shard", ({ onTestFinished }) => {

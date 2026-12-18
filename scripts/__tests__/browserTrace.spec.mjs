@@ -1,3 +1,4 @@
+import { version } from "react";
 import { expect, it } from "vitest";
 import { checkOutcome } from "../browserTrace.mjs";
 import { investigation, keyboardOutcome } from "../investigateComponents.mjs";
@@ -17,6 +18,12 @@ function run(results, overrides) {
     allTests: () =>
       [{ state: "skipped" }, ...results].map((result) => ({
         fullName: "Menu > ArrowRight",
+        meta: () => ({
+          salt: {
+            browser: process.env.TEST_BROWSER ?? "chromium",
+            react: version,
+          },
+        }),
         result: () => result,
       })),
   };

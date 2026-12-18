@@ -9,6 +9,7 @@ import {
   baselineSha as commit,
   git,
 } from "../sourceBaseline.mjs";
+import { checkRuntime } from "./runtime.mjs";
 
 export function changes(ref) {
   const { head, dirty } = candidateState();
@@ -117,18 +118,20 @@ export function browserRuns({ browser, files }) {
 
 // Require a passing test in every expected file. Pass the React major under
 // test to allow suites that skip themselves on older React.
-export function verifyBrowserResults(results, files, { react } = {}) {
+export function verifyBrowserResults(results, files, { react, runtime } = {}) {
   const reports = Array.isArray(results) ? results : [results];
   if (!reports.some(({ numPassedTests }) => numPassedTests > 0))
     throw new Error("No browser tests passed");
-  const executed = new Set(
-    reports
-      .flatMap(({ testResults }) => testResults)
-      .filter(({ assertionResults }) =>
-        assertionResults.some(({ status }) => status === "passed"),
-      )
-      .map(({ name }) => path.resolve(name)),
-  );
+  const executed = new Set();
+  for (const { testResults } of reports) {
+    for (const { name, assertionResults } of testResults) {
+      for (const test of assertionResults) {
+        if (test.status !== "passed") continue;
+        if (runtime) checkRuntime(test.meta?.salt, runtime, name);
+        executed.add(path.resolve(name));
+      }
+    }
+  }
   for (const file of files) {
     if (minimumReact[file] > react) continue;
     if (!executed.has(path.resolve(file)))
