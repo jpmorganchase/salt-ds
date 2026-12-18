@@ -6,6 +6,11 @@ on:
       baseline:
         description: "Failing ancestor commit SHA. Leave blank to run the full Firefox and WebKit suite."
         type: string
+      browser:
+        description: "Regression only. Playwright engine for both revisions."
+        type: choice
+        default: chromium
+        options: [chromium, firefox, webkit]
       test_file:
         description: "Regression only. Package test path ending in .browser.test.tsx"
         type: string
@@ -29,9 +34,11 @@ concurrency:
 
 jobs:
   regression:
-    name: Component regression
+    name: Component regression (${{ inputs.browser || 'chromium' }})
     if: inputs.baseline != ''
     runs-on: ubuntu-latest
+    env:
+      TEST_BROWSER: ${{ inputs.browser || 'chromium' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -63,6 +70,9 @@ jobs:
           cache: "yarn"
       - name: Install dependencies
         run: yarn install --immutable
+      - name: Prepare the selected browser
+        if: inputs.browser == 'firefox' || inputs.browser == 'webkit'
+        run: yarn playwright install --with-deps "$TEST_BROWSER"
       - name: Reproduce the failure and verify the fix
         id: replay
         env:

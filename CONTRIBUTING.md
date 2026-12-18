@@ -340,7 +340,7 @@ gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
   -f assertion='Focus should move directly to Services'
 ```
 
-Omit all inputs to run the usual Firefox and WebKit suite.
+Add `-f browser=webkit` or `-f browser=firefox` to replay on that engine. The default replay uses Chromium. Omit the baseline to run the usual Firefox and WebKit suite. Hosted replay artifacts support investigation. The local readiness checker expects both the replay and gate from its own checkout.
 
 ### Verify a unit regression
 
