@@ -12,9 +12,9 @@ The command reads one file and prints aggregate JSON. Exit code 0 means the repo
 
 ## Pilot snapshot
 
-The [18 December 2026 scorecard](./scorecard.json) is **incomplete**. It covers one of ten live assignments and no human comparisons. The [hosted WebKit replay](../tasks/7126/README.md#playwright-regression-replay) moved one CI observation from pending to passed. Only the targeted regression ran.
+The [18 December 2026 scorecard](./scorecard.json) is **incomplete**. It covers one of ten live assignments and no human comparisons. The [hosted WebKit gate](../tasks/7126/README.md#hosted-readiness) verified the regression and read-only control. The same assignment moved from blocked to **pending**.
 
-The assignment remains **blocked**. The local checkout lacks Playwright WebKit build 2388, so the [local replay and gate](../readiness.md#require-a-specific-environment) still need to verify the fix and the read-only control. No fix has been accepted. All four expansion thresholds remain unknown.
+The CI pass counts the observed hosted job. The checker still requires separate CI and independent verification review decisions for the tested commit. No fix has been accepted. All four expansion thresholds remain unknown.
 
 ## Record one observation per assignment
 

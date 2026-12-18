@@ -4,6 +4,20 @@ The [keyboard guide](../../../site/docs/components/rating/accessibility.mdx) req
 
 ## Observed in WebKit
 
+### Hosted readiness
+
+[Run 50267162706](https://github.com/jpmorganchase/salt-ds/actions/runs/50267162706/job/155040011948) verified [`581291157`](https://github.com/jpmorganchase/salt-ds/commit/58129115740d0eb786c5ff53022ce34b9dc0a50b) against `ddcdb9eac` on 18 December 2026. The [assigned interaction and control](../rating-webkit.json) ran on Linux with WebKit 27.2 (build 2388) and React 18.3.1.
+
+| Check             | Evidence                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Regression        | The baseline failed the first Left focus assertion. The candidate wrapped on Left, Right, Up and Down.                          |
+| Read-only control | Up moved focus from star 1 to 5. Star 1 stayed checked and `onChange` never fired.                                              |
+| Full gate         | All 16 checks passed. Eight shards covered 172 browser files with 4,060 passing tests and 40 skips. All 30 Rating tests passed. |
+
+An independent reviewer reproduced `component verified` in a clean clone without dependencies. The [offline check](../../readiness.md#hosted-component-verification) verified all 33 hashes against the checkout and [evidence archive](https://github.com/jpmorganchase/salt-ds/actions/runs/50267162706/artifacts/17214473131). It rejected a changed digest, different commit, skipped control, substituted browser and wrong baseline assertion in separate checks.
+
+The [pilot assignment](../../pilot/README.md#pilot-snapshot) now awaits external CI and verification review decisions. The receipt applies only to the tested commit. Safari on macOS remains unverified.
+
 ### Playwright regression replay
 
 [Run 50259409385](https://github.com/jpmorganchase/salt-ds/actions/runs/50259409385/job/155014057421) on 18 December 2026 ran the [assigned five-star test](../rating-webkit.json) on Linux with Playwright 1.65.2, WebKit 27.2 (build 2388) and React 18.3.1. Both traces contain the same [test source](https://github.com/jpmorganchase/salt-ds/blob/f71f6446b8caaa55a995cb60f54a87d46da768d5/packages/core/src/__tests__/__e2e__/rating/rating.browser.test.tsx#L170-L192).
@@ -13,7 +27,7 @@ The [keyboard guide](../../../site/docs/components/rating/accessibility.mdx) req
 | `ddcdb9eac` | [Focus stayed on 1](./before-left.jpeg) | Failed at `ArrowLeft should wrap focus from the first star to the last`. Expected 5, received 1.  |
 | `f71f6446b` | [Focus wrapped to 5](./after-left.jpeg) | Passed. Left, Right, Up and Down moved focus and selection to 5, 1, 5, 1 with one change per key. |
 
-The job log shows the focus mismatch. Each Vitest report confirms one executed test and 29 skipped, including the read-only control. The [pilot scorecard](../../pilot/README.md#pilot-snapshot) counts this hosted replay only. The [local gate](../../readiness.md#require-a-specific-environment) still needs both behaviours on WebKit. Safari on macOS remains unverified.
+The job log shows the focus mismatch. This earlier replay ran one test per revision and skipped 29, including the read-only control. The [full gate](#hosted-readiness) subsequently covered that control.
 
 The two frames above come from the [component-regression archive](https://github.com/jpmorganchase/salt-ds/actions/runs/50259409385/artifacts/17209901697), retained until 25 December 2026. Its verified SHA-256 is `93ff2c2ed7876f28ece4c94bd096aad2c26285760748f0a1d62b542cfca6a1a8`.
 
