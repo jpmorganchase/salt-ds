@@ -28,7 +28,7 @@ const withBaseName = makePrefixer("saltTooltip");
 
 export interface TooltipProps
   extends Pick<UseFloatingUIProps, "open" | "onOpenChange" | "placement">,
-    Omit<HTMLAttributes<HTMLDivElement>, "content"> {
+    Omit<HTMLAttributes<HTMLDivElement>, "content" | "role"> {
   /**
    * The children will be the Tooltip's trigger. Custom triggers must forward
    * the injected props and ref to the element that triggers the tooltip.
@@ -106,6 +106,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       placement = "right",
       enterDelay = 300,
       leaveDelay = 0,
+      onOpenChange,
+      disableHoverListener,
+      disableFocusListener,
       ...rest
     } = finalProps;
 
@@ -124,7 +127,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       placement,
       enterDelay,
       leaveDelay,
-      ...rest,
+      onOpenChange,
+      disableHoverListener,
+      disableFocusListener,
     };
 
     const {
@@ -132,10 +137,18 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       open,
       floating,
       reference,
-      getTriggerProps,
+      getTriggerProps: getReferenceProps,
       getTooltipProps,
       getTooltipPosition,
     } = useTooltip(hookProps);
+
+    // Floating UI can retain the first ID while the tooltip stays open.
+    // The trigger must reference the ID currently rendered on the tooltip.
+    const getTriggerProps = () => {
+      const props = getReferenceProps();
+      if (rest.id) props["aria-describedby"] = rest.id;
+      return props;
+    };
 
     const triggerRef = useForkRef(getRefFromChildren(children), reference);
 
@@ -165,7 +178,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
             className,
           )}
           open={isOpen}
-          {...getTooltipProps()}
+          {...mergeProps({ ...getTooltipProps() }, rest)}
+          role="tooltip"
           ref={floatingRef}
           {...getTooltipPosition()}
         >

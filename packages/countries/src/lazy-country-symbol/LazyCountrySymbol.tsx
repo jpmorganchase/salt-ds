@@ -7,7 +7,7 @@ export type LazyCountrySymbolProps = {
    * The code of the country whose symbol is shown, for example `"GB"`. The symbol is loaded lazily, and nothing is rendered when the code isn't valid.
    */
   code: CountryCode;
-} & CountrySymbolProps;
+} & Omit<CountrySymbolProps, "children">;
 
 export const LazyCountrySymbol = ({
   code,

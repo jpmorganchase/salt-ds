@@ -1,4 +1,8 @@
-import { makePrefixer, type RenderPropsType, renderProps } from "@salt-ds/core";
+import {
+  makePrefixer,
+  type RenderPropsType,
+  useRenderProps,
+} from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
@@ -35,7 +39,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
 
     const roleProps = render ? {} : { role: "group" };
 
-    return renderProps("div", {
+    return useRenderProps("div", {
       ref,
       className: clsx(withBaseName(), className),
       render,

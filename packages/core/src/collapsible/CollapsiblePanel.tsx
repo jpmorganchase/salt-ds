@@ -8,7 +8,7 @@ import {
   type ReactElement,
   useEffect,
 } from "react";
-import { makePrefixer, renderProps, useId } from "../utils";
+import { makePrefixer, useId, useRenderProps } from "../utils";
 
 import { useCollapsibleContext } from "./CollapsibleContext";
 import collapsiblePanelCss from "./CollapsiblePanel.css";
@@ -52,7 +52,7 @@ export const CollapsiblePanel = forwardRef<
     }
   }, [id, setPanelId]);
 
-  return renderProps("div", {
+  return useRenderProps("div", {
     className: clsx(withBaseName(), className),
     id,
     "aria-hidden": !open ? "true" : undefined,

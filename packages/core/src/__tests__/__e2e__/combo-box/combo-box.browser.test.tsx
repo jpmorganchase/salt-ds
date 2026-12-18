@@ -1218,3 +1218,54 @@ describe("GIVEN an open Combo box and a navigation key pressed with a modifier",
     await expectActive("Alabama");
   });
 });
+
+describe("GIVEN a Combo box with consumer handlers", () => {
+  it("opens with ArrowDown and calls both onKeyDown and inputProps.onKeyDown", async () => {
+    const onKeyDown = vi.fn();
+    const inputOnKeyDown = vi.fn();
+    await renderWithSalt(
+      <Default
+        onKeyDown={onKeyDown}
+        inputProps={{ onKeyDown: inputOnKeyDown }}
+      />,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+
+    await expect.element(listbox()).toBeInTheDocument();
+    await expectActive(0);
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(inputOnKeyDown).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls OverlayProps mouse handlers and clears the active option when the pointer leaves", async () => {
+    const onMouseOver = vi.fn();
+    const onMouseLeave = vi.fn();
+    await renderWithSalt(
+      <Default OverlayProps={{ onMouseOver, onMouseLeave }} />,
+    );
+    await input().click();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect
+      .element(page.getByRole("option").nth(0))
+      .toHaveClass("saltOption-focusVisible");
+
+    await page.getByRole("option").nth(0).hover();
+    await expect
+      .poll(() => document.querySelectorAll(".saltOption-focusVisible").length)
+      .toBe(0);
+    expect(onMouseOver).toHaveBeenCalled();
+
+    await input().hover();
+    await expect.element(input()).not.toHaveAttribute("aria-activedescendant");
+    expect(onMouseLeave).toHaveBeenCalled();
+  });
+});
+
+describe("GIVEN a Combo box with inputProps.className", () => {
+  it("merges it with the input's class", async () => {
+    await renderWithSalt(<Default inputProps={{ className: "customInput" }} />);
+    await expect.element(input()).toHaveClass("saltPillInput-input");
+    await expect.element(input()).toHaveClass("customInput");
+  });
+});
