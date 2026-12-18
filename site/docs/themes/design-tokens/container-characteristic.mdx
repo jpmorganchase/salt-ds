@@ -5,17 +5,11 @@ sidebar:
   priority: 16
 ---
 
-Container tokens define the background and structure of interface elements, helping to group related content and create visual hierarchy. Each variant—primary, secondary, and tertiary—aligns with theme background colors to support different levels of emphasis. Containers can also include borders and shadows, with shadow options provided by the Overlayable characteristic, to further distinguish and elevate content within your layout.
+Use container tokens for neutral backgrounds and borders. See [layering](/salt/foundations/elevation/layering) for how to separate content using background contrast and elevation.
 
 ## Backgrounds
 
-Each theme in Salt offers three background colors to help define hierarchy within a layout. These are typically used as the background color for an entire screen as well as any neutral containers within it. While these are suggested uses for the three background colors, they are not strict rules—designers can adapt them as needed to suit their layout and content.
-
-- **Primary** can serve as the first-level container within a page, forming the standard background for components like cards, panels, drawers, and app headers.
-- **Secondary** can provide the page-level background.
-- **Tertiary** is used less frequently, it can offer an alternate to primary and secondary, mainly to highlight key content areas.
-
-See [layering](/salt/foundations/elevation/layering) for how backgrounds and content containers establish visual hierarchy. For the implementation, see [Application backgrounds](/salt/getting-started/application-backgrounds).
+Choose a background for the container's role. For a whole page or an embedded application, see [Set the page background](/salt/getting-started/developing#set-the-page-background).
 
 <Diagram
   src="/img/theming/characteristic-backgrounds-light.png"
@@ -49,7 +43,7 @@ Use `--salt-container-bold-borderColor-disabled` for a disabled container. Ghost
 
 ## Primary containers
 
-Primary containers use the primary background to ensure a consistent container style. They serve as the dominant container within a page, providing the standard background for components such as cards, panels, drawers, and dialogs. Optional borders and shadows can be added to enhance visual appeal and adjust the container’s prominence within the visual hierarchy.
+Primary is the standard background for content such as cards, panels, drawers and dialogs.
 
 <Diagram
   src="/img/theming/characteristic-primary-containers-light.png"
@@ -65,7 +59,7 @@ Primary containers use the primary background to ensure a consistent container s
 
 ## Secondary containers
 
-Secondary containers use the secondary background to provide an alternative container style. They are available as a variant for components such as cards and drawers, offering a different visual treatment within a layout.
+Use a secondary background behind primary containers to separate them from the rest of the page. You can also use it as a variant on cards and drawers.
 
 <Diagram
   src="/img/theming/characteristic-secondary-containers-light.png"
@@ -81,7 +75,7 @@ Secondary containers use the secondary background to provide an alternative cont
 
 ## Tertiary containers
 
-Tertiary containers use the tertiary background to offer an alternative visual style within a layout. They are available as a variant for components such as cards and panels, and are typically used to highlight key content areas or provide subtle differentiation from primary and secondary containers.
+Use a tertiary background sparingly to highlight a region, such as a panel of key figures.
 
 <Diagram
   src="/img/theming/characteristic-tertiary-containers-light.png"

@@ -32,14 +32,9 @@ This example shows two groups of buttons inside a split layout, such as within a
 
 ## Responsive layout
 
-The split layout component supports responsive props, so you can define different behaviors based on viewport size. You can use the default [Salt breakpoints](/salt/foundations/responsiveness/breakpoints) or pass in your own using `SaltProvider`.
+Use the [responsive `direction` prop](/salt/foundations/responsiveness/breakpoints#responsive-props) to stack the balance below its label on narrow screens.
 
-### Responsive props
-
-To stack the items vertically on narrow screens and place them side by side
-from `md` up, set `direction={{ xs: "column", md: "row" }}`. Each value applies
-until the next breakpoint you specify. Learn more about
-[responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props).
+Widen your browser to the `md` breakpoint (960px) to move the label and balance to opposite ends of the row.
 
 <LivePreview componentName="split-layout" exampleName="ResponsiveLayout" />
 

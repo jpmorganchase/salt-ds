@@ -8,31 +8,20 @@ data:
     $ref: ./*/index
 ---
 
-Salt layouts manage the structure and arrangement of interface regions rather
-than supplying product content themselves. They provide reviewed spacing,
-alignment and responsive behavior over CSS Grid and Flexbox.
+Use Salt layouts to arrange content, control spacing and adapt to different
+screen sizes. Nest layouts when each has a distinct purpose. For example, use
+[`BorderLayout`](/salt/components/layouts/border-layout) for a page with side navigation and
+[`GridLayout`](/salt/components/layouts/grid-layout) to arrange cards in the main content area.
 
 <Callout>
-  Salt does not provide a Figma equivalent for these layouts. Instead, Figma
-  offers auto layout functionality, which serves a similar purpose in design
-  tools by controlling the arrangement and responsiveness of elements.
+  In Figma, use auto layout to control how elements adapt to changes in size.
 </Callout>
-
-Salt layout components are each tailored to specific structural needs:
 
 {meta.data.items?.map(({ title, data }, index) => <div style={{ marginTop: 'var(--salt-spacing-100)' }} key={`${title}-${index}`}><Text styleAs="h2">{title}</Text>{(data?.description?.replaceAll("`", "").match(/^.*?\./)?.[0]?.trim() || data?.description?.replaceAll("`", "").trim() || "")}</div>)}
 
-<Callout title="Layout review checklist">
-
-- Prefer a Salt layout before adding a generic wrapper with custom CSS.
-- Each extra container should have a clear structural purpose, such as controlling
-  flow, splitting content, stacking elements, defining a grid or establishing a
-  parent-child relationship.
-
-</Callout>
-
 ## Accessibility and keyboard behavior
 
-A layout does not define the reading order or keyboard contract of the content
-inside it. Keep DOM order meaningful, preserve visible focus, and test zoom,
-reflow and keyboard navigation at every supported breakpoint.
+Keep content in a logical reading order when the layout changes. At each
+breakpoint, use the keyboard to check that focus stays visible and moves
+through controls in a predictable order. Zoom in and check that content
+reflows without hiding controls or cutting off text.

@@ -34,7 +34,7 @@ Design tokens are adaptable building blocks that capture design decisions as nam
 
 ## How tokens are structured
 
-Salt uses a tiered token structure to provide flexibility with mode, theme, and density options. The token tiers—Foundations, Palettes, and Characteristics—make it easy to adjust styles and settings across components, ensuring consistency and adaptability throughout your application.
+Salt groups tokens into three layers. For [custom colors](/salt/getting-started/styling-by-meaning#custom-colors), choose a characteristic token that describes the element's role. Reserve raw colors and color palettes for themes.
 
 <Image
   src="/img/theming/token-tiers-light.png"
@@ -44,15 +44,15 @@ Salt uses a tiered token structure to provide flexibility with mode, theme, and 
 
 ### Foundations
 
-Foundation tokens are the base-level tokens that reference the raw values at the core of the design system. Non-color foundations, such as spacing, can be referenced directly where their guidance documents that use. Raw color foundations, including RGB and alpha variants, belong to the theme implementation and should not be used directly in application styling. Prefer a component's color API, or a semantic characteristic token when custom styling is needed. For more information about each foundation, see the [Foundations](/salt/foundations/index) section.
+[Foundation tokens](/salt/foundations/index) define basic values such as sizes, spacing and colors. Some foundations have direct uses in your application. For example, use [spacing tokens](/salt/foundations/spacing#container-padding) to set container padding.
 
 ### Palettes
 
-Palette tokens are collections of commonly used foundation tokens and are referenced by semantic characteristic tokens. Color palettes belong to the theme implementation and should not be referenced directly in application components or patterns. The purpose of the color palette layer is to enable mode switching (e.g., light or dark), allowing a single semantic token from the characteristics layer to have more than one value. Other palette groups, such as corner tokens, may have documented direct uses where there is no corresponding characteristic.
+Palettes group foundation tokens. A color palette can supply different values in light and dark modes so a component can use the same characteristic token in both.
 
 ### Characteristics
 
-Characteristics are groups of semantic tokens that serve a specific purpose or intent, such as styling error, warning, info, and success states. These tokens are always referenced in components and patterns, defining design elements by their meaning or use. This makes it easy to adapt styles without altering the underlying logic. Characteristics typically reference palette tokens, and may reference foundation tokens when needed—for example, when styling typography where mode switching isn’t required. Learn more about [how to read semantic tokens](/salt/themes/design-tokens/how-to-read-tokens).
+Characteristic tokens describe what a value means in the interface. Two tokens can look identical in one mode and differ in another, so choose by purpose. Learn [how to read semantic tokens](./how-to-read-tokens).
 
 ## Design tokens in Figma
 
