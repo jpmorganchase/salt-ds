@@ -17,8 +17,8 @@ export const StandardLayout = () => {
   const [isError, setIsError] = useState<boolean>(false);
   const MAX_CHARS = 1000;
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const newVal = event.target.value;
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    const newVal = event.currentTarget.value;
     setValue(newVal);
     setIsError(newVal.length > MAX_CHARS);
   };

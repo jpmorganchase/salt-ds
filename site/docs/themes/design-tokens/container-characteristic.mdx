@@ -33,7 +33,9 @@ Borders in Salt maintain a consistent style and width, providing thin, solid lin
 | borderWidth | `--salt-size-fixed-100`    |
 | borderStyle | `--salt-borderStyle-solid` |
 
-A container's border color doesn't depend on its background, so primary, secondary and tertiary containers share the same border colors. Choose one by how clearly the container needs to stand apart from its surroundings: `--salt-container-borderColor` is the default, `--salt-container-bold-borderColor` gives a stronger edge, and `--salt-container-subtle-borderColor` a lighter one. Use `--salt-container-bold-borderColor-disabled` for a disabled container. Ghost containers have their own border colors, described below. Components such as `Card` offer this choice through their `borderColor` prop.
+Primary, secondary and tertiary containers share the same border tokens. Use `--salt-container-borderColor` for a standard edge, `--salt-container-bold-borderColor` for more emphasis and `--salt-container-subtle-borderColor` for less. In the Legacy theme, all three resolve to the same color. Components such as `Card` offer this choice through the `borderColor` prop.
+
+Use `--salt-container-bold-borderColor-disabled` for a disabled container. Ghost containers have their own border colors, described below.
 
 <TokenTableWithControls
   contextLabel="Container borders"

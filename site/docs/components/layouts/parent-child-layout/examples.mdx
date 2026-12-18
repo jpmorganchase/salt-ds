@@ -16,7 +16,9 @@ A parent-child layout displays the parent component to the left and child compon
 
 ## Collapsed
 
-The layout collapses at `collapseAtBreakpoint` and every smaller breakpoint: only one region is visible, filling the width of the parent, and `visibleView` chooses which. With the default breakpoints, the default `"sm"` collapses the layout below 960 pixels and shows the regions side by side from `md` up.
+The layout uses the width of the document body to determine its [breakpoint](/salt/foundations/responsiveness/breakpoints#breakpoints-in-code). It collapses at `collapseAtBreakpoint` and every smaller breakpoint. With the default setting of `"sm"` and default breakpoints, the layout collapses when the body is narrower than 960px and shows both regions side by side from 960px up.
+
+When collapsed, `visibleView` chooses which region fills the available width. Use `onCollapseChange` to keep controls such as a Back button in sync with the layout. The example sets `collapseAtBreakpoint="xl"` so you can try both views at any width.
 
 <LivePreview componentName="parent-child-layout" exampleName="Collapsed" />
 

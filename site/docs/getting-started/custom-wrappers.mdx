@@ -36,9 +36,9 @@ directly.
 
 ```tsx
 // Avoid
-import { Button } from "@salt-ds/core";
+import { Button, type ButtonProps } from "@salt-ds/core";
 
-export function PrimaryButton(props) {
+export function PrimaryButton(props: ButtonProps) {
   return <Button {...props} />;
 }
 ```
@@ -54,24 +54,36 @@ export function SaveAction() {
 
 ## Prefer explicit added behavior
 
-If a wrapper remains, make the added value obvious in its API and
-implementation.
+In this example, a user can enable the action by completing a required field.
+The wrapper uses `focusableWhenDisabled` to keep the button in the tab order
+while the action is unavailable.
 
 ```tsx
 // Reasonable wrapper
 import { Button } from "@salt-ds/core";
+import type { ReactNode } from "react";
 
-export function BlockingAction({ canRun, onRun, children }) {
+type BlockingActionProps = {
+  canRun: boolean;
+  onRun: () => void;
+  children: ReactNode;
+};
+
+export function BlockingAction({
+  canRun,
+  onRun,
+  children,
+}: BlockingActionProps) {
   return (
-    <Button disabled={!canRun} onClick={onRun}>
+    <Button disabled={!canRun} focusableWhenDisabled onClick={onRun}>
       {children}
     </Button>
   );
 }
 ```
 
-This wrapper adds domain behavior and a clearer business API instead of just
-renaming `Button`.
+Use this approach when the user or system can enable the action during the
+task. See [Focusable disabled button](/salt/components/button/accessibility#focusable-disabled-button).
 
 ## Wrapper review checklist
 

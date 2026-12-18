@@ -71,9 +71,15 @@ You can display multiple controls within a single form field. Wrap the controls 
 
 ## Necessity label
 
-If a field is necessary, you can mark it with a "Required”, “Optional” or “\*” indicator using the `necessity` prop.
+Set `necessity="required"`, `necessity="asterisk"` or `necessity="optional"` on `FormField` to display “Required”, “\*” or “Optional” beside the label.
 
-`"required"` and `"asterisk"` also make the control required: `Input`, `MultilineInput`, `NumberInput` and `ComboBox` set the native `required` attribute, so the browser's own form validation applies to them, and `Dropdown` sets `aria-required`. `RadioButtonGroup` and `CheckboxGroup` only show the indicator.
+Use one convention for required fields throughout your form. If you choose an asterisk, explain its meaning before the first field. The example shows both conventions for comparison.
+
+With `necessity="required"` or `necessity="asterisk"`, validation depends on the control.
+
+- `Input`, `MultilineInput` and `NumberInput` set the native `required` attribute.
+- `ComboBox` sets `required` on its text input. Typing can satisfy that constraint without selecting an option. In a multiselect, selecting an option can clear the text and block submission. If a selection is required, validate the selected options in your application. Use `noValidate` on the form when your application handles validation for all its fields. See [Form integration](/salt/getting-started/form-integration#combobox-tokenizedinput--tokenizedinputnext).
+- `Dropdown` sets `aria-required`. `RadioButtonGroup` and `CheckboxGroup` only display the indicator. Validate these selections in your application.
 
 <LivePreview componentName="form-field" exampleName="NecessityLabel" />
 

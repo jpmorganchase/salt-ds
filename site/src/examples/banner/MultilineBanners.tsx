@@ -1,41 +1,15 @@
-import {
-  Banner,
-  BannerContent,
-  Button,
-  FlowLayout,
-  Link,
-  StackLayout,
-  Text,
-} from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { Banner, BannerContent, StackLayout, Text } from "@salt-ds/core";
 
-export const MultilineBanners = (): ReactElement => (
-  <StackLayout style={{ width: "80%" }}>
-    <Banner status="error">
-      <BannerContent>
-        <StackLayout gap={1}>
-          <Text fontWeight="bolder">Unable to process transaction</Text>
-          <Text>
-            There was an error processing your transaction. Please check that
-            your payment details are correct and try again.
-          </Text>
-          <Link href="#">Find out more</Link>
-        </StackLayout>
-      </BannerContent>
-    </Banner>
-    <Banner status="success">
-      <BannerContent>
-        <StackLayout gap={1}>
-          <Text>
-            An invite has been sent to <b>Person 1</b>. Once they accept, you
-            will receive a notification.
-          </Text>
-          <FlowLayout gap={1}>
-            <Button appearance="transparent">Cancel invite</Button>
-            <Button sentiment="neutral">Resend invite</Button>
-          </FlowLayout>
-        </StackLayout>
-      </BannerContent>
-    </Banner>
-  </StackLayout>
+export const MultilineBanners = () => (
+  <Banner status="error">
+    <BannerContent>
+      <StackLayout gap={1}>
+        <Text fontWeight="bolder">We couldn't import the transactions</Text>
+        <Text>
+          Rows 4 and 7 are missing a trade date. Add both dates to the file and
+          upload it again. No transactions have been added.
+        </Text>
+      </StackLayout>
+    </BannerContent>
+  </Banner>
 );

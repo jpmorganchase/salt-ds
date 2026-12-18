@@ -36,11 +36,10 @@ The split layout component supports responsive props, so you can define differen
 
 ### Responsive props
 
-A responsive prop is a prop that takes either multiple values (one value per breakpoint), or a single value that affects all screen sizes. For example, a layout that will responsively change direction from row to column at specific breakpoints or viewport sizes:
-
-```js
-direction={{ xs: "column", sm: "column", lg: "row", md: "row ", xl: "row" }}
-```
+To stack the items vertically on narrow screens and place them side by side
+from `md` up, set `direction={{ xs: "column", md: "row" }}`. Each value applies
+until the next breakpoint you specify. Learn more about
+[responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props).
 
 <LivePreview componentName="split-layout" exampleName="ResponsiveLayout" />
 

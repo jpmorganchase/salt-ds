@@ -3,7 +3,7 @@ import { CloseIcon } from "@salt-ds/icons";
 import type { ReactElement } from "react";
 
 export const Default = (): ReactElement => (
-  <Toast>
+  <Toast role="status">
     <ToastContent>
       <Text>
         Updated to latest version of Salt. See&nbsp;

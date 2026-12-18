@@ -11,7 +11,6 @@ import {
   useId,
 } from "@salt-ds/core";
 import { SendIcon } from "@salt-ds/icons";
-import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
 import { type Comment, CommentList, initialComments } from "./Default";
 
@@ -79,34 +78,30 @@ export const WithMultilineInput = () => {
             placeholder="Add a comment..."
             textAreaRef={textAreaRef}
             aria-describedby={counterId}
-            textAreaProps={{
-              "aria-invalid": validationStatus === "error",
-              onChange: (event: ChangeEvent<HTMLTextAreaElement>) => {
-                const value = event.target.value;
-                setInputValue(value);
-                if (value.length > MAX_CHARS) {
-                  setValidationStatus("error");
-                  setErrorMessage(
-                    "Comment is too long. Maximum is 1000 characters.",
+            textAreaProps={{ "aria-invalid": validationStatus === "error" }}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              setInputValue(value);
+              if (value.length > MAX_CHARS) {
+                setValidationStatus("error");
+                setErrorMessage(
+                  "Comment is too long. Maximum is 1000 characters.",
+                );
+                if (!prevAtLimitRef.current) {
+                  prevAtLimitRef.current = true;
+                  announce(
+                    `Character limit reached. ${value.length} of ${MAX_CHARS} characters used.`,
+                    { ariaLive: "assertive" },
                   );
-                  if (!prevAtLimitRef.current) {
-                    prevAtLimitRef.current = true;
-                    announce(
-                      `Character limit reached. ${value.length} of ${MAX_CHARS} characters used.`,
-                      { ariaLive: "assertive" },
-                    );
-                  }
-                } else {
-                  prevAtLimitRef.current = false;
-                  setValidationStatus(undefined);
-                  setErrorMessage("");
-                  if (value.length > 0) {
-                    announce(
-                      `${value.length} of ${MAX_CHARS} characters used.`,
-                    );
-                  }
                 }
-              },
+              } else {
+                prevAtLimitRef.current = false;
+                setValidationStatus(undefined);
+                setErrorMessage("");
+                if (value.length > 0) {
+                  announce(`${value.length} of ${MAX_CHARS} characters used.`);
+                }
+              }
             }}
             endAdornment={
               <>

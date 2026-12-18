@@ -84,9 +84,7 @@ export const ToggleButtonGroupViewSwitching = () => {
         <FormFieldLabel>Filter incidents</FormFieldLabel>
         <Input
           value={filter ?? ""}
-          inputProps={{
-            onChange: (event) => setFilter(event.currentTarget.value),
-          }}
+          onChange={(event) => setFilter(event.currentTarget.value)}
         />
       </FormField>
       <StackLayout gap={1} align="start">

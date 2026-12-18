@@ -38,8 +38,9 @@ Use this pattern to help users
 
 Choosing a suggestion and submitting a free-text query are separate actions:
 
-- When the suggestion list is open and an enabled suggestion is active, **Enter** chooses that active suggestion. As the user types, `ComboBox` makes the first matching suggestion active, so **Enter** chooses it unless the user moves to another suggestion with the arrow keys or chooses a result directly.
-- If free-text search is supported, **Enter** submits the typed query only when no suggestion is active, such as when no suggestions match. Provide a dedicated **Search** button, or a "Search for" option at the top of the suggestions, so users can always submit the text they typed.
+- When the suggestion list is open, **Enter** chooses the active suggestion if it's enabled. As the user types, `ComboBox` makes the first matching suggestion active. Users can move to another suggestion with the arrow keys. If the active suggestion is disabled, **Enter** does nothing.
+- If free-text search is supported, **Enter** submits the typed query only when no suggestion is active, such as when no suggestions match. Provide a dedicated [Search button](#optional-search-button) or a "Search for" option at the top of the suggestions so users can always submit the text they typed.
+- Set `selectOnTab={false}` on `ComboBox` so **Tab** and **Shift+Tab** move focus without choosing a suggestion. By default, leaving a single-select combo box can select the active suggestion and trigger navigation.
 - The host application owns navigation and query submission. Selecting a suggestion must not also submit the text query or trigger a second navigation.
 
 Use [`ComboBox`](/salt/components/combo-box) selection callbacks for choosing a suggestion, and keep query submission separate. Follow [List filtering](/salt/patterns/list-filtering#focus-and-result-updates) for focus, asynchronous updates, and result feedback.
@@ -172,7 +173,7 @@ Choosing a suggestion takes the user to that result. Where free-text search is s
 
 ### Direct submission
 
-With the suggestion list open, pressing **Enter** chooses the active suggestion, which may be a different result after using the arrow keys. See [choosing and submitting a result](#choosing-and-submitting-a-result).
+With the suggestion list open, pressing **Enter** chooses the active suggestion if it's enabled. Use the arrow keys to move to another result. See [choosing and submitting a result](#choosing-and-submitting-a-result).
 
 </Diagram>
 
@@ -206,7 +207,7 @@ In addition to returning matching results in the menu, use free text search capa
 
 ### Direct submission
 
-When no suggestion is active, such as when no suggestions match, pressing **Enter** submits the typed query if the application supports free-text search. If a suggestion is active, Enter chooses it instead; because `ComboBox` makes the first match active as the user types, also provide a **Search** button or a "Search for" option for submitting the typed text.
+When no suggestion is active, pressing **Enter** submits the typed query. If an enabled suggestion is active, **Enter** chooses it. Follow [Choosing and submitting a result](#choosing-and-submitting-a-result) to keep both actions available.
 
 </Diagram>
 
@@ -227,7 +228,7 @@ Users can move through suggestions with the arrow keys and press **Enter** to ch
 
 ### Optional search button
 
-A search button can also be added as an optional element, providing a clear call to action and visual cue for more explicit search experiences.
+Place the **Search** button after the input in the tab order. With `selectOnTab={false}`, a user who types “ord” and presses **Tab** can submit “ord” even when “Orders” is highlighted.
 
 <Diagram
   src="/img/patterns/search/search-pattern-13.png"

@@ -100,7 +100,7 @@ it("filters literal punctuation in both previews and limits shortcuts to the foc
 
 it("shows one preferences pane on wide screens in the collapsed example and stacks XS actions", async () => {
   await renderWithSalt(<CollapsedPreferencesDialog />);
-  await page.getByRole("button", { name: "Open preferences" }).click();
+  await page.getByRole("button", { name: "Open Preferences Dialog" }).click();
   const section = page.getByRole("button", { name: "General" });
   await section.click();
   await expect

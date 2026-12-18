@@ -10,14 +10,11 @@ Shadow creates the perception of depth and distance between layers, establishing
 
 ## Shadow ramps
 
-Salt provides a ramp consisting of five levels of shadow, ranging from lowest to medium. Each level has specific horizontal and vertical offsets that change as the shadows grow, providing a graduated effect between soft and strong shadows.
+Salt has five shadow levels, from lowest for a scrollable area to medium for a modal. As the level increases, the shadow extends farther below the surface and its edges become softer.
 
-<Image
-  src="/img/foundations/shadow-ramps.png"
-  alt="Diagram to show all five shadow levels."
-/>
+<LivePreview componentName="layering" exampleName="ShadowRamp" />
 
-Apply a shadow with the overlayable characteristic token for its purpose, which uses the matching level of the ramp in each theme and mode. Shadows are darker in dark mode.
+Choose the overlayable shadow token that matches the purpose of the surface. Pop-outs and dragged items share the same shadow level but have separate tokens. Shadows are darker in dark mode.
 
 | Purpose         | Token                              | Level                     | X-Axis (px) | Y-Axis (px) | Blur (px) |
 | --------------- | ---------------------------------- | ------------------------- | ----------- | ----------- | --------- |

@@ -1,27 +1,13 @@
-import {
-  Banner,
-  BannerActions,
-  BannerContent,
-  Button,
-  Link,
-} from "@salt-ds/core";
-import { CloseIcon } from "@salt-ds/icons";
-import type { ReactElement } from "react";
+import { Banner, BannerContent, Link } from "@salt-ds/core";
 
-export const Interactive = (): ReactElement => (
-  <div style={{ width: "80%" }}>
-    <Banner status="warning">
-      <BannerContent>
-        Unfortunately this release contains serious bugs. These have been fixed
-        in <Link href="./32.1.0">v32.1.0</Link> so we recommend skipping this
-        release and upgrading directly to <Link href="./32.1.0">v32.1.0</Link>
-        &nbsp; or later.
-      </BannerContent>
-      <BannerActions>
-        <Button aria-label="Dismiss" appearance="transparent">
-          <CloseIcon aria-hidden />
-        </Button>
-      </BannerActions>
-    </Banner>
-  </div>
+export const Interactive = () => (
+  <Banner status="info">
+    <BannerContent>
+      A new version of Salt is available.{" "}
+      <Link href="https://github.com/jpmorganchase/salt-ds/releases">
+        Review the release notes
+      </Link>{" "}
+      before upgrading.
+    </BannerContent>
+  </Banner>
 );

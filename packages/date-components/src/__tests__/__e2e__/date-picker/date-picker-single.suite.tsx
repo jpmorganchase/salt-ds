@@ -482,18 +482,50 @@ export function registerAdapterTests(
       expect(dialogHelper).toBeVisible();
     });
 
-    it("SHOULD support custom panel with tenors", async () => {
-      const selectionChange = vi.fn();
+    it("SHOULD allow a custom panel shortcut from an empty input when today is before the minimum date", async () => {
       await render(
-        <SingleWithCustomPanel onSelectionChange={selectionChange} />,
+        <SingleWithCustomPanel
+          minDate={adapter.add(adapter.today(), { days: 1 })}
+          maxDate={adapter.add(adapter.today(), { years: 5 })}
+        />,
       );
       await openCalendar();
-      const tenor = page.getByRole("option", { name: "15 years" });
+      await expect
+        .element(page.getByRole("option", { name: "10 years" }))
+        .toHaveAttribute("aria-disabled", "true");
+      await page.getByRole("option", { name: "5 years", exact: true }).click();
+      await expectCalendarClosed();
+      await expect.element(textInput()).toHaveValue("06 May 2029");
+    });
+
+    it("SHOULD disable custom panel shortcuts for invalid input", async () => {
+      await render(<SingleWithCustomPanel />);
+      await replaceInput("bad date");
+      await userEvent.tab();
+      await openCalendar();
+      await expect
+        .element(page.getByRole("option", { name: "5 years", exact: true }))
+        .toHaveAttribute("aria-disabled", "true");
+      await expect.element(textInput()).toHaveValue("bad date");
+    });
+
+    it("SHOULD add years to the selected date in the custom panel", async () => {
+      const selectionChange = vi.fn();
+      await render(
+        <SingleWithCustomPanel
+          defaultSelectedDate={initialDate}
+          onSelectionChange={selectionChange}
+        />,
+      );
+      await openCalendar();
+      const tenor = page
+        .getByRole("listbox", { name: "Add years" })
+        .getByRole("option", { name: "15 years" });
       await tenor.hover();
       await tenor.click();
       await expectCalendarClosed();
       await userEvent.tab();
-      const futureDate = adapter.add(adapter.today(), { years: 15 });
+      const futureDate = adapter.add(initialDate, { years: 15 });
       const [, date, details] = lastCall(selectionChange);
       expect(adapter.format(date, "DD MMM YYYY")).toBe(
         adapter.format(futureDate, "DD MMM YYYY"),

@@ -105,9 +105,12 @@ full examples of pass-through and justified wrappers.
 
 ### Recreating a Salt primitive
 
+Here, `openHelp` opens a dialog on the current page. Use a `Button` so
+keyboard users can activate it with Enter or Space.
+
 ```tsx
 // Avoid
-export function HelpAction() {
+export function HelpAction({ openHelp }: { openHelp: () => void }) {
   return (
     <a className="custom-link-button" onClick={openHelp}>
       Help
@@ -120,7 +123,7 @@ export function HelpAction() {
 // Prefer
 import { Button } from "@salt-ds/core";
 
-export function HelpAction() {
+export function HelpAction({ openHelp }: { openHelp: () => void }) {
   return <Button onClick={openHelp}>Help</Button>;
 }
 ```

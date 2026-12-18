@@ -16,7 +16,7 @@ it("announces the latest incident count and cancels queued results on unmount", 
     const filter = page.getByRole("textbox", { name: "Filter incidents" });
     await vi.advanceTimersByTimeAsync(500);
     expect(announce).not.toHaveBeenCalled();
-    await filter.fill("que");
+    await filter.fill("Trading");
     await vi.advanceTimersByTimeAsync(250);
     await filter.fill("queue");
     await vi.advanceTimersByTimeAsync(250);
