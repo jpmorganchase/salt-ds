@@ -48,7 +48,7 @@ Submit the identifiers of the selected options. A named combo box submits the se
 
 For a required multiselect, check that the user has selected at least one option. Native `required` checks the search text, which can be empty after a selection or contain text without a selection. Use `<form noValidate>` only if your application validates every field.
 
-If pressing <kbd>Enter</kbd> to select or deselect an option also submits your form, prevent the default action in `onSelectionChange` for that key. Users can still press <kbd>Enter</kbd> to submit when the list is closed. This example uses `const [selected, setSelected] = useState<string[]>([])`.
+In a multiselect, <kbd>Enter</kbd> selects or deselects the active option without submitting the form. With the list closed, <kbd>Enter</kbd> can submit the form. This example uses `const [selected, setSelected] = useState<string[]>([])`.
 
 ```tsx
 <ComboBox
@@ -56,12 +56,7 @@ If pressing <kbd>Enter</kbd> to select or deselect an option also submits your f
   defaultValue=""
   inputProps={{ "aria-label": "Colors", "aria-autocomplete": "none" }}
   selected={selected}
-  onSelectionChange={(event, options) => {
-    if (event.type === "keydown" && "key" in event && event.key === "Enter") {
-      event.preventDefault();
-    }
-    setSelected(options);
-  }}
+  onSelectionChange={(_event, options) => setSelected(options)}
 >
   <Option value="Red" />
   <Option value="Blue" />
