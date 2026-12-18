@@ -125,13 +125,9 @@ Use the `parse` prop to supply a custom parser.
 
 When the input loses focus or the user presses <kbd>Enter</kbd>, Salt formats valid dates using `DD MMM YYYY` by default. Use the `format` prop to change the format.
 
-### Locale
+### Locale and time zone
 
-Both inputs use the locale of the nearest [`LocalizationProvider`](../localization-provider). Configure the locale for your date library. For example, with date-fns, import a locale such as `es` or `fr` from `date-fns/locale`.
-
-### Timezone
-
-Use the `timezone` prop to set the time zone for a single date or both endpoints of a range. Supported values depend on the adapter. They include `"default"` for the date library's default, `"system"` for the system time zone, `"UTC"` and IANA names such as `"America/New_York"`. For time zone support with date-fns, use `AdapterDateFnsTZ`.
+The same time zone applies to both dates in a range. See [locale and time zone settings](../localization-provider/usage#locale-and-time-zone) for your date library.
 
 ## Props
 

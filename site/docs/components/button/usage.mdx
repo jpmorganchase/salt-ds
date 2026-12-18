@@ -10,15 +10,7 @@ data:
 
 ## Using the component
 
-If you are wrapping `Button`, make sure the wrapper adds behavior or semantics
-beyond prop forwarding.
-
-- Keep the text description short, ideally one to three words and no more than five. If you’re including an icon with the text, use no more than three words.
-
-`Button` defaults to `type="button"`, unlike the native `<button>`, so it doesn't
-submit a form unless you set `type="submit"`. While `loading` is set, a submit
-button doesn't submit. See
-[Form integration](/salt/getting-started/form-integration#submission-and-reset).
+`Button` defaults to `type="button"`. Set `type="submit"` to [submit a form](/salt/getting-started/form-integration#submission-and-reset). The button prevents submission while `loading` is set.
 
 ### When to use
 
@@ -26,9 +18,8 @@ To allow the user to execute an action, such as “submit”, “merge” or “
 
 ### When not to use
 
-- When the button turns a feature on or off and stays on after it's pressed, such as bold text or showing filters. Instead, use [`ToggleButton`](../toggle-button). To turn a setting on or off, such as in a settings panel, use [`Switch`](../switch).
+- To turn a feature on or off, such as showing filters or marking an item as a favorite. Instead, use [`ToggleButton`](../toggle-button) to show and announce the selected state. For an on/off setting, use [`Switch`](../switch).
 - When the interaction navigates the user to a different destination rather than triggering an on-page action. Instead, use [`Link`](../link) for inline or lower-priority navigation, or [`LinkButton`](../link-button) when navigation stands alone, should stand out from inline links, or sits alongside buttons and should share their visual weight and alignment.
-- When the button turns a state on or off, such as marking an item as a favorite or pinning a panel. Instead, use [`ToggleButton`](../toggle-button), which shows and announces whether it's selected. To turn a setting on or off, use [`Switch`](../switch).
 
 ## Import
 
@@ -58,7 +49,7 @@ import { Button, OnSolidButton } from "@salt-ds/core";
 - Always style button text in all caps for prominence. This avoids confusion with body text or general writing.
 - Never use ampersand (&) in button text to save space.
 - Always use verbs that emphasize the action the button carries out. For example, use **Create** instead of **Ok** to create a profile, or **Save**/**Discard** instead of **Yes**/**No** to save changes.
-- Be succinct. Avoid having more than two or three words in a button label.
+- Keep labels short, ideally one to three words. Use at most five words for a text label or three when you include an icon.
 
 ## References
 

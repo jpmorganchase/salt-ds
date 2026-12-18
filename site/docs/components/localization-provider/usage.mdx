@@ -10,8 +10,7 @@ data:
 
 # Using the component
 
-- Wrap your application with typically one `LocalizationProvider` to define the date adapter for date based controls.
-- `LocalizationProvider` can be nested with different adapters or locales.
+Wrap your date controls in `LocalizationProvider` and choose the adapter for your date library. You can nest providers to use a different adapter or locale in part of your application.
 
 ```js
 import { LocalizationProvider } from "@salt-ds/date-components";
@@ -26,14 +25,20 @@ return (
 
 ## When to use
 
-- When you use `DatePicker`, `DateInput` or `Calendar` components.
-- When you want to configure your own date adapter.
-- When you want to change the locale to non-US.
-- When you want to use a legacy data adapter, such as Moment as part of a migration journey to a maintained adapter.
+- When you use [date inputs](../date-input), a [date picker](../date-picker) or a [calendar](../calendar).
+- To configure a custom date adapter or use a different locale for a group of date controls.
 
 ## When not to use
 
-- Inside an application that has no date controls.
+If your application has no date controls, you can omit the provider.
+
+## Locale and time zone
+
+Set `locale` on `LocalizationProvider` to control how dates are parsed and displayed. For example, Luxon accepts `locale="es-ES"`. With date-fns, import `es` from `date-fns/locale` and pass `locale={es}`. [Compare locales and adapters](./examples#adapters).
+
+Set `timezone` on the date control when the date depends on a location, such as the trading day in New York. Use `timezone="America/New_York"` for that location, `timezone="UTC"` for UTC, `timezone="system"` for the user's system or `timezone="default"` for your date library's default. Support varies by adapter. For date-fns, use [`AdapterDateFnsTZ`](#date-fns).
+
+If you store a calendar date as text, such as `2025-05-23`, you can preserve the date without converting it to a timestamp. [Parse](#parse) the text to get a date object for the control, then [format](#format) the selected date with the same format when saving it.
 
 ## Use in React Server Components
 
@@ -125,6 +130,7 @@ then import the `AdapterDateFnsTZ` and construct the adapter.
 
 ```js
 import { AdapterDateFnsTZ } from "@salt-ds/date-adapters/date-fns-tz";
+import { enUS } from "date-fns/locale";
 const dateFnsAdapter = new AdapterDateFnsTZ({ locale: enUS });
 ```
 
