@@ -6,6 +6,8 @@ See [the clean-clone results](./clean-clone.md) for the clone-only diagnosis, of
 
 Two independently reviewed investigations cover keyboard focus in Dialog. [#6544](./6544/README.md) follows Tab from the Close button. [#6543](./6543/README.md) tracks where focus lands on opening and when Salt stopped skipping selectable cards in short dialogs.
 
+The [Rating repair for #7126](./7126/README.md) compares native WebKit arrow navigation before and after the fix and includes a Chromium replay for machines with one browser.
+
 ## Start from GitHub
 
 Use Git and Node.js 24 or later. Keep the branch history so the agent can inspect the original code. No separate test download, package install, tracker or second session is needed for diagnosis.
