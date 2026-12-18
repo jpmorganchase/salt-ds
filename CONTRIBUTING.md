@@ -306,6 +306,20 @@ yarn test:components:trace packages/core/src/__tests__/__e2e__/mega-menu/mega-me
 
 The optional second argument filters test names. The command prints the Playwright viewer command and saves traces and `results.json` under a fresh `.vitest/` directory. To capture a whole file against built packages, supply its path as `trace_file` when running the Test workflow manually.
 
+### Investigate a keyboard journey
+
+Choose one package browser test. Its interactions drive the browser. For example, replay forward and reverse Tab through a card group.
+
+```sh
+yarn test:components:investigate packages/core/src/__tests__/__e2e__/interactable-card/interactable-card.browser.test.tsx 'uses one tab stop and exits the group'
+```
+
+Run from the root with installed dependencies and a local browser. The offline Node entry point is `node scripts/investigateComponents.mjs`. By default it tests the working tree. Add `--before <local-ref>` for a comparison, or also set `--after <local-ref>` to compare two historical revisions. Git and tar supply package sources while tests, stories, theme and dependencies come from the checkout. Use `CI=false` to run from source.
+
+Both runs must pass unless `--expect-failure '<distinctive assertion text>'` specifies the expected failure on the first revision. A timeout, ambiguous match or missing browser keyboard input fails the investigation.
+
+A fresh `.vitest/k-*/` directory holds each run's Playwright trace, Vitest results, `events.json` with key presses and focus destinations, and `end.png` captured after test teardown hooks. Use the trace for earlier frames. A successful run writes `summary.json` with revisions and file hashes. These files can include typed text. Use public examples and review evidence before sharing.
+
 ### Verify a component regression
 
 Run the same browser test against a known failing commit and the working tree. This example replays a Mega Menu focus bug.

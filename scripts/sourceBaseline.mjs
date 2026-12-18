@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { cpSync, globSync } from "node:fs";
 import path from "node:path";
 
 export function git(...args) {
@@ -45,7 +46,11 @@ export function assertSameCandidate(before, after = candidateState()) {
   }
 }
 
-export function extractPackageSources(root, sha) {
+export function extractPackageSources(
+  root,
+  sha,
+  { workspaceTheme = false } = {},
+) {
   const archive = path.join(root, "source.tar");
   // Match Git blob bytes even when the client checks out CRLF files.
   git(
@@ -58,6 +63,30 @@ export function extractPackageSources(root, sha) {
     sha,
     "packages/*/src/*",
     ":(exclude)packages/*/src/__tests__/*",
+    ...(workspaceTheme ? [":(exclude)packages/theme/src/*"] : []),
   );
   execFileSync("tar", ["-xf", archive, "-C", root]);
+}
+
+// Keep tests, stories, browser setup and dependencies constant. Only package
+// sources come from the baseline. Relative imports must see the old code too.
+export function prepareComponentBaseline(
+  root,
+  sha,
+  { workspaceTheme = false } = {},
+) {
+  extractPackageSources(root, sha, { workspaceTheme });
+  for (const entry of globSync([
+    "package.json",
+    "tsconfig*.json",
+    "vitest.browser.config.mts",
+    ".storybook",
+    "test/browser",
+    ...(workspaceTheme ? ["packages/theme/src"] : []),
+    "packages/*/package.json",
+    "packages/*/stories",
+    "packages/*/src/__tests__/__e2e__",
+  ])) {
+    cpSync(entry, path.join(root, entry), { recursive: true });
+  }
 }

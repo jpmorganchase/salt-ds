@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   appendFileSync,
-  cpSync,
-  globSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -20,26 +18,8 @@ import {
   assertSameCandidate,
   baselineSha,
   candidateState,
-  extractPackageSources,
+  prepareComponentBaseline,
 } from "./sourceBaseline.mjs";
-
-// Keep tests, stories, browser setup and dependencies constant. Only package
-// sources come from the baseline. Relative imports must see the old code too.
-function baseline(root, sha) {
-  extractPackageSources(root, sha);
-  for (const entry of globSync([
-    "package.json",
-    "tsconfig*.json",
-    "vitest.browser.config.mts",
-    ".storybook",
-    "test/browser",
-    "packages/*/package.json",
-    "packages/*/stories",
-    "packages/*/src/__tests__/__e2e__",
-  ])) {
-    cpSync(entry, path.join(root, entry), { recursive: true });
-  }
-}
 
 const [base, input, pattern, message, issue, ...extra] = process.argv.slice(2);
 const file = path
@@ -81,7 +61,7 @@ const root = path.join(dir, "source");
 mkdirSync(root);
 let before;
 try {
-  baseline(root, sha);
+  prepareComponentBaseline(root, sha);
   assert.equal(testHash(path.join(root, file)), hash, "Baseline test changed");
   console.log(`Expecting assertion failure on ${sha.slice(0, 10)}`);
   const run = await traceComponents(

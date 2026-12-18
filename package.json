@@ -25,6 +25,7 @@
     "verify:visual": "node scripts/visual.mjs",
     "test:components": "vitest run --config vitest.browser.config.mts --browser.headless",
     "test:components:triage": "node scripts/triageComponent.mjs",
+    "test:components:investigate": "node scripts/investigateComponents.mjs",
     "test:components:trace": "node scripts/traceComponents.mjs",
     "test:components:regression": "node scripts/checkComponentRegression.mjs",
     "test:components:local": "vitest --config vitest.browser.config.mts",

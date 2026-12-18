@@ -16,6 +16,7 @@ export async function traceComponents(
   testNamePattern,
   tracesDir,
   root = process.cwd(),
+  recordKeyboard = undefined,
 ) {
   mkdirSync(tracesDir, { recursive: true });
   const report = path.join(tracesDir, "results.json");
@@ -47,7 +48,14 @@ export async function traceComponents(
       watch: false,
       run: true,
       testNamePattern,
-      browser: { headless: true, trace: { mode: "on", tracesDir } },
+      ...(recordKeyboard && {
+        setupFiles: ["./test/browser/setup.ts", "./test/browser/keyboard.ts"],
+      }),
+      browser: {
+        headless: true,
+        trace: { mode: "on", tracesDir },
+        ...(recordKeyboard && { commands: { recordKeyboard } }),
+      },
       reporters: ["default", "json", reporter],
       outputFile: { json: report },
     },
@@ -104,6 +112,7 @@ export function checkOutcome(
   file,
   exitCode,
   expectedFailure,
+  phase = expectedFailure ? "before" : "after",
 ) {
   assert.ok(modules, "Vitest did not finish");
   assert.equal(modules.length, 1, "Expected exactly one browser test file");
@@ -143,6 +152,6 @@ export function checkOutcome(
     name: test.fullName,
     status,
     failure: errors[0]?.message,
-    trace: `${expectedFailure ? "before" : "after"}/${traces[0]}`,
+    trace: `${phase}/${traces[0]}`,
   };
 }
