@@ -145,6 +145,8 @@ Defer a general orchestration engine until waiting or duplicate work is a measur
 
 ### 4 · Run a live pilot
 
+Use [environment-specific assignments](./test/readiness.md#require-a-specific-environment) for browser and consumer regressions. Retain the roster, criteria and planned independent probes before work begins. Run the [offline scorecard](./test/pilot/README.md) with `node scripts/verify/pilot.mjs .verification/pilot.json`. It counts assigned work, including blocked attempts, and reports unknown measurements separately. Only a maintainer can decide whether to expand.
+
 Start with ten eligible keyboard issues. Compare active human minutes with ten similar recent human-led tasks measured the same way, including triage, interventions, review and rework. Report unresolved work, elapsed time and cost per accepted fix alongside the median. Count a task as falsely ready if it was offered for acceptance while a required behaviour failed or its evidence was missing or stale.
 
 | Expansion test | Required result                                                                                                                           |

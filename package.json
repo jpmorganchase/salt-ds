@@ -22,6 +22,7 @@
     "verify": "node scripts/verify.mjs",
     "verify:doctor": "node scripts/verify/doctor.mjs",
     "verify:feedback": "node scripts/verify/feedback.mjs",
+    "verify:pilot": "node scripts/verify/pilot.mjs",
     "verify:visual": "node scripts/visual.mjs",
     "test:components": "vitest run --config vitest.browser.config.mts --browser.headless",
     "test:components:triage": "node scripts/triageComponent.mjs",

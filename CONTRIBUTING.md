@@ -358,6 +358,8 @@ Inspect `summary.json` and both Vitest reports. The target must fail as expected
 
 Try the [single-agent ToggleButtonGroup exercise](./test/tasks/README.md) with one clone. The [rollout plan](./salt-workflow-plan.md#2-what-exists-today) covers handovers, independent review and historical trials. Routine checks work without a task journal or a reviewer.
 
+When a defect depends on a specific browser, React version or consumer app, use [environment-specific criteria](./test/readiness.md#require-a-specific-environment). Review live assignments and human-led comparison work with the [offline pilot scorecard](./test/pilot/README.md).
+
 ### Follow up on a recurring cause
 
 To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarises first attempts, median duration and failures by distinct task. After review or release, record an intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown.
