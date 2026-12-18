@@ -1,13 +1,19 @@
 name: "Browsers (nightly and on demand)"
-run-name: ${{ inputs.baseline && format('Component regression on {0}', github.ref_name) || 'Firefox and WebKit' }}
+run-name: ${{ inputs.assignment && format('Component readiness on {0}', github.ref_name) || inputs.baseline && format('Component regression on {0}', github.ref_name) || 'Firefox and WebKit' }}
 on:
   workflow_dispatch:
     inputs:
+      assignment:
+        description: "Readiness only. Public assignment name in test/tasks without .json. Supply its digest and browser."
+        type: string
+      criteria_sha256:
+        description: "Readiness only. SHA-256 of the approved assignment file."
+        type: string
       baseline:
-        description: "Failing ancestor commit SHA. Leave blank to run the full Firefox and WebKit suite."
+        description: "Replay only. Failing ancestor SHA. Leave both assignment and baseline blank for the nightly suite."
         type: string
       browser:
-        description: "Regression only. Playwright engine for both revisions."
+        description: "Playwright engine for readiness or regression replay."
         type: choice
         default: chromium
         options: [chromium, firefox, webkit]
@@ -29,17 +35,17 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.baseline && github.run_id || github.ref }}
+  group: ${{ github.workflow }}-${{ (inputs.baseline || inputs.assignment || inputs.criteria_sha256) && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   regression:
     name: Component regression (${{ inputs.browser || 'chromium' }})
-    if: inputs.baseline != ''
+    if: inputs.baseline || inputs.assignment || inputs.criteria_sha256
     runs-on: ubuntu-latest
     env:
       TEST_BROWSER: ${{ inputs.browser || 'chromium' }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ inputs.assignment && 60 || 15 }}
     permissions:
       contents: read
     steps:
@@ -48,7 +54,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Check assignment inputs
+        if: (inputs.assignment || inputs.criteria_sha256) && (!inputs.assignment || !inputs.criteria_sha256 || inputs.baseline || inputs.test_file || inputs.test_pattern || inputs.assertion || inputs.issue)
+        run: |
+          echo "::error::Supply assignment, criteria_sha256 and browser without replay inputs."
+          exit 1
       - name: Verify baseline against the selected branch
+        if: inputs.baseline != ''
         id: baseline
         env:
           BASE: ${{ inputs.baseline }}
@@ -73,7 +85,39 @@ jobs:
       - name: Prepare the selected browser
         if: inputs.browser == 'firefox' || inputs.browser == 'webkit'
         run: yarn playwright install --with-deps "$TEST_BROWSER"
+      - name: Verify assignment and preserved behaviour
+        if: inputs.assignment != ''
+        env:
+          CI: "false"
+          ASSIGNMENT: ${{ inputs.assignment }}
+          DIGEST: ${{ inputs.criteria_sha256 }}
+        run: node scripts/verify/hosted.mjs "$ASSIGNMENT" "$DIGEST"
+      - name: Upload verified component evidence
+        if: success() && inputs.assignment != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: component-readiness
+          path: .verification/hosted/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload failed assignment diagnostics
+        if: failure() && inputs.assignment != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: component-diagnostics
+          path: |
+            .verification/task-*/run.log
+            .verification/run-*/report.json
+            .verification/run-*/*.log
+            .verification/run-*/browser*.json
+            .vitest/r-*/summary.json
+            .vitest/r-*/*/results.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Reproduce the failure and verify the fix
+        if: inputs.baseline != ''
         id: replay
         env:
           # The two runs compare source trees. Ordinary CI traces use built packages.
@@ -105,7 +149,7 @@ jobs:
           retention-days: 7
 
   playwright-version:
-    if: inputs.baseline == ''
+    if: inputs.baseline == '' && inputs.assignment == '' && inputs.criteria_sha256 == ''
     name: Playwright version
     runs-on: ubuntu-latest
     outputs:
