@@ -14,11 +14,8 @@ data:
 
 ### When to use
 
-- To adjust a value in small, precise increments or decrements, such as setting the quantity of items, adjusting a numerical setting, or specifying a time duration.
-- When the value must fall within a range. Set `min` and `max` to flag out-of-range values, or add `clamp` to correct them on blur.
-- When the input is purely numerical and does not require complex formatting.
-- If a user benefits from adjusting values without having to type them manually, especially on touch interfaces where typing can be cumbersome.
-- If there is a requirement to provide immediate visual feedback as the user adjusts the value, helping them understand the impact of their changes in real-time.
+- To enter an exact quantity or adjust it in [small steps](./examples#custom-steps) without typing.
+- When the value must fall within a range. Set `min` and `max` to flag out-of-range values, or add [`clamp`](./examples#clamp-behavior) to correct them on blur.
 
 ### When not to use
 
@@ -30,11 +27,7 @@ data:
 
 ### Accepted characters
 
-By default:
-
-- The `NumberInput` component accepts numeric digits 0-9, decimal point (.), plus sign (+) and minus sign (-).
-- Note it does not accept the character e, which is allowed in native HTML `type="number"` inputs to represent exponential notation. This design choice ensures that all input values remain simple numerical values without exponential formatting.
-- For consistent number input interaction in your application, use `NumberInput` rather than `Input` with `type="number"`.
+By default, `NumberInput` accepts digits, a decimal point and plus or minus signs. It doesn't accept exponential notation such as `1e3`.
 
 ### Controlled/uncontrolled
 
@@ -46,11 +39,11 @@ The default parser accepts signed decimal numbers. If you supply a custom `parse
 
 ### Custom formatters
 
-Use `format` to change how the number appears outside editing. Pair it with a `parse` function that understands the formatted value.
+Use `format` to change how the number appears outside editing, for example to add [thousands separators](./examples#thousands-separator). Pair it with a `parse` function that understands the formatted value.
 
 ### Ignoring invalid characters
 
-Return `true` from `pattern` to accept an edit. Allow partial values that users need while typing, such as the minus sign at the start of a negative number.
+When you supply a [custom input pattern](./examples#custom-input-pattern), return `true` to accept an edit. Allow partial values that users need while typing, such as the minus sign at the start of a negative number.
 
 ### Listening to changes
 

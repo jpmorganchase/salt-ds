@@ -1,82 +1,69 @@
 import {
-  FlexLayout,
   FormField,
+  FormFieldHelperText,
   FormFieldLabel,
   NumberInput,
   Slider,
+  StackLayout,
 } from "@salt-ds/core";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useEffect,
-  useState,
-} from "react";
+import { useState } from "react";
 
-const validateSingle = (value: number, bounds: [number, number]) => {
-  if (Number.isNaN(value)) return false;
-  if (value < bounds[0] || value > bounds[1]) return false;
-  return true;
-};
+const min = -50;
+const max = 50;
 
-const bounds: [number, number] = [-50, 50];
-
-export const SingleWithInput = () => {
-  const [value, setValue] = useState<number>(20);
-  const [inputValue, setInputValue] = useState<string>(value.toString());
-  const [validationStatus, setValidationStatus] = useState<undefined | "error">(
-    undefined,
-  );
-
-  useEffect(() => {
-    const valid = validateSingle(value, bounds);
-    setValidationStatus(valid ? undefined : "error");
-    if (valid) {
-      setValue(value);
-    }
-  }, [value]);
-
-  const handleInputChange = (
-    _event: SyntheticEvent | null,
-    newInputValue: string,
-  ) => {
-    setInputValue(newInputValue);
-    setValue(Number.parseFloat(newInputValue));
-  };
-
-  const handleSliderChange = (
-    _e: SyntheticEvent<unknown> | Event,
-    value: number,
-  ) => {
-    setValue(value);
-    setInputValue(value.toString());
-  };
+export const WithInput = () => {
+  const [brightness, setBrightness] = useState(20);
+  const [text, setText] = useState(String(brightness));
+  const outOfRange = Number(text) < min || Number(text) > max;
 
   return (
-    <FormField style={{ width: "80%" }}>
-      <FormFieldLabel>Slider with Input</FormFieldLabel>
-      <FlexLayout gap={3} align="center">
+    <StackLayout
+      align="start"
+      direction={{ xs: "column", sm: "row" }}
+      style={{ width: "80%" }}
+    >
+      <FormField
+        style={{ width: "10em" }}
+        validationStatus={outOfRange ? "error" : undefined}
+      >
+        <FormFieldLabel>Brightness level</FormFieldLabel>
         <NumberInput
-          placeholder={inputValue}
-          value={inputValue}
-          style={{ width: "15%" }}
-          textAlign="center"
-          min={bounds[0]}
-          max={bounds[1]}
-          onChange={handleInputChange}
-          validationStatus={validationStatus}
+          min={min}
+          max={max}
+          clamp
+          value={text}
+          pattern={(value) => /^-?\d*$/.test(value)}
+          onChange={(_event, nextText) => {
+            setText(nextText);
+            const next = Number(nextText);
+            if (nextText && next >= min && next <= max) {
+              setBrightness(next);
+            }
+          }}
+          onBlur={() => {
+            if (!text || text === "-") setText(String(brightness));
+          }}
         />
+        {outOfRange && (
+          <FormFieldHelperText>
+            Enter a value from {min} to {max}.
+          </FormFieldHelperText>
+        )}
+      </FormField>
+      <FormField>
+        <FormFieldLabel>Adjust brightness</FormFieldLabel>
         <Slider
-          min={bounds[0]}
-          max={bounds[1]}
-          value={value}
-          minLabel="-50"
-          maxLabel="50"
-          onChange={handleSliderChange}
-          style={{ width: "85%" }}
+          min={min}
+          max={max}
+          minLabel={String(min)}
+          maxLabel={String(max)}
+          value={brightness}
+          onChange={(_event, next) => {
+            setBrightness(next);
+            setText(String(next));
+          }}
         />
-      </FlexLayout>
-    </FormField>
+      </FormField>
+    </StackLayout>
   );
 };
-
-export const WithInput = (): ReactElement => <SingleWithInput />;

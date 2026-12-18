@@ -1,8 +1,10 @@
 import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
-import type { ReactElement } from "react";
 
-export const GroupedWithMultipleColumns = (): ReactElement => (
-  <StackLayout role="group" aria-label="Mailing address">
+export const GroupedWithMultipleColumns = () => (
+  <StackLayout as="fieldset" style={{ border: 0, minWidth: 0 }}>
+    <legend style={{ marginBottom: "var(--salt-spacing-100)" }}>
+      Mailing address
+    </legend>
     <FormField>
       <FormFieldLabel>Street address</FormFieldLabel>
       <Input defaultValue="12 Lake Street" />

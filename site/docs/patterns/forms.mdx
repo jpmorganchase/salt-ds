@@ -38,8 +38,8 @@ Use a form when users need to enter, edit or confirm information. They might upd
 ## When not to use
 
 - For a single action that needs no input, use a [`Button`](/salt/components/button/usage#when-to-use).
-- To compare records, use a table or data grid.
-- For a decision that requires the user's immediate attention, consider a `Dialog`.
+- To compare records, use a [table](/salt/components/table/usage#when-to-use) or data grid.
+- For a decision that requires the user's immediate attention, consider a [`Dialog`](/salt/components/dialog/usage#when-to-use).
 
 ## How to build
 
@@ -61,16 +61,9 @@ Keep the heading, fields, helper text and button bar in a consistent reading ord
 
 ### Standard layout
 
-Form controls align to a column layout with an even number of columns across breakpoints.
+Use [`FormField`](/salt/components/form-field/examples#default) to give a control a visible label and space for instructions or feedback. It can wrap a text input, a [combo box](/salt/components/combo-box/examples#form-field-support), a [dropdown](/salt/components/dropdown/examples#form-field-support) or a [group of radio buttons or checkboxes](/salt/components/form-field/examples#with-controls).
 
-A form control consists of a [form field](/salt/components/form-field/examples#default) wrapped around:
-
-- An input.
-- A combo box.
-- A dropdown.
-- A radio button or checkbox group.
-
-Use `--salt-spacing-300` for the [space between columns](/salt/foundations/spacing#horizontal-spacing). Each field spans a whole number of columns.
+Use an even number of columns at each breakpoint and `--salt-spacing-300` for the [space between columns](/salt/foundations/spacing#horizontal-spacing). Each field spans a whole number of columns.
 
 <ImageSwitcher
   images={[
@@ -96,7 +89,7 @@ Use `--salt-spacing-300` for the [space between columns](/salt/foundations/spaci
 
 #### Headings
 
-Headings create more visual separation (after choosing field and background fill color) and group related fields. This helps users complete forms.
+Use headings to help users scan a form. When a heading gives the fields their meaning, such as “Shipping address”, [associate it with the group](/salt/components/form-field/accessibility#grouping-fields) so screen reader users have the same context.
 
 - Each heading adds space above for more separation in the form: `--salt-spacing-200`.
 - If your heading is followed by a description, spacing is reduced to reinforce the relationship between heading and description: `--salt-spacing-100`.
@@ -196,8 +189,8 @@ While a save is in progress, [show progress](/salt/components/button/examples#lo
 ### Choosing feedback
 
 - **Invalid value** — Keep the user's entries, explain how to correct the value beside the field and move focus to the first invalid input once its message is available. See [validation and accessible feedback](/salt/getting-started/form-integration#validation-and-accessible-feedback).
-- **Failed save** — If the service is unavailable, keep the draft and show a persistent [`Banner`](/salt/components/banner/usage#using-the-component) in the form or dialog. Explain what happened and offer **Retry** when it can help. Leave valid fields unchanged.
-- **Successful save** — If the result is visible elsewhere, a [`Toast`](/salt/components/toast/usage#when-to-use) can provide a brief confirmation. Keep essential details and recovery actions in the form. Avoid repeating the same message in a banner and a toast.
+- **Failed save** — If the service is unavailable, keep the draft and show a persistent [`Banner`](/salt/components/banner/examples#error) in the form or dialog. Explain what happened and offer **Retry** when it can help. Leave valid fields unchanged.
+- **Successful save** — If the result is visible elsewhere, a [`Toast`](/salt/components/toast/examples#success-toast) can provide a brief confirmation. Keep essential details and recovery actions in the form. Avoid repeating the same message in a banner and a toast.
 
 ### Error summary
 
@@ -224,13 +217,7 @@ Embed your form in the application layout when the form is:
 
 ## Overlay (dialog/drawer)
 
-An overlay typically displays smaller forms that:
-
-- Collect information to inform a larger workflow.
-- Display on application boot (i.e., as the app loads).
-- Enable access/feedback (i.e., credentials input, reviews).
-
-Before you interrupt the user's task, check [when to use a dialog](/salt/components/dialog/usage#when-to-use).
+Use an overlay for a short task within a larger workflow, such as entering credentials or reviewing a request. If you use a [form in a dialog](/salt/components/dialog/usage#forms-in-dialogs), explain what happens to edits when users close it.
 
 <Diagram
   src="/img/patterns/forms/form-overlay.png"
@@ -241,9 +228,9 @@ Before you interrupt the user's task, check [when to use a dialog](/salt/compone
 
 ## Field and background fill
 
-Salt provides primary and secondary variants of both form fields and backgrounds.
+Choose a primary or secondary background for the form. Set the [variant on each control](/salt/components/form-field/examples#grouped-with-variant) inside `FormField`. Use the same variant for related controls.
 
-To keep busy forms as simple as possible, choose a combination of these fills to achieve a visual hierarchy. Rather than adding background colors, if you need further visual separation, use:
+For more separation between groups of fields, use:
 
 - Headings.
 - Sections and separators.
@@ -323,10 +310,7 @@ Use a bordered multiline field when the form field fill matches the background f
 
 ## Label or question
 
-You can display form fields with either:
-
-- A short label.
-- A comprehensive question.
+Use a [short, descriptive label](/salt/components/form-field/examples#label) for most fields. Ask a full question when users need more context to answer.
 
 <Diagrams>
   <Diagram
@@ -337,9 +321,7 @@ You can display form fields with either:
 
 ### Label
 
-    - Default choice for form fields.
-    - Field labels should be short and descriptive, with no more than 3-5 words.
-    - Uses a secondary "Label strong" type style.
+    Use the “Label strong” text style in the secondary text color.
 
 </Diagram>
   <Diagram
@@ -350,11 +332,7 @@ You can display form fields with either:
 
 ### Question
 
-    - Full sentence question.
-    - Generally no limit to the word count of a field question (it wraps over multiple lines).
-    - Brings emphasis to the question over the field content.
-    - Commonly used to create questionnaires and surveys.
-    - Uses the Body text style with the bolder weight, in the primary text color.
+    In questionnaires and surveys, let longer questions wrap. Use the Body text style with the bolder weight in the primary text color to emphasize the question.
 
 </Diagram>
 </Diagrams>
@@ -365,12 +343,7 @@ Forms support either a top or left label placement.
 
 ### Top placement
 
-The default label placement for form fields. Top placement offers:
-
-- The most scannable solution, allowing users to traverse the left edge of the form through labels, fields and onward actions.
-- The fastest completion times.
-- The best label placement across varying devices and viewport sizes.
-- The most accessible/compatible with browser zoom.
+Place labels above their controls by default. Users can scan down the left edge of the form, and longer labels have room to wrap on narrow screens or when users zoom in.
 
 <Diagram
   src="/img/patterns/forms/form-label-placement-top.png"
@@ -391,9 +364,7 @@ In dense forms, placing labels beside the controls saves vertical space. Compare
 
 #### Right aligned
 
-    - Default alignment for left placement.
-    - Maintains proximity of labels to fields.
-    - Often used for dense, editable forms, such as tickets.
+    Right-align the text to keep labels close to their controls in dense, editable forms such as tickets.
 
 </Diagram>
   <Diagram
@@ -403,9 +374,7 @@ In dense forms, placing labels beside the controls saves vertical space. Compare
 
 #### Left aligned
 
-    - Commonly when users need to review, or take care entering form information.
-    - Generally slower completion time (due to variable label proximity to field).
-    - Use cases include form summaries or to collect sensitive information.
+    Left-align the text to give users a consistent edge to scan when reviewing a form summary or entering sensitive information.
 
 </Diagram>
 </Diagrams>

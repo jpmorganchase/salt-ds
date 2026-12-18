@@ -1,109 +1,66 @@
-import { Button, FlowLayout, Input } from "@salt-ds/core";
 import {
-  CloseIcon,
-  FlagIcon,
-  NoteIcon,
-  RefreshIcon,
-  SendIcon,
-} from "@salt-ds/icons";
-import type { ReactElement } from "react";
+  Button,
+  Checkbox,
+  FormField,
+  FormFieldLabel,
+  Input,
+  StackLayout,
+  Tooltip,
+} from "@salt-ds/core";
+import { CloseIcon, UndoIcon } from "@salt-ds/icons";
+import { useRef, useState } from "react";
 
-export const ButtonAdornments = (): ReactElement => (
-  <FlowLayout style={{ width: "266px" }}>
-    <Input
-      startAdornment={
-        <Button aria-label="Note">
-          <NoteIcon aria-hidden />
-        </Button>
-      }
-      defaultValue="Value"
-    />
-    <Input
-      endAdornment={
-        <Button aria-label="Refresh" sentiment="accented">
-          <RefreshIcon aria-hidden />
-        </Button>
-      }
-      defaultValue="Value"
-    />
-    <Input
-      startAdornment={
-        <>
-          <Button aria-label="Send">
-            <SendIcon aria-hidden />
-          </Button>
-          <Button aria-label="Flag" sentiment="accented">
-            <FlagIcon aria-hidden />
-          </Button>
-        </>
-      }
-      defaultValue="Value"
-    />
-    <Input
-      endAdornment={
-        <>
-          <Button aria-label="Clear" appearance="transparent">
-            <CloseIcon aria-hidden />
-          </Button>
-          <Button aria-label="Flag" sentiment="accented">
-            <FlagIcon aria-hidden />
-          </Button>
-        </>
-      }
-      defaultValue="Value"
-    />
-    <Input
-      disabled
-      endAdornment={
-        <>
-          <Button aria-label="Send" disabled>
-            <SendIcon aria-hidden />
-          </Button>
-          <Button aria-label="Clear" disabled appearance="transparent">
-            <CloseIcon aria-hidden />
-          </Button>
-          <Button aria-label="Flag" disabled sentiment="accented">
-            <FlagIcon aria-hidden />
-          </Button>
-        </>
-      }
-      defaultValue="Value"
-    />
-    <Input
-      readOnly
-      startAdornment={
-        <>
-          <Button aria-label="Send" disabled>
-            <SendIcon aria-hidden />
-          </Button>
-          <Button aria-label="Clear" disabled appearance="transparent">
-            <CloseIcon aria-hidden />
-          </Button>
-          <Button aria-label="Flag" disabled sentiment="accented">
-            <FlagIcon aria-hidden />
-          </Button>
-        </>
-      }
-      defaultValue="Value"
-    />
-    <Input
-      disabled
-      startAdornment={
-        <>
-          <Button aria-label="Clear" disabled>
-            <CloseIcon aria-hidden />
-          </Button>
-          <Button aria-label="Flag" disabled appearance="transparent">
-            <FlagIcon aria-hidden />
-          </Button>
-        </>
-      }
-      endAdornment={
-        <Button aria-label="Send" sentiment="accented" disabled>
-          <SendIcon aria-hidden />
-        </Button>
-      }
-      defaultValue="Value"
-    />
-  </FlowLayout>
-);
+const originalName = "Quarterly report";
+
+export const ButtonAdornments = () => {
+  const [name, setName] = useState(originalName);
+  const [readOnly, setReadOnly] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function updateName(value: string) {
+    setName(value);
+    inputRef.current?.focus();
+  }
+
+  return (
+    <StackLayout style={{ width: "100%", maxWidth: 280 }}>
+      <FormField readOnly={readOnly}>
+        <FormFieldLabel>Report name</FormFieldLabel>
+        <Input
+          inputRef={inputRef}
+          value={name}
+          onChange={(event) => setName(event.currentTarget.value)}
+          startAdornment={
+            <Tooltip content="Restore original name">
+              <Button
+                appearance="transparent"
+                aria-label="Restore original name"
+                disabled={readOnly || name === originalName}
+                onClick={() => updateName(originalName)}
+              >
+                <UndoIcon aria-hidden />
+              </Button>
+            </Tooltip>
+          }
+          endAdornment={
+            <Tooltip content="Clear report name">
+              <Button
+                appearance="transparent"
+                aria-label="Clear report name"
+                disabled={readOnly || !name}
+                onClick={() => updateName("")}
+              >
+                <CloseIcon aria-hidden />
+              </Button>
+            </Tooltip>
+          }
+        />
+      </FormField>
+      <Checkbox
+        label="Make read-only"
+        checked={readOnly}
+        onChange={(event) => setReadOnly(event.currentTarget.checked)}
+      />
+    </StackLayout>
+  );
+};

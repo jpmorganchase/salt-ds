@@ -1,6 +1,8 @@
-import { Input } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { FormField, FormFieldLabel, Input } from "@salt-ds/core";
 
-export const Readonly = (): ReactElement => (
-  <Input defaultValue="Value" style={{ width: "256px" }} readOnly />
+export const Readonly = () => (
+  <FormField readOnly style={{ width: "100%", maxWidth: 256 }}>
+    <FormFieldLabel>Account ID</FormFieldLabel>
+    <Input defaultValue="ACC-1034" />
+  </FormField>
 );

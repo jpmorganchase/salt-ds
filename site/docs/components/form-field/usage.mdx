@@ -10,7 +10,9 @@ data:
 
 ## Using the component
 
-Use `FormFieldLabel` for a visible label and `FormFieldHelperText` for instructions or feedback. Check that the control exposes both to assistive technology. Follow the [forms pattern](/salt/patterns/forms#standard-layout) to align fields and size controls for the expected input.
+Wrap a control in `FormField` to give it a visible `FormFieldLabel` and, when needed, instructions or feedback in `FormFieldHelperText`. Check that assistive technology can read both.
+
+See [grouping fields](./accessibility#grouping-fields) when several controls need a shared name. Follow the [forms pattern](/salt/patterns/forms#standard-layout) to align fields and size controls for the expected input.
 
 ### Validation state
 

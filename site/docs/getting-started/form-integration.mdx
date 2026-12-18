@@ -10,20 +10,22 @@ Use a native form, React 19 Actions or a form library to submit Salt controls. Y
 
 ## Validation and accessible feedback
 
-Give each field a visible label. When a value is invalid, set `validationStatus="error"` on [`FormField`](/salt/components/form-field/usage#validation-state) and explain how to correct it in `FormFieldHelperText`. If the error involves several fields, associate the message with the group.
+Give each field a visible label. When a value is invalid, set `validationStatus="error"` on [`FormField`](/salt/components/form-field/examples#validation) and explain how to correct it in `FormFieldHelperText`. If the error involves several fields, associate the message with the [group](/salt/components/form-field/accessibility#grouping-fields).
 
-Check that assistive technology can identify the invalid control and read its error message. A visual error state alone doesn't guarantee this. For example, set `aria-invalid` through `inputProps` on `Input` or `textAreaProps` on `MultilineInput`. Date inputs set it for errors unless they're read-only.
+Check that assistive technology can identify the invalid control and read its error message. Set `aria-invalid` through `inputProps` on [`Input`](/salt/components/input/examples#validation) or [`textAreaProps` on `MultilineInput`](/salt/components/multiline-input/usage#props).
+
+For editable date inputs, `validationStatus="error"` marks the field invalid. In a range, [identify which date needs correcting](/salt/components/date-picker/range-date-picker/examples#within-form-field) so users can keep the valid date.
 
 ## Bind the value that the user is choosing
 
 For native form submission, set `type="submit"` on the `Button` and give each input a `name`. `FormData` omits disabled inputs and unchecked checkboxes and radio buttons.
 
-Named read-only inputs are submitted too. An empty read-only `Input` submits its marker (an em dash by default). Set `emptyReadOnlyMarker=""` to submit an empty string.
+Named read-only inputs are submitted too. An empty read-only `Input` submits its [empty marker](/salt/components/input/accessibility#empty-read-only-marker) (an em dash by default). Set `emptyReadOnlyMarker=""` to submit an empty string.
 
 - For one choice from a small set of form options, use [`RadioButtonGroup`](/salt/components/radio-button/usage#when-to-use).
-- For `Dropdown` and `ListBox`, add the selected identifiers to `FormData` yourself. Use a stable identifier even if two options have the same label.
+- For [`Dropdown`](/salt/components/dropdown/usage#controlleduncontrolled) and [`ListBox`](/salt/components/list-box/usage#listbox), add the selected identifiers to `FormData` yourself. Use a stable identifier even if two options have the same label.
 - For dates, check whether your service expects the [displayed text or a parsed date](/salt/components/date-input/usage#setting-the-date).
-- For `FileDropZone`, include both dropped files and files the user selects by browsing. Keep them in your application until submission.
+- For [`FileDropZone`](/salt/components/file-drop-zone/examples#default), include both dropped files and files the user selects by browsing. Keep them in your application until submission.
 
 ### NumberInput
 

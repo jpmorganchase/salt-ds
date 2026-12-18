@@ -85,19 +85,11 @@ Wrap `Slider` in `FormField` and use `FormFieldLabel` to give it a visible label
 
 <LivePreview componentName="slider" exampleName="WithFormField" />
 
-## With Input
+## With input
 
-You can display inputs with the `Slider`. Inputs are used to enter a numeric value from the predefined range, enabling the thumb to jump to the specified value.
+Pair `Slider` with [`NumberInput`](../number-input/usage#listening-to-changes) so users can drag the thumb or type an exact value. Give each control a visible label and use the same limits for both.
 
-"Out of range" changes to the value (i.e. setting the input to a value above or below the slider's `min` and `max` values) will be rounded to the nearest valid value for the `Slider`.
-
-### Best practices
-
-- Display one input to the left of the track.
-- When using inputs, ensure the `Slider` state is controlled (by explicitly setting the `value` prop).
-- Use the `Slider`'s `onChange` callback to update the input values when the `Slider` is interacted with.
-- Validate your input value changes and update the `validationStatus` prop on any inputs accordingly.
-- Only use the inline labels of the `Slider` alongside an input via the `labelPosition`. This ensures the size-base alignment of the overall component layout is maintained.
+Use `onChange` on both controls to keep their values in sync. Set `minLabel` and `maxLabel` to show the [limits beside the track](#labels). Try entering `60` and leaving the field to see `clamp` correct it to `50`.
 
 <LivePreview componentName="slider" exampleName="WithInput" />
 

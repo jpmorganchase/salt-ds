@@ -74,7 +74,7 @@ Try correcting the email address. Editing the display name or username clears th
 
 ## With controls
 
-The label and helper text can describe a group of radio buttons or checkboxes, or an individual switch. Give each [option in a group](./accessibility#best-practices) its own label.
+Use a [radio button group](../radio-button/examples#form-field-compatibility) for one choice, a [checkbox group](../checkbox/examples#form-field-compatibility) for several choices or a [switch](../switch/examples#switch) for an on/off setting. Try selecting a deal owner or a fee type to clear the group's error.
 
 <LivePreview componentName="form-field" exampleName="WithControls" />
 
@@ -98,7 +98,7 @@ Right-align the text to keep labels of different lengths close to their controls
 
 ## Grouped with multiple columns
 
-Use a `StackLayout` for each row of related fields. This example stacks the fields vertically on narrow screens.
+The legend “Mailing address” gives the fields a shared name. The inner [`StackLayout`](../layouts/stack-layout/examples#responsive-layout) places City, State and ZIP code side by side when there's room and stacks them on narrow screens.
 
 <LivePreview
   componentName="form-field"
@@ -107,7 +107,7 @@ Use a `StackLayout` for each row of related fields. This example stacks the fiel
 
 ## Grouped with empty slot
 
-Use `GridLayout` to align fields across columns when a row has an empty slot.
+Use [`GridLayout`](../layouts/grid-layout/examples#columns-and-rows) to align fields across columns when a row has an empty slot.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithEmptySlot" />
 
