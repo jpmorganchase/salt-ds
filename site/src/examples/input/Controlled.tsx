@@ -11,7 +11,7 @@ export const Controlled = (): ReactElement => {
   return (
     <FormField style={{ width: "256px" }}>
       <FormFieldLabel>Name</FormFieldLabel>
-      <Input value={value} inputProps={{ onChange: handleChange }} />
+      <Input value={value} onChange={handleChange} />
     </FormField>
   );
 };

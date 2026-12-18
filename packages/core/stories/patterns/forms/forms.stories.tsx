@@ -26,7 +26,7 @@ export const StandardLayout = () => {
   const [isError, setIsError] = useState<boolean>(false);
   const MAX_CHARS = 1000;
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const newVal = event.target.value;
     setValue(newVal);
     setIsError(newVal.length > MAX_CHARS);
@@ -158,7 +158,7 @@ export const SecondaryField = () => {
   const [isError, setIsError] = useState<boolean>(false);
   const MAX_CHARS = 1000;
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const newVal = event.target.value;
     setValue(newVal);
     setIsError(newVal.length > MAX_CHARS);
@@ -213,7 +213,7 @@ export const SecondaryBackground = () => {
   const [isError, setIsError] = useState<boolean>(false);
   const MAX_CHARS = 1000;
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const newVal = event.target.value;
     setValue(newVal);
     setIsError(newVal.length > MAX_CHARS);

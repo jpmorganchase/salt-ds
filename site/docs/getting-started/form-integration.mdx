@@ -41,9 +41,13 @@ control/group. Do not assume wrapping any widget in FormField connects it.
 
 ### Input, MultilineInput
 
-Control `value`; a named field contributes its text to
-`FormData`. Use `inputRef` / `textAreaRef` for native focus; put native change/blur
-handlers in `inputProps` / `textAreaProps`. The ordinary ref targets the wrapper.
+Pass `value` and `onChange` to the control. Read the text from
+`event.currentTarget.value` in the change handler. A named field contributes its
+text to `FormData`.
+
+Use `inputRef` for Input or `textAreaRef` for MultilineInput to focus the native
+element. The ordinary `ref` targets the wrapper. For a native blur handler, use
+`inputProps.onBlur` or `textAreaProps.onBlur`.
 
 ### NumberInput
 
@@ -114,10 +118,11 @@ element and selection callback, rather than assuming a text-input event.
 
 ### ComboBox, TokenizedInput / TokenizedInputNext
 
-Bind selected options or tokens separately from the editing text. A named input
-or textarea submits the editing text. Serialize the selected identifiers from
-application state. Core `ComboBox` uses `inputRef` and `TokenizedInputNext` uses
-`textAreaRef` for focus.
+Bind selected options or tokens separately from the editing text. For
+`ComboBox`, use `onChange` for the text and `onSelectionChange` for the selected
+options. A named input or textarea submits the editing text. Serialize the
+selected identifiers from application state. Use `inputRef` for focus on
+`ComboBox` and `textAreaRef` for focus on `TokenizedInputNext`.
 
 In a single-select `ComboBox`, editing the label can leave the previous option
 selected. If the user must choose an option, clear the selection when the text
@@ -287,13 +292,11 @@ export function ActionForm({
             inputRef={inputRef}
             readOnly={pending}
             emptyReadOnlyMarker=""
-            inputProps={{
-              "aria-invalid": fieldError ? true : undefined,
-              onChange: (event) => {
-                setEdited(true);
-                setName(event.currentTarget.value);
-              },
+            onChange={(event) => {
+              setEdited(true);
+              setName(event.currentTarget.value);
             }}
+            inputProps={{ "aria-invalid": fieldError ? true : undefined }}
           />
           {fieldError && (
             <FormFieldHelperText>{fieldError}</FormFieldHelperText>
@@ -407,13 +410,13 @@ export function LibraryForm({
                 inputRef={field.ref}
                 readOnly={isSubmitting}
                 emptyReadOnlyMarker=""
+                onChange={(event) => {
+                  setSaved(false);
+                  if (errors.root?.save) clearErrors("root.save");
+                  field.onChange(event);
+                }}
                 inputProps={{
                   "aria-invalid": fieldState.invalid || undefined,
-                  onChange: (event) => {
-                    setSaved(false);
-                    if (errors.root?.save) clearErrors("root.save");
-                    field.onChange(event);
-                  },
                   onBlur: field.onBlur,
                 }}
               />
@@ -441,15 +444,16 @@ export function LibraryForm({
 
 ## Formik and TanStack Form
 
-- With [Formik `useField`](https://formik.org/docs/api/useField), bind `field.name`,
-  `field.value`, `field.onChange` and `field.onBlur` to the native text input paths
-  above. Choose when to expose `meta.error`, such as after `meta.touched` or a submit
-  attempt. Use `resetForm` after successful submission and native refs for error focus.
+- With [Formik `useField`](https://formik.org/docs/api/useField), pass `field.name`,
+  `field.value` and `field.onChange` to the control. Pass `field.onBlur` through
+  `inputProps` or `textAreaProps`. Choose when to expose `meta.error`, such as after
+  `meta.touched` or a submit attempt. Use `resetForm` after successful submission
+  and native refs for error focus.
 - With [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries),
-  bind `field.state.value`; call `field.handleChange(event.currentTarget.value)`
-  and `field.handleBlur()` from native handlers. Adapt checkbox/selection callbacks
-  to their actual values. Map the chosen field error state into FormField and reset
-  through the form API.
+  bind `field.state.value` to `value`. Call `field.handleChange(event.currentTarget.value)`
+  from `onChange` and `field.handleBlur()` from the native blur handler. Adapt
+  checkbox and selection callbacks to their actual values. Map the chosen field
+  error state into FormField and reset through the form API.
 
 Check the full consumer journey: submit the intended values, focus an invalid
 field, retain edits after a failed save, retry, and reset every owned value after

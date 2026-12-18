@@ -176,24 +176,78 @@ describe("GIVEN an Input", () => {
       await expect.element(textbox()).toHaveValue("text value");
     });
 
-    describe("WHEN the input is updated", () => {
-      it("THEN should call onChange with the new value", async () => {
-        const changeSpy = vi.fn();
-        function ControlledInput() {
-          const [value, setValue] = useState("text value");
-          const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-            event.persist();
-            setValue(event.target.value);
-            changeSpy(event);
-          };
-          return <Input value={value} onChange={onChange} />;
-        }
-        await renderWithSalt(<ControlledInput />);
-        await textbox().fill("new value");
-        expect(changeSpy).toHaveBeenCalled();
-        expect(changeSpy.mock.lastCall?.[0].target.value).toBe("new value");
-      });
+    it("updates a controlled input from the top-level change event", async () => {
+      const changed = vi.fn();
+      function ControlledInput() {
+        const [value, setValue] = useState("text value");
+        return (
+          <Input
+            value={value}
+            onChange={(event) => {
+              changed(event.currentTarget.value);
+              setValue(event.currentTarget.value);
+            }}
+          />
+        );
+      }
+      await renderWithSalt(<ControlledInput />);
+      await textbox().fill("new value");
+      await expect.element(textbox()).toHaveValue("new value");
+      await textbox().fill("");
+      await expect.element(textbox()).toHaveValue("");
+      expect(changed.mock.calls).toEqual([["new value"], [""]]);
     });
+  });
+
+  it("calls both change handlers once on the native input", async () => {
+    const inputOnChange = vi.fn();
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <Input
+        inputProps={{
+          onChange: (event) => inputOnChange(event.currentTarget),
+        }}
+        onChange={(event) => onChange(event.currentTarget)}
+      />,
+    );
+    await textbox().fill("Salt");
+    const input = textbox().element();
+    expect(inputOnChange).toHaveBeenCalledExactlyOnceWith(input);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(input);
+    await expect.element(textbox()).toHaveValue("Salt");
+  });
+
+  it("calls onChange even when the edit does not bubble to the form", async () => {
+    const onChange = vi.fn();
+    const onFormChange = vi.fn();
+    await renderWithSalt(
+      <form onChange={onFormChange}>
+        <Input
+          inputProps={{ onChange: (event) => event.stopPropagation() }}
+          onChange={onChange}
+        />
+      </form>,
+    );
+    await textbox().fill("Salt");
+    await expect.element(textbox()).toHaveValue("Salt");
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(onFormChange).not.toHaveBeenCalled();
+  });
+
+  it("ignores adornment changes without stopping them from bubbling to parents", async () => {
+    const onChange = vi.fn();
+    const onFormChange = vi.fn();
+    await renderWithSalt(
+      <form onChange={onFormChange}>
+        <Input
+          onChange={onChange}
+          endAdornment={<input type="checkbox" aria-label="Show details" />}
+        />
+      </form>,
+    );
+    await page.getByRole("checkbox", { name: "Show details" }).click();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onFormChange).toHaveBeenCalledOnce();
   });
 
   describe("WHEN an adornment is given", () => {
