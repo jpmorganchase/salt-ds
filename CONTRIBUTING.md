@@ -340,7 +340,7 @@ gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
   -f assertion='Focus should move directly to Services'
 ```
 
-Add `-f browser=webkit` or `-f browser=firefox` to replay on that engine. The default replay uses Chromium. Omit the baseline to run the usual Firefox and WebKit suite. Hosted replay artifacts support investigation. The local readiness checker expects both the replay and gate from its own checkout.
+Add `-f browser=webkit` or `-f browser=firefox` to replay on that engine. The default replay uses Chromium. This single-test artifact supports investigation. For a regression, preserved behaviour and full gate in one run, use [hosted component verification](./test/readiness.md#hosted-component-verification). Leave both baseline and assignment inputs blank for the usual Firefox and WebKit suite.
 
 ### Verify a unit regression
 

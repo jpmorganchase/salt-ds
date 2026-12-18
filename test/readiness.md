@@ -1,6 +1,6 @@
 # Check a component fix before handover
 
-Use the checker from a trusted Salt checkout, with the clean candidate as the working directory. The operator runs the regression and local gate, inspects their outputs and seals them before the writer can change them. Keep the current criteria, the returned digest and any external decisions outside the writer's control. The checker works offline. It cannot authenticate people or establish the origin of files supplied at sealing time.
+Use the checker from a trusted Salt checkout, with the clean candidate as the working directory. The operator runs the regression and gate in one checkout, locally or on a [hosted runner](#hosted-component-verification), and seals the evidence before the writer can change it. Keep the current criteria, the returned digest and any external decisions outside the writer's control. The checker works offline. It cannot authenticate people or establish the origin of files supplied at sealing time.
 
 ## Set the criteria
 
@@ -32,6 +32,31 @@ node scripts/task.mjs status 7126
 ```
 
 The runner checks prerequisites before spending an attempt. After replay, follow the command in `next`. For this example it runs `node scripts/verify.mjs --criteria test/tasks/rating-webkit.json`. The criteria supply the task, base and browser for the local gate. Add `--plan` for a clone-only preview. Both replay phases and the passing assertions in the gate must report the required browser and React version. The target and preserved test must each pass exactly once. Seal the resulting reports as below, using the absolute criteria path from status.
+
+### Hosted component verification
+
+When the required browser is unavailable locally, a trusted operator can run the replay, full gate, seal and check together in GitHub Actions. Use a reviewed public assignment under `test/tasks`. Retain its SHA-256 before the run. Keep private reports, keys and app details out of workflow inputs and tracked files.
+
+For the [Rating assignment](./tasks/rating-webkit.json), dispatch from the pushed candidate branch with the agreed digest.
+
+```sh
+gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
+  -f assignment=rating-webkit -f browser=webkit \
+  -f criteria_sha256=91ad6d19dd519c44aefca6700e6f2c582b03bc5333b5a8878e565b8ad0df2e29
+```
+
+Check the workflow revision, repository, candidate SHA, run ID and attempt. Look for both test titles and `Hosted record SHA-256` in the successful job log. The runner already rechecked the record there. For failures, inspect the logs, traces and screenshots available in `component-diagnostics`. Only the successful assignment produces a `component-readiness` archive.
+
+For an offline recheck, retain that record digest separately and save the `component-readiness` artifact within seven days. A connected operator can do this with `gh run download "$RUN_ID" -n component-readiness -D "$EVIDENCE"` into a new directory outside the checkout. Compare the run details in `record.json` with GitHub. The digest protects the files after collection. It cannot authenticate who ran the job.
+
+From a clean clone at the exact tested commit, use Git and Node.js 24+ with the original relative assignment path. The checker reads the test and criteria from the clone and verifies the archived reports, logs, traces and React version without installing packages or browsers.
+
+```sh
+node scripts/verify/readiness.mjs check test/tasks/rating-webkit.json \
+  "$EVIDENCE/record.json" "$RECORD_SHA256"
+```
+
+The check prints outstanding decisions and exits 1 while they are pending. The [decision file](#seal-and-check) remains separate. This path works independently of the local task journal. Its `attach` command pairs a local replay with its own seal.
 
 ### Consumer app observations
 

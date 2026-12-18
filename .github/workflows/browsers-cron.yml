@@ -111,8 +111,12 @@ jobs:
             .verification/run-*/report.json
             .verification/run-*/*.log
             .verification/run-*/browser*.json
+            .verification/run-*/traces/*.trace.zip
             .vitest/r-*/summary.json
             .vitest/r-*/*/results.json
+            .vitest/r-*/*/*.trace.zip
+            .vitest/attachments/failure-screenshots/**/*.png
+            test/browser/screenshots/**/*.png
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
