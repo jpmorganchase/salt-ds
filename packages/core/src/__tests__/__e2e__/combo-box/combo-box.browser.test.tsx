@@ -76,6 +76,45 @@ async function expectActive(nameOrIndex: string | number) {
 }
 
 describe("Given a ComboBox", () => {
+  it("calls both change handlers on the native input and opens the options", async () => {
+    const inputOnChange = vi.fn();
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <ComboBox
+        defaultValue=""
+        inputProps={{
+          onChange: (event) => inputOnChange(event.currentTarget),
+        }}
+        onChange={(event) => onChange(event.currentTarget)}
+      >
+        <Option value="Alabama" />
+      </ComboBox>,
+    );
+    await input().fill("A");
+    const field = input().element();
+    expect(inputOnChange).toHaveBeenCalledExactlyOnceWith(field);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(field);
+    await expect.element(input()).toHaveValue("A");
+    await expect.element(listbox()).toBeVisible();
+  });
+
+  it("keeps editing and calls onChange when the edit does not bubble", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <ComboBox
+        defaultValue=""
+        inputProps={{ onChange: (event) => event.stopPropagation() }}
+        onChange={onChange}
+      >
+        <Option value="Alabama" />
+      </ComboBox>,
+    );
+    await input().fill("A");
+    await expect.element(input()).toHaveValue("A");
+    await expect.element(listbox()).toBeVisible();
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+
   it.each(["mouse", "keyboard"])(
     "filters and selects with a %s",
     async (interaction) => {

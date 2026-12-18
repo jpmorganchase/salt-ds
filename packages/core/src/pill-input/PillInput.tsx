@@ -2,7 +2,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { clsx } from "clsx";
 import {
-  type ChangeEvent,
+  type ChangeEventHandler,
   type ComponentPropsWithoutRef,
   type FocusEvent,
   type ForwardedRef,
@@ -32,7 +32,7 @@ import { useTruncatePills } from "./useTruncatePills";
 const withBaseName = makePrefixer("saltPillInput");
 
 export interface PillInputProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue">,
+  extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">,
     Pick<
       ComponentPropsWithoutRef<"input">,
       "disabled" | "value" | "defaultValue" | "placeholder"
@@ -59,6 +59,10 @@ export interface PillInputProps
    * The name applied to the input.
    */
   name?: string;
+  /**
+   * Callback fired when the user edits the `input` element.
+   */
+  onChange?: ChangeEventHandler<HTMLInputElement>;
   /**
    * If `true`, the component is read only.
    */
@@ -133,6 +137,7 @@ export const PillInput = forwardRef(function PillInput(
     inputProps = {},
     inputRef: inputRefProp,
     name,
+    onChange,
     placeholder,
     pills = [],
     onPillRemove,
@@ -202,7 +207,7 @@ export const PillInput = forwardRef(function PillInput(
     "aria-labelledby": inputLabelledBy,
     onBlur,
     onFocus,
-    onChange,
+    onChange: inputOnChange,
     required: inputPropsRequired,
     onKeyDown: inputOnKeyDown,
     ...restInputProps
@@ -232,9 +237,9 @@ export const PillInput = forwardRef(function PillInput(
 
   const handleInputRef = useForkRef(inputRef, inputRefProp);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    setValue(value);
+  const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
+    setValue(event.currentTarget.value);
+    inputOnChange?.(event);
     onChange?.(event);
   };
 
