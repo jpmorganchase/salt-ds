@@ -314,7 +314,7 @@ Choose one package browser test. Its interactions drive the browser. For example
 yarn test:components:investigate packages/core/src/__tests__/__e2e__/interactable-card/interactable-card.browser.test.tsx 'uses one tab stop and exits the group'
 ```
 
-Run from the root with installed dependencies and a local browser. The offline Node entry point is `node scripts/investigateComponents.mjs`. By default it tests the working tree. Add `--before <local-ref>` for a comparison, or also set `--after <local-ref>` to compare two historical revisions. Git and tar supply package sources while tests, stories, theme and dependencies come from the checkout. Use `CI=false` to run from source.
+Run from the root with installed dependencies and a local browser. The offline Node entry point is `node scripts/investigateComponents.mjs`. By default it tests the working tree. Add `--before <local-ref>` for a comparison, or also set `--after <local-ref>` to [compare two historical revisions](./test/tasks/6543/README.md#replay-the-regression). Git and tar supply package sources while tests, stories, theme and dependencies come from the checkout. Use `CI=false` to run from source.
 
 Both runs must pass unless `--expect-failure '<distinctive assertion text>'` specifies the expected failure on the first revision. A timeout, ambiguous match or missing browser keyboard input fails the investigation.
 

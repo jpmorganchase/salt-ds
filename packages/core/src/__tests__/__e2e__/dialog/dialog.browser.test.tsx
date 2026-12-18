@@ -1,12 +1,21 @@
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogHeader,
+} from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
 import * as dialogStories from "~stories/dialog/dialog.stories";
+import * as selectableCardStories from "~stories/patterns/selectable-card/selectable-card.stories";
 
 const { Default, Preheader, LongContent, LongContentWithAriaLabel } =
   composeStories(dialogStories);
+const { SingleSelection } = composeStories(selectableCardStories);
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -130,6 +139,50 @@ describe("GIVEN a Dialog", () => {
     await expect
       .element(page.getByRole("button", { name: "Next" }))
       .toHaveFocus();
+  });
+
+  it("focuses the first enabled card on open when no card is selected and content fits", async () => {
+    let firstFocus: HTMLElement | undefined;
+
+    function PaymentDialog() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Open dialog</Button>
+          <Dialog
+            open={open}
+            onOpenChange={setOpen}
+            onFocusCapture={(event) => {
+              firstFocus ??= event.target;
+            }}
+          >
+            <DialogHeader header="Payment method" />
+            <DialogContent style={{ height: 200, flex: "0 0 auto" }}>
+              <SingleSelection />
+            </DialogContent>
+            <DialogActions>
+              <Button>Continue</Button>
+            </DialogActions>
+          </Dialog>
+        </>
+      );
+    }
+
+    await renderWithSalt(<PaymentDialog />);
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("button", { name: "Open dialog" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.poll(() => firstFocus).toBeDefined();
+    const card = page.getByRole("radio", { name: /Credit Card/ });
+    expect(page.getByRole("region").query()).toBeNull();
+    expect(page.getByRole("radio", { checked: true }).query()).toBeNull();
+    expect(firstFocus, "Credit Card should receive initial focus").toBe(
+      card.element(),
+    );
+    await expect.element(card).toHaveFocus();
   });
 
   it("keeps non-overflowing content out of the tab order", async () => {

@@ -2,11 +2,25 @@
 
 **When the content fit, Dialog skipped the cards in the Core 1.71.0 source and focused Credit Card in 1.72.0.** The branch and main matched 1.72.0. With overflow, the named region received focus first throughout. The [suggested dependency on #6544](https://github.com/jpmorganchase/salt-ds/issues/6543#issuecomment-4649913478) applies only to the overflow case.
 
-**Recommended next step** — Add a [Dialog browser test](../../../packages/core/src/__tests__/__e2e__/dialog/dialog.browser.test.tsx#L128-L140) that checks the first enabled card has focus before Tab when nothing is selected and the content fits. Confirm the reporter’s Core version and overflow state before closing #6543. Keep independent scrolling while maintainers decide whether opening should favour the card when the region is tabbable.
+The [Dialog regression test](../../../packages/core/src/__tests__/__e2e__/dialog/dialog.browser.test.tsx#L144-L186) now covers the short, unselected case. Confirm the reporter’s Core version and overflow state before closing #6543. Keep independent scrolling while maintainers decide whether opening should favour the card when the region is tabbable.
 
 | Before #7001 · content fits                                     | After #7001 · content fits                        | Branch · content overflows                                               |
 | --------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
 | ![Focus outline on Continue below the cards](./before-7001.png) | ![Focus outline on Credit Card](./after-7001.png) | ![Focus outline around the entire Payment method region](./overflow.png) |
+
+## Replay the regression
+
+From a clone with both commits, installed dependencies and Chromium, run the [keyboard investigation](../../../CONTRIBUTING.md#investigate-a-keyboard-journey) at the repository root.
+
+```sh
+node scripts/investigateComponents.mjs \
+  packages/core/src/__tests__/__e2e__/dialog/dialog.browser.test.tsx \
+  'focuses the first enabled card on open' \
+  --before 248126e1a --after cf3afb3ab \
+  --expect-failure 'Credit Card should receive initial focus'
+```
+
+Tab focuses Open dialog. Enter opens the dialog. The test records the first focus target inside it and checks that Credit Card retains focus without another keystroke. The comparison succeeds only when the specified assertion fails on the parent and the same test passes on #7001. Inspect `before/events.json` and `after/events.json` beside the screenshots and traces. Omit all three flags to test the working tree alone.
 
 ## What changed on opening
 
@@ -42,4 +56,4 @@ A fresh reviewer chose to preselect Bank wire before seeing the primary results.
 
 These are Git source comparisons using branch dependencies, React 18.3.1, Floating UI React 0.27.19 and Chromium 154 on Linux. Historical runs used the branch theme. The May lockfile used Floating UI React 0.26.28. The report specified Chrome on macOS without a package version or runnable example. Its exact cause remains unconfirmed.
 
-Salt triage ranked InteractableCard first and Dialog fourth. All 75 existing browser tests passed across the two InteractableCard suites and Dialog. The isolated task journal stopped at `awaiting human` with zero repair attempts. This investigation made no product change.
+During the original investigation, Salt triage ranked InteractableCard first and Dialog fourth. All 75 existing browser tests passed across the two InteractableCard suites and Dialog. The isolated task journal stopped at `awaiting human` with zero repair attempts. This investigation made no product change.
