@@ -8,47 +8,82 @@ data:
   $ref: ./#/data
 ---
 
-## Orientation
+## Horizontal
 
-### Horizontal (default)
+A horizontal stepper displays a sequence of steps arranged left-to-right, letting users see overall progress through a multi-step process at a glance. Steps aren't interactive or navigable.
+
+Steps share the available width equally, and each label is centered below its icon.
+
+Use a horizontal stepper for simple flows of up to six steps with no substeps. For longer or more complex flows, use a [vertical stepper](#vertical).
 
 <LivePreview componentName="stepper" exampleName="Horizontal" />
 
-### Vertical
+## With descriptions
+
+Use the `description` prop on `Step` to add supporting text to a step. The description appears below the label, with the same alignment.
+
+<LivePreview componentName="stepper" exampleName="WithDescriptions" />
+
+## Vertical
+
+Set `orientation="vertical"` on `Stepper` to display steps in a vertical column, stacked top-to-bottom. Labels are left aligned, next to their icons.
+
+Use a vertical stepper for longer, more complex linear flows, where steps benefit from being broken down into more digestible groups. See [nested steps](#nested-steps).
 
 <LivePreview componentName="stepper" exampleName="Vertical" />
 
-## Stage + Status
+## Nested steps
 
-<LivePreview componentName="stepper" exampleName="StageStatus" />
-
-The `Step` component's appearance depends on its `stage` and `status` props.
-When both are set, `status` takes precedence over `stage`. These props control:
-
-- Icon selection
-- Description text color
-- Track (connector) style
-
-## Nested Steps
-
-The `Stepper` component supports nested steps when used in vertical orientation.
-You can nest `Step` components within other `Step` components to create hierarchical step structures.
+`Stepper` supports nested steps only in vertical orientation. You can nest `Step` components within other `Step` components, up to two levels below the top level, to create hierarchical step structures.
 
 ### Behavior
 
-- When nesting steps, the parent `Step` automatically renders a new `Stepper` containing its child steps
-- An expand/collapse button appears on parent steps to toggle visibility of nested steps
-- Parent steps containing the active child step are automatically set to `inprogress` state
+- When you nest steps, the parent `Step` automatically renders a new `Stepper` containing its child steps.
+- An expand/collapse button appears on parent steps to toggle the visibility of nested steps.
+- When a collapsed parent step contains the active step, its label uses a bolder font weight.
+- Child steps don't automatically change the parent's stage or the overall progress. Your application sets the parent's stage. Set `stage="inprogress"` on a parent step while any of its substeps are started but not completed, even if the user has moved to another step. The track after an in-progress step is solid.
 
-### Limitations
+<LivePreview componentName="stepper" exampleName="Substeps" />
 
-- Nested steps are only supported in vertical orientation
+## Stage and status
 
-<LivePreview componentName="stepper" exampleName="NestedSteps" />
+The appearance of `Step` depends on its `stage` and `status` props:
 
-## Controlled Stepper
+- Stage describes progress through the flow, such as completed, active or pending.
+- Status communicates a condition on a step, such as an error or warning.
 
-The `Stepper` and `Step` component are primarily presentational components.
-If you want to control the state of the `Stepper` you can use a custom hook.
+When you set both, `status` takes precedence over `stage` for the icon and the description color. The label and track still follow `stage`.
 
-<LivePreview componentName="stepper" exampleName="Reducer" />
+### Stage
+
+You can choose between the following stages:
+
+- `"pending"` (default): Use this stage when the user hasn't reached the step yet.
+- `"active"`: Use this stage for the step the user is on.
+- `"inprogress"`: Use this stage on a parent step while one of its substeps is active. See [nested steps](#nested-steps).
+- `"completed"`: Use this stage when the user has finished the step, or all its substeps.
+- `"locked"`: Use this stage to display a lock icon on the step.
+
+The track after a completed or in-progress step is solid. The track after an active, pending or locked step is dotted.
+
+### Status
+
+You can choose between the following statuses:
+
+- `"error"`: Use this status to communicate a critical issue the user must resolve before they continue. `Stepper` doesn't stop users from moving to the next step, so your application must handle this. See the [wizard pattern](/salt/patterns/wizard#error).
+- `"warning"`: Use this status to highlight a potential issue. Users can continue without resolving it.
+
+Any stage can be combined with `status="warning"` or `status="error"`, for example `stage="completed"` with `status="warning"`, or `stage="active"` with `status="error"`. A step can have only one status at a time, so warning and error can't be combined.
+
+<LivePreview componentName="stepper" exampleName="StageAndStatus" />
+
+## Controlled stepper
+
+`Stepper` and `Step` only display progress. They don't include navigation. If you need to navigate between steps, we recommend managing the active step in your application and building your own controls.
+
+- **What the application controls:** the active step, by setting `stage` on each `Step`, and any navigation controls, such as Back and Next buttons.
+- **What the stepper displays:** the `stage` and `status` of each step, the track between steps, and the current step indication. It never changes `stage` by itself.
+
+<LivePreview componentName="stepper" exampleName="UpdatingProgress" />
+
+<LivePreview componentName="stepper" exampleName="UpdatingSubsteps" />
