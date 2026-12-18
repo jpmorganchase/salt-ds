@@ -96,6 +96,12 @@ In this destructive example, `initialFocus` points to Cancel so the [documented 
 
 <LivePreview componentName="dialog" exampleName="MandatoryAction" />
 
+## Deletion with focus
+
+When confirming a deletion removes the button that opened the dialog, use `returnFocus` to move focus to a surviving control. This example focuses the next record's Delete button, the previous record's when the last record is deleted, or Add record when no records remain. Cancel receives initial focus, and Cancel or Escape returns focus to the Delete button that opened the dialog. A status message announces the result.
+
+<LivePreview componentName="dialog" exampleName="DeletionWithFocus" />
+
 ## Disable scrim
 
 Use the `disableScrim` prop to prevent the scrim from rendering.

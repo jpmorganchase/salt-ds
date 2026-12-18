@@ -4,8 +4,10 @@ import {
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
+  type FormFieldProps,
   Label,
   MultilineInput,
+  type MultilineInputProps,
   Text,
   useAriaAnnouncer,
 } from "@salt-ds/core";
@@ -39,7 +41,7 @@ export const Default: StoryFn<typeof MultilineInput> = (args) => {
 export const Controlled: StoryFn<typeof MultilineInput> = (args) => {
   const [value, setValue] = useState("Value");
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const value = event.target.value;
     // React 16 backwards compatibility
     event.persist();
@@ -62,7 +64,7 @@ export const ControlledWithAdornment: StoryFn<typeof MultilineInput> = (
 ) => {
   const [value, setValue] = useState("Value");
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const value = event.target.value;
     // React 16 backwards compatibility
     event.persist();
@@ -356,9 +358,24 @@ export const WithMultipleFeatures: StoryFn<typeof MultilineInput> = (args) => {
   );
 };
 
-export const WithFormField: StoryFn<typeof FormField> = (args) => {
+export const WithFormField: StoryFn<
+  MultilineInputProps & Pick<FormFieldProps, "necessity" | "labelPlacement">
+> = ({
+  disabled,
+  readOnly,
+  necessity,
+  labelPlacement,
+  validationStatus,
+  ...args
+}) => {
   return (
-    <FormField {...args}>
+    <FormField
+      disabled={disabled}
+      readOnly={readOnly}
+      necessity={necessity}
+      labelPlacement={labelPlacement}
+      validationStatus={validationStatus}
+    >
       <FormFieldLabel>Comments</FormFieldLabel>
       <MultilineInput defaultValue="Value" {...args} />
       <FormFieldHelperText>

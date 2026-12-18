@@ -16,7 +16,7 @@ Provide an accessible name for dialogs by using the visible `DialogHeader` (reco
 
 ### Focus
 
-The dialog component will trap focus within the dialog when open. This means that the user will not be able to tab out of the dialog and focus will be set to the first focusable element within the dialog. When the dialog is closed, focus will return to the element that triggered the dialog.
+The dialog traps focus while open. By default, focus moves to the first tabbable element in the dialog. When the dialog closes, focus returns to the previously focused element unless you configure [`returnFocus`](#returning-focus-after-an-action).
 
 ### Initial focus
 
@@ -26,6 +26,17 @@ You can control which element receives focus when the dialog is opened by passin
 
 - For dialogs that prompt for user confirmation, the call to action button takes focus first.
 - For dialogs with destructive interactions, the cancel button takes focus first.
+
+### Returning focus after an action
+
+When the element that opened the dialog is removed, pass a ref to `returnFocus` and point it at a focusable element that lets the user continue their task, as described in the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). Set the ref before closing the dialog and keep the target mounted.
+
+- When a menu item opens the dialog, return focus to the menu's trigger.
+- After deleting an item from a list, focus the same action on the next item, or on the previous item if there is no next one. If the list is empty, focus a relevant control that remains, such as an add button.
+
+If your application manages focus, set `returnFocus={false}` to disable automatic focus restoration. Move focus to a suitable control when the dialog closes. Otherwise, focus may fall back to the document body.
+
+Moving focus doesn't announce the outcome, so announce it separately, for example in a `role="status"` region. See the [Deletion with focus example](./examples#deletion-with-focus).
 
 ### Scrollable content
 
@@ -48,13 +59,13 @@ When content in the dialog is scrollable, it will receive keyboard focus (with a
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Escape">
 
-- If focus is in the dialog, Escape closes the dialog and returns focus to the triggering element.
+- If focus is in the dialog, Escape closes the dialog. [`returnFocus`](#returning-focus-after-an-action) controls focus restoration.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Enter / Space">
 
 - If focus is on a button in the dialog button bar, this action activates the button.
-- If focus is on the close button, this action activates the close button, closes the dialog and returns focus to the triggering element.
+- If focus is on the close button, this action closes the dialog. [`returnFocus`](#returning-focus-after-an-action) controls focus restoration.
 
 </KeyboardControl>
 </KeyboardControls>
