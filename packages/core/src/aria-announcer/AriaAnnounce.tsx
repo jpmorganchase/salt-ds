@@ -11,8 +11,9 @@ export interface AriaAnnounceProps extends AnnounceFnOptions {
    */
   announcement?: string;
   /**
-   * Legacy option, precede the announcement with a delay.
-   * @deprecated since 1.60.0. Use your own `setTimeout`, or use `duration` instead.
+   * Delay in milliseconds before the announcement.
+   * @deprecated since 1.60.0. Schedule the call to `announce` with your own
+   * `setTimeout` and cancel it if the message changes or the component unmounts.
    */
   delay?: number;
 }

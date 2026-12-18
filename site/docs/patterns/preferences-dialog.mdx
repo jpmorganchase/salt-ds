@@ -62,12 +62,12 @@ A preferences dialog comprises three key features:
 - Use [`VerticalNavigation`](/salt/components/vertical-navigation) and its item components to display the settings categories, following the [vertical navigation pattern](/salt/patterns/vertical-navigation).
 - Use a [button bar](/salt/patterns/button-bar) to display any actions at the bottom of the dialog. See the button bar pattern to understand how to implement actionable interactions within dialogs across your applications.
 - Use a [parent-child layout](/salt/components/layouts/parent-child-layout) component to position the navigation and content within a preferences dialog.
-- Use `--salt-spacing-300` around the dialog edges, between the header, content and button bar, and between the navigation and the content.
+- Use `--salt-spacing-300` around the dialog edges and between the header, content and button bar. Set `gap={3}` on `ParentChildLayout` to separate the navigation and content by three times `--salt-spacing-100`. At mobile density, this gives 48px while `--salt-spacing-300` gives 24px.
 
 <Diagram
   src="/img/patterns/preferences-dialog/preferences-dialog-spacing.png"
   srcDark="/img/patterns/preferences-dialog/preferences-dialog-spacing-dark.png"
-  alt="Preferences dialog layout: the header, the navigation beside the content, and the button bar, separated and padded by --salt-spacing-300."
+  alt="At medium density, the header, side-by-side navigation and content, and button bar use --salt-spacing-300 for gaps and padding."
   border
 />
 
@@ -161,12 +161,7 @@ We recommend configuring the button bar to display secondary actions to the left
 
 ## Responsive behavior
 
-The preferences dialog is responsive to the width of the application viewport and responds dynamically to the Salt breakpoints.
-
-Once a preference dialog hits a certain breakpoint, you can configure the layout to either:
-
-1. Collapse to allow more room for content.
-2. Change the orientation to stack the button bar.
+Use Salt breakpoints to collapse the navigation or stack the button bar as space becomes limited. [`ParentChildLayout`](/salt/components/layouts/parent-child-layout/examples#collapsed) uses the document body width to decide when to collapse. Use `onCollapseChange` to show the Back button when the settings section occupies the full width.
 
 ### Collapsed navigation
 

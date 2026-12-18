@@ -3,11 +3,12 @@ import {
   Dialog,
   DialogCloseButton,
   DialogContent,
+  DialogHeader,
   Dropdown,
   FlexLayout,
   FormField,
   FormFieldLabel,
-  H2,
+  H3,
   Input,
   Option,
   ParentChildLayout,
@@ -28,7 +29,27 @@ import {
 } from "@salt-ds/icons";
 import { useCallback, useRef, useState } from "react";
 
-import styles from "./PreferencesDialog.module.css";
+const initialPreferences = {
+  language: ["English"],
+  timeFormat: "24 hour",
+  linkDestination: "New window",
+  dateFormat: "MM/DD/YY",
+  numberFormat: "1.000,00",
+  fullName: "",
+  companyId: "",
+  email: "",
+  securityType: ["Password"],
+  fileType: ["PNG"],
+  size: ["1x"],
+  suffix: "",
+  colorProfile: ["sRGB"],
+};
+
+type Preferences = typeof initialPreferences;
+type SettingsProps = {
+  preferences: Preferences;
+  update: (changes: Partial<Preferences>) => void;
+};
 
 const languages = [
   "English",
@@ -40,131 +61,162 @@ const languages = [
   "Ukrainian",
 ];
 
-const displayView = () => (
-  <StackLayout gap={1}>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Language</FormFieldLabel>
-      <Dropdown>
-        {languages.map((lang) => (
-          <Option value={lang} key={lang} />
-        ))}
-      </Dropdown>
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Time format</FormFieldLabel>
-      <RadioButtonGroup direction="horizontal">
-        <RadioButton label="12 hour" />
-        <RadioButton checked label="24 hour" />
-      </RadioButtonGroup>
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Link destination</FormFieldLabel>
-      <RadioButtonGroup>
-        <RadioButton label="Same window" />
-        <RadioButton checked label="New window" />
-      </RadioButtonGroup>
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Date format</FormFieldLabel>
-      <RadioButtonGroup direction="horizontal">
-        <RadioButton label="DD/MM/YY" />
-        <RadioButton checked label="MM/DD/YY" />
-      </RadioButtonGroup>
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Number format</FormFieldLabel>
-      <RadioButtonGroup direction="horizontal">
-        <RadioButton label="1,000.00" />
-        <RadioButton checked label="1.000,00" />
-      </RadioButtonGroup>
-    </FormField>
-  </StackLayout>
-);
+const displayOptions = [
+  ["timeFormat", "Time format", ["12 hour", "24 hour"]],
+  ["linkDestination", "Link destination", ["Same window", "New window"]],
+  ["dateFormat", "Date format", ["DD/MM/YY", "MM/DD/YY"]],
+  ["numberFormat", "Number format", ["1,000.00", "1.000,00"]],
+] as const;
 
-const accountView = () => (
-  <StackLayout gap={1}>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Full name</FormFieldLabel>
-      <Input />
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Company ID</FormFieldLabel>
-      <Input />
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Email</FormFieldLabel>
-      <Input />
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Security type</FormFieldLabel>
-      <Dropdown defaultSelected={["Password"]}>
-        <Option value="Password" key="Password" />
-        <Option value="Soft token" key="Soft token" />
-        <Option value="Biometric" key="Biometric" />
-      </Dropdown>
-    </FormField>
-  </StackLayout>
-);
+function DisplaySettings({ preferences, update }: SettingsProps) {
+  return (
+    <StackLayout gap={1}>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Language</FormFieldLabel>
+        <Dropdown
+          selected={preferences.language}
+          onSelectionChange={(_, language) => update({ language })}
+        >
+          {languages.map((lang) => (
+            <Option value={lang} key={lang} />
+          ))}
+        </Dropdown>
+      </FormField>
+      {displayOptions.map(([field, label, options]) => (
+        <FormField key={field} labelPlacement="left">
+          <FormFieldLabel>{label}</FormFieldLabel>
+          <RadioButtonGroup
+            direction="horizontal"
+            value={preferences[field]}
+            onChange={(event) => update({ [field]: event.target.value })}
+          >
+            {options.map((option) => (
+              <RadioButton key={option} label={option} value={option} />
+            ))}
+          </RadioButtonGroup>
+        </FormField>
+      ))}
+    </StackLayout>
+  );
+}
 
-const exportView = () => (
-  <StackLayout gap={1}>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>File type</FormFieldLabel>
-      <Dropdown defaultSelected={["PNG"]}>
-        <Option value="JPG" />
-        <Option value="PDF" />
-        <Option value="PNG" />
-        <Option value="SVG" />
-      </Dropdown>
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Size</FormFieldLabel>
-      <Dropdown defaultSelected={["1x"]}>
-        <Option value="1x" />
-        <Option value="2x" />
-        <Option value="3x" />
-      </Dropdown>
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Suffix</FormFieldLabel>
-      <Input />
-    </FormField>
-    <FormField labelPlacement="left">
-      <FormFieldLabel>Color profile</FormFieldLabel>
-      <Dropdown defaultSelected={["Same as current (sRGB)"]}>
-        <Option value="Same as current (sRGB)" />
-        <Option value="Display P3" />
-      </Dropdown>
-    </FormField>
-  </StackLayout>
-);
+function AccountSettings({ preferences, update }: SettingsProps) {
+  return (
+    <StackLayout gap={1}>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Full name</FormFieldLabel>
+        <Input
+          value={preferences.fullName}
+          onChange={(event) => update({ fullName: event.currentTarget.value })}
+        />
+      </FormField>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Company ID</FormFieldLabel>
+        <Input
+          value={preferences.companyId}
+          onChange={(event) => update({ companyId: event.currentTarget.value })}
+        />
+      </FormField>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Email</FormFieldLabel>
+        <Input
+          value={preferences.email}
+          inputProps={{ type: "email" }}
+          onChange={(event) => update({ email: event.currentTarget.value })}
+        />
+      </FormField>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Security type</FormFieldLabel>
+        <Dropdown
+          selected={preferences.securityType}
+          onSelectionChange={(_, securityType) => update({ securityType })}
+        >
+          <Option value="Password" />
+          <Option value="Soft token" />
+          <Option value="Biometric" />
+        </Dropdown>
+      </FormField>
+    </StackLayout>
+  );
+}
+
+function ExportSettings({ preferences, update }: SettingsProps) {
+  return (
+    <StackLayout gap={1}>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>File type</FormFieldLabel>
+        <Dropdown
+          selected={preferences.fileType}
+          onSelectionChange={(_, fileType) => update({ fileType })}
+        >
+          <Option value="JPG" />
+          <Option value="PDF" />
+          <Option value="PNG" />
+          <Option value="SVG" />
+        </Dropdown>
+      </FormField>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Size</FormFieldLabel>
+        <Dropdown
+          selected={preferences.size}
+          onSelectionChange={(_, size) => update({ size })}
+        >
+          <Option value="1x" />
+          <Option value="2x" />
+          <Option value="3x" />
+        </Dropdown>
+      </FormField>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Suffix</FormFieldLabel>
+        <Input
+          value={preferences.suffix}
+          onChange={(event) => update({ suffix: event.currentTarget.value })}
+        />
+      </FormField>
+      <FormField labelPlacement="left">
+        <FormFieldLabel>Color profile</FormFieldLabel>
+        <Dropdown
+          selected={preferences.colorProfile}
+          onSelectionChange={(_, colorProfile) => update({ colorProfile })}
+        >
+          <Option value="sRGB" />
+          <Option value="Display P3" />
+        </Dropdown>
+      </FormField>
+    </StackLayout>
+  );
+}
+
+const sections = [
+  {
+    label: "Display",
+    icon: <LaptopIcon aria-hidden />,
+    Settings: DisplaySettings,
+  },
+  {
+    label: "Account",
+    icon: <UserIcon aria-hidden />,
+    Settings: AccountSettings,
+  },
+  {
+    label: "Export",
+    icon: <ExportIcon aria-hidden />,
+    Settings: ExportSettings,
+  },
+];
 
 export const PreferencesDialog = () => {
-  const items = [
-    {
-      label: "Display",
-      icon: <LaptopIcon aria-hidden />,
-      title: "Display settings",
-      view: displayView,
-    },
-    {
-      label: "Account",
-      icon: <UserIcon aria-hidden />,
-      title: "Account settings",
-      view: accountView,
-    },
-    {
-      label: "Export",
-      icon: <ExportIcon aria-hidden />,
-      title: "Export settings",
-      view: exportView,
-    },
-  ];
+  // Apply changes immediately. Keep preferences above the sections so they
+  // survive navigation, layout changes and reopening the dialog.
+  const [preferences, setPreferences] = useState(initialPreferences);
+  const update = (changes: Partial<Preferences>) => {
+    setPreferences((current) => ({ ...current, ...changes }));
+  };
 
-  const [visibleView, setVisibleView] = useState<"child" | "parent">("child");
-  const [active, setActive] = useState(items[0]);
-  const [collapsed, setCollapsed] = useState<boolean>();
-  const [open, setOpen] = useState<boolean>(false);
+  const [visibleView, setVisibleView] = useState<"child" | "parent">("parent");
+  const [active, setActive] = useState(sections[0]);
+  const [collapsed, setCollapsed] = useState(false);
+  const [open, setOpen] = useState(false);
   const pendingFocus = useRef<"settings" | "category" | null>(null);
 
   // Move focus after an explicit collapsed-view navigation action mounts
@@ -195,16 +247,13 @@ export const PreferencesDialog = () => {
     <VerticalNavigation
       aria-label="Preferences sections"
       appearance="indicator"
-      className={styles.parentView}
+      style={{ minWidth: "20ch" }}
     >
-      {items.map((item) => (
-        <VerticalNavigationItem
-          key={item.label}
-          active={active.label === item.label}
-        >
+      {sections.map((item) => (
+        <VerticalNavigationItem key={item.label} active={active === item}>
           <VerticalNavigationItemContent>
             <VerticalNavigationItemTrigger
-              ref={active.label === item.label ? focusCategory : undefined}
+              ref={active === item ? focusCategory : undefined}
               render={<button type="button" />}
               onClick={() => {
                 setActive(item);
@@ -223,9 +272,9 @@ export const PreferencesDialog = () => {
   );
 
   const child = (
-    <FlexLayout direction="column" gap={0} className={styles.childView}>
-      <FlexLayout gap={1}>
-        {visibleView === "child" && collapsed && (
+    <StackLayout gap="var(--salt-spacing-200)">
+      <FlexLayout gap={1} align="center">
+        {collapsed && (
           <Button
             onClick={showParent}
             appearance="transparent"
@@ -234,53 +283,33 @@ export const PreferencesDialog = () => {
             <ChevronLeftIcon aria-hidden />
           </Button>
         )}
-        <H2
-          ref={focusSettings}
-          tabIndex={-1}
-          style={{ marginBottom: "var(--salt-spacing-200)" }}
-        >
+        <H3 ref={focusSettings} tabIndex={-1} style={{ margin: 0 }}>
           {active.label}
-        </H2>
+        </H3>
       </FlexLayout>
-      {active.view?.()}
-    </FlexLayout>
+      <active.Settings preferences={preferences} update={update} />
+    </StackLayout>
   );
 
-  const handleCollapsed = (isCollapsed: boolean) => {
-    setCollapsed(isCollapsed);
-  };
-
-  const handleRequestOpen = () => {
+  const handleOpen = () => {
+    pendingFocus.current = null;
+    setVisibleView("parent");
     setOpen(true);
-  };
-
-  const onOpenChange = (value: boolean) => {
-    setOpen(value);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
   };
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Open Preferences Dialog</Button>
-      <Dialog
-        aria-label="Preferences"
-        size={"medium"}
-        open={open}
-        onOpenChange={onOpenChange}
-        className={styles.dialog}
-      >
-        <DialogCloseButton onClick={handleClose} />
+      <Button onClick={handleOpen}>Open Preferences Dialog</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogHeader header="Preferences" />
+        <DialogCloseButton onClick={() => setOpen(false)} />
         <DialogContent>
           <ParentChildLayout
-            gap={1}
+            gap={3}
             visibleView={visibleView}
             parent={parent}
             child={child}
-            onCollapseChange={handleCollapsed}
-            className={styles.container}
+            onCollapseChange={setCollapsed}
           />
         </DialogContent>
       </Dialog>

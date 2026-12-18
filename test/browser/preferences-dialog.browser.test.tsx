@@ -1,0 +1,110 @@
+import { composeStories } from "@storybook/react-vite";
+import { afterEach, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import * as stories from "~stories/patterns/preferences-dialog/preferences-dialog.stories";
+import { PreferencesDialog } from "../../site/src/examples/parent-child-layout/PreferencesDialog";
+import { renderWithSalt } from "./render";
+
+const { PreferencesDialog: WithActions } = composeStories(stories);
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
+const open = () => button("Open Preferences Dialog").click();
+
+afterEach(async () => {
+  await page.viewport(1280, 1024);
+});
+
+it("keeps each section's live settings when switching sections and reopening", async () => {
+  await page.viewport(1280, 900);
+  await renderWithSalt(<PreferencesDialog />);
+  await open();
+  await button("Account").click();
+  const email = page.getByRole("textbox", { name: "Email" });
+  await email.fill("user@example.com");
+  await button("Export").click();
+  const suffix = page.getByRole("textbox", { name: "Suffix" });
+  await expect.element(suffix).toHaveValue("");
+  await expect
+    .element(page.getByRole("combobox", { name: "Color profile" }))
+    .toHaveTextContent("sRGB");
+  await suffix.fill("-final");
+  await button("Account").click();
+  await expect.element(email).toHaveValue("user@example.com");
+  await button("Close dialog").click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await open();
+  await button("Export").click();
+  await expect.element(suffix).toHaveValue("-final");
+});
+
+it("saves edits across sections and discards cancelled edits", async () => {
+  await page.viewport(1280, 900);
+  await renderWithSalt(<WithActions />);
+  await open();
+  await button("Grid").click();
+  const filters = page.getByRole("switch", { name: "Column filters" });
+  await filters.click();
+  await button("General").click();
+  const vertical = page.getByRole("radio", { name: "Vertical" });
+  await vertical.click();
+  await button("Save").click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await open();
+  await expect.element(vertical).toBeChecked();
+  await button("Grid").click();
+  await expect.element(filters).toBeChecked();
+  await filters.click();
+  await button("Cancel").click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await open();
+  await expect.element(filters).toBeChecked();
+});
+
+it("returns to an invalid export width before saving from another section", async () => {
+  await page.viewport(1280, 900);
+  await renderWithSalt(<WithActions />);
+  await open();
+  await button("Export").click();
+  const width = page.getByRole("spinbutton", { name: "Widget export width" });
+  await width.fill("");
+  await width.fill("-.");
+  await expect.element(width).toHaveValue("");
+  await width.fill(`0.${"1".repeat(101)}`);
+  await expect.element(width).toHaveValue("");
+  await button("General").click();
+  await button("Save").click();
+  await expect.element(width).toHaveFocus();
+  await expect.element(width).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(width)
+    .toHaveAccessibleDescription(/whole number of pixels greater than zero/);
+
+  await width.fill("0");
+  await button("Save").click();
+  await expect.element(width).toHaveFocus();
+  await width.fill("640");
+  await expect.element(width).toHaveAttribute("aria-invalid", "false");
+  await button("Save").click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await open();
+  await expect.element(width).toHaveValue("640");
+});
+
+it("moves focus to the settings heading and back to the selected category when collapsed", async () => {
+  await page.viewport(390, 844);
+  await renderWithSalt(<PreferencesDialog />);
+  await open();
+  await expect.element(button("Close dialog")).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(button("Display")).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(button("Account")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(page.getByRole("heading", { name: "Account" }))
+    .toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(button("Back")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(button("Account")).toHaveFocus();
+});

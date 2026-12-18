@@ -30,6 +30,7 @@ defaults.
 ```tsx
 import { SemanticIconProvider } from "@salt-ds/core";
 import { CheckmarkIcon, TriangleDownIcon } from "@salt-ds/icons";
+import type { ReactNode } from "react";
 
 // Only the overridden roles; every other role keeps its Salt default.
 const productIcons = {
@@ -37,7 +38,7 @@ const productIcons = {
   SuccessIcon: CheckmarkIcon,
 };
 
-export function ProductIconBoundary({ children }) {
+export function ProductIconBoundary({ children }: { children: ReactNode }) {
   return (
     <SemanticIconProvider iconMap={productIcons}>
       {children}
