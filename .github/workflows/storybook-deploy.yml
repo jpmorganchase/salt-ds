@@ -151,6 +151,8 @@ jobs:
       # token, and the Chromatic CLI loads `.storybook/main` and runs the package
       # manager from the working directory, so only component source reaches
       # the disk. TurboSnap needs some of it there to check the stats paths.
+      # The CLI also requires a package manifest; restore it from the trusted
+      # workflow commit, never from the pull request.
       - name: Select the pull request commit with only component source on disk
         if: github.event.workflow_run.event == 'pull_request'
         env:
@@ -165,6 +167,7 @@ jobs:
           git switch --quiet --detach "$HEAD_SHA"
           # Fail if anything other than component source reached the disk.
           [[ "$(LC_ALL=C ls -A)" == $'.git\npackages' ]]
+          git show "${GITHUB_SHA}:package.json" > package.json
       - name: Determine if Chromatic can be skipped for this commit
         id: changed_files
         if: needs.context.outputs.isMainPush == 'true'
