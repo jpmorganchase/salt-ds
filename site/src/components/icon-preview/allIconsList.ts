@@ -1111,3 +1111,24 @@ export const allIcons = {
   ZipIcon,
   ZipSolidIcon,
 };
+
+export const deprecatedIconNames = [
+  "SuccessIcon",
+  "SuccessSolidIcon",
+  "SuccessTickIcon",
+  "StepSuccessIcon",
+  "SuccessSmallIcon",
+  "SuccessSmallSolidIcon",
+  "IconFigmaIcon",
+  "BarChartIcon",
+  "PieChartIcon",
+  "LineChartIcon",
+  "ErrorExecuteIcon",
+  "HelpIcon",
+  "HelpSolidIcon",
+  "StepDefaultIcon",
+  "StepActiveIcon",
+  "ListIcon",
+  "CloseSmallIcon",
+  "LineChartSolidIcon",
+];

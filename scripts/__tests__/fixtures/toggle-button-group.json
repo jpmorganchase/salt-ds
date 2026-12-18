@@ -1,0 +1,10 @@
+{
+  "task": "DEMO-902",
+  "base": "bc5896d07181e4c50ebc95c9d66f13e3b96025f3",
+  "file": "packages/core/src/__tests__/__e2e__/toggle-button-group/toggle-button-group.browser.test.tsx",
+  "target": "GIVEN a ToggleButtonGroup and keyboard navigation > makes the selected button the sole tab stop after activation without focus",
+  "message": "Only Zero should be reachable with Tab",
+  "preserve": "GIVEN a ToggleButtonGroup and keyboard navigation > uses the first enabled button as the tab stop when the selected button is disabled",
+  "questions": [],
+  "appRequired": false
+}

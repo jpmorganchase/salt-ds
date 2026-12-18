@@ -42,18 +42,10 @@ The repo contains below packages under `/packages`
    - Remove everything except the icon paths (Figma frames, background rects, wrapping groups) and remove `fill` attributes so the icon inherits its color.
    - Keep the `width="12" height="12" viewBox="0 0 12 12"` attributes. See existing SVGs in the folder for reference.
 2. If the icon replaces an existing one, add an entry to `DEPRECATED_ICONS` in `packages/icons/scripts/generateIcons.mjs`, e.g. `{ componentName: "OldName", replacement: "NewName", since: "1.20.0" }`. Keep the deprecated icon's SVG and exports for compatibility.
-3. Update the icon synonyms used by the site's icon search:
-
-   1. Add a row for the new icon and remove rows for any deprecated icons from the Icons Synonym List spreadsheet.
-   2. Copy the spreadsheet to `scripts/Icons Synonym List.xlsx`.
-   3. From the repository root, run `node scripts/makeSynonym.mjs`. This regenerates `site/src/components/icon-preview/salt-icon-synonym.json` from the spreadsheet.
-   4. Review the diff. The script regenerates the whole file, so if the spreadsheet is out of date it can revert changes made directly to the JSON. Keep only the intended changes and update the spreadsheet to match.
-   5. Delete `scripts/Icons Synonym List.xlsx`. Do not commit it.
-
-   Remove the entire JSON entry for each deprecated icon. An empty synonym array or an explicit `deprecated` category is not sufficient. The missing entry places the icon in the site's Deprecated group and keeps it searchable by component name only.
-
+3. Update the search terms and category in `site/src/components/icon-preview/salt-icon-synonym.json`. A row covers both the outline and solid variants. Remove rows for deprecated icons. The site gets deprecations from the generator.
+   For bulk imports, `node scripts/makeSynonym.mjs` replaces the JSON from `scripts/Icons Synonym List.xlsx`. Check the diff for unrelated changes and keep the spreadsheet out of Git.
 4. Navigate to `packages/icons` e.g. `cd packages/icons`.
-5. Run `yarn build:icons` to build the icons. This first checks that deprecated icons have no matching synonym entries, including shared entries for solid variants. The check also runs in CI through `yarn build`. Generation then updates `src/components`, `src/components/index.ts`, `saltIcons.css`, `stories/icon.all.ts` and `site/src/components/icon-preview/allIconsList.ts`.
+5. Run `yarn build:icons` to validate metadata and regenerate the components, CSS, stories and site index.
 6. From the repository root, run `yarn test:components packages/icons` to verify the icons.
 7. Write a changeset using `yarn changeset`, this should have the format:
 
@@ -256,6 +248,101 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 5. Add a changeset with the appropriate information.
 6. Any components using the deprecated tokens where the replacement token has the same value can use the replacement token instead immediately. If the value of the replacement token differs, this should be noted in the changeset.
 
+### Verify a change locally
+
+From the repository root, Git and Node.js 24+ are enough to check prerequisites, locate a browser suite and inspect the verification plan. Use a local file or pipe a report to `node scripts/triageComponent.mjs -`. No tracker credentials or downloads are needed for discovery.
+
+```sh
+node scripts/verify/doctor.mjs
+node scripts/triageComponent.mjs scripts/__tests__/fixtures/mega-menu.jira.json
+node scripts/verify.mjs --plan --base HEAD
+```
+
+Before going offline, install dependencies with the pinned Yarn release (`yarn install --immutable`) and keep the Git revision to compare. Without a global Yarn command, replace `yarn` with the `node` command the doctor prints for the checked-in release. Both replay commands use Git and tar. Browser tests also need a local browser. Use `--no-browser` with the doctor for unit work. If prerequisites are missing, report what you could establish from source and which checks still need to run.
+
+- **Components** · [Find a suite](#find-browser-tests-from-a-saved-report), run `yarn test:components <file>` and [replay the failing interaction](#verify-a-component-regression). Trace the adjacent behaviour separately.
+- **Package logic** · Run `yarn vitest run <file>` and [replay the regression with a passing control](#verify-a-unit-regression).
+- **Wider checks** · Run `yarn verify --base <local-ref>` for the whole change. Add `--task <key>` to group attempts locally.
+
+`yarn verify` compares the working tree with its merge base with the local `origin/main` or `main`. It includes staged, unstaged and untracked files. Use `--base HEAD` for uncommitted work or `--base <local-ref>` for another branch. A missing explicit ref fails. Without a local main branch, verification runs the full suite and checks changesets for uncommitted work. `--plan` previews the selection without running checks.
+
+Verification and regression replays check HEAD and the working tree at the start and end. A changed HEAD or a switch between clean and dirty fails the run. Use a dedicated, clean checkout for review evidence. Dirty runs are for iteration.
+
+`verificationReview` lists changes to tests, workflows and other verification inputs. To check a candidate independently, run `node scripts/verify/review.mjs <base-sha> <candidate-sha>` from a trusted Salt checkout containing both commits. The command needs only Git and Node.js.
+
+| Command              | Coverage                                                                                                                                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yarn verify:doctor` | Checks the Yarn pin and installed dependencies, opens the configured browser headlessly and checks package entry points. Add `--build` to fail on missing outputs or sources newer than the build.                                                                                  |
+| `yarn verify --unit` | Checks package import boundaries, changesets and generated icons without rewriting files. Runs unit tests and repeats calendar and Day.js checks in New York and London.                                                                                                            |
+| `yarn verify`        | Adds lint, formatting and type checks. For package source changes it builds from checked-in sources and checks a consumer against React 16–19 types. Follows TypeScript imports through stories to select browser suites. Shared or unmapped inputs trigger the full browser suite. |
+| `yarn verify --full` | Forces package, consumer and browser coverage. CI still runs the full React browser matrix separately.                                                                                                                                                                              |
+
+Each package with changes under `packages/*/src` outside tests needs a release decision in a changed changeset. Use `yarn changeset` for user-facing changes. For an internal change, Changesets accepts `"@salt-ds/core": none` with a summary explaining why no release is needed.
+
+The latest result is in `.verification/report.json`. Full local browser runs use sequential shards sized for at most 24 expected files each. CI controls its own matrix. The report lists their JSON files in `browserReports` and verification requires a passing test in every applicable file. The panels theme suite requires React 18 or later. Each run keeps its own logs, browser results and failure traces with actions and screenshots in `.verification/run-*/`. For DOM snapshots and network activity, use `yarn test:components:trace <file.browser.test.tsx>` on the affected suite. The standalone Node entry point for feedback is `scripts/verify/feedback.mjs`.
+
+### Find browser tests from a saved report
+
+Run from the repository root with Node.js 24 or later. Discovery reads a single Jira issue JSON file (`key`, `fields.summary` and text or rich-text `fields.description`), Salt GitHub issue JSON (`number`, `title`, `body`) or plain text. Use `-` for stdin. It ranks local test files using component names, package names and test variants. It needs no installed packages, network, agent or tracker credentials.
+
+To capture evidence offline, install dependencies with `yarn install --immutable` and have Chrome or Chromium available before disconnecting. Select a candidate number and optionally filter by test name. An empty list means no component name matched.
+
+```sh
+node scripts/triageComponent.mjs scripts/__tests__/fixtures/mega-menu.jira.json --trace 1 'skips inert content'
+```
+
+The command stores results and traces under `.vitest/`. If the report has an issue reference, `issue.json` records that reference and the selected file. The report body stays out of the evidence. To view a trace locally, run `node node_modules/playwright/cli.js show-trace <path-to-trace.zip>`.
+
+### Reproduce a browser interaction
+
+`yarn test:components` runs against source locally. CI tests built packages after `yarn build`. Both use Chrome by default. Linux development machines without Chrome can use system Chromium at `/usr/bin/chromium`. Set `SALT_CHROMIUM_EXECUTABLE` to choose another binary.
+
+To replay keyboard focus leaving the Mega Menu, run the following from the repository root.
+
+```sh
+yarn test:components:trace packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content|tabbing out after the last trigger'
+```
+
+The optional second argument filters test names. The command prints the Playwright viewer command and saves traces and `results.json` under a fresh `.vitest/` directory. To capture a whole file against built packages, supply its path as `trace_file` when running the Test workflow manually.
+
+### Verify a component regression
+
+Run the same browser test against a known failing commit and the working tree. This example replays a Mega Menu focus bug.
+
+```sh
+yarn test:components:regression 404d97fb08 packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx 'skips inert content' 'Focus should move directly to Services'
+```
+
+Select one package test by name pattern and supply a distinctive part of the expected assertion message. An optional final argument records a Jira key such as `DEMO-421` or a Salt GitHub issue number. For offline use, run `node scripts/checkComponentRegression.mjs` with the same arguments and a locally available baseline commit. The command uses Git and tar to isolate the old package sources, keeping the current tests, stories and dependencies. When the specified assertion fails on the old source and the same test passes locally, the command saves `summary.json` alongside both Vitest reports and Playwright traces under `.vitest/r-*/`.
+
+GitHub Actions is optional. To replay on a pushed branch, supply a baseline SHA from that branch’s history. Only use public information in workflow inputs. GitHub Actions keeps the `component-regression` artifact for seven days, including any partial evidence if the replay fails.
+
+```sh
+gh workflow run browsers-cron.yml --ref "$(git branch --show-current)" \
+  -f baseline=404d97fb08 \
+  -f test_file=packages/core/src/__tests__/__e2e__/mega-menu/mega-menu-keyboard-navigation.browser.test.tsx \
+  -f test_pattern='skips inert content' \
+  -f assertion='Focus should move directly to Services'
+```
+
+Add `-f browser=webkit` or `-f browser=firefox` to replay on that engine. The default replay uses Chromium. This single-test artifact supports investigation. Leave the baseline blank for the usual Firefox and WebKit suite.
+
+### Verify a unit regression
+
+For a tracked `packages/<package>/src/__tests__/…/*.spec.ts`, save a private JSON object with six strings in `.verification/criteria.json`. Use `task` for the local key, `base` for the full ancestor SHA and `file` for the spec path. Give `target` and `preserve` the full names of two tests in that file, joining suites and titles with a spaced separator as in `suite > test`. Set `message` to a distinctive part of the expected assertion failure.
+
+After committing the fix and test, use a clean checkout and a new output directory.
+
+```sh
+node scripts/verify/unitReplay.mjs .verification/criteria.json .verification/unit-1
+```
+
+Inspect `summary.json` and both Vitest reports. The target must fail as expected on the base, the control must pass on both revisions and every test in the spec must pass on the candidate.
+
+### Follow up on a recurring cause
+
+To measure retries, reuse an optional `--task` label such as a Jira key, issue number or local nickname. `yarn verify:feedback` summarises first attempts, median duration and failures by distinct task. After review or release, record an intervention or escaped regression with `yarn verify:feedback --task DEMO-421 --event intervention` or `--event escaped-regression`. Missing observations stay unknown.
+
 ### Pull requests
 
 - Most pull requests should have a related issue. This helps us track the changes, agree scope and ensures that the pull request is addressing a specific problem or feature.
@@ -263,7 +350,7 @@ In `theme/src/css/deprecated/characteristics.css`, add these 3 tokens:
 - Pull requests should include tests for any new functionality or changes to existing functionality. These can either be behavioral tests using Vitest browser mode or visual tests using Chromatic.
 - Follow the [testing strategy](./TESTING.md) for behavior-focused tests and accessible interactions.
 - Browser tests run with React 16, 17, 18 and 19 in CI, using Strict Mode from React 18, and fail if React logs a warning about an API that is deprecated or behaves differently in other versions.
-- Browser tests run in Chrome by default. They also run nightly in Firefox and WebKit. To run them locally in another browser, install it with `yarn playwright install <browser>` and set `TEST_BROWSER`, e.g. `TEST_BROWSER=webkit yarn test:components`.
+- Browser tests run nightly in Firefox and WebKit. To run them locally in another browser, install it with `yarn playwright install <browser>` and set `TEST_BROWSER`, e.g. `TEST_BROWSER=webkit yarn test:components`.
 - Pull request titles and commits should be written in the present tense, e.g. "Add new icon" or "Fix bug in component".
 - Each user-facing change should be documented in a changeset. The changeset should be written in past tense, e.g. "Added new icon" or "Fixed bug in component".
 - To help efficiency, please self-review your pull request before submitting it.

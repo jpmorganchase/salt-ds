@@ -4,6 +4,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      trace_file:
+        description: Optional relative path to one .browser.test.tsx file to trace on React 18
+        type: string
+        required: false
   pull_request:
 
 permissions: {}
@@ -91,6 +96,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Use Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -98,7 +104,30 @@ jobs:
           cache: "yarn"
       - name: Install dependencies
         run: yarn
-      - run: yarn run test
+      - name: Verify unit tests, calendar transitions, changesets and generated icons
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+        run: yarn verify --unit --base "$BASE"
+      - name: Highlight changes to verification for maintainers
+        if: always() && hashFiles('.verification/report.json') != ''
+        run: |
+          node --input-type=commonjs <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const { verificationReview } = require("./.verification/report.json");
+          if (verificationReview?.status === "required") {
+            console.log(`**Independent review required** for ${verificationReview.files.length} verification inputs. See the unit-verification report and confirm the diff from a trusted checkout.`);
+          } else if (verificationReview?.status !== "unchanged") {
+            console.log("Verification changes unknown. Check the base and candidate before acceptance.");
+          }
+          NODE
+      - name: Upload verification report and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unit-verification
+          path: .verification/run-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
   browser-test-shards:
     name: Browser Tests (React ${{ matrix.react }}, shard ${{ matrix.shard }}/3)
     strategy:
@@ -127,8 +156,38 @@ jobs:
           yarn set resolution react-dom@npm:^18.0.0 "npm:^$REACT_VERSION"
       - name: Build packages
         run: yarn run build
+      - name: Trace selected component tests
+        if: github.event_name == 'workflow_dispatch' && matrix.react == 18 && matrix.shard == 1 && inputs.trace_file != ''
+        id: trace
+        env:
+          TRACE_FILE: ${{ inputs.trace_file }}
+        run: yarn test:components:trace "$TRACE_FILE"
+      - name: Upload component traces and results
+        if: always() && (steps.trace.outcome == 'success' || steps.trace.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: browser-traces-react-18
+          path: |
+            .vitest/t-*/*.trace.zip
+            .vitest/t-*/results.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Test Components
-        run: yarn run test:components --shard=${{ matrix.shard }}/3
+        id: components
+        run: >-
+          yarn run test:components --shard=${{ matrix.shard }}/3
+          --reporter=default --reporter=github-actions --reporter=json
+          --outputFile.json=.vitest/browser-results/react-${{ matrix.react }}-shard-${{ matrix.shard }}.json
+      - name: Upload browser results
+        if: always() && (steps.components.outcome == 'success' || steps.components.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: browser-results-${{ matrix.react }}-shard${{ matrix.shard }}
+          path: .vitest/browser-results/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
@@ -145,7 +204,7 @@ jobs:
     needs: browser-test-shards
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
       - name: Require all browser shards to pass
         env:
@@ -155,3 +214,21 @@ jobs:
             echo "::error::Browser test shards finished with $BROWSER_TEST_RESULT."
             exit 1
           fi
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+      - name: Download browser results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: browser-results-*
+          path: browser-results
+          merge-multiple: true
+      # A passing shard can still hide a file whose suites all skipped.
+      # Keep --react in step with the browser-test-shards matrix.
+      - name: Require a passing test in every browser file on every React version
+        run: node scripts/verify/browserCoverage.mjs browser-results --react 16,17,18,19 --shards 3

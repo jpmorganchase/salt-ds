@@ -3,6 +3,7 @@ node_modules
 /.yarn
 
 # testing
+/.verification/
 /coverage
 .nyc_output
 
