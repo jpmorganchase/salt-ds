@@ -87,7 +87,7 @@ it("closes immediately when preferences are untouched or changed back", async ()
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 });
 
-it.each(["Escape", "scrim"])(
+it.each(["Escape", "Cancel"])(
   "keeps the draft and returns focus to the current section after %s",
   async (dismissal) => {
     await renderWithSalt(<WithActions />);
@@ -99,6 +99,8 @@ it.each(["Escape", "scrim"])(
       await userEvent.keyboard("{Escape}");
     } else {
       await mouse.click({ x: 4, y: 4 });
+      await expect.element(filters).toBeChecked();
+      await button("Cancel").click();
     }
     await expect.element(button("Keep editing")).toHaveFocus();
     await userEvent.keyboard(dismissal === "Escape" ? "{Escape}" : "{Enter}");

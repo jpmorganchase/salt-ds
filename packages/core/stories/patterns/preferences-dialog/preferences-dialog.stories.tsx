@@ -318,6 +318,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   };
   const [open, setOpen] = useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const hasChanges = JSON.stringify(draft) !== JSON.stringify(saved);
   const discardMessageId = useId();
   const [currentSection, setCurrentSection] = useState(sections[0]);
   const [collapsed, setCollapsed] = useState(false);
@@ -382,7 +383,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const requestClose = () => {
     if (confirmingDiscard) {
       keepEditing();
-    } else if (JSON.stringify(draft) !== JSON.stringify(saved)) {
+    } else if (hasChanges) {
       setConfirmingDiscard(true);
     } else {
       setOpen(false);
@@ -444,9 +445,10 @@ const PreferencesDialogTemplate: StoryFn = () => {
       <Dialog
         style={{ minHeight: "60%" }}
         open={open}
-        disableDismiss={confirmingDiscard}
+        disableDismiss={hasChanges}
         onOpenChange={(nextOpen) => {
-          if (!nextOpen) requestClose();
+          // Let Escape finish propagating before switching the dialog content.
+          if (!nextOpen) requestAnimationFrame(requestClose);
         }}
       >
         <DialogHeader
