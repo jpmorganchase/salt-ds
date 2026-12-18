@@ -1,0 +1,50 @@
+[
+  {
+    "event": "keydown",
+    "key": "Tab",
+    "trusted": true,
+    "target": {
+      "role": "body",
+      "name": "",
+      "tabIndex": -1
+    }
+  },
+  {
+    "event": "focusin",
+    "trusted": true,
+    "target": {
+      "role": "button",
+      "name": "Open dialog",
+      "tabIndex": 0
+    }
+  },
+  {
+    "event": "keydown",
+    "key": "Enter",
+    "trusted": true,
+    "target": {
+      "role": "button",
+      "name": "Open dialog",
+      "tabIndex": 0
+    }
+  },
+  {
+    "event": "focusin",
+    "trusted": true,
+    "target": {
+      "role": "radio",
+      "name": "Credit Card Make a payment by credit or debit card",
+      "tabIndex": 0,
+      "checked": "false"
+    }
+  },
+  {
+    "event": "end",
+    "target": {
+      "role": "radio",
+      "name": "Credit Card Make a payment by credit or debit card",
+      "tabIndex": 0,
+      "checked": "false"
+    }
+  }
+]

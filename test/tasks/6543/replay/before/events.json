@@ -1,0 +1,48 @@
+[
+  {
+    "event": "keydown",
+    "key": "Tab",
+    "trusted": true,
+    "target": {
+      "role": "body",
+      "name": "",
+      "tabIndex": -1
+    }
+  },
+  {
+    "event": "focusin",
+    "trusted": true,
+    "target": {
+      "role": "button",
+      "name": "Open dialog",
+      "tabIndex": 0
+    }
+  },
+  {
+    "event": "keydown",
+    "key": "Enter",
+    "trusted": true,
+    "target": {
+      "role": "button",
+      "name": "Open dialog",
+      "tabIndex": 0
+    }
+  },
+  {
+    "event": "focusin",
+    "trusted": true,
+    "target": {
+      "role": "button",
+      "name": "Continue",
+      "tabIndex": 0
+    }
+  },
+  {
+    "event": "end",
+    "target": {
+      "role": "button",
+      "name": "Continue",
+      "tabIndex": 0
+    }
+  }
+]

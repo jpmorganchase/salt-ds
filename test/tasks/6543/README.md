@@ -22,6 +22,15 @@ node scripts/investigateComponents.mjs \
 
 Tab focuses Open dialog. Enter opens the dialog. The test records the first focus target inside it and checks that Credit Card retains focus without another keystroke. The comparison succeeds only when the specified assertion fails on the parent and the same test passes on #7001. Inspect `before/events.json` and `after/events.json` beside the screenshots and traces. Omit all three flags to test the working tree alone.
 
+We ran this command in a clean local clone of `baa11221c` with the remote removed and dependencies installed from the offline cache. Both Chromium traces recorded Tab and Enter. Both runs used the same test file (SHA-256 `9bf052f0be9419d9c95581ddd6da1c304d103ef5e55af00f54d08fd34304f2c5`).
+
+| Package source     | Assertion | First and final focus inside Dialog | Evidence                                                                      |
+| ------------------ | --------- | ----------------------------------- | ----------------------------------------------------------------------------- |
+| Parent `248126e1a` | Failed    | Continue button                     | [Events](./replay/before/events.json) · [Screenshot](./replay/before/end.png) |
+| #7001 `cf3afb3ab`  | Passed    | Credit Card radio, unselected       | [Events](./replay/after/events.json) · [Screenshot](./replay/after/end.png)   |
+
+The working tree also passed and produced the same event sequence as #7001. The comparison used the checkout’s theme, React 18.3.1 and Chromium 154 on Linux. Rerun locally for the full Playwright archives.
+
 ## What changed on opening
 
 With no header controls, no selection and default focus, each opening produced one in-dialog `focusin`. Focus stayed there until the next key.
