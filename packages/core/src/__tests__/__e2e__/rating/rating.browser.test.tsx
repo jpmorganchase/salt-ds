@@ -1,6 +1,6 @@
 import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it, vi } from "vitest";
-import { page, server, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { checkAccessibility } from "~browser-test-utils/accessibility";
 
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -118,6 +118,35 @@ describe("GIVEN a Rating component", () => {
     it("THEN should handle selection using keyboard", async () => {
       await exerciseKeyboard(Controlled);
     });
+
+    it("SHOULD wrap focus and selection without native radio wrapping", async () => {
+      const spy = vi.fn();
+      await renderWithSalt(
+        // Cancel the browser default after Rating handles the key so native
+        // wrapping in Chromium and Firefox cannot mask the WebKit bug (#7126).
+        <div
+          onKeyDown={(event) => {
+            if (event.key.startsWith("Arrow")) event.preventDefault();
+          }}
+        >
+          <Controlled max={3} onChange={spy} />
+        </div>,
+      );
+      await userEvent.tab();
+      await expect.element(radio("1 Star")).toHaveFocus();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(
+        document.activeElement,
+        "Left Arrow should wrap focus from the first star to the last",
+      ).toBe(radio("3 Stars").element());
+      await expect.element(radio("3 Stars")).toBeChecked();
+      expectChange(spy, 3);
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.element(radio("1 Star")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
+      expectChange(spy, 1);
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe("WHEN mounted as an uncontrolled component", () => {
@@ -138,25 +167,51 @@ describe("GIVEN a Rating component", () => {
       await exerciseKeyboard(Default);
     });
 
-    // Safari's native radio groups stop at the ends instead of wrapping, so
-    // Rating does not wrap there, contrary to its accessibility docs (#7126).
-    it.skipIf(server.browser === "webkit")(
-      "THEN should wrap around values with arrow keys",
-      async () => {
-        const spy = vi.fn();
-        await renderWithSalt(<Default onChange={spy} />);
-        await userEvent.tab();
-        await expect.element(radio("1 Star")).toHaveFocus();
-        await userEvent.keyboard("{ArrowLeft}");
+    it("THEN should wrap around values with arrow keys", async () => {
+      const spy = vi.fn();
+      await renderWithSalt(<Default onChange={spy} />);
+      await userEvent.tab();
+      await expect.element(radio("1 Star")).toHaveFocus();
+      for (const [previous, next] of [
+        ["ArrowLeft", "ArrowRight"],
+        ["ArrowUp", "ArrowDown"],
+      ]) {
+        await userEvent.keyboard(`{${previous}}`);
         await expect.element(radio("5 Stars")).toHaveFocus();
         await expect.element(radio("5 Stars")).toBeChecked();
         expectChange(spy, 5);
-        await userEvent.keyboard("{ArrowRight}");
+        await userEvent.keyboard(`{${next}}`);
         await expect.element(radio("1 Star")).toHaveFocus();
         await expect.element(radio("1 Star")).toBeChecked();
         expectChange(spy, 1);
-      },
-    );
+      }
+      expect(spy).toHaveBeenCalledTimes(4);
+    });
+
+    it("SHOULD reverse horizontal wrapping in a right-to-left rating", async () => {
+      await renderWithSalt(<Default dir="rtl" />);
+      await userEvent.tab();
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.element(radio("5 Stars")).toHaveFocus();
+      await expect.element(radio("5 Stars")).toBeChecked();
+      await userEvent.keyboard("{ArrowLeft}");
+      await expect.element(radio("1 Star")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
+    });
+
+    it("SHOULD respect a cancelled arrow key", async () => {
+      const spy = vi.fn();
+      await renderWithSalt(
+        <Default
+          onKeyDown={(event) => event.preventDefault()}
+          onChange={spy}
+        />,
+      );
+      await userEvent.tab();
+      await userEvent.keyboard("{ArrowLeft}");
+      await expect.element(radio("1 Star")).toHaveFocus();
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
   describe("WHEN disabled", () => {
@@ -189,6 +244,16 @@ describe("GIVEN a Rating component", () => {
   });
 
   describe("WHEN read-only", () => {
+    it("SHOULD wrap focus without changing the selection", async () => {
+      const spy = vi.fn();
+      await renderWithSalt(<ReadOnly defaultValue={1} onChange={spy} />);
+      await userEvent.tab();
+      await userEvent.keyboard("{ArrowUp}");
+      await expect.element(radio("5 Stars")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
     it("SHOULD be focusable", async () => {
       const spy = vi.fn();
       await renderWithSalt(<ReadOnly defaultValue={3} onChange={spy} />);

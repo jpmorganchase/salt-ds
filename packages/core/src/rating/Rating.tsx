@@ -5,6 +5,7 @@ import {
   type ChangeEvent,
   type ComponentPropsWithoutRef,
   forwardRef,
+  type KeyboardEvent,
   type MouseEvent,
   useState,
 } from "react";
@@ -75,6 +76,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
     defaultValue = 0,
     name: nameProp,
     onChange,
+    onKeyDown,
     className,
     readOnly: readOnlyProp,
     disabled: disabledProp,
@@ -133,6 +135,42 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
     onChange?.(event, itemValue);
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    const { key, target, currentTarget } = event;
+    if (
+      event.defaultPrevented ||
+      disabled ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      !key.startsWith("Arrow")
+    ) {
+      return;
+    }
+
+    // WebKit stops at the ends of a radio group. Keep native navigation
+    // between stars and only handle the two wraparound moves.
+    const radios = currentTarget.querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]',
+    );
+    if (radios.length < 2) return;
+    const first = radios[0];
+    const last = radios[radios.length - 1];
+    const rtl =
+      targetWindow?.getComputedStyle(currentTarget).direction === "rtl";
+    const previous =
+      key === "ArrowUp" || key === (rtl ? "ArrowRight" : "ArrowLeft");
+    const next =
+      key === "ArrowDown" || key === (rtl ? "ArrowLeft" : "ArrowRight");
+    if ((target === first && previous) || (target === last && next)) {
+      event.preventDefault();
+      const destination = target === first ? last : first;
+      destination.focus();
+      if (!readOnly) destination.click();
+    }
+  };
+
   return (
     <div
       ref={ref}
@@ -142,6 +180,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
         className,
       )}
       {...restProps}
+      onKeyDown={handleKeyDown}
     >
       <div
         role="radiogroup"
