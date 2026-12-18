@@ -371,6 +371,7 @@ export const DateInputSingle = forwardRef<HTMLDivElement, DateInputSingleProps>(
             [withBaseName("readOnly")]: isReadOnly,
             [withBaseName(validationStatus ?? "")]: validationStatus,
             [withBaseName("bordered")]: bordered,
+            [withBaseName("withEndAdornment")]: Boolean(endAdornment),
           },
           className,
         )}
@@ -407,12 +408,14 @@ export const DateInputSingle = forwardRef<HTMLDivElement, DateInputSingleProps>(
           onFocus={!isDisabled ? handleFocus : undefined}
           required={isRequired}
         />
-        <div className={withBaseName("endAdornmentContainer")}>
-          {!isDisabled && validationStatus && (
-            <StatusAdornment status={validationStatus} />
-          )}
-          {endAdornment}
-        </div>
+        {!isDisabled && validationStatus && (
+          <StatusAdornment status={validationStatus} />
+        )}
+        {endAdornment && (
+          <div className={withBaseName("endAdornmentContainer")}>
+            {endAdornment}
+          </div>
+        )}
         <div className={withBaseName("activationIndicator")} />
       </div>
     );

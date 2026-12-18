@@ -1,6 +1,7 @@
 .saltStatusAdornment {
   align-self: center;
   display: inline-block;
+  flex-shrink: 0;
   fill: var(--saltStatusAdornment-color, var(--statusAdornment-color));
   height: var(--salt-size-adornment);
   min-height: var(--salt-size-adornment);

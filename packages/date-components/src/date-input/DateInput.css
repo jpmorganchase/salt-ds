@@ -187,9 +187,19 @@
 
 /* Style applied to end adornments */
 .saltDateInput-endAdornmentContainer {
+  align-items: center;
+  align-self: stretch;
   display: inline-flex;
-  column-gap: var(--salt-spacing-50);
-  align-items: flex-end;
+  padding-left: var(--salt-spacing-100);
+  column-gap: var(--salt-spacing-100);
+}
+
+.saltDateInput-withEndAdornment {
+  padding-right: 0;
+}
+
+.saltDateInput-withEndAdornment .saltDateInput-endAdornmentContainer {
+  padding-right: var(--saltDateInput-paddingRight, var(--salt-spacing-100));
 }
 
 .saltDateInput-endAdornmentContainer .saltButton ~ .saltButton {
