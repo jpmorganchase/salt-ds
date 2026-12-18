@@ -28,6 +28,7 @@ import {
   vi,
 } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { mouse } from "~browser-test-utils/pointer";
 import { renderWithSalt } from "~browser-test-utils/render";
 import * as datePickerStories from "~stories/date-picker/date-picker.stories";
 
@@ -169,6 +170,27 @@ export function registerAdapterTests(
         await trigger.click();
         await expectCalendarCount(2);
         await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+      });
+
+      it("SHOULD NOT focus the inputs WHEN pressing the space around the calendar button", async () => {
+        await render(<Range />);
+        // Points inside the 24px target-size circle around the button
+        const buttonRect = calendarTrigger().element().getBoundingClientRect();
+
+        await mouse.click({
+          x: buttonRect.right + 1,
+          y: buttonRect.top + buttonRect.height / 2,
+        });
+        await expect.element(startInput()).not.toHaveFocus();
+        await expect.element(endInput()).not.toHaveFocus();
+
+        await mouse.click({
+          x: buttonRect.left + buttonRect.width / 2,
+          y: buttonRect.top - 1,
+        });
+        await expect.element(startInput()).not.toHaveFocus();
+        await expect.element(endInput()).not.toHaveFocus();
+        await expectCalendarCount(0);
       });
 
       it("SHOULD open calendar overlay when using down arrow", async () => {

@@ -13,26 +13,28 @@ data:
 Improve accessibility by customizing the `aria-label` prop to provide additional context. For example:
 
 ```jsx
-<Stepper aria-label="Onboarding Process steps">
+<Stepper aria-label="Onboarding process steps">
   <Step label="Step 1" stage="completed" />
-  <Step label="Step 2" stage="inprogress" />
+  <Step label="Step 2" stage="active" />
   <Step label="Step 3" stage="pending" />
 </Stepper>
 ```
 
+- Pass plain text to `label` and `description`. Screen readers announce them together, so other content, such as an element, isn't announced correctly.
+- Don't repeat the stage or status in `label` or `description`. The stepper already conveys it to screen readers.
+
 ## Keyboard interactions
 
-Keyboard interactions apply to only Steppers with steps with nested substeps.
-In those cases the parent step renders automatically a button that allows
-for expanding or collapsing the substeps.
+Ordinary steps aren't interactive, so they don't receive keyboard focus and aren't part of the tab order. Users can't move between steps with the keyboard. The surrounding application controls navigation, and any controls you build for it follow the tab order of the page. Only steps with nested substeps contain a focusable element: the expand/collapse button that the parent step renders automatically.
+
+The keyboard interactions below apply only to steppers with nested, expandable steps.
 
 <KeyboardControls>
 <KeyboardControl keyOrCombos="Tab">
 
 - Moves the focus down to the next expand button.
-- By default all steps with substeps are collapsed, meaning only top level
-  expand buttons will be focusable. Initially the top most step will be focused.
-- If the substeps contain more substeps, the focus will move to the inside steps only if the parent is expanded.
+- By default, all steps with substeps are collapsed, so only top-level expand buttons are focusable. When focus enters the stepper, it moves to the first expand button.
+- If the substeps contain more substeps, the focus moves to the inside steps only if the parent is expanded.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Shift + Tab">
@@ -42,7 +44,7 @@ for expanding or collapsing the substeps.
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Enter / Space">
 
-- Applicable to only steps with substeps. Those steps are in the collapsed state by default. Using this action on an the arrow button expands or collapses the step.
+- Expands or collapses the focused step. Steps with substeps are collapsed by default.
 
 </KeyboardControl>
 </KeyboardControls>
