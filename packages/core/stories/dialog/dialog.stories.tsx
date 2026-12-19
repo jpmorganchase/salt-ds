@@ -418,6 +418,7 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
 
   const cancel = (
     <Button
+      key="cancel"
       ref={cancelRef}
       appearance="bordered"
       sentiment="accented"
@@ -427,7 +428,7 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
     </Button>
   );
   const deleteAction = (
-    <Button sentiment="negative" onClick={handleClose}>
+    <Button key="delete" sentiment="negative" onClick={handleClose}>
       Delete
     </Button>
   );
@@ -451,18 +452,10 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
         <DialogContent id={descriptionId}>
           This will permanently delete transaction 1428.
         </DialogContent>
-        <DialogActions>
-          {stackActions ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {deleteAction}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {deleteAction}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [deleteAction, cancel] : [cancel, deleteAction]}
         </DialogActions>
       </Dialog>
     </>

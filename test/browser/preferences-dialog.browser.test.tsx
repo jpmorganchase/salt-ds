@@ -44,6 +44,62 @@ it.each([
   },
 );
 
+it.each(["Save", "Cancel"])(
+  "keeps focus on %s when the button bar changes layout",
+  async (action) => {
+    await page.viewport(390, 844);
+    await renderWithSalt(<WithActions />);
+    await open();
+    await button("General").click();
+    await page.getByRole("radio", { name: "Vertical" }).click();
+    await userEvent.tab();
+    if (action === "Cancel") await userEvent.tab();
+    await expect.element(button(action)).toHaveFocus();
+
+    await page.viewport(960, 844);
+    await expect.element(button("General")).toBeVisible();
+    await expect.element(button(action)).toHaveFocus();
+    await page.viewport(390, 844);
+    await expect.element(button("Back")).toBeVisible();
+    await expect.element(button(action)).toHaveFocus();
+  },
+);
+
+it("focuses the selected category when resizing removes the Back button", async () => {
+  await page.viewport(390, 844);
+  await renderWithSalt(<WithActions />);
+  await open();
+  await button("Grid").click();
+  const back = button("Back");
+  await expect.element(back).toBeVisible();
+  (back.element() as HTMLButtonElement).focus();
+  await expect.element(back).toHaveFocus();
+  await page.viewport(960, 844);
+  await expect.element(button("Grid")).toHaveFocus();
+});
+
+it("keeps focus on the chosen discard action when the buttons reorder", async () => {
+  await page.viewport(960, 844);
+  await renderWithSalt(<WithActions />);
+  await open();
+  await button("General").click();
+  await page.getByRole("radio", { name: "Vertical" }).click();
+  await button("Cancel").click();
+  await expect.element(button("Keep editing")).toHaveFocus();
+  await userEvent.tab();
+  const discard = button("Discard changes");
+  await expect.element(discard).toHaveFocus();
+  await page.viewport(390, 844);
+  const actions = page.getByRole("dialog").getByRole("button");
+  await expect.element(actions.first()).toHaveTextContent("Discard changes");
+  await expect.element(discard).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(button("Keep editing")).toHaveFocus();
+  await page.viewport(960, 844);
+  await expect.element(actions.first()).toHaveTextContent("Keep editing");
+  await expect.element(button("Keep editing")).toHaveFocus();
+});
+
 it("keeps each section's live settings when switching sections and reopening", async () => {
   await page.viewport(1280, 900);
   await renderWithSalt(<PreferencesDialog />);

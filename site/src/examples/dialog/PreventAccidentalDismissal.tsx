@@ -4,8 +4,6 @@ import {
   DialogActions,
   DialogContent,
   DialogHeader,
-  FlexLayout,
-  StackLayout,
   useId,
   useResponsiveProp,
 } from "@salt-ds/core";
@@ -24,6 +22,7 @@ export const PreventAccidentalDismissal = () => {
 
   const cancel = (
     <Button
+      key="cancel"
       ref={cancelRef}
       appearance="bordered"
       sentiment="accented"
@@ -34,7 +33,7 @@ export const PreventAccidentalDismissal = () => {
   );
 
   const deleteAction = (
-    <Button sentiment="negative" onClick={handleClose}>
+    <Button key="delete" sentiment="negative" onClick={handleClose}>
       Delete
     </Button>
   );
@@ -56,18 +55,10 @@ export const PreventAccidentalDismissal = () => {
         <DialogContent id={descriptionId}>
           This will permanently delete transaction 1428.
         </DialogContent>
-        <DialogActions>
-          {stackActions ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {deleteAction}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {deleteAction}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [deleteAction, cancel] : [cancel, deleteAction]}
         </DialogActions>
       </Dialog>
     </>

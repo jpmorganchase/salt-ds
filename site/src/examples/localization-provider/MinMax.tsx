@@ -17,6 +17,7 @@ const initialRange = {
 
 export const MinMax = () => {
   const [limits, setLimits] = useState(initialRange);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [visibleMonth, setVisibleMonth] = useState(initialRange.startDate);
   const [invalid, setInvalid] = useState({ start: false, end: false });
   const helperText = invalid.start
@@ -58,6 +59,12 @@ export const MinMax = () => {
             setInvalid({ start: start || reversed, end });
             if (complete && !reversed) {
               setLimits({ startDate, endDate });
+              if (
+                selectedDate &&
+                (selectedDate < startDate || selectedDate > endDate)
+              ) {
+                setSelectedDate(null);
+              }
               if (visibleMonth < startDate || visibleMonth > endDate) {
                 setVisibleMonth(startDate);
               }
@@ -68,6 +75,10 @@ export const MinMax = () => {
       </FormField>
       <Calendar
         selectionVariant="single"
+        selectedDate={selectedDate}
+        onSelectionChange={(_event, date) => {
+          setSelectedDate(date instanceof Date ? date : null);
+        }}
         visibleMonth={visibleMonth}
         onVisibleMonthChange={(_event, month) => {
           if (month instanceof Date) setVisibleMonth(month);

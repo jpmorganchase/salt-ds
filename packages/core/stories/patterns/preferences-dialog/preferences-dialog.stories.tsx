@@ -15,7 +15,6 @@ import {
   ParentChildLayout,
   RadioButton,
   RadioButtonGroup,
-  SplitLayout,
   StackLayout,
   Switch,
   Text,
@@ -330,6 +329,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"parent" | "child">("parent");
   const pendingFocus = useRef<"settings" | "category" | "width" | null>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
   const widthInput = useRef<HTMLInputElement | null>(null);
   const width = Number(draft.widgetWidth);
   const invalidWidth = !Number.isSafeInteger(width) || width < 1;
@@ -368,7 +368,11 @@ const PreferencesDialogTemplate: StoryFn = () => {
     }
   }, []);
   const focusCategory = useCallback((node: HTMLElement | null) => {
-    if (node && pendingFocus.current === "category") {
+    if (
+      node &&
+      (pendingFocus.current === "category" ||
+        node.ownerDocument.activeElement === backButtonRef.current)
+    ) {
       node.focus();
       pendingFocus.current = null;
     }
@@ -440,10 +444,12 @@ const PreferencesDialogTemplate: StoryFn = () => {
 
   const backButton = !confirmingDiscard && collapsed && view === "child" && (
     <Button
+      key="back"
+      ref={backButtonRef}
       sentiment="accented"
       appearance="transparent"
       onClick={handleBack}
-      style={{ width: stackActions ? "100%" : undefined }}
+      style={{ marginInlineEnd: stackActions ? undefined : "auto" }}
     >
       Back
     </Button>
@@ -456,17 +462,16 @@ const PreferencesDialogTemplate: StoryFn = () => {
       sentiment="accented"
       appearance="bordered"
       onClick={requestClose}
-      style={{ width: stackActions ? "100%" : undefined }}
     >
       {confirmingDiscard ? "Keep editing" : "Cancel"}
     </Button>
   );
   const primaryAction = (
     <Button
+      key={confirmingDiscard ? "discard" : "save"}
       sentiment="accented"
       appearance="solid"
       onClick={confirmingDiscard ? () => setOpen(false) : handleSave}
-      style={{ width: stackActions ? "100%" : undefined }}
     >
       {confirmingDiscard ? "Discard changes" : "Save"}
     </Button>
@@ -518,24 +523,12 @@ const PreferencesDialogTemplate: StoryFn = () => {
             />
           )}
         </DialogContent>
-        <DialogActions>
-          {stackActions ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {primaryAction}
-              {secondaryAction}
-              {backButton}
-            </StackLayout>
-          ) : (
-            <SplitLayout
-              startItem={backButton}
-              endItem={
-                <StackLayout direction="row" gap={1}>
-                  {secondaryAction}
-                  {primaryAction}
-                </StackLayout>
-              }
-            />
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions
+            ? [primaryAction, secondaryAction, backButton]
+            : [backButton, secondaryAction, primaryAction]}
         </DialogActions>
       </Dialog>
     </>

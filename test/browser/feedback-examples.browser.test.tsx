@@ -16,8 +16,9 @@ it.each([
   ["site", PreventAccidentalDismissal],
   ["Storybook", MandatoryAction],
 ] as const)(
-  "describes the transaction and focuses Cancel in the %s alert",
+  "describes the transaction and keeps focus on Cancel when the %s alert resizes",
   async (_, Example) => {
+    await page.viewport(1280, 1024);
     await renderWithSalt(<Example />);
     const trigger = page.getByRole("button", { name: "Delete transaction" });
     await trigger.click();
@@ -29,9 +30,15 @@ it.each([
       .toHaveAccessibleDescription(
         "This will permanently delete transaction 1428.",
       );
-    await expect
-      .element(alert.getByRole("button", { name: "Cancel" }))
-      .toHaveFocus();
+    const cancel = alert.getByRole("button", { name: "Cancel" });
+    const firstAction = alert.getByRole("button").first();
+    await expect.element(cancel).toHaveFocus();
+    await page.viewport(390, 844);
+    await expect.element(firstAction).toHaveTextContent("Delete");
+    await expect.element(cancel).toHaveFocus();
+    await page.viewport(1280, 1024);
+    await expect.element(firstAction).toHaveTextContent("Cancel");
+    await expect.element(cancel).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     await expect.element(trigger).toHaveFocus();
   },

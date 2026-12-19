@@ -183,6 +183,43 @@ it("shows an available month and keeps the last complete limits when either date
 });
 
 it.each([
+  ["start", "20 Jan 2026"],
+  ["end", "10 Jan 2026"],
+])(
+  "clears the selected day only when a valid %s date excludes it",
+  async (limit, excluded) => {
+    await renderWithSalt(<MinMax />);
+    const field = page.getByRole("textbox", {
+      name: new RegExp(`${limit} date`, "i"),
+    });
+    const day = page.getByRole("button", { name: /15 January 2026/ });
+    await day.click();
+    for (const value of ["", "invalid", "15 Jan 2026"]) {
+      await field.fill(value);
+      await userEvent.keyboard("{Enter}");
+      await expect.element(day).toHaveAccessibleName(/selected/);
+      await expect.element(day).toHaveAttribute("tabindex", "0");
+    }
+
+    await field.fill(excluded);
+    await userEvent.tab();
+    await expect.element(day).toHaveAttribute("aria-disabled", "true");
+    await expect.element(day).not.toHaveAccessibleName(/selected/);
+    await expect.element(day).toHaveAttribute("tabindex", "-1");
+    const tabbableDays = page
+      .getByRole("button", { name: /\d{2} January 2026/ })
+      .elements()
+      .filter((button) => button.tabIndex === 0);
+    expect(tabbableDays).toHaveLength(1);
+    expect(tabbableDays[0]).not.toHaveAttribute("aria-disabled", "true");
+
+    await field.fill("15 Jan 2026");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(day).not.toHaveAccessibleName(/selected/);
+  },
+);
+
+it.each([
   ["input", CustomParser],
   ["picker", SingleWithCustomParser],
 ] as const)(
