@@ -23,70 +23,17 @@ For native form submission, set `type="submit"` on the `Button` and give each in
 Named read-only inputs are submitted too. An empty read-only `Input` submits its [empty marker](/salt/components/input/accessibility#empty-read-only-marker) (an em dash by default). Set `emptyReadOnlyMarker=""` to submit an empty string.
 
 - For one choice from a small set of form options, use [`RadioButtonGroup`](/salt/components/radio-button/usage#when-to-use).
-- For [`Dropdown`](/salt/components/dropdown/usage#controlleduncontrolled) and [`ListBox`](/salt/components/list-box/usage#listbox), add the selected identifiers to `FormData` yourself. Use a stable identifier even if two options have the same label.
+- For [`Dropdown`](/salt/components/dropdown/usage#controlleduncontrolled) and [`ListBox`](/salt/components/list-box/usage#listbox), use `onSelectionChange` to keep track of the selected options. Add their stable identifiers to `FormData` so options with the same label stay distinct.
 - For dates, check whether your service expects the [displayed text or a parsed date](/salt/components/date-input/usage#setting-the-date).
-- For [`FileDropZone`](/salt/components/file-drop-zone/examples#default), include both dropped files and files the user selects by browsing. Keep them in your application until submission.
+- For [`FileDropZone`](/salt/components/file-drop-zone/examples#default), keep both dropped and browsed files until submission. Append each file to `FormData` when you submit the form.
 
 ### NumberInput
 
 Pressing <kbd>Enter</kbd> can submit the form before the field loses focus. If the user changes `1` to `57`, the last number reported by `onNumberChange` may still be `1`. Validate the [current text](/salt/components/number-input/usage#listening-to-changes) on submit.
 
-This form accepts whole quantities from 1 to 100. If you display formatted values, parse them with the same rules you use for the field.
+Enter a whole number from 1 to 100, then choose **Save** or press <kbd>Enter</kbd>. If you display formatted values, parse them with the same rules you use for the field.
 
-```tsx
-import { useRef, useState } from "react";
-import {
-  Button,
-  FormField,
-  FormFieldHelperText,
-  FormFieldLabel,
-  NumberInput,
-} from "@salt-ds/core";
-
-export function QuantityForm({ onSave }: { onSave: (value: number) => void }) {
-  const [quantity, setQuantity] = useState("");
-  const [quantityError, setQuantityError] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        const value = Number(quantity);
-        if (!/^\d+$/.test(quantity) || value < 1 || value > 100) {
-          setQuantityError("Enter a whole number from 1 to 100.");
-          inputRef.current?.focus();
-          return;
-        }
-        onSave(value);
-      }}
-    >
-      <FormField
-        necessity="required"
-        validationStatus={quantityError ? "error" : undefined}
-      >
-        <FormFieldLabel>Quantity</FormFieldLabel>
-        <NumberInput
-          min={1}
-          max={100}
-          value={quantity}
-          inputRef={inputRef}
-          onChange={(_event, text) => {
-            setQuantity(text);
-            setQuantityError("");
-          }}
-          inputProps={quantityError ? { "aria-invalid": true } : undefined}
-        />
-        <FormFieldHelperText>
-          {quantityError || "Whole numbers from 1 to 100"}
-        </FormFieldHelperText>
-      </FormField>
-      <Button type="submit">Save</Button>
-    </form>
-  );
-}
-```
+<LivePreview componentName="number-input" exampleName="QuantityForm" />
 
 ### ComboBox
 
