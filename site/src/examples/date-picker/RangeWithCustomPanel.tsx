@@ -18,14 +18,15 @@ import {
   useDatePickerContext,
   useLocalization,
 } from "@salt-ds/date-components";
-import { forwardRef, useState } from "react";
+import { useState } from "react";
 // Copy the shortcuts from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/YearShortcuts.tsx
 import { YearShortcuts } from "./YearShortcuts";
 
-const CustomDatePickerRangePanel = forwardRef<
-  HTMLDivElement,
-  { helperText: string }
->(function CustomDatePickerRangePanel({ helperText }, ref) {
+export function CustomDatePickerRangePanel({
+  helperText,
+}: {
+  helperText: string;
+}) {
   const picker = useDatePickerContext({
     selectionVariant: "range",
   }) as RangeDatePickerState;
@@ -36,7 +37,7 @@ const CustomDatePickerRangePanel = forwardRef<
     dateAdapter.today(picker.state.timezone);
 
   return (
-    <StackLayout separators gap={0} ref={ref}>
+    <StackLayout separators gap={0}>
       <FlexItem style={{ padding: "var(--salt-spacing-100)" }}>
         <FormFieldHelperText>{helperText}</FormFieldHelperText>
       </FlexItem>
@@ -54,7 +55,7 @@ const CustomDatePickerRangePanel = forwardRef<
       </FlexLayout>
     </StackLayout>
   );
-});
+}
 
 export const RangeWithCustomPanel = () => {
   const [invalid, setInvalid] = useState({ start: false, end: false });

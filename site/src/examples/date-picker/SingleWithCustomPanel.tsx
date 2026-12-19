@@ -17,20 +17,21 @@ import {
   type SingleDatePickerState,
   useDatePickerContext,
 } from "@salt-ds/date-components";
-import { forwardRef, type ReactElement, useState } from "react";
+import { type ReactElement, useState } from "react";
 // Copy the shortcuts from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/YearShortcuts.tsx
 import { YearShortcuts } from "./YearShortcuts";
 
-const CustomDatePickerSinglePanel = forwardRef<
-  HTMLDivElement,
-  { helperText: string }
->(function CustomDatePickerSinglePanel({ helperText }, ref) {
+export function CustomDatePickerSinglePanel({
+  helperText,
+}: {
+  helperText: string;
+}) {
   const picker = useDatePickerContext({
     selectionVariant: "single",
   }) as SingleDatePickerState;
 
   return (
-    <StackLayout separators gap={0} ref={ref}>
+    <StackLayout separators gap={0}>
       <FlexItem style={{ padding: "var(--salt-spacing-100)" }}>
         <FormFieldHelperText>{helperText}</FormFieldHelperText>
       </FlexItem>
@@ -46,7 +47,7 @@ const CustomDatePickerSinglePanel = forwardRef<
       </FlexLayout>
     </StackLayout>
   );
-});
+}
 
 export const SingleWithCustomPanel = (): ReactElement => {
   const [error, setError] = useState<string>();
