@@ -1,7 +1,6 @@
 import {
   Button,
   Dialog,
-  DialogCloseButton,
   DialogContent,
   DialogHeader,
   Dropdown,
@@ -23,11 +22,12 @@ import {
 } from "@salt-ds/core";
 import {
   ChevronLeftIcon,
+  CloseIcon,
   ExportIcon,
   LaptopIcon,
   UserIcon,
 } from "@salt-ds/icons";
-import { useCallback, useRef, useState } from "react";
+import { type FocusEvent, useCallback, useRef, useState } from "react";
 
 const initialPreferences = {
   language: ["English"],
@@ -218,9 +218,32 @@ export const PreferencesDialog = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const pendingFocus = useRef<"settings" | "category" | null>(null);
+  const restoreFocus = useRef<(() => void) | null>(null);
 
-  // Move focus after an explicit collapsed-view navigation action mounts
-  // its destination, without moving focus on ordinary renders or resizing.
+  // The layout remounts its panes when it crosses the breakpoint.
+  const rememberFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const { currentTarget: layout, target } = event;
+    const inNavigation = target.closest("nav");
+    if (!collapsed) setVisibleView(inNavigation ? "parent" : "child");
+    const selector = inNavigation
+      ? "nav button"
+      : 'h3, input, [role="combobox"]';
+    const controls = () =>
+      Array.from(layout.querySelectorAll<HTMLElement>(selector));
+    const index = controls().indexOf(target);
+    restoreFocus.current = () => {
+      const { activeElement, body } = layout.ownerDocument;
+      if (!target.isConnected && activeElement === body) {
+        (controls()[index] ?? layout.querySelector("h3"))?.focus();
+      }
+    };
+  };
+  const handleCollapse = useCallback((next: boolean) => {
+    setCollapsed(next);
+    restoreFocus.current?.();
+  }, []);
+
+  // Move focus once the destination of a navigation action has mounted.
   const focusSettings = useCallback((node: HTMLHeadingElement | null) => {
     if (node && pendingFocus.current === "settings") {
       node.focus();
@@ -239,7 +262,8 @@ export const PreferencesDialog = () => {
     setVisibleView("parent");
   };
   const showChild = () => {
-    pendingFocus.current = collapsed ? "settings" : null;
+    if (!collapsed) return;
+    pendingFocus.current = "settings";
     setVisibleView("child");
   };
 
@@ -293,6 +317,7 @@ export const PreferencesDialog = () => {
 
   const handleOpen = () => {
     pendingFocus.current = null;
+    restoreFocus.current = null;
     setVisibleView("parent");
     setOpen(true);
   };
@@ -301,15 +326,26 @@ export const PreferencesDialog = () => {
     <>
       <Button onClick={handleOpen}>Open Preferences Dialog</Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogHeader header="Preferences" />
-        <DialogCloseButton onClick={() => setOpen(false)} />
+        <DialogHeader
+          header="Preferences"
+          actions={
+            <Button
+              aria-label="Close dialog"
+              appearance="transparent"
+              onClick={() => setOpen(false)}
+            >
+              <CloseIcon aria-hidden />
+            </Button>
+          }
+        />
         <DialogContent>
           <ParentChildLayout
             gap={3}
             visibleView={visibleView}
             parent={parent}
             child={child}
-            onCollapseChange={setCollapsed}
+            onFocus={rememberFocus}
+            onCollapseChange={handleCollapse}
           />
         </DialogContent>
       </Dialog>

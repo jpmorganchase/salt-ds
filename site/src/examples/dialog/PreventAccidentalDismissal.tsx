@@ -6,37 +6,21 @@ import {
   DialogHeader,
   FlexLayout,
   StackLayout,
-  type StackLayoutProps,
   useId,
   useResponsiveProp,
 } from "@salt-ds/core";
-import { type ElementType, type ReactElement, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-export const PreventAccidentalDismissal = (): ReactElement => {
+export const PreventAccidentalDismissal = () => {
   const [open, setOpen] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const descriptionId = useId();
-
-  const handleRequestOpen = () => {
-    setOpen(true);
-  };
-
-  const onOpenChange = (value: boolean) => {
-    setOpen(value);
-  };
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const cancel = (
     <Button
@@ -50,17 +34,18 @@ export const PreventAccidentalDismissal = (): ReactElement => {
   );
 
   const deleteAction = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button sentiment="negative" onClick={handleClose}>
       Delete
     </Button>
   );
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Delete transaction</Button>
+      <Button onClick={() => setOpen(true)}>Delete transaction</Button>
       <Dialog
+        role="alertdialog"
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={setOpen}
         initialFocus={cancelRef}
         disableDismiss
         size="small"
@@ -72,7 +57,7 @@ export const PreventAccidentalDismissal = (): ReactElement => {
           This will permanently delete transaction 1428.
         </DialogContent>
         <DialogActions>
-          {direction === "column" ? (
+          {stackActions ? (
             <StackLayout gap={1} style={{ width: "100%" }}>
               {deleteAction}
               {cancel}

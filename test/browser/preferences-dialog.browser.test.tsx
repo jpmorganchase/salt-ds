@@ -15,6 +15,35 @@ afterEach(async () => {
   await page.viewport(1280, 1024);
 });
 
+it.each([
+  ["Display", "Same window", PreferencesDialog],
+  ["Grid", "Large", WithActions],
+] as const)(
+  "preserves focus in %s when the preferences layout expands and collapses",
+  async (section, label, Example) => {
+    await page.viewport(390, 844);
+    await renderWithSalt(<Example />);
+    await open();
+    await button(section).click();
+    const radio = page.getByRole("radio", { name: label });
+    await radio.click();
+    await expect.element(radio).toHaveFocus();
+    await page.viewport(960, 844);
+    await expect.element(button(section)).toBeVisible();
+    await expect.element(radio).toHaveFocus();
+    await page.viewport(390, 844);
+    await expect.element(button("Back")).toBeVisible();
+    await expect.element(radio).toHaveFocus();
+    await expect.element(radio).toBeChecked();
+
+    await button("Back").click();
+    await expect.element(button(section)).toHaveFocus();
+    await page.viewport(960, 844);
+    await expect.element(radio).toBeVisible();
+    await expect.element(button(section)).toHaveFocus();
+  },
+);
+
 it("keeps each section's live settings when switching sections and reopening", async () => {
   await page.viewport(1280, 900);
   await renderWithSalt(<PreferencesDialog />);

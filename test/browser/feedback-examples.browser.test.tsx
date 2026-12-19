@@ -1,11 +1,41 @@
+import { composeStories } from "@storybook/react-vite";
 import { expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import * as dialogs from "~stories/dialog/dialog.stories";
 import { Success as BannerSuccess } from "../../site/src/examples/banner/Success";
+import { PreventAccidentalDismissal } from "../../site/src/examples/dialog/PreventAccidentalDismissal";
 import { Announced } from "../../site/src/examples/system-status/Announced";
 import { Interactive } from "../../site/src/examples/system-status/Interactive";
 import { Placement } from "../../site/src/examples/system-status/Placement";
 import { Success as ToastSuccess } from "../../site/src/examples/toast/Success";
 import { renderWithSalt } from "./render";
+
+const { MandatoryAction } = composeStories(dialogs);
+
+it.each([
+  ["site", PreventAccidentalDismissal],
+  ["Storybook", MandatoryAction],
+] as const)(
+  "describes the transaction and focuses Cancel in the %s alert",
+  async (_, Example) => {
+    await renderWithSalt(<Example />);
+    const trigger = page.getByRole("button", { name: "Delete transaction" });
+    await trigger.click();
+    const alert = page.getByRole("alertdialog", {
+      name: "Delete transaction?",
+    });
+    await expect
+      .element(alert)
+      .toHaveAccessibleDescription(
+        "This will permanently delete transaction 1428.",
+      );
+    await expect
+      .element(alert.getByRole("button", { name: "Cancel" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(trigger).toHaveFocus();
+  },
+);
 
 it.each([
   { name: "banner", Example: BannerSuccess, message: "contact details" },

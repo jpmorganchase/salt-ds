@@ -28,7 +28,13 @@ import {
   VerticalNavigationItemTrigger,
 } from "@salt-ds/core";
 import type { Meta, StoryFn } from "@storybook/react-vite";
-import { type RefCallback, useCallback, useRef, useState } from "react";
+import {
+  type FocusEvent,
+  type RefCallback,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 
 export default {
   title: "Patterns/Preferences Dialog",
@@ -328,6 +334,30 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const width = Number(draft.widgetWidth);
   const invalidWidth = !Number.isSafeInteger(width) || width < 1;
   const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
+  const restoreFocus = useRef<(() => void) | null>(null);
+
+  // The layout remounts its panes when it crosses the breakpoint.
+  const rememberFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const { currentTarget: layout, target } = event;
+    const inNavigation = target.closest("nav");
+    if (!collapsed) setView(inNavigation ? "parent" : "child");
+    const selector = inNavigation
+      ? "nav button"
+      : 'h3, input, [role="combobox"]';
+    const controls = () =>
+      Array.from(layout.querySelectorAll<HTMLElement>(selector));
+    const index = controls().indexOf(target);
+    restoreFocus.current = () => {
+      const { activeElement, body } = layout.ownerDocument;
+      if (!target.isConnected && activeElement === body) {
+        (controls()[index] ?? layout.querySelector("h3"))?.focus();
+      }
+    };
+  };
+  const handleCollapse = useCallback((next: boolean) => {
+    setCollapsed(next);
+    restoreFocus.current?.();
+  }, []);
 
   // Wait for the destination to mount after collapsed navigation or a
   // failed save in another section. Ordinary renders do not request focus.
@@ -352,8 +382,10 @@ const PreferencesDialogTemplate: StoryFn = () => {
   }, []);
 
   const handleSectionChange = (section: string) => {
-    pendingFocus.current = collapsed ? "settings" : null;
-    setView("child");
+    if (collapsed) {
+      pendingFocus.current = "settings";
+      setView("child");
+    }
     setCurrentSection(section);
   };
 
@@ -366,6 +398,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
     setDraft(saved);
     setConfirmingDiscard(false);
     pendingFocus.current = null;
+    restoreFocus.current = null;
     setView("parent");
     setOpen(true);
   };
@@ -462,7 +495,8 @@ const PreferencesDialogTemplate: StoryFn = () => {
           ) : (
             <ParentChildLayout
               gap={3}
-              onCollapseChange={setCollapsed}
+              onFocus={rememberFocus}
+              onCollapseChange={handleCollapse}
               visibleView={view}
               parent={
                 <PreferencesNavigation
