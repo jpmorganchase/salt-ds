@@ -40,7 +40,7 @@ Set `bordered` to outline the entire field.
 
 ### Custom parsing
 
-Use `parse` to accept a day offset as well as a date. Enter `+7` for a week after the current date in the field or `-1` for the previous day. If the field has no valid date, the offset starts from today.
+Use `parse` to accept a day offset as well as a date. This example accepts up to 999 days in either direction. Enter `+7` for a week after the date in the field or `-1` for the previous day. If the field has no valid date, the offset starts from today.
 
 <LivePreview
   componentName="date-input"
@@ -78,7 +78,7 @@ Use `DateInputRange` for a start and end date. Give the pair a shared label, suc
 
 ### Controlled date range input
 
-Store both dates together. Check each date's parsing errors in `onDateChange` so the message identifies which entry to correct.
+Store both dates together. Check each date's parsing errors in `onDateChange` so the message identifies which entry to correct. Two valid dates can still be in the wrong order. For a reporting period, check that the start date is on or before the end date.
 
 <LivePreview
   componentName="date-input"

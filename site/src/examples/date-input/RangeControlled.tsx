@@ -2,14 +2,16 @@ import { FormField, FormFieldHelperText, FormFieldLabel } from "@salt-ds/core";
 import {
   DateInputRange,
   type DateRangeSelection,
+  useLocalization,
 } from "@salt-ds/date-components";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const RangeControlled = (): ReactElement => {
+export const RangeControlled = () => {
+  const { dateAdapter } = useLocalization();
   const [range, setRange] = useState<DateRangeSelection | null>(null);
   const [invalid, setInvalid] = useState({ start: false, end: false });
   const error = invalid.start
-    ? "Enter a valid start date, such as 01 Jun 2025."
+    ? "Enter a valid start date on or before the end date."
     : invalid.end
       ? "Enter a valid end date, such as 30 Jun 2025."
       : "";
@@ -26,8 +28,13 @@ export const RangeControlled = (): ReactElement => {
         date={range}
         onDateChange={(_event, nextRange, { startDate, endDate }) => {
           setRange(nextRange);
+          const reversed =
+            dateAdapter.isValid(nextRange?.startDate) &&
+            dateAdapter.isValid(nextRange?.endDate) &&
+            dateAdapter.compare(nextRange.startDate, nextRange.endDate) > 0;
           setInvalid({
-            start: Boolean(startDate?.value && startDate.errors?.length),
+            start:
+              reversed || Boolean(startDate?.value && startDate.errors?.length),
             end: Boolean(endDate?.value && endDate.errors?.length),
           });
         }}

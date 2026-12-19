@@ -18,7 +18,7 @@ export const SingleWithCustomParser = () => {
   );
   const [invalid, setInvalid] = useState(false);
   const helperText = invalid
-    ? "Enter a valid date or a day offset, such as +7."
+    ? "Enter a date in DD MMM YYYY format or a day offset from -999 to +999."
     : "Enter a date or a day offset, such as +7 or -3.";
 
   return (
@@ -38,7 +38,7 @@ export const SingleWithCustomParser = () => {
         <DatePickerTrigger>
           <DatePickerSingleInput
             parse={(value, format) => {
-              if (!/^[+-]?\d+$/.test(value)) {
+              if (!/^[+-]\d{1,3}$/.test(value)) {
                 return dateAdapter.parse(value, format);
               }
               const start = dateAdapter.isValid(selectedDate)

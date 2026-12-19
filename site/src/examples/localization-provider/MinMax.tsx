@@ -17,6 +17,7 @@ const initialRange = {
 
 export const MinMax = () => {
   const [limits, setLimits] = useState(initialRange);
+  const [visibleMonth, setVisibleMonth] = useState(initialRange.startDate);
   const [invalid, setInvalid] = useState({ start: false, end: false });
   const helperText = invalid.start
     ? "Enter a valid start date on or before the end date."
@@ -41,18 +42,24 @@ export const MinMax = () => {
           startInputProps={{ "aria-invalid": invalid.start }}
           endInputProps={{ "aria-invalid": invalid.end }}
           onDateChange={(_event, range, details) => {
-            const startDate = range?.startDate ?? initialRange.startDate;
-            const endDate = range?.endDate ?? initialRange.endDate;
+            const { startDate, endDate } = range ?? {};
             const start = Boolean(
               details.startDate?.value && details.startDate.errors?.length,
             );
             const end = Boolean(
               details.endDate?.value && details.endDate.errors?.length,
             );
-            if (startDate instanceof Date && endDate instanceof Date) {
-              setInvalid({ start: start || startDate > endDate, end });
-              if (!start && !end && startDate <= endDate) {
-                setLimits({ startDate, endDate });
+            const complete =
+              !start &&
+              !end &&
+              startDate instanceof Date &&
+              endDate instanceof Date;
+            const reversed = complete && startDate > endDate;
+            setInvalid({ start: start || reversed, end });
+            if (complete && !reversed) {
+              setLimits({ startDate, endDate });
+              if (visibleMonth < startDate || visibleMonth > endDate) {
+                setVisibleMonth(startDate);
               }
             }
           }}
@@ -61,7 +68,10 @@ export const MinMax = () => {
       </FormField>
       <Calendar
         selectionVariant="single"
-        defaultVisibleMonth={initialRange.startDate}
+        visibleMonth={visibleMonth}
+        onVisibleMonthChange={(_event, month) => {
+          if (month instanceof Date) setVisibleMonth(month);
+        }}
       >
         <CalendarNavigation />
         <CalendarGrid />

@@ -1,6 +1,9 @@
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import { expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { CustomParser } from "../../site/src/examples/date-input/CustomParser";
+import { RangeControlled } from "../../site/src/examples/date-input/RangeControlled";
+import { RangeWithLocale } from "../../site/src/examples/date-input/RangeWithLocale";
 import { RangeWithTimezone } from "../../site/src/examples/date-input/RangeWithTimezone";
 import { ControlledOpen } from "../../site/src/examples/date-picker/ControlledOpen";
 import { RangeWithCustomPanel } from "../../site/src/examples/date-picker/RangeWithCustomPanel";
@@ -8,6 +11,7 @@ import { RangeWithFormField } from "../../site/src/examples/date-picker/RangeWit
 import { RangeWithInitialError } from "../../site/src/examples/date-picker/RangeWithInitialError";
 import { RangeWithLocaleEsES } from "../../site/src/examples/date-picker/RangeWithLocaleEsES";
 import { RangeWithUnselectableDates } from "../../site/src/examples/date-picker/RangeWithUnselectableDates";
+import { SingleWithCustomParser } from "../../site/src/examples/date-picker/SingleWithCustomParser";
 import { SingleWithUnselectableDates } from "../../site/src/examples/date-picker/SingleWithUnselectableDates";
 import { MinMax } from "../../site/src/examples/localization-provider/MinMax";
 import { renderWithSalt } from "./render";
@@ -127,6 +131,74 @@ it.each([
     await userEvent.keyboard("{Enter}");
     await expect.element(start).not.toHaveAttribute("aria-invalid", "true");
     await expect.element(end).toHaveValue(last);
+  },
+);
+
+it.each([
+  ["controlled", RangeControlled, "24 Jan 2026", "20 Jan 2026"],
+  ["time zone", RangeWithTimezone, "24 Jan 2026", "20 Jan 2026"],
+  ["localized", RangeWithLocale, "24 ago 2026", "20 ago 2026"],
+] as const)(
+  "identifies a reversed reporting period in the %s date inputs and allows same-day ranges",
+  async (_, Example, later, earlier) => {
+    await renderWithSalt(<Example />, { dateAdapter: new AdapterLuxon() });
+    const start = page.getByRole("textbox", { name: /start date/i });
+    const end = page.getByRole("textbox", { name: /end date/i });
+    await start.fill(later);
+    await end.fill(earlier);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(start).toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(start)
+      .toHaveAccessibleDescription(/on or before the end date/i);
+    await expect.element(end).not.toHaveAttribute("aria-invalid", "true");
+    await start.fill(earlier);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(start).not.toHaveAttribute("aria-invalid", "true");
+    await expect.element(end).toHaveValue(earlier);
+  },
+);
+
+it("shows an available month and keeps the last complete limits when either date is cleared", async () => {
+  await renderWithSalt(<MinMax />);
+  const start = page.getByRole("textbox", { name: /start date/i });
+  const end = page.getByRole("textbox", { name: /end date/i });
+  const first = page.getByRole("button", { name: "Tuesday 02 February 2027" });
+  const before = page.getByRole("button", { name: "Monday 01 February 2027" });
+  await end.fill("01 Apr 2027");
+  await start.fill("02 Feb 2027");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(first).toBeVisible();
+  await end.fill("");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(start).not.toHaveAttribute("aria-invalid", "true");
+  await expect.element(before).toHaveAttribute("aria-disabled", "true");
+  await expect.element(first).not.toHaveAttribute("aria-disabled", "true");
+
+  await end.fill("01 Apr 2027");
+  await start.fill("");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(end).not.toHaveAttribute("aria-invalid", "true");
+  await expect.element(before).toHaveAttribute("aria-disabled", "true");
+});
+
+it.each([
+  ["input", CustomParser],
+  ["picker", SingleWithCustomParser],
+] as const)(
+  "rejects oversized offsets and applies a signed offset in the date %s",
+  async (_, Example) => {
+    await renderWithSalt(<Example />, { dateAdapter: new AdapterLuxon() });
+    const field = page.getByRole("textbox");
+    await field.fill("+9999999999");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(field).toHaveAttribute("aria-invalid", "true");
+    await field.fill("10 Jun 2024");
+    await userEvent.keyboard("{Enter}");
+    await field.fill("+7");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(field).toHaveValue("17 Jun 2024");
+    await expect.element(field).not.toHaveAttribute("aria-invalid", "true");
   },
 );
 

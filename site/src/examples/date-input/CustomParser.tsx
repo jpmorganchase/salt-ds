@@ -4,9 +4,9 @@ import {
   type SingleDateSelection,
   useLocalization,
 } from "@salt-ds/date-components";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const CustomParser = (): ReactElement => {
+export const CustomParser = () => {
   const { dateAdapter } = useLocalization();
   const [date, setDate] = useState<SingleDateSelection | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -20,7 +20,7 @@ export const CustomParser = (): ReactElement => {
       <DateInputSingle
         date={date}
         parse={(value, format) => {
-          if (!/^[+-]?\d+$/.test(value)) {
+          if (!/^[+-]\d{1,3}$/.test(value)) {
             return dateAdapter.parse(value, format);
           }
           const base = dateAdapter.isValid(date) ? date : dateAdapter.today();
@@ -36,7 +36,7 @@ export const CustomParser = (): ReactElement => {
       />
       <FormFieldHelperText>
         {invalid
-          ? "Enter a date or a day offset, such as +7."
+          ? "Enter a date in DD MMM YYYY format or a day offset from -999 to +999."
           : "DD MMM YYYY or a day offset, such as +7"}
       </FormFieldHelperText>
     </FormField>

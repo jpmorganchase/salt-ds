@@ -2,12 +2,12 @@ import { FormField, FormFieldHelperText, FormFieldLabel } from "@salt-ds/core";
 import { AdapterDateFns } from "@salt-ds/date-adapters/date-fns";
 import { DateInputRange, LocalizationProvider } from "@salt-ds/date-components";
 import { es } from "date-fns/locale";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const RangeWithLocale = (): ReactElement => {
+export const RangeWithLocale = () => {
   const [invalid, setInvalid] = useState({ start: false, end: false });
   const error = invalid.start
-    ? "Enter a valid start date, such as 01 ago 2025."
+    ? "Enter a valid start date on or before the end date."
     : invalid.end
       ? "Enter a valid end date, such as 31 ago 2025."
       : "";
@@ -24,9 +24,15 @@ export const RangeWithLocale = (): ReactElement => {
           endInputProps={{ "aria-invalid": invalid.end }}
           lang="es"
           format="DD MMM YYYY"
-          onDateChange={(_event, _range, { startDate, endDate }) => {
+          onDateChange={(_event, range, { startDate, endDate }) => {
+            const reversed =
+              range?.startDate instanceof Date &&
+              range?.endDate instanceof Date &&
+              range.startDate > range.endDate;
             setInvalid({
-              start: Boolean(startDate?.value && startDate.errors?.length),
+              start:
+                reversed ||
+                Boolean(startDate?.value && startDate.errors?.length),
               end: Boolean(endDate?.value && endDate.errors?.length),
             });
           }}

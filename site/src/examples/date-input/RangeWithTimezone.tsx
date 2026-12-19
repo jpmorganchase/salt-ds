@@ -32,7 +32,7 @@ const ZonedDateInput = ({ timezone }: { timezone: string }) => {
   const [dates, setDates] = useState<{ start?: Date; end?: Date }>({});
   const [invalid, setInvalid] = useState({ start: false, end: false });
   const helperText = invalid.start
-    ? "Enter a valid start date, for example 10 Jun 2024."
+    ? "Enter a valid start date on or before the end date."
     : invalid.end
       ? "Enter a valid end date, for example 14 Jun 2024."
       : "Enter both dates to compare time zones.";
@@ -56,19 +56,20 @@ const ZonedDateInput = ({ timezone }: { timezone: string }) => {
           endInputProps={{ "aria-invalid": invalid.end }}
           timezone={timezone}
           onDateChange={(_event, range, { startDate, endDate }) => {
-            const start = Boolean(startDate?.value && startDate.errors?.length);
-            const end = Boolean(endDate?.value && endDate.errors?.length);
-            setInvalid({ start, end });
-            setDates({
+            const start = dateAdapter.isValid(range?.startDate)
+              ? dateAdapter.toJSDate(range.startDate)
+              : undefined;
+            const end = dateAdapter.isValid(range?.endDate)
+              ? dateAdapter.toJSDate(range.endDate)
+              : undefined;
+            const reversed = Boolean(start && end && start > end);
+            setInvalid({
               start:
-                !start && dateAdapter.isValid(range?.startDate)
-                  ? dateAdapter.toJSDate(range.startDate)
-                  : undefined,
-              end:
-                !end && dateAdapter.isValid(range?.endDate)
-                  ? dateAdapter.toJSDate(range.endDate)
-                  : undefined,
+                reversed ||
+                Boolean(startDate?.value && startDate.errors?.length),
+              end: Boolean(endDate?.value && endDate.errors?.length),
             });
+            setDates(reversed ? {} : { start, end });
           }}
         />
         <FormFieldHelperText>{helperText}</FormFieldHelperText>
