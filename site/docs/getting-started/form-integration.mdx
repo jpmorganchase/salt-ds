@@ -83,7 +83,7 @@ export function ColorField() {
 ## Submission and reset
 
 - While the request is pending, call `event.preventDefault()` in `onSubmit` to block repeat submissions and [announce progress](/salt/components/button/examples#loading) on the button.
-- Keep the user's edits if validation or saving fails. Clear stale feedback when the user edits or retries so you can announce the next result once.
+- Keep the user's edits if validation or saving fails. Clear field errors when the user corrects the value. Keep a [failed save message](/salt/components/banner/examples#error) visible until the user retries.
 - After a successful save or an explicit reset, clear controlled values, selections, search text and validation messages in your application or form library. `form.reset()` alone can't clear controlled values.
 
 Both examples below take a `save` function that returns a promise. Reject the promise if the save fails so the user can retry.
@@ -130,14 +130,14 @@ export function ActionForm({
       } catch {
         return {
           ...initialResult,
-          saveError: "Could not save. Your details are still here; try again.",
+          saveError: "Could not save. Your details are still here. Try again.",
         };
       }
     },
     initialResult,
   );
-  const { fieldError, saveError, saved } =
-    edited || pending ? initialResult : result;
+  const { fieldError, saved } = edited || pending ? initialResult : result;
+  const saveError = pending ? "" : result.saveError;
 
   useEffect(() => {
     if (result.fieldError) inputRef.current?.focus();
@@ -222,7 +222,6 @@ export function LibraryForm({
     handleSubmit,
     reset,
     setError,
-    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: { name: "" },
@@ -234,7 +233,7 @@ export function LibraryForm({
       setSaved(true);
     } catch {
       setError("root.save", {
-        message: "Could not save. Your details are still here; try again.",
+        message: "Could not save. Your details are still here. Try again.",
       });
     }
   });
@@ -278,7 +277,6 @@ export function LibraryForm({
                 emptyReadOnlyMarker=""
                 onChange={(event) => {
                   setSaved(false);
-                  if (errors.root?.save) clearErrors("root.save");
                   field.onChange(event);
                 }}
                 inputProps={{

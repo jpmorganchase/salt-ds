@@ -3,9 +3,50 @@ import { page, userEvent } from "vitest/browser";
 import { DisabledSelectionGroup } from "../../site/src/examples/card/DisabledSelectionGroup";
 import { InteractableCardExample } from "../../site/src/examples/card/InteractableCardExample";
 import { SelectionGroup } from "../../site/src/examples/card/SelectionGroup";
+import { CustomValue } from "../../site/src/examples/dropdown/CustomValue";
+import { ObjectValues } from "../../site/src/examples/dropdown/ObjectValues";
+import { Placeholder } from "../../site/src/examples/dropdown/Placeholder";
 import { ToggleButtonGroupAppearance } from "../../site/src/examples/toggle-button/ToggleButtonGroupAppearance";
 import { ToggleButtonGroupSentiment } from "../../site/src/examples/toggle-button/ToggleButtonGroupSentiment";
 import { renderWithSalt } from "./render";
+
+it("keeps dropdown labels when a color or city is selected", async () => {
+  await renderWithSalt(
+    <>
+      <Placeholder />
+      <ObjectValues />
+    </>,
+  );
+  const color = page.getByRole("combobox", { name: "Color" });
+  const city = page.getByRole("combobox", { name: "City" });
+  await expect.element(color).toHaveTextContent("Choose a color");
+  await color.click();
+  await page.getByRole("option", { name: "Black" }).click();
+  await expect.element(color).toHaveTextContent("Black");
+  await expect.element(color).not.toHaveTextContent("Choose a color");
+  await city.click();
+  await page.getByRole("option", { name: "Tokyo" }).click();
+  await expect.element(city).toHaveTextContent("Tokyo");
+});
+
+it("keeps the dropdown label and selections when showing a count", async () => {
+  await renderWithSalt(<CustomValue />);
+  const dropdown = page.getByRole("combobox");
+  await expect.element(dropdown).toHaveAccessibleName("Colors");
+  await dropdown.click();
+  const black = page.getByRole("option", { name: "Black" });
+  const green = page.getByRole("option", { name: "Green" });
+  await black.click();
+  await expect.element(dropdown).toHaveTextContent("Black");
+  await green.click();
+  await expect.element(dropdown).toHaveTextContent("2 colors selected");
+  await expect.element(dropdown).toHaveAccessibleName("Colors");
+  await expect.element(page.getByText("Colors", { exact: true })).toBeVisible();
+  await expect.element(black).toHaveAttribute("aria-selected", "true");
+  await expect.element(green).toHaveAttribute("aria-selected", "true");
+  await green.click();
+  await expect.element(dropdown).toHaveTextContent("Black");
+});
 
 it("moves the visible payment indicator with the selected card", async () => {
   await renderWithSalt(<SelectionGroup />);
