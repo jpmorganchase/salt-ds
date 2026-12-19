@@ -1,10 +1,12 @@
-import { Input, StackLayout } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
 
-export const Variants = (): ReactElement => (
-  <StackLayout style={{ width: "256px" }}>
-    <Input variant="primary" defaultValue="Primary" />
-    <Input variant="secondary" defaultValue="Secondary" />
-    <Input variant="tertiary" defaultValue="Tertiary" />
+export const Variants = () => (
+  <StackLayout style={{ width: "100%", maxWidth: 256 }}>
+    {(["primary", "secondary", "tertiary"] as const).map((variant) => (
+      <FormField key={variant}>
+        <FormFieldLabel>Project name ({variant})</FormFieldLabel>
+        <Input variant={variant} defaultValue="Annual review" />
+      </FormField>
+    ))}
   </StackLayout>
 );

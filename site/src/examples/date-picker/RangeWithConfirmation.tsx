@@ -1,12 +1,5 @@
+import { Divider, FormField, FormFieldLabel, StackLayout } from "@salt-ds/core";
 import {
-  Divider,
-  FlexItem,
-  FlexLayout,
-  FormField,
-  FormFieldLabel as FormLabel,
-} from "@salt-ds/core";
-import {
-  type DateInputRangeDetails,
   DatePicker,
   DatePickerActions,
   DatePickerHelperText,
@@ -14,158 +7,68 @@ import {
   DatePickerRangeInput,
   DatePickerRangePanel,
   DatePickerTrigger,
-  type DateRangeSelection,
-  useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { useRef, useState } from "react";
 
-export const RangeWithConfirmation = (): ReactElement => {
-  const { dateAdapter } = useLocalization();
-  const defaultHelperText =
-    "Select range (DD MMM YYYY - DD MMM YYYY) e.g. 09 Jun 2024";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const applyButtonRef = useRef<HTMLButtonElement>(null);
-  const [helperText, setHelperText] = useState<string>(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<
-    "error" | undefined
-  >();
-  const savedValidationState = useRef<typeof validationStatus>(undefined);
-  const [selectedDate, setSelectedDate] = useState<DateRangeSelection | null>(
-    null,
-  );
-  const previousSelectedDate = useRef<typeof selectedDate>(selectedDate);
-
-  const savedState = useRef<{
-    validationStatus: typeof validationStatus;
-    helperText: typeof helperText;
-  }>({
-    validationStatus: undefined,
-    helperText: defaultHelperText,
+export const RangeWithConfirmation = () => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const focusInput = () => inputRef.current?.focus();
+  const [status, setStatus] = useState({
+    startError: false,
+    endError: false,
+    complete: false,
   });
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: DateRangeSelection | null,
-      details: DateInputRangeDetails | undefined,
-    ) => {
-      const { startDate, endDate } = date ?? {};
-      const {
-        startDate: {
-          value: startDateOriginalValue = undefined,
-          errors: startDateErrors = undefined,
-        } = {},
-        endDate: {
-          value: endDateOriginalValue = undefined,
-          errors: endDateErrors = undefined,
-        } = {},
-      } = details || {};
-      console.log(
-        `StartDate: ${dateAdapter.isValid(startDate) ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${dateAdapter.isValid(endDate) ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-      );
-      if (startDateErrors?.length) {
-        console.log(
-          `StartDate Error(s): ${startDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (startDateOriginalValue) {
-          console.log(`StartDate Original Value: ${startDateOriginalValue}`);
-        }
-      }
-      if (endDateErrors?.length) {
-        console.log(
-          `EndDate Error(s): ${endDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (endDateOriginalValue) {
-          console.log(`EndDate Original Value: ${endDateOriginalValue}`);
-        }
-      }
-      if (startDateErrors?.length && startDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - start date ${startDateErrors[0].message}`,
-        );
-      } else if (endDateErrors?.length && endDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - end date ${endDateErrors[0].message}`,
-        );
-      } else {
-        setValidationStatus(undefined);
-        setHelperText(defaultHelperText);
-      }
-      setSelectedDate({
-        startDate: startDate ?? null,
-        endDate: endDate ?? null,
-      });
-    },
-    [dateAdapter],
-  );
-
-  const handleOpenChange = useCallback(
-    (opening: boolean) => {
-      if (opening) {
-        savedValidationState.current = validationStatus;
-      }
-    },
-    [validationStatus],
-  );
-
-  const handleCancel = useCallback(() => {
-    setHelperText(savedState.current?.helperText);
-    setValidationStatus(savedValidationState.current);
-    setSelectedDate(previousSelectedDate.current);
-  }, []);
-
-  const handleApply = useCallback(
-    (_event: SyntheticEvent, date: DateRangeSelection | null) => {
-      const { startDate, endDate } = date ?? {};
-      console.log(
-        `Applied StartDate: ${startDate ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${endDate ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-      );
-      setSelectedDate(date);
-      setHelperText(defaultHelperText);
-      setValidationStatus(undefined);
-      previousSelectedDate.current = date;
-    },
-    [dateAdapter],
-  );
+  const previousStatus = useRef(status);
+  const { startError, endError, complete } = status;
+  const helperText = startError
+    ? "Enter a valid start date on or before the end date."
+    : endError
+      ? "Enter a valid end date."
+      : "Select both dates, then choose Apply to confirm the range.";
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel>Select a date range</FormLabel>
+    <FormField
+      style={{ width: 256 }}
+      validationStatus={startError || endError ? "error" : undefined}
+    >
+      <FormFieldLabel>Reporting period (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="range"
         enableApply
-        onApply={handleApply}
-        onCancel={handleCancel}
-        onSelectionChange={handleSelectionChange}
-        onOpenChange={handleOpenChange}
-        selectedDate={selectedDate}
+        onOpenChange={(open, reason) => {
+          if (open) previousStatus.current = status;
+          if (reason === "escape-key") focusInput();
+        }}
+        onCancel={() => setStatus(previousStatus.current)}
+        onSelectionChange={(_event, range, details) => {
+          const { startDate, endDate } = details ?? {};
+          setStatus({
+            startError: Boolean(startDate?.value && startDate.errors?.length),
+            endError: Boolean(endDate?.value && endDate.errors?.length),
+            complete: Boolean(range?.startDate && range.endDate),
+          });
+        }}
       >
         <DatePickerTrigger>
-          <DatePickerRangeInput />
+          <DatePickerRangeInput
+            startInputRef={inputRef}
+            startInputProps={{ "aria-invalid": startError }}
+            endInputProps={{ "aria-invalid": endError }}
+          />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <FlexLayout gap={0} direction="column">
-            <FlexItem>
-              <DatePickerRangePanel helperText={helperText} />
-              <Divider variant="tertiary" />
-            </FlexItem>
-            <FlexItem>
-              <DatePickerActions
-                selectionVariant="range"
-                applyButtonRef={applyButtonRef}
-                ApplyButtonProps={{
-                  disabled: !!validationStatus,
-                }}
-              />
-            </FlexItem>
-          </FlexLayout>
+          <StackLayout gap={0}>
+            <DatePickerRangePanel helperText={helperText} />
+            <Divider variant="tertiary" />
+            <DatePickerActions
+              selectionVariant="range"
+              onApply={focusInput}
+              onCancel={focusInput}
+              ApplyButtonProps={{
+                disabled: !complete || startError || endError,
+              }}
+            />
+          </StackLayout>
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>

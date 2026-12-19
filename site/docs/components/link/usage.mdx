@@ -10,6 +10,9 @@ data:
 
 ## Using the component
 
+If the screen already uses Salt, prefer `Link` over recreating link behavior
+with native or custom interactive elements.
+
 ### When to use
 
 - To provide navigation to a page on the same site or a different site.
@@ -19,8 +22,8 @@ data:
 
 ### When not to use
 
-- To trigger an action, such as submitting a form or opening a dialog. Instead, use [`Button`](../button).
-- When the navigation needs button-like prominence, such as a primary call to action in a card, banner, or empty state, or when it sits alongside [`Button`](../button) components. Instead, use [`LinkButton`](../link-button).
+- To trigger an action, such as submitting a form or opening a dialog. Use [`Button`](../button/usage#when-to-use).
+- When a link needs the same prominence as a button, such as a primary call to action in a card. Use [`LinkButton`](../link-button/usage#when-to-use).
 
 ### Opening in a new tab
 
@@ -30,7 +33,7 @@ Add `rel="noopener"` so the new page cannot access or control the original page 
 
 ### Routing libraries
 
-If your app uses a routing library such as [React Router](https://reactrouter.com/en/main) or [Next.js](https://nextjs.org/docs/app/building-your-application/routing), use the `render` prop to render the routing library’s link component while preserving `Link` styling and behavior. See the [render prop guide](/salt/getting-started/render-prop) for the supported render forms.
+Use the `render` prop to keep Salt styling and behavior when integrating a routing library such as React Router or Next.js. The [React Router example](./examples#routing-libraries) shows how to pass the link destination to the router.
 
 ## Content
 
@@ -39,7 +42,7 @@ If your app uses a routing library such as [React Router](https://reactrouter.co
 - Consider writing standalone links as calls to action and begin with a verb, such as “Visit the help page.”
 - Write inline links as if they were part of the sentence.
 - Do not include the word “link” in the link text. Most screen readers say “link” before each link.
-- Link text should accurately describe the linked content. Link text that does not correctly reflect the destination or purpose can confuse or frustrate the user.
+- Use [link text that identifies the destination](./accessibility#best-practices), such as “View button examples”.
 
 ## Import
 
@@ -52,10 +55,3 @@ import { Link } from "@salt-ds/core";
 ## Props
 
 <PropsTable packageName="core" componentName="Link" />
-
-## References
-
-- https://developer.chrome.com/docs/lighthouse/seo/link-text/
-- https://www.smashingmagazine.com/2012/06/links-should-never-say-click-here/
-- https://business.scope.org.uk/article/how-to-write-better-link-text-for-accessibility
-- https://www.nngroup.com/articles/duplicate-links/

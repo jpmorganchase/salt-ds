@@ -1,130 +1,83 @@
 import {
   Checkbox,
   CheckboxGroup,
-  FlowLayout,
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
   RadioButton,
   RadioButtonGroup,
+  StackLayout,
   Switch,
 } from "@salt-ds/core";
-import { type ChangeEventHandler, type ReactElement, useState } from "react";
+import { useState } from "react";
 
-const radioData = [
-  {
-    label: "Ultimate Parent",
-    value: "parent",
-  },
-  {
-    label: "Subsidiary",
-    value: "subsidiary",
-  },
-];
-
-const checkboxesData = [
-  {
-    label: "Discretionary fee",
-    value: "discretionary",
-  },
-  {
-    label: "Retainer fee",
-    value: "retainer",
-  },
-  {
-    disabled: true,
-    label: "Other fee",
-    value: "other",
-  },
-];
-
-export const WithControls = (): ReactElement => {
-  const [isRadioError, setIsRadioError] = useState(true);
-
-  const [radioGroupValue, setRadioGroupValue] = useState("");
-  const [checkboxGroupValue, setCheckboxGroupValue] = useState<string[]>([]);
-
-  const handleRadioChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    const { value } = event.target;
-    setRadioGroupValue(value);
-    isRadioError && setIsRadioError(false);
-  };
-
-  const handleCheckboxChange: ChangeEventHandler<HTMLInputElement> = (
-    event,
-  ) => {
-    const { value } = event.target;
-    if (checkboxGroupValue.indexOf(value) === -1) {
-      setCheckboxGroupValue((prevControlledValues) => [
-        ...prevControlledValues,
-        value,
-      ]);
-    } else {
-      setCheckboxGroupValue((prevControlledValues) =>
-        prevControlledValues.filter(
-          (controlledValue) => controlledValue !== value,
-        ),
-      );
-    }
-  };
-
-  const isCheckboxError = checkboxGroupValue.length === 0;
+export const WithControls = () => {
+  const [owner, setOwner] = useState("");
+  const [fees, setFees] = useState<string[]>([]);
+  const missingFees = fees.length === 0;
 
   return (
-    <FlowLayout style={{ width: "356px" }}>
+    <StackLayout style={{ width: "100%", maxWidth: 356 }}>
       <FormField>
         <FormFieldLabel>Client directed request</FormFieldLabel>
         <RadioButtonGroup direction="horizontal">
-          <RadioButton key="option1" label="Yes" value="yes" />
-          <RadioButton key="option2" label="No" value="no" />
+          <RadioButton label="Yes" value="yes" />
+          <RadioButton label="No" value="no" />
         </RadioButtonGroup>
       </FormField>
       <FormField>
         <FormFieldLabel>Assignment</FormFieldLabel>
-        <CheckboxGroup>
-          <Checkbox label="Private placement of equity or debt securities" />
-          <Checkbox defaultChecked label="Syndicated credit facility or loan" />
-          <Checkbox label="Interest rate, foreign exchange or commodity hedging or equity derivative" />
-          <Checkbox label="Escrow arrangement" />
-          <Checkbox label="Restructuring of debt securities of the Counterparty or the Company" />
+        <CheckboxGroup defaultCheckedValues={["loan"]}>
+          <Checkbox label="Private placement" value="placement" />
+          <Checkbox label="Syndicated credit facility or loan" value="loan" />
+          <Checkbox label="Hedging" value="hedging" />
+          <Checkbox label="Escrow arrangement" value="escrow" />
+          <Checkbox label="Debt restructuring" value="restructuring" />
         </CheckboxGroup>
-        <FormFieldHelperText>Select all appropriate</FormFieldHelperText>
+        <FormFieldHelperText>Select all that apply.</FormFieldHelperText>
       </FormField>
-      <FormField validationStatus={isRadioError ? "error" : undefined}>
+      <FormField validationStatus={!owner ? "error" : undefined}>
         <FormFieldLabel>Deal owner</FormFieldLabel>
-        <RadioButtonGroup onChange={handleRadioChange} value={radioGroupValue}>
-          {radioData.map((radio) => {
-            return (
-              <RadioButton
-                key={radio.label}
-                label={radio.label}
-                value={radio.value}
-              />
-            );
-          })}
+        <RadioButtonGroup
+          value={owner}
+          aria-invalid={!owner}
+          onChange={(event) => setOwner(event.currentTarget.value)}
+        >
+          <RadioButton label="Ultimate parent" value="parent" />
+          <RadioButton label="Subsidiary" value="subsidiary" />
         </RadioButtonGroup>
-        <FormFieldHelperText>{`${
-          isRadioError ? "Must select one option. " : ""
-        }Is this deal for the ultimate parent or a subsidiary?`}</FormFieldHelperText>
+        {!owner && (
+          <FormFieldHelperText>Choose a deal owner.</FormFieldHelperText>
+        )}
       </FormField>
-      <FormField validationStatus={isCheckboxError ? "error" : undefined}>
+      <FormField validationStatus={missingFees ? "error" : undefined}>
         <FormFieldLabel>Fee type</FormFieldLabel>
         <CheckboxGroup
-          checkedValues={checkboxGroupValue}
-          onChange={handleCheckboxChange}
+          checkedValues={fees}
+          aria-invalid={missingFees}
+          onChange={(event) => {
+            const { checked, value } = event.currentTarget;
+            setFees((current) =>
+              checked
+                ? [...current, value]
+                : current.filter((fee) => fee !== value),
+            );
+          }}
         >
-          {checkboxesData.map((data) => (
-            <Checkbox key={data.value} {...data} />
-          ))}
+          <Checkbox label="Discretionary fee" value="discretionary" />
+          <Checkbox label="Retainer fee" value="retainer" />
+          <Checkbox disabled label="Other fee" value="other" />
         </CheckboxGroup>
-        <FormFieldHelperText>{`${
-          isCheckboxError ? "Must select at least one option. " : ""
-        }`}</FormFieldHelperText>
+        {missingFees && (
+          <FormFieldHelperText>
+            Select at least one fee type.
+          </FormFieldHelperText>
+        )}
       </FormField>
       <FormField>
         <FormFieldLabel>Draft</FormFieldLabel>
         <Switch />
       </FormField>
-    </FlowLayout>
+    </StackLayout>
   );
 };

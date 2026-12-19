@@ -16,7 +16,7 @@ Use the default link for navigation within the current tab.
 
 ## Open in a new tab
 
-Use `target="_blank"` with `rel="noopener"` or `rel="noreferrer"` to open a link in a new tab. See [usage](./usage) for when to choose this behavior and [accessibility](./accessibility) for how the new-tab cue is announced.
+To [open a new tab](./usage#opening-in-a-new-tab), use `target="_blank"` with `rel="noopener"` or `rel="noreferrer"`. See how the [new-tab cue is announced](./accessibility#best-practices).
 
 <LivePreview componentName="link" exampleName="OpenInANewTab" />
 
@@ -36,7 +36,7 @@ Links change color after a user clicks on them. This tells the user which links 
 
 ## Underline
 
-Use the `underline` prop to compare the default underline with `underline="never"`.
+Keep the default underline for inline links. If you set `underline="never"`, [make the link recognizable without color](./accessibility#best-practices). In this example, an arrow signals that the link takes users to another page.
 
 <LivePreview componentName="link" exampleName="Underline" />
 
@@ -45,9 +45,3 @@ Use the `underline` prop to compare the default underline with `underline="never
 Use the `render` prop to adapt `Link` to a routing library. This example renders a React Router link and maps `Link`’s `href` to React Router’s `to` prop.
 
 <LivePreview componentName="link" exampleName="RoutingLibraries" />
-
-## Variant
-
-**Note:** This prop is deprecated. Use the `color` prop instead.
-
-<LivePreview componentName="link" exampleName="Variant" />

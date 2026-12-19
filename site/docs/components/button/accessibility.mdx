@@ -10,8 +10,18 @@ data:
 
 ## Best practices
 
-- When a button has both an icon and text, use `aria-hidden` on the icon so that screen readers don't announce its text.
-- When a button has an icon only and no text, pass an `aria-label` to the button that describes its purpose.
+### Accessible name
+
+For repeated actions, include the visible label and the record name in each
+button's accessible name using `aria-label` or `aria-labelledby`. For example,
+an **Inspect** button in the Risk calculator row could be named “Inspect Risk calculator”.
+
+Keep the label visible unless space is limited and users recognize the icon.
+If an icon repeats the visible label, hide it from screen readers with `aria-hidden`.
+
+For an icon-only button, describe the action with `aria-label` and hide the icon
+with `aria-hidden`. Add a [`Tooltip`](../tooltip/examples#default) to explain
+the action on focus or hover. The button still needs its own accessible name.
 
 ### Focusable disabled button
 

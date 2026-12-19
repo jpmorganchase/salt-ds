@@ -11,9 +11,16 @@ data:
 ## Best practices
 
 - Use `FormFieldLabel` for the visible name and `FormFieldHelperText` for the description. Pass additional `aria-labelledby` or `aria-describedby` references to the control.
-- A rendered `FormFieldLabel` takes precedence over an `Input`'s `aria-label`. Use `aria-labelledby` to add words after the visible label ([WCAG 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)).
-- In a `CheckboxGroup` or `RadioButtonGroup`, the field label and description apply to the group. Give each option its own label.
+- A rendered `FormFieldLabel` takes precedence over an `Input`'s `aria-label`. Use `aria-labelledby` to [distinguish inputs that share a label](./examples#multiple-children). Keep the visible label in the accessible name ([WCAG 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)).
+
+### Grouping fields
+
+For [a group of checkboxes or radio buttons](./examples#with-controls), use one `FormField`. `CheckboxGroup` and `RadioButtonGroup` already group the options. `FormFieldLabel` names the group and `FormFieldHelperText` describes it. Give each option its own label.
+
+When separate fields need shared context, such as “City” in both a billing address and a shipping address, [group the fields in a fieldset](./examples#grouped-with-multiple-columns). Use `<StackLayout as="fieldset">` with a visible `<legend>` as its first child. Keep each field's own label.
+
+If a visible heading already names the group, you can use `role="group"` on the container with `aria-labelledby` pointing to the heading.
 
 ## Keyboard interactions
 
-All keyboard interactions are supplied by the underlying wrapped components, rather than the `FormField` component.
+Each control inside `FormField` keeps its own keyboard interactions.

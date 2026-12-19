@@ -1,5 +1,4 @@
-import { Dropdown, Option } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { Dropdown, FormField, FormFieldLabel, Option } from "@salt-ds/core";
 import { type LargeCity, largestCities } from "./exampleData";
 
 /**
@@ -9,15 +8,15 @@ import { type LargeCity, largestCities } from "./exampleData";
  * }
  */
 
-export const ObjectValues = (): ReactElement => {
+export const ObjectValues = () => {
   return (
-    <Dropdown<LargeCity>
-      style={{ width: "266px" }}
-      valueToString={(city) => city.name}
-    >
-      {largestCities.map((city) => (
-        <Option value={city} key={city.name} />
-      ))}
-    </Dropdown>
+    <FormField style={{ width: "266px" }}>
+      <FormFieldLabel>City</FormFieldLabel>
+      <Dropdown<LargeCity> valueToString={(city) => city.name}>
+        {largestCities.map((city) => (
+          <Option value={city} key={city.name} />
+        ))}
+      </Dropdown>
+    </FormField>
   );
 };

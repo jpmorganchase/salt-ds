@@ -5,12 +5,11 @@ import {
   SystemStatus,
   SystemStatusActions,
   SystemStatusContent,
-  Text,
 } from "@salt-ds/core";
 import { CloseIcon } from "@salt-ds/icons";
-import { type ReactElement, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-export const Announced = (): ReactElement => {
+export const Announced = () => {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -21,18 +20,23 @@ export const Announced = (): ReactElement => {
 
   return (
     <StackLayout gap={3} align="center" style={{ width: "100%" }}>
+      <Button
+        ref={triggerRef}
+        disabled={open}
+        focusableWhenDisabled
+        onClick={() => setOpen(true)}
+      >
+        Show system status
+      </Button>
       {/* Always mounted so screen readers announce content added to it. */}
       <div role="status" style={{ width: "100%" }}>
         {open && (
           <SystemStatus status="warning">
             <SystemStatusContent>
-              <Text color="inherit">
-                Some services are running slower than usual. We're working to
-                restore full performance.
-              </Text>
+              Some services are running slower than usual. We're working to
+              restore full performance.
             </SystemStatusContent>
             <SystemStatusActions>
-              <OnSolidButton>View status</OnSolidButton>
               <OnSolidButton
                 aria-label="Dismiss system status"
                 onClick={handleDismiss}
@@ -43,9 +47,6 @@ export const Announced = (): ReactElement => {
           </SystemStatus>
         )}
       </div>
-      <Button ref={triggerRef} onClick={() => setOpen(true)}>
-        Show system status
-      </Button>
     </StackLayout>
   );
 };

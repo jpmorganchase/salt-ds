@@ -8,25 +8,23 @@ export const BackgroundImage = (): ReactElement => {
         {
           backgroundImage: 'url("/img/examples/backgroundImg.png")',
           backgroundSize: "cover",
-          // Make sure text meets color contrast standards in both light and dark modes.
-          // Example image is dark, so use content bold color for texts and links.
-          "--salt-content-primary-foreground":
-            "var(--salt-content-bold-foreground)",
+          // Keep text and visited links legible over the dark image in both modes.
+          color: "var(--salt-content-bold-foreground)",
+          "--saltLink-color-visited": "var(--salt-content-bold-foreground)",
         } as CSSProperties
       }
     >
       <CardContent>
         <StackLayout align="start">
           <StackLayout gap={1}>
-            <H3>Sustainable investing products</H3>
-            <Text as="p">
-              We have a commitment to provide a wide range of investment
-              solutions to enable you to align your financial goals to your
-              values.
+            <H3 color="inherit">Dark mode</H3>
+            <Text as="p" color="inherit">
+              Compare the background colors Salt uses for pages and content in
+              dark mode.
             </Text>
           </StackLayout>
-          <Link href="#" IconComponent={null}>
-            Learn more
+          <Link href="/salt/foundations/modes#dark-mode" color="inherit">
+            View dark mode colors
           </Link>
         </StackLayout>
       </CardContent>

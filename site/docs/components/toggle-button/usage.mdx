@@ -10,22 +10,28 @@ data:
 
 ## Using the components
 
-### Toggle Button Group
+### Toggle button group
 
 #### When to use
 
-- To switch between a small set of mutually exclusive views or modes of the same content, such as Grid and List.
+- To switch between a small set of mutually exclusive views or modes of the same content, such as List and Cards.
 - When all options should stay visible and users need to see which one is active.
 
 #### When not to use
 
-- To display related actions that don't stay selected, such as Zoom in and Zoom out. Instead, use [`SegmentedButtonGroup`](../segmented-button-group).
-- When there are too many options to display at once and the options don't need high visual priority. Instead, use [`Dropdown`](../dropdown).
-- To choose a field value, such as a risk level, whether it saves immediately or on submit. Instead, use [`RadioButtonGroup`](../radio-button).
-- To rate something on a scale of three or more steps. Instead, use [`Rating`](../rating).
-- To capture a decision or feedback between two choices, such as Approve/Reject or Like/Dislike, especially when users may need to clear their choice. Consider using [`Decision button group`](/salt/patterns/decision-button-group).
+- To switch between distinct content panels, such as Details and History. Instead, use [`Tabs`](../tabs/usage#when-to-use).
+- To navigate to another part of an application. Instead, use [`NavigationItem`](../navigation-item/usage#when-to-use).
+- To display related actions that don't stay selected, such as Zoom in and Zoom out. Instead, use [`SegmentedButtonGroup`](../segmented-button-group/usage#when-to-use).
+- When there are too many options to display at once and the options don't need high visual priority. Instead, use [`Dropdown`](../dropdown/usage#when-to-use).
+- To choose a field value, such as a risk level, whether it saves immediately or on submit. Instead, use [`RadioButtonGroup`](../radio-button/usage#when-to-use).
+- To rate something on a scale of three or more steps. Instead, use [`Rating`](../rating/usage#when-to-use).
+- To capture a decision or feedback between two choices, such as Approve/Reject or Like/Dislike, especially when users may need to clear their choice. Consider using [decision button group pattern](/salt/patterns/decision-button-group#when-to-use).
 
-### Toggle Button
+#### View switching
+
+Select the current view when you first display the group. When users switch views, keep focus on the view control and preserve their filters, sort order, selection and unsaved edits. See the [view switching example](./examples#view-switching).
+
+### Toggle button
 
 #### When to use
 
@@ -35,8 +41,8 @@ data:
 
 #### When not to use
 
-- To trigger an action, such as Save or Export. Instead, use [`Button`](../button).
-- To turn a setting on or off, such as in a form or a settings panel. Instead, use [`Switch`](../switch).
+- To trigger an action, such as Save or Export. Instead, use [`Button`](../button/usage#when-to-use).
+- To turn a setting on or off, such as in a form or a settings panel. Instead, use [`Switch`](../switch/usage#when-to-use).
 
 ## Content
 

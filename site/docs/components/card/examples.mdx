@@ -55,7 +55,7 @@ Cards use the default border color for their variant when `borderColor` isn't se
 
 ## Actions
 
-You can incorporate actions like [links](../link) or [buttons](../button) into a card. Don't embed actions into a link card or an interactable card, as the card itself is the interactive element.
+Use [`Button`](../button/usage#when-to-use) for an action within a static card and [`Link`](../link/usage#when-to-use) to take users to another page. Select **Show figures** to see the revenue comparison or **Explore dashboard layouts** to open the design guidance.
 
 <LivePreview componentName="card" exampleName="Actions" />
 
@@ -71,9 +71,9 @@ Sections must be direct children of `Card`, `LinkCard`, or `InteractableCard`; d
 
 ## Collapsible card
 
-Use `Collapsible` to show or hide a card's content while keeping its header and footer visible.
+Use [`Collapsible`](../collapsible/examples#custom-root-element) to show or hide a card's content while keeping its header and footer visible.
 
-- Set `render={<CardContent />}` on `CollapsiblePanel` to merge both components onto one root element, preserving Card's direct-child section styling.
+- To collapse the whole content section, set `render={<CardContent />}` on `CollapsiblePanel`.
 - To collapse only part of the content, render `CollapsiblePanel` normally inside `CardContent` instead.
 - Add `role="group"` to `CollapsiblePanel` and set `aria-labelledby` to the trigger's `id`, so screen reader users know which trigger the content belongs to.
 
@@ -119,7 +119,7 @@ You can set an image as the background of a card using [`background-image`](http
 
 ## Interactable card
 
-A standalone `InteractableCard` functions as a button. Use it within `InteractableCardGroup` when users need to select from a group of cards.
+A standalone `InteractableCard` functions as a button. Activate the card with <kbd>Enter</kbd> or <kbd>Space</kbd> to show or hide the list of products.
 
 <LivePreview componentName="card" exampleName="InteractableCardExample" />
 
@@ -131,7 +131,7 @@ Set `disabled` on `InteractableCard` when the action or option is temporarily un
 
 ## Selection group
 
-By default, users can select one card in an `InteractableCardGroup`. Set `multiSelect` to allow users to select more than one card.
+By default, users can [select one card](/salt/patterns/selectable-card#single-selection) in an `InteractableCardGroup`. Choose a payment method to see the radio indicator move to the selected card. For [multiple selections](/salt/patterns/selectable-card#multiple-selection), set `multiSelect` and show a checkbox indicator on each card.
 
 Use `defaultValue` to set the initial selection, or use `value` with `onChange` to control selection. With `multiSelect`, pass an array of card values to `defaultValue` or `value`.
 
@@ -139,12 +139,6 @@ Use `defaultValue` to set the initial selection, or use `value` with `onChange` 
 
 ## Disabled selection group
 
-Set `disabled` on `InteractableCardGroup` to disable every card in the group.
+Set `disabled` on `InteractableCardGroup` to disable every card in the group. Keep the current selection visible.
 
 <LivePreview componentName="card" exampleName="DisabledSelectionGroup" />
-
-## Hoverable (deprecated)
-
-The `hoverable` prop is deprecated. Static cards shouldn't use hover styling because it can imply that they are interactive. Use `LinkCard` or `InteractableCard` when the entire card is interactive.
-
-<LivePreview componentName="card" exampleName="HoverStyling" />

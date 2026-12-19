@@ -81,23 +81,15 @@ When formatting the values, it is recommended to add the same formatting to the 
 
 ## Form field compatibility
 
-You can wrap the `Slider` in a form field and display a label. For more information, refer to the [form field documentation.](/salt/components/form-field/examples)
+Wrap `Slider` in `FormField` and use `FormFieldLabel` to give it a visible label. The example shows how to [place the label beside the control](/salt/components/form-field/examples#label-placement-left).
 
 <LivePreview componentName="slider" exampleName="WithFormField" />
 
-## With Input
+## With input
 
-You can display inputs with the `Slider`. Inputs are used to enter a numeric value from the predefined range, enabling the thumb to jump to the specified value.
+Pair `Slider` with [`NumberInput`](../number-input/usage#listening-to-changes) so users can drag the thumb or type an exact value. Give each control a visible label and use the same limits for both.
 
-"Out of range" changes to the value (i.e. setting the input to a value above or below the slider's `min` and `max` values) will be rounded to the nearest valid value for the `Slider`.
-
-### Best practices
-
-- Display one input to the left of the track.
-- When using inputs, ensure the `Slider` state is controlled (by explicitly setting the `value` prop).
-- Use the `Slider`'s `onChange` callback to update the input values when the `Slider` is interacted with.
-- Validate your input value changes and update the `validationStatus` prop on any inputs accordingly.
-- Only use the inline labels of the `Slider` alongside an input via the `labelPosition`. This ensures the size-base alignment of the overall component layout is maintained.
+Use `onChange` on both controls to keep their values in sync. Set `minLabel` and `maxLabel` to show the [limits beside the track](#labels). Try entering `60` and leaving the field. The example uses `clamp` to correct the value to `50` and [announces the correction](../number-input/examples#clamp-behavior).
 
 <LivePreview componentName="slider" exampleName="WithInput" />
 
@@ -125,11 +117,8 @@ This approach ensures a user-friendly and accessible interface for selecting non
 
 ## With change events
 
-The `Slider` component provides two key event handlers: `onChange` and `onChangeEnd`, which are essential for handling user interactions with the `Slider`, whether through mouse or keyboard input.
+Drag the thumb to compare the values. Use `onChange` to update a preview as the value changes and `onChangeEnd` to apply the value when the user releases the thumb.
 
-- `onChange` **Event**: This event is triggered continuously as the user drags the `Slider` thumb or adjusts it using keyboard controls. It provides real-time feedback by updating the value as the thumb moves or as keyboard inputs modify the value. This is particularly useful for scenarios where you want to display dynamic changes or provide immediate feedback to the user, such as updating a preview or displaying the current value.
-- `onChangeEnd` **Event**: This event is fired once the user releases the `Slider` thumb or adjusts it using keyboard controls, indicating the end of the interaction. It is ideal for scenarios where you want to perform actions that should only occur after the user has finished adjusting the `Slider`, such as submitting a value, triggering a calculation, or updating a state that should not be changed continuously.
-
-**Note**: Both `onChange` and `onChange` events will be triggered simultaneously when the `Slider` is interacted with using a keyboard.
+Press an arrow key to change the value with the keyboard. Both callbacks run for each change.
 
 <LivePreview componentName="slider" exampleName="WithChangeEvents" />

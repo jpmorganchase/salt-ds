@@ -1,80 +1,80 @@
-import { FormField, FormFieldLabel as FormLabel, useId } from "@salt-ds/core";
 import {
-  type DateInputSingleDetails,
+  Divider,
+  FlexItem,
+  FlexLayout,
+  FormField,
+  FormFieldHelperText,
+  FormFieldLabel,
+  StackLayout,
+} from "@salt-ds/core";
+import {
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
+  DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
-  type SingleDateSelection,
-  useLocalization,
+  type SingleDatePickerState,
+  useDatePickerContext,
 } from "@salt-ds/date-components";
-// CustomDatePickerPanel is a sample component, representing a composition you could create yourselves, not intended for importing into your own projects
-// refer to https://github.com/jpmorganchase/salt-ds/blob/main/packages/lab/src/date-picker/useDatePicker.ts to create your own
-import { CustomDatePickerPanel } from "@salt-ds/date-components/stories/date-picker/CustomDatePickerPanel"; // CustomDatePickerPanel is an example, replace with your own composition of date controls
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { forwardRef, type ReactElement, useState } from "react";
+// Copy the shortcuts from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/YearShortcuts.tsx
+import { YearShortcuts } from "./YearShortcuts";
 
-export const SingleWithCustomPanel = (): ReactElement => {
-  const { dateAdapter } = useLocalization();
-  const defaultHelperText = "Date format DD MMM YYYY (e.g. 09 Jun 2024)";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-      if (errors?.length && details?.value?.length) {
-        setHelperText(`${errorHelperText} - ${errors[0].message}`);
-        setValidationStatus("error");
-      } else {
-        setHelperText(defaultHelperText);
-        setValidationStatus(undefined);
-      }
-    },
-    [dateAdapter],
-  );
-
-  const labelId = useId();
+const CustomDatePickerSinglePanel = forwardRef<
+  HTMLDivElement,
+  { helperText: string }
+>(function CustomDatePickerSinglePanel({ helperText }, ref) {
+  const picker = useDatePickerContext({
+    selectionVariant: "single",
+  }) as SingleDatePickerState;
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel id={labelId}>Select a date</FormLabel>
+    <StackLayout separators gap={0} ref={ref}>
+      <FlexItem style={{ padding: "var(--salt-spacing-100)" }}>
+        <FormFieldHelperText>{helperText}</FormFieldHelperText>
+      </FlexItem>
+      <FlexLayout gap={0}>
+        <YearShortcuts
+          label="Add years"
+          picker={picker}
+          startDate={picker.state.selectedDate}
+          onSelect={picker.helpers.select}
+        />
+        <Divider orientation="vertical" />
+        <DatePickerSingleGridPanel />
+      </FlexLayout>
+    </StackLayout>
+  );
+});
+
+export const SingleWithCustomPanel = (): ReactElement => {
+  const [error, setError] = useState<string>();
+  const helperText = error
+    ? `${error} Use DD MMM YYYY.`
+    : "Enter a date in DD MMM YYYY format.";
+
+  return (
+    <FormField
+      style={{ width: "256px" }}
+      validationStatus={error ? "error" : undefined}
+    >
+      <FormFieldLabel>Select a date</FormFieldLabel>
       <DatePicker
         selectionVariant="single"
-        onSelectionChange={handleSelectionChange}
+        onSelectionChange={(_event, _date, details) => {
+          if (details?.value && details.errors?.length) {
+            setError(`Check the date (${details.errors[0].message}).`);
+          } else {
+            setError(undefined);
+          }
+        }}
       >
         <DatePickerTrigger>
-          <DatePickerSingleInput aria-labelledby={labelId} />
+          <DatePickerSingleInput />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <CustomDatePickerPanel
-            selectionVariant="single"
-            helperText={helperText}
-          />
+          <CustomDatePickerSinglePanel helperText={helperText} />
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>

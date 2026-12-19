@@ -21,7 +21,7 @@ export const CustomPadding = (): ReactElement => {
     <StackLayout align="center" style={{ width: "100%" }}>
       {padding === "spacing-100" && (
         <LinkCard
-          href="#"
+          href="/salt/support-and-contributions/index"
           style={
             {
               "--saltCardContent-padding": "var(--salt-spacing-100)",
@@ -32,7 +32,7 @@ export const CustomPadding = (): ReactElement => {
           <CardContent>
             <StackLayout gap={1} direction="row" align="center">
               <MessageIcon size={1} aria-hidden />
-              <Text as="p">Contact us</Text>
+              <Text as="p">Get support</Text>
             </StackLayout>
           </CardContent>
         </LinkCard>
@@ -72,7 +72,7 @@ export const CustomPadding = (): ReactElement => {
             <StackLayout>
               <StackLayout direction="row" align="end" gap={1}>
                 <H3>Threshold Summary</H3>
-                <Text as="p" variant="secondary">
+                <Text as="p" color="secondary">
                   (Projected Revenue)
                 </Text>
               </StackLayout>

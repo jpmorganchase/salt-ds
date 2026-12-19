@@ -8,6 +8,7 @@ export const WithChangeEvents = () => {
   return (
     <StackLayout style={{ width: "80%" }}>
       <Slider
+        aria-label="Volume"
         minLabel="0"
         maxLabel="100"
         defaultValue={50}
@@ -16,15 +17,15 @@ export const WithChangeEvents = () => {
       />
       <Text>
         Value onChange: &nbsp;
-        <span style={{ color: "var(--salt-color-teal-500)" }}>
+        <Text as="span" fontWeight="bolder">
           {valueOnChange}
-        </span>
+        </Text>
       </Text>
       <Text>
         Value onChangeEnd: &nbsp;
-        <span style={{ color: "var(--salt-color-teal-500)" }}>
+        <Text as="span" fontWeight="bolder">
           {valueOnChangeEnd}
-        </span>
+        </Text>
       </Text>
     </StackLayout>
   );

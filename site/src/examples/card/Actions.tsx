@@ -9,38 +9,48 @@ import {
   StackLayout,
   Text,
 } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { type ReactElement, useState } from "react";
 
 export const Actions = (): ReactElement => {
+  const [expanded, setExpanded] = useState(false);
+
   return (
     <FlowLayout align="start">
       <Card style={{ width: "260px" }} accent="top">
         <CardContent>
           <StackLayout gap={1}>
-            <H3>Sustainable investing products</H3>
-            <Text as="p">
-              We have a commitment to provide a wide range of investment
-              solutions to enable you to align your financial goals to your
-              values.
-            </Text>
+            <H3>Quarterly revenue</H3>
+            <Text as="p">Revenue grew 8% this quarter.</Text>
+            {expanded && (
+              <Text as="p">
+                Revenue rose from $1.25 million to $1.35 million.
+              </Text>
+            )}
           </StackLayout>
         </CardContent>
         <CardFooter>
-          <Button>Learn more</Button>
+          <Button
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Hide figures" : "Show figures"}
+          </Button>
         </CardFooter>
       </Card>
       <Card style={{ width: "260px" }} accent="top">
         <CardContent>
           <StackLayout gap={1}>
-            <H3>Climate change</H3>
+            <H3>Revenue dashboards</H3>
             <Text as="p">
-              Climate factors represent the biggest source of risk and
-              opportunity for investors in the decades to come.
+              Arrange charts and key figures so readers can compare results
+              across regions.
             </Text>
           </StackLayout>
         </CardContent>
         <CardFooter>
-          <Link href="#">See our approach</Link>
+          <Link href="/salt/patterns/analytical-dashboard#dashboard-layout">
+            Explore dashboard layouts
+          </Link>
         </CardFooter>
       </Card>
     </FlowLayout>
