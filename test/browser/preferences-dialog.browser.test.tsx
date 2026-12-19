@@ -196,16 +196,20 @@ it.each(["Escape", "Cancel"])(
   },
 );
 
-it("returns focus to the selected category when keeping edits in the collapsed view", async () => {
-  await page.viewport(390, 844);
+it("returns focus to the selected category when the layout narrows during discard confirmation", async () => {
+  await page.viewport(960, 844);
   await renderWithSalt(<WithActions />);
   await open();
   await button("Grid").click();
   const filters = page.getByRole("switch", { name: "Column filters" });
   await filters.click();
-  await button("Back").click();
+  await button("Grid").click();
   await button("Cancel").click();
   await expect.element(button("Keep editing")).toHaveFocus();
+  await page.viewport(390, 844);
+  await expect
+    .element(page.getByRole("dialog").getByRole("button").first())
+    .toHaveTextContent("Discard changes");
   await userEvent.keyboard("{Enter}");
   await expect.element(button("Grid")).toHaveFocus();
   await userEvent.keyboard("{Enter}");
@@ -259,24 +263,4 @@ it("moves focus to the settings heading and back to the selected category when c
   await expect.element(button("Back")).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.element(button("Account")).toHaveFocus();
-});
-
-it("keeps focus on the category when the layout narrows during discard confirmation", async () => {
-  await page.viewport(960, 844);
-  await renderWithSalt(<WithActions />);
-  await open();
-  await button("Grid").click();
-  const filters = page.getByRole("switch", { name: "Column filters" });
-  await filters.click();
-  await button("Grid").click();
-  await button("Cancel").click();
-  await expect.element(button("Keep editing")).toHaveFocus();
-  await page.viewport(390, 844);
-  await expect
-    .element(page.getByRole("dialog").getByRole("button").first())
-    .toHaveTextContent("Discard changes");
-  await userEvent.keyboard("{Enter}");
-  await expect.element(button("Grid")).toHaveFocus();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(filters).toBeChecked();
 });

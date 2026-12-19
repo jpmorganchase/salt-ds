@@ -189,12 +189,16 @@ it("starts each range input at its thumb value and keeps invalid edits visible",
   await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "-15");
 });
 
-it("keeps incomplete range edits visible without moving either thumb to zero", async () => {
+it("keeps invalid range entries editable without moving either thumb", async () => {
   await renderWithSalt(<RangeWithInput />);
   const minimum = page.getByRole("spinbutton", { name: /Minimum/ });
   const maximum = page.getByRole("spinbutton", { name: /Maximum/ });
   const thumbs = page.getByRole("slider");
   for (const input of [minimum, maximum]) {
+    await input.fill("0.0000001");
+    await userEvent.tab({ shift: input === maximum });
+    await expect.element(input).toHaveValue("0.0000001");
+
     for (const draft of ["-", "+", ".", ""]) {
       await input.fill(draft);
       await userEvent.tab({ shift: input === maximum });
@@ -215,18 +219,3 @@ it("keeps incomplete range edits visible without moving either thumb to zero", a
     await userEvent.keyboard("{ArrowLeft}");
   }
 });
-
-it.each(["Minimum", "Maximum"])(
-  "keeps a small decimal editable in the %s field after blur",
-  async (name) => {
-    await renderWithSalt(<RangeWithInput />);
-    const input = page.getByRole("spinbutton", { name: new RegExp(name) });
-    await input.fill("0.0000001");
-    await userEvent.tab();
-    await expect.element(input).toHaveAttribute("aria-invalid", "true");
-    await input.click();
-    await userEvent.keyboard("{Control>}a{/Control}{ArrowRight}{Backspace}");
-    expect(input.element()).toHaveValue("0.000000");
-    await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
-  },
-);

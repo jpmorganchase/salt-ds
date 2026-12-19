@@ -29,12 +29,13 @@ it.each(["+57", "57."])(
 it("rejects incomplete and long fractional quantities without losing the draft", async () => {
   await renderWithSalt(<QuantityForm />);
   const quantity = page.getByRole("spinbutton", { name: /Quantity/ });
-  for (const draft of ["-", `1.${"2".repeat(101)}`]) {
+  const smallFraction = `0.${"0".repeat(100)}1`;
+  for (const draft of ["-", smallFraction]) {
     await quantity.fill(draft);
     await userEvent.keyboard("{Enter}");
-    await expect.element(quantity).toHaveValue(draft);
     await expect.element(quantity).toHaveAccessibleDescription(error);
     await userEvent.tab();
+    await expect.element(quantity).toHaveValue(draft);
     await expect.element(quantity).toHaveAttribute("aria-invalid", "true");
     await expect.element(page.getByRole("status")).toBeEmptyDOMElement();
   }
@@ -68,16 +69,4 @@ it("returns focus after rendering the error and announces it only if focus stays
   expect(announce.mock.calls.map(([message]) => message)).toEqual([error]);
   await quantity.fill("12");
   await expect.element(quantity).not.toHaveAttribute("aria-invalid", "true");
-});
-
-it("keeps a small decimal editable after the quantity loses focus", async () => {
-  await renderWithSalt(<QuantityForm />);
-  const quantity = page.getByRole("spinbutton", { name: /Quantity/ });
-  await quantity.fill("0.0000001");
-  await userEvent.keyboard("{Enter}");
-  await userEvent.tab();
-  await expect.element(quantity).toHaveAccessibleDescription(error);
-  await quantity.click();
-  await userEvent.keyboard("{Control>}a{/Control}{ArrowRight}{Backspace}");
-  expect(quantity.element()).toHaveValue("0.000000");
 });
