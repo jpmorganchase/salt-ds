@@ -27,7 +27,7 @@ import {
   VerticalNavigationItemTrigger,
 } from "@salt-ds/core";
 import type { Meta, StoryFn } from "@storybook/react-vite";
-import { type FocusEventHandler, useCallback, useState } from "react";
+import { type Ref, useCallback, useRef, useState } from "react";
 import { usePreferencesLayout } from "../../../../../site/src/examples/parent-child-layout/PreferencesDialog";
 
 export default {
@@ -66,20 +66,20 @@ const gridSwitches = [
   ["rowStyling", "Row styling"],
 ] as const;
 
+type PreferencesLayout = ReturnType<typeof usePreferencesLayout>;
+
 function PreferencesNavigation({
-  id,
-  onFocus,
+  layout,
   location,
   onChange,
 }: {
-  id: string;
-  onFocus: FocusEventHandler<HTMLElement>;
+  layout: PreferencesLayout;
   location: string;
   onChange: (location: string) => void;
 }) {
   return (
     <VerticalNavigation
-      onFocus={onFocus}
+      onFocus={() => layout.setView("parent")}
       aria-label="Preferences sections"
       appearance="indicator"
       style={{ minWidth: "20ch" }}
@@ -88,7 +88,7 @@ function PreferencesNavigation({
         <VerticalNavigationItem key={item} active={location === item}>
           <VerticalNavigationItemContent>
             <VerticalNavigationItemTrigger
-              id={`${id}-${item}`}
+              ref={item === location ? layout.setSelectedRef : undefined}
               onClick={() => onChange(item)}
               render={<button type="button" />}
             >
@@ -102,16 +102,16 @@ function PreferencesNavigation({
 }
 
 function PreferencesContent({
-  id,
-  onFocus,
+  layout,
   currentSection,
+  widthRef,
   invalidWidth,
   draft,
   update,
 }: {
-  id: string;
-  onFocus: FocusEventHandler<HTMLElement>;
+  layout: PreferencesLayout;
   currentSection: string;
+  widthRef: Ref<HTMLInputElement>;
   invalidWidth: boolean;
   draft: Preferences;
   update: (changes: Partial<Preferences>) => void;
@@ -123,15 +123,15 @@ function PreferencesContent({
       <StackLayout gap="var(--salt-spacing-300)">
         <FormField>
           <FormFieldLabel>Name</FormFieldLabel>
-          <Input id={`${id}-name`} defaultValue="User name" readOnly />
+          <Input defaultValue="User name" readOnly />
         </FormField>
         <FormField>
           <FormFieldLabel>Company</FormFieldLabel>
-          <Input id={`${id}-company`} defaultValue="Company" readOnly />
+          <Input defaultValue="Company" readOnly />
         </FormField>
         <FormField>
           <FormFieldLabel>Email</FormFieldLabel>
-          <Input id={`${id}-email`} defaultValue="user@example.com" readOnly />
+          <Input defaultValue="user@example.com" readOnly />
           <FormFieldHelperText>
             This is managed by your company.
           </FormFieldHelperText>
@@ -139,7 +139,6 @@ function PreferencesContent({
         <FormField>
           <FormFieldLabel>Security type</FormFieldLabel>
           <Dropdown
-            id={`${id}-securityType`}
             selected={draft.securityType}
             onSelectionChange={(_, securityType) => update({ securityType })}
           >
@@ -158,7 +157,6 @@ function PreferencesContent({
         <FormField>
           <FormFieldLabel>Auto-launch on startup</FormFieldLabel>
           <Switch
-            inputProps={{ id: `${id}-autoLaunch` }}
             checked={draft.autoLaunch}
             onChange={(event) => update({ autoLaunch: event.target.checked })}
           />
@@ -173,16 +171,8 @@ function PreferencesContent({
             onChange={(event) => update({ orientation: event.target.value })}
             direction="horizontal"
           >
-            <RadioButton
-              label="Horizontal"
-              value="horizontal"
-              inputProps={{ id: `${id}-horizontal` }}
-            />
-            <RadioButton
-              label="Vertical"
-              value="vertical"
-              inputProps={{ id: `${id}-vertical` }}
-            />
+            <RadioButton label="Horizontal" value="horizontal" />
+            <RadioButton label="Vertical" value="vertical" />
           </RadioButtonGroup>
           <FormFieldHelperText>
             Set the default orientation of the launcher when the user starts.
@@ -202,28 +192,15 @@ function PreferencesContent({
             onChange={(event) => update({ rowSize: event.target.value })}
             direction="horizontal"
           >
-            <RadioButton
-              label="Small"
-              value="small"
-              inputProps={{ id: `${id}-small` }}
-            />
-            <RadioButton
-              label="Medium"
-              value="medium"
-              inputProps={{ id: `${id}-medium` }}
-            />
-            <RadioButton
-              label="Large"
-              value="large"
-              inputProps={{ id: `${id}-large` }}
-            />
+            <RadioButton label="Small" value="small" />
+            <RadioButton label="Medium" value="medium" />
+            <RadioButton label="Large" value="large" />
           </RadioButtonGroup>
         </FormField>
         {gridSwitches.map(([field, label]) => (
           <FormField key={field} labelPlacement="left">
             <FormFieldLabel>{label}</FormFieldLabel>
             <Switch
-              inputProps={{ id: `${id}-${field}` }}
               checked={draft[field]}
               onChange={(event) => update({ [field]: event.target.checked })}
             />
@@ -236,21 +213,9 @@ function PreferencesContent({
             onChange={(event) => update({ cellFlashing: event.target.value })}
             direction="horizontal"
           >
-            <RadioButton
-              label="Off"
-              value="off"
-              inputProps={{ id: `${id}-off` }}
-            />
-            <RadioButton
-              label="All"
-              value="all"
-              inputProps={{ id: `${id}-all` }}
-            />
-            <RadioButton
-              label="Specific cells"
-              value="specific"
-              inputProps={{ id: `${id}-specific` }}
-            />
+            <RadioButton label="Off" value="off" />
+            <RadioButton label="All" value="all" />
+            <RadioButton label="Specific cells" value="specific" />
           </RadioButtonGroup>
         </FormField>
       </StackLayout>
@@ -265,7 +230,6 @@ function PreferencesContent({
           <FormField labelPlacement="left">
             <FormFieldLabel>File format</FormFieldLabel>
             <Dropdown
-              id={`${id}-fileFormat`}
               selected={draft.fileFormat}
               onSelectionChange={(_, fileFormat) => update({ fileFormat })}
             >
@@ -277,7 +241,6 @@ function PreferencesContent({
           <FormField labelPlacement="left">
             <FormFieldLabel>Publication style</FormFieldLabel>
             <Dropdown
-              id={`${id}-publicationStyle`}
               selected={draft.publicationStyle}
               onSelectionChange={(_, publicationStyle) =>
                 update({ publicationStyle })
@@ -294,13 +257,13 @@ function PreferencesContent({
           >
             <FormFieldLabel>Widget export width</FormFieldLabel>
             <NumberInput
+              inputRef={widthRef}
               min={1}
               decimalScale={0}
               pattern={(value) =>
                 /^\d*$/.test(value) && Number.isSafeInteger(Number(value))
               }
               inputProps={{
-                id: `${id}-widgetWidth`,
                 inputMode: "numeric",
                 required: true,
                 "aria-invalid": invalidWidth,
@@ -316,7 +279,6 @@ function PreferencesContent({
           <FormField labelPlacement="left">
             <FormFieldLabel>Dashboard size</FormFieldLabel>
             <Dropdown
-              id={`${id}-dashboardSize`}
               selected={draft.dashboardSize}
               onSelectionChange={(_, dashboardSize) =>
                 update({ dashboardSize })
@@ -329,7 +291,6 @@ function PreferencesContent({
           <FormField labelPlacement="left">
             <FormFieldLabel>Include title</FormFieldLabel>
             <Dropdown
-              id={`${id}-includeTitle`}
               selected={draft.includeTitle}
               onSelectionChange={(_, includeTitle) => update({ includeTitle })}
             >
@@ -343,8 +304,11 @@ function PreferencesContent({
   }
 
   return (
-    <StackLayout gap="var(--salt-spacing-200)" onFocus={onFocus}>
-      <H3 id={`${id}-heading`} tabIndex={-1} style={{ margin: 0 }}>
+    <StackLayout
+      gap="var(--salt-spacing-200)"
+      onFocus={() => layout.setView("child")}
+    >
+      <H3 ref={layout.headingRef} tabIndex={-1} style={{ margin: 0 }}>
         {currentSection}
       </H3>
       <div key={currentSection}>{content}</div>
@@ -363,8 +327,9 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const hasChanges = JSON.stringify(draft) !== JSON.stringify(saved);
   const discardMessageId = useId();
   const [currentSection, setCurrentSection] = useState(sections[0]);
-  const layout = usePreferencesLayout(currentSection);
-  const { id, view, collapsed } = layout;
+  const layout = usePreferencesLayout();
+  const { view, collapsed } = layout;
+  const widthRef = useRef<HTMLInputElement>(null);
   const width = Number(draft.widgetWidth);
   const invalidWidth = !Number.isSafeInteger(width) || width < 1;
   const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
@@ -377,7 +342,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const handleOpen = () => {
     setDraft(saved);
     setConfirmingDiscard(false);
-    layout.reset();
+    layout.setView("parent");
     setOpen(true);
   };
 
@@ -386,8 +351,8 @@ const PreferencesDialogTemplate: StoryFn = () => {
   }, []);
 
   const keepEditing = () => {
-    layout.show(view);
     setConfirmingDiscard(false);
+    layout.show(view);
   };
 
   const requestClose = () => {
@@ -403,7 +368,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const handleSave = () => {
     if (invalidWidth) {
       setCurrentSection("Export");
-      layout.show("child", "widgetWidth");
+      layout.show("child", widthRef);
       return;
     }
     setSaved(draft);
@@ -413,8 +378,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   const backButton = !confirmingDiscard && collapsed && view === "child" && (
     <Button
       key="back"
-      id={`${id}-back`}
-      onFocus={layout.rememberFocus("child")}
+      ref={layout.backRef}
       sentiment="accented"
       appearance="transparent"
       onClick={() => layout.show("parent")}
@@ -469,21 +433,19 @@ const PreferencesDialogTemplate: StoryFn = () => {
           ) : (
             <ParentChildLayout
               gap={3}
-              ref={layout.layoutRef}
               onCollapseChange={layout.onCollapseChange}
               visibleView={view}
               parent={
                 <PreferencesNavigation
-                  id={id}
-                  onFocus={layout.rememberFocus("parent")}
+                  layout={layout}
                   location={currentSection}
                   onChange={handleSectionChange}
                 />
               }
               child={
                 <PreferencesContent
-                  id={id}
-                  onFocus={layout.rememberFocus("child")}
+                  layout={layout}
+                  widthRef={widthRef}
                   currentSection={currentSection}
                   invalidWidth={invalidWidth}
                   draft={draft}
