@@ -89,7 +89,7 @@ Wrap `Slider` in `FormField` and use `FormFieldLabel` to give it a visible label
 
 Pair `Slider` with [`NumberInput`](../number-input/usage#listening-to-changes) so users can drag the thumb or type an exact value. Give each control a visible label and use the same limits for both.
 
-Use `onChange` on both controls to keep their values in sync. Set `minLabel` and `maxLabel` to show the [limits beside the track](#labels). Try entering `60` and leaving the field to see `clamp` correct it to `50`.
+Use `onChange` on both controls to keep their values in sync. Set `minLabel` and `maxLabel` to show the [limits beside the track](#labels). Try entering `60` and leaving the field. The example uses `clamp` to correct the value to `50` and [announces the correction](../number-input/examples#clamp-behavior).
 
 <LivePreview componentName="slider" exampleName="WithInput" />
 

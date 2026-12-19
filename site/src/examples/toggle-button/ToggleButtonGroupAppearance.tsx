@@ -1,21 +1,20 @@
 import { StackLayout, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
-import type { ReactElement } from "react";
 
-export const ToggleButtonGroupAppearance = (): ReactElement => (
+export const ToggleButtonGroupAppearance = () => (
   <StackLayout align="center">
-    <ToggleButtonGroup aria-label="Solid buttons" defaultValue="0">
-      <ToggleButton value="0">Solid</ToggleButton>
-      <ToggleButton value="1">Solid</ToggleButton>
-      <ToggleButton value="2">Solid</ToggleButton>
+    <ToggleButtonGroup aria-label="Chart type" defaultValue="bar">
+      <ToggleButton value="bar">Bar</ToggleButton>
+      <ToggleButton value="line">Line</ToggleButton>
+      <ToggleButton value="area">Area</ToggleButton>
     </ToggleButtonGroup>
     <ToggleButtonGroup
-      aria-label="Bordered buttons"
-      defaultValue="0"
+      aria-label="Time period"
+      defaultValue="week"
       appearance="bordered"
     >
-      <ToggleButton value="0">Bordered</ToggleButton>
-      <ToggleButton value="1">Bordered</ToggleButton>
-      <ToggleButton value="2">Bordered</ToggleButton>
+      <ToggleButton value="day">Day</ToggleButton>
+      <ToggleButton value="week">Week</ToggleButton>
+      <ToggleButton value="month">Month</ToggleButton>
     </ToggleButtonGroup>
   </StackLayout>
 );

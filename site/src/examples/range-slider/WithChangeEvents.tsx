@@ -1,4 +1,10 @@
-import { RangeSlider, StackLayout, Text } from "@salt-ds/core";
+import {
+  FormField,
+  FormFieldLabel,
+  RangeSlider,
+  StackLayout,
+  Text,
+} from "@salt-ds/core";
 import { useState } from "react";
 
 export const WithChangeEvents = () => {
@@ -9,23 +15,26 @@ export const WithChangeEvents = () => {
 
   return (
     <StackLayout style={{ width: "80%" }}>
-      <RangeSlider
-        minLabel="0"
-        maxLabel="100"
-        defaultValue={[0, 50]}
-        onChange={(_, value) => setValueOnChange(value)}
-        onChangeEnd={(_, value) => setValueOnChangeEnd(value)}
-      />
+      <FormField>
+        <FormFieldLabel>Discount range (percent)</FormFieldLabel>
+        <RangeSlider
+          minLabel="0"
+          maxLabel="100"
+          defaultValue={[0, 50]}
+          onChange={(_, value) => setValueOnChange(value)}
+          onChangeEnd={(_, value) => setValueOnChangeEnd(value)}
+        />
+      </FormField>
       <Text>
-        Value onChange: &nbsp;
+        Preview{" "}
         <Text as="span" fontWeight="bolder">
-          [{valueOnChange[0]}, {valueOnChange[1]}]
+          {valueOnChange[0]}% to {valueOnChange[1]}%
         </Text>
       </Text>
       <Text>
-        Value onChangeEnd: &nbsp;
+        Applied{" "}
         <Text as="span" fontWeight="bolder">
-          [{valueOnChangeEnd[0]}, {valueOnChangeEnd[1]}]
+          {valueOnChangeEnd[0]}% to {valueOnChangeEnd[1]}%
         </Text>
       </Text>
     </StackLayout>

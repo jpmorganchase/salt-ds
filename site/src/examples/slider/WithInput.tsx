@@ -5,6 +5,7 @@ import {
   NumberInput,
   Slider,
   StackLayout,
+  useAriaAnnouncer,
 } from "@salt-ds/core";
 import { useState } from "react";
 
@@ -14,6 +15,7 @@ const max = 50;
 export const WithInput = () => {
   const [brightness, setBrightness] = useState(20);
   const [text, setText] = useState(String(brightness));
+  const { announce } = useAriaAnnouncer();
   const outOfRange = Number(text) < min || Number(text) > max;
 
   return (
@@ -33,7 +35,10 @@ export const WithInput = () => {
           clamp
           value={text}
           pattern={(value) => /^-?\d*$/.test(value)}
-          onChange={(_event, nextText) => {
+          onChange={(event, nextText) => {
+            if (event?.type === "blur" && outOfRange) {
+              announce(`Brightness adjusted from ${text} to ${nextText}.`);
+            }
             setText(nextText);
             const next = Number(nextText);
             if (nextText && next >= min && next <= max) {

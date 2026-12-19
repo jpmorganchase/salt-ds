@@ -119,7 +119,7 @@ You can set an image as the background of a card using [`background-image`](http
 
 ## Interactable card
 
-A standalone `InteractableCard` functions as a button. Use it within `InteractableCardGroup` when users need to select from a group of cards.
+A standalone `InteractableCard` functions as a button. Activate the card with <kbd>Enter</kbd> or <kbd>Space</kbd> to show or hide the list of products.
 
 <LivePreview componentName="card" exampleName="InteractableCardExample" />
 
@@ -131,7 +131,7 @@ Set `disabled` on `InteractableCard` when the action or option is temporarily un
 
 ## Selection group
 
-By default, users can select one card in an `InteractableCardGroup`. Set `multiSelect` to allow users to select more than one card.
+By default, users can [select one card](/salt/patterns/selectable-card#single-selection) in an `InteractableCardGroup`. Choose a payment method to see the radio indicator move to the selected card. For [multiple selections](/salt/patterns/selectable-card#multiple-selection), set `multiSelect` and show a checkbox indicator on each card.
 
 Use `defaultValue` to set the initial selection, or use `value` with `onChange` to control selection. With `multiSelect`, pass an array of card values to `defaultValue` or `value`.
 
@@ -139,6 +139,6 @@ Use `defaultValue` to set the initial selection, or use `value` with `onChange` 
 
 ## Disabled selection group
 
-Set `disabled` on `InteractableCardGroup` to disable every card in the group.
+Set `disabled` on `InteractableCardGroup` to disable every card in the group. Keep the current selection visible.
 
 <LivePreview componentName="card" exampleName="DisabledSelectionGroup" />
