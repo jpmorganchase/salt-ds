@@ -16,7 +16,8 @@ export const WithInput = () => {
   const [brightness, setBrightness] = useState(20);
   const [text, setText] = useState(String(brightness));
   const { announce } = useAriaAnnouncer();
-  const outOfRange = Number(text) < min || Number(text) > max;
+  const draft = Number.parseFloat(text);
+  const outOfRange = draft < min || draft > max;
 
   return (
     <StackLayout
@@ -35,18 +36,22 @@ export const WithInput = () => {
           clamp
           value={text}
           pattern={(value) => /^-?\d*$/.test(value)}
+          parse={(value) => (value ? Number(value) : null)}
+          inputProps={{
+            "aria-valuenow": Number.isFinite(draft) ? draft : undefined,
+          }}
           onChange={(event, nextText) => {
             if (event?.type === "blur" && outOfRange) {
               announce(`Brightness adjusted from ${text} to ${nextText}.`);
             }
             setText(nextText);
-            const next = Number(nextText);
-            if (nextText && next >= min && next <= max) {
+            const next = Number.parseFloat(nextText);
+            if (next >= min && next <= max) {
               setBrightness(next);
             }
           }}
           onBlur={() => {
-            if (!text || text === "-") setText(String(brightness));
+            if (Number.isNaN(draft)) setText(String(brightness));
           }}
         />
         {outOfRange && (

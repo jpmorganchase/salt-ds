@@ -11,6 +11,18 @@ import { useState } from "react";
 const min = -50;
 const max = 50;
 
+function parse(text: string) {
+  return text ? Number(text) : null;
+}
+
+function inputProps(text: string, error?: string) {
+  const value = Number.parseFloat(text);
+  return {
+    "aria-invalid": !!error,
+    "aria-valuenow": Number.isFinite(value) ? value : undefined,
+  };
+}
+
 function validate(start: number, end: number) {
   const inRange = (value: number) =>
     Number.isInteger(value) && value >= min && value <= max;
@@ -50,8 +62,10 @@ export const WithInput = () => {
           min={min}
           max={max}
           value={start}
+          parse={parse}
+          format={String}
           onChange={(_, text) => edit(text, end)}
-          inputProps={{ "aria-invalid": !!errors.start }}
+          inputProps={inputProps(start, errors.start)}
         />
         {errors.start && (
           <FormFieldHelperText>{errors.start}</FormFieldHelperText>
@@ -77,8 +91,10 @@ export const WithInput = () => {
           min={min}
           max={max}
           value={end}
+          parse={parse}
+          format={String}
           onChange={(_, text) => edit(start, text)}
-          inputProps={{ "aria-invalid": !!errors.end }}
+          inputProps={inputProps(end, errors.end)}
         />
         {errors.end && <FormFieldHelperText>{errors.end}</FormFieldHelperText>}
       </FormField>

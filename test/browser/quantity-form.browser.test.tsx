@@ -15,6 +15,9 @@ it.each(["+57", "57."])(
     await quantity.fill(text);
     await userEvent.keyboard("{Enter}");
     await expect.element(status).toHaveTextContent("Saved quantity: 57");
+    await userEvent.tab();
+    await expect.element(quantity).toHaveValue("57");
+    await expect.element(status).toHaveTextContent("Saved quantity: 57");
     await quantity.fill("1");
     await expect.element(status).toBeEmptyDOMElement();
     await quantity.fill(text);
@@ -22,6 +25,20 @@ it.each(["+57", "57."])(
     await expect.element(status).toHaveTextContent("Saved quantity: 57");
   },
 );
+
+it("rejects incomplete and long fractional quantities without losing the draft", async () => {
+  await renderWithSalt(<QuantityForm />);
+  const quantity = page.getByRole("spinbutton", { name: /Quantity/ });
+  for (const draft of ["-", `1.${"2".repeat(101)}`]) {
+    await quantity.fill(draft);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(quantity).toHaveValue(draft);
+    await expect.element(quantity).toHaveAccessibleDescription(error);
+    await userEvent.tab();
+    await expect.element(quantity).toHaveAttribute("aria-invalid", "true");
+    await expect.element(page.getByRole("status")).toBeEmptyDOMElement();
+  }
+});
 
 it("returns focus after rendering the error and announces it only if focus stays in the field", async () => {
   const announce = vi.fn<AriaAnnouncer["announce"]>();
@@ -41,8 +58,12 @@ it("returns focus after rendering the error and announces it only if focus stays
   await expect.element(quantity).toHaveFocus();
   expect(onFocus).toHaveBeenCalledOnce();
   expect(announce).not.toHaveBeenCalled();
-  await quantity.fill("1.5");
+  await quantity.fill("+1.5");
   await userEvent.keyboard("{Enter}");
+  await expect.element(quantity).toHaveAccessibleDescription(error);
+  await userEvent.tab();
+  await expect.element(quantity).toHaveValue("1.5");
+  await expect.element(quantity).toHaveAttribute("aria-invalid", "true");
   await expect.element(quantity).toHaveAccessibleDescription(error);
   expect(announce.mock.calls.map(([message]) => message)).toEqual([error]);
   await quantity.fill("12");

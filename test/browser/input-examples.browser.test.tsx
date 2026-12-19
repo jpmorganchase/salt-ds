@@ -3,7 +3,9 @@ import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import * as examples from "../../site/src/examples/input";
 import { WithChangeEvents } from "../../site/src/examples/range-slider/WithChangeEvents";
+import { WithFormField as RangeWithFormField } from "../../site/src/examples/range-slider/WithFormField";
 import { WithInput as RangeWithInput } from "../../site/src/examples/range-slider/WithInput";
+import { WithFormField } from "../../site/src/examples/slider/WithFormField";
 import { WithInput } from "../../site/src/examples/slider/WithInput";
 import { renderWithSalt } from "./render";
 
@@ -75,6 +77,25 @@ it("updates the error state and feedback when the title changes", async () => {
     .toHaveAccessibleDescription(/22 of 30 characters remaining/);
 });
 
+it("labels sliders and both ends of each range with a measure and unit", async () => {
+  await renderWithSalt(
+    <>
+      <WithFormField />
+      <RangeWithFormField />
+    </>,
+  );
+  for (const name of ["Discount (percent)", "Price (USD)"]) {
+    await expect
+      .element(page.getByRole("slider", { name, exact: true }))
+      .toBeVisible();
+  }
+  for (const name of ["Margin range (percent)", "Price range (USD)"]) {
+    expect(
+      page.getByRole("slider", { name, exact: true }).elements(),
+    ).toHaveLength(2);
+  }
+});
+
 it("keeps the slider in sync with valid numbers and corrects edits on blur", async () => {
   await renderWithSalt(<WithInput />);
   const input = page.getByRole("spinbutton", { name: "Brightness level" });
@@ -93,9 +114,15 @@ it("keeps the slider in sync with valid numbers and corrects edits on blur", asy
   await expect.element(slider).toHaveAttribute("aria-valuenow", "50");
   await userEvent.keyboard("{ArrowLeft}");
   await expect.element(input).toHaveValue("49");
-  await input.fill("-");
-  await userEvent.tab();
-  await expect.element(input).toHaveValue("49");
+  for (const draft of ["", "-"]) {
+    await input.fill(draft);
+    await expect.element(input).not.toHaveAttribute("aria-valuenow");
+    await userEvent.tab();
+    await expect.element(input).toHaveValue("49");
+    await expect.element(slider).toHaveAttribute("aria-valuenow", "49");
+  }
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(input).toHaveValue("50");
 });
 
 it("announces each brightness correction once when focus leaves both controls", async () => {
@@ -142,6 +169,11 @@ it("starts each range input at its thumb value and keeps invalid edits visible",
   await expect.element(thumbs.first()).toHaveAttribute("aria-valuenow", "-10");
   await expect.element(maximum).toHaveValue("20");
   await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
+  await maximum.fill(`1.5${"0".repeat(100)}`);
+  await userEvent.tab();
+  await expect.element(maximum).toHaveValue("1.5");
+  await expect.element(maximum).toHaveAccessibleDescription(/whole number/);
+  await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
   await maximum.fill("60");
   await userEvent.tab();
   await expect.element(maximum).toHaveValue("60");
@@ -149,9 +181,37 @@ it("starts each range input at its thumb value and keeps invalid edits visible",
   await expect.element(minimum).not.toHaveAttribute("aria-invalid", "true");
   await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
   await maximum.fill("-15");
+  await userEvent.tab();
   await expect.element(minimum).toHaveAccessibleDescription(/no higher than/);
   await expect.element(thumbs.first()).toHaveAttribute("aria-valuenow", "-10");
   await minimum.fill("-20");
   await expect.element(thumbs.first()).toHaveAttribute("aria-valuenow", "-20");
   await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "-15");
+});
+
+it("keeps incomplete range edits visible without moving either thumb to zero", async () => {
+  await renderWithSalt(<RangeWithInput />);
+  const minimum = page.getByRole("spinbutton", { name: /Minimum/ });
+  const maximum = page.getByRole("spinbutton", { name: /Maximum/ });
+  const thumbs = page.getByRole("slider");
+  for (const input of [minimum, maximum]) {
+    for (const draft of ["-", "+", ".", ""]) {
+      await input.fill(draft);
+      await userEvent.tab({ shift: input === maximum });
+      await expect.element(input).toHaveValue(draft);
+      await expect.element(input).toHaveAttribute("aria-invalid", "true");
+      await expect.element(input).not.toHaveAttribute("aria-valuenow");
+      await expect.element(input).toHaveAccessibleDescription(/whole number/);
+      await expect
+        .element(thumbs.first())
+        .toHaveAttribute("aria-valuenow", "-10");
+      await expect
+        .element(thumbs.last())
+        .toHaveAttribute("aria-valuenow", "20");
+    }
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(input).toHaveValue(input === minimum ? "-9" : "21");
+    await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+    await userEvent.keyboard("{ArrowLeft}");
+  }
 });

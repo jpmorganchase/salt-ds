@@ -9,8 +9,13 @@ import {
 } from "@salt-ds/core";
 import { useEffect, useRef, useState } from "react";
 
+function parseQuantity(text: string) {
+  return text ? Number(text) : null;
+}
+
 export function QuantityForm() {
   const [quantity, setQuantity] = useState("");
+  const value = parseQuantity(quantity);
   const [result, setResult] = useState<{ error?: string; saved?: number }>();
   const inputRef = useRef<HTMLInputElement>(null);
   const { announce } = useAriaAnnouncer();
@@ -29,8 +34,12 @@ export function QuantityForm() {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        const value = Number(quantity);
-        if (!Number.isInteger(value) || value < 1 || value > 100) {
+        if (
+          value === null ||
+          !Number.isInteger(value) ||
+          value < 1 ||
+          value > 100
+        ) {
           setResult({ error: "Enter a whole number from 1 to 100." });
           return;
         }
@@ -47,12 +56,18 @@ export function QuantityForm() {
             min={1}
             max={100}
             value={quantity}
+            parse={parseQuantity}
+            format={String}
             inputRef={inputRef}
-            onChange={(_event, text) => {
+            onChange={(event, text) => {
               setQuantity(text);
-              setResult(undefined);
+              if (event?.type !== "blur") setResult(undefined);
             }}
-            inputProps={result?.error ? { "aria-invalid": true } : undefined}
+            inputProps={{
+              "aria-valuenow":
+                value !== null && Number.isFinite(value) ? value : undefined,
+              ...(result?.error && { "aria-invalid": true }),
+            }}
           />
           <FormFieldHelperText>
             {result?.error || "Whole numbers from 1 to 100"}
