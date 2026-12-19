@@ -57,7 +57,7 @@ export function QuantityForm() {
             max={100}
             value={quantity}
             parse={parseQuantity}
-            format={String}
+            format={(text) => (text.includes("e") ? quantity : text)}
             inputRef={inputRef}
             onChange={(event, text) => {
               setQuantity(text);

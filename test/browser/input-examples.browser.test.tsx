@@ -215,3 +215,18 @@ it("keeps incomplete range edits visible without moving either thumb to zero", a
     await userEvent.keyboard("{ArrowLeft}");
   }
 });
+
+it.each(["Minimum", "Maximum"])(
+  "keeps a small decimal editable in the %s field after blur",
+  async (name) => {
+    await renderWithSalt(<RangeWithInput />);
+    const input = page.getByRole("spinbutton", { name: new RegExp(name) });
+    await input.fill("0.0000001");
+    await userEvent.tab();
+    await expect.element(input).toHaveAttribute("aria-invalid", "true");
+    await input.click();
+    await userEvent.keyboard("{Control>}a{/Control}{ArrowRight}{Backspace}");
+    expect(input.element()).toHaveValue("0.000000");
+    await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+  },
+);

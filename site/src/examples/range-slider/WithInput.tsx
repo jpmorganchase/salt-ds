@@ -63,7 +63,7 @@ export const WithInput = () => {
           max={max}
           value={start}
           parse={parse}
-          format={String}
+          format={(text) => (text.includes("e") ? start : text)}
           onChange={(_, text) => edit(text, end)}
           inputProps={inputProps(start, errors.start)}
         />
@@ -92,7 +92,7 @@ export const WithInput = () => {
           max={max}
           value={end}
           parse={parse}
-          format={String}
+          format={(text) => (text.includes("e") ? end : text)}
           onChange={(_, text) => edit(start, text)}
           inputProps={inputProps(end, errors.end)}
         />

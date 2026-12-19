@@ -412,8 +412,7 @@ const PreferencesDialogTemplate: StoryFn = () => {
   }, []);
 
   const keepEditing = () => {
-    pendingFocus.current =
-      collapsed && view === "parent" ? "category" : "settings";
+    pendingFocus.current = view === "parent" ? "category" : "settings";
     setConfirmingDiscard(false);
   };
 
