@@ -21,6 +21,41 @@ export const calculateMarkPosition = (
 export const calculatePercentage = (value: number, max: number, min: number) =>
   ((value - min) / (max - min)) * 100;
 
+function fractionDigits(value: number) {
+  const [coefficient, exponent = "0"] = String(value).split("e");
+  return Math.max(
+    0,
+    (coefficient.split(".")[1]?.length ?? 0) - Number(exponent),
+  );
+}
+
+export function getStepSettings(
+  min: number,
+  stepProp: number,
+  decimalPlaces: number,
+) {
+  const step = Number.isFinite(stepProp) && stepProp > 0 ? stepProp : 1;
+  const minDigits = fractionDigits(min);
+  const stepDigits = Math.max(minDigits, fractionDigits(step));
+  // Keep the minimum and at least one full step representable, even for
+  // smaller increments than the default two decimal places.
+  const places =
+    Number.isInteger(decimalPlaces) &&
+    decimalPlaces >= 0 &&
+    decimalPlaces <= 100
+      ? decimalPlaces
+      : 2;
+  const digits =
+    step < 10 ** -places
+      ? stepDigits
+      : Math.max(minDigits, Math.min(stepDigits, places));
+  return {
+    step,
+    precision: digits,
+    inputStep: digits < stepDigits ? ("any" as const) : step,
+  };
+}
+
 export const clamp = (
   value: number,
   max: number,
@@ -35,7 +70,7 @@ export const clamp = (
   }
   // Clamp the value between min and max
   const clampedValue = Math.min(Math.max(value, min), max);
-  if (restrictToMarks && marks) {
+  if (restrictToMarks && marks?.length) {
     // Find the closest mark value
     let closestMark = marks[0].value;
     let smallestDifference = Math.abs(clampedValue - closestMark);
@@ -48,15 +83,16 @@ export const clamp = (
     }
     return closestMark;
   }
-  // Round to the nearest multiple of the step
-  let roundedValue = Math.round(clampedValue / step) * step;
-  // Ensure the rounded value does not exceed max or min
-  if (roundedValue > max) {
-    roundedValue = max;
-  } else if (roundedValue < min) {
-    roundedValue = min;
-  }
-  return Number.parseFloat(roundedValue.toFixed(decimalPlaces));
+  // Native range inputs count steps from min. If max falls between steps,
+  // the last reachable value is the preceding step.
+  const index = Math.round((clampedValue - min) / step);
+  const round = (n: number) =>
+    decimalPlaces > 100 ? n : Number(n.toFixed(decimalPlaces));
+  const stepped = min + index * step;
+  const rounded = round(stepped);
+  // Floating-point arithmetic can put a valid step just above max.
+  if (stepped > max && rounded > max) return round(min + (index - 1) * step);
+  return Math.min(max, rounded);
 };
 
 export const clampRange = (
@@ -99,16 +135,7 @@ export const getClickedPosition = (
   const sliderRect = sliderRef.current.getBoundingClientRect();
   const rawValue =
     ((clientX - sliderRect.left) / sliderRect.width) * (max - min) + min;
-  const steppedValue = Math.round(rawValue / step) * step;
-  return clamp(
-    steppedValue,
-    max,
-    min,
-    step,
-    decimalPlaces,
-    marks,
-    restrictToMarks,
-  );
+  return clamp(rawValue, max, min, step, decimalPlaces, marks, restrictToMarks);
 };
 
 export const getKeyboardValue = (

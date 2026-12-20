@@ -30,6 +30,7 @@ interface SliderThumbProps
   handlePointerDown: (event: React.PointerEvent<HTMLDivElement>) => void;
   index?: number;
   inputRef?: Ref<HTMLInputElement>;
+  inputStep: number | "any";
   isFocusVisible: boolean;
   max: number;
   maxLabel?: string;
@@ -58,6 +59,7 @@ export const SliderThumb = ({
   handlePointerDown,
   index = 0,
   inputRef,
+  inputStep,
   isFocusVisible,
   max,
   maxLabel,
@@ -148,7 +150,8 @@ export const SliderThumb = ({
           aria-describedby={mergeAriaIds(accessibleTextId, ariaDescribedBy)}
           min={min}
           max={max}
-          step={step}
+          // Don't let the browser snap custom marks or rounded values a second time.
+          step={restrictToMarks ? "any" : inputStep}
           {...rest}
         />
         {/* Accessible text */}
