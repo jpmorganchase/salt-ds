@@ -227,21 +227,23 @@ export function useDatePicker(
   });
 
   const [cancelled, setCancelled] = useState<boolean>(false);
-  const cancelSelection = useEventCallback(() => {
+  const cancelSelection = useCallback(() => {
     setCancelled(true);
     onCancel?.();
+  }, [onCancel]);
+  const dismissSelection = useEventCallback(() => {
+    // Apply mode can be switched off while the calendar is open.
+    if (enableApply) cancelSelection();
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: should run when open changes and not selected date or value
   useEffect(() => {
     if (open) {
       previousSelectedDate.current = selectedDate;
-      setOnDismiss(() => {
-        if (enableApply) cancelSelection();
-      });
+      if (enableApply) setOnDismiss(dismissSelection);
       setCancelled(false);
     }
-  }, [enableApply, open, setOnDismiss, cancelSelection]);
+  }, [enableApply, open, setOnDismiss, dismissSelection]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: avoid excessive re-rendering
   useEffect(() => {

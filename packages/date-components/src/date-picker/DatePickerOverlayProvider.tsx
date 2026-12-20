@@ -158,7 +158,7 @@ export const DatePickerOverlayProvider: React.FC<
   interactions,
   readOnly,
 }) => {
-  const [open, setOpenState] = useControlled({
+  const [open, setOpenState, isOpenControlled] = useControlled({
     controlled: openProp,
     default: Boolean(defaultOpen),
     name: "DatePicker",
@@ -208,9 +208,12 @@ export const DatePickerOverlayProvider: React.FC<
       onDismissCallback.current?.();
     }
 
+    const returnFocus = isOpenControlled
+      ? reason === "escape-key" || reason === "apply" || reason === "cancel"
+      : reason !== "focus-out" && reason !== "outside-press";
     if (
       trigger &&
-      (reason === "escape-key" || reason === "apply" || reason === "cancel") &&
+      returnFocus &&
       trigger.ownerDocument.activeElement === trigger.ownerDocument.body
     ) {
       trigger.focus();
@@ -220,7 +223,7 @@ export const DatePickerOverlayProvider: React.FC<
         }, 1);
       }
     }
-  }, [open]);
+  }, [isOpenControlled, open]);
 
   const openState = open && !readOnly;
   const floatingUIResult = useFloatingUI({

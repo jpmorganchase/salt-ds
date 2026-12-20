@@ -7,12 +7,13 @@ import {
   DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
+  useDatePickerOverlay,
 } from "@salt-ds/date-components";
 import type { Dayjs } from "dayjs";
 import type { DateTime } from "luxon";
 import MockDate from "mockdate";
 import type { Moment } from "moment";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import {
   afterEach,
   beforeEach,
@@ -239,6 +240,60 @@ export function registerAdapterTests(
         expect(onOpenChange.mock.calls).toEqual([[false, "outside-press"]]);
         expect(onCancel).toHaveBeenCalledOnce();
         await expect.element(textInput()).toHaveValue(initialDateValue);
+      });
+
+      it("SHOULD preserve custom overlay dismissals and return focus after a custom action", async () => {
+        const onDismiss = vi.fn();
+        function CustomOverlay() {
+          const {
+            helpers: { setOnDismiss, setOpen },
+          } = useDatePickerOverlay();
+          useEffect(() => setOnDismiss(onDismiss), [setOnDismiss]);
+          return (
+            <DatePickerOverlay>
+              <button
+                type="button"
+                onClick={(event) => setOpen(false, event.nativeEvent, "done")}
+              >
+                Done
+              </button>
+            </DatePickerOverlay>
+          );
+        }
+        await render(
+          <DatePicker selectionVariant="single">
+            <DatePickerTrigger>
+              <DatePickerSingleInput />
+            </DatePickerTrigger>
+            <CustomOverlay />
+          </DatePicker>,
+        );
+        await textInput().click();
+        await userEvent.keyboard("{ArrowDown}");
+        const done = page.getByRole("button", { name: "Done" });
+        await expect.element(done).toBeVisible();
+        await userEvent.keyboard("{Escape}");
+        expect(onDismiss).toHaveBeenCalledOnce();
+        await expect.element(textInput()).toHaveFocus();
+
+        await userEvent.keyboard("{ArrowDown}");
+        await done.click();
+        await expect.element(textInput()).toHaveFocus();
+        expect(onDismiss).toHaveBeenCalledOnce();
+      });
+
+      it("SHOULD stop canceling on dismissal when enableApply is turned off", async () => {
+        const onCancel = vi.fn();
+        const { rerender } = await render(
+          <Single defaultOpen enableApply onCancel={onCancel} />,
+        );
+        await expect.element(page.getByRole("application")).toBeVisible();
+        await rerender(
+          <Single defaultOpen enableApply={false} onCancel={onCancel} />,
+        );
+        await userEvent.keyboard("{Escape}");
+        await expectCalendarClosed();
+        expect(onCancel).not.toHaveBeenCalled();
       });
 
       it("SHOULD be able to control the overlay open state", async () => {
