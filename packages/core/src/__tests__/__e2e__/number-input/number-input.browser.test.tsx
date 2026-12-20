@@ -406,8 +406,10 @@ describe("Number Input", () => {
       <Default min={10} max={100} clamp onNumberChange={onNumberChange} />,
     );
     await typeValue("10000000");
+    await expect.element(input()).toHaveAttribute("aria-valuenow", "10000000");
     await userEvent.tab();
     await expect.element(input()).toHaveValue("100");
+    await expect.element(input()).toHaveAttribute("aria-valuenow", "100");
     expect(onNumberChange.mock.lastCall?.[1]).toBe(100);
     await button("decrement").click();
     await expect.element(input()).toHaveValue("99");
@@ -434,6 +436,22 @@ describe("Number Input", () => {
   });
 
   describe("formatting", () => {
+    it("keeps small decimals editable when a formatter returns the number unchanged", async () => {
+      await renderWithFocusableAfter(
+        <NumberInput
+          format={String}
+          parse={(text) => (text ? Number(text) : null)}
+        />,
+      );
+      await input().fill("0.0000001");
+      await userEvent.tab();
+      const field = input().element() as HTMLInputElement;
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+      await userEvent.keyboard("{Backspace}");
+      await expect.element(input()).toHaveValue("0.000000");
+    });
+
     it("rejects input that does not match the formatting pattern", async () => {
       await renderWithSalt(<ControlledFormatting />);
       await input().click();
@@ -575,6 +593,39 @@ describe("Number Input", () => {
   });
 
   describe("decimal scale", () => {
+    it("preserves a controlled decimal smaller than 1e-100 on blur", async () => {
+      const onNumberChange = vi.fn();
+      function ControlledInput() {
+        const [value, setValue] = useState("");
+        return (
+          <NumberInput
+            value={value}
+            onChange={(_, text) => setValue(text)}
+            onNumberChange={onNumberChange}
+          />
+        );
+      }
+      await renderWithFocusableAfter(<ControlledInput />);
+      const tiny = `0.${"0".repeat(100)}1`;
+      await input().fill(tiny);
+      await userEvent.tab();
+      await expect.element(input()).toHaveValue(tiny);
+      expect(onNumberChange.mock.lastCall?.[1]).toBe(1e-101);
+    });
+
+    it("exposes only complete numbers while editing and rounds on blur", async () => {
+      await renderWithFocusableAfter(<NumberInput decimalScale={1} />);
+      await expect.element(input()).not.toHaveAttribute("aria-valuenow");
+      await input().fill("-");
+      await expect.element(input()).not.toHaveAttribute("aria-valuenow");
+      await input().fill("-.");
+      await expect.element(input()).not.toHaveAttribute("aria-valuenow");
+      await input().fill("-1.56");
+      await expect.element(input()).toHaveAttribute("aria-valuenow", "-1.56");
+      await userEvent.tab();
+      await expect.element(input()).toHaveAttribute("aria-valuenow", "-1.6");
+    });
+
     it.each([
       [3.145, 2, "3.15"],
       [-12.3324, 3, "-12.332"],

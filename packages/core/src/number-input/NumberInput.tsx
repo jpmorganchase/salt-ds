@@ -253,16 +253,23 @@ const defaultIncrement = (
   return String(parsedValue + incrementStep);
 };
 
+function toFixed(value: number, decimalScale: number) {
+  // A pasted value can imply more decimal places than toFixed supports.
+  // Rounding to 100 places would turn small values such as 1e-101 into zero.
+  return decimalScale > 100
+    ? String(value)
+    : value.toFixed(Math.max(0, decimalScale));
+}
+
 const defaultFormat = (value: string, decimalScale: number): string => {
   const sanitized = value.trim();
   if (!sanitized.length) {
     return "";
   }
   const floatValue = Number.parseFloat(sanitized);
-  const updatedValue = Number.isNaN(floatValue)
+  return Number.isNaN(floatValue)
     ? sanitized
-    : floatValue.toFixed(decimalScale);
-  return String(updatedValue);
+    : toFixed(floatValue, decimalScale);
 };
 
 const defaultParse = (value: string, decimalScale: number): number | null => {
@@ -277,7 +284,7 @@ const defaultParse = (value: string, decimalScale: number): number | null => {
   ) {
     return 0;
   }
-  const floatString = Number.parseFloat(value).toFixed(decimalScale);
+  const floatString = toFixed(Number.parseFloat(value), decimalScale);
   return Number.parseFloat(floatString);
 };
 
@@ -381,6 +388,24 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
       state: "value",
     });
 
+    const formatNumber = (numericValue: number) => {
+      const text = String(numericValue);
+      const formatted = format(text);
+      // The default pattern cannot edit exponent notation. Expand it if the
+      // formatter leaves the number unchanged.
+      if (
+        pattern === defaultPattern &&
+        formatted === text &&
+        text.includes("e-")
+      ) {
+        return numericValue.toLocaleString("en-US", {
+          useGrouping: false,
+          maximumSignificantDigits: 17,
+        });
+      }
+      return formatted;
+    };
+
     // Committed values are complete numbers, created through blur or increment/decrement, not partial entries such as "0." created by input/onChange.
     const lastCommitValue = useRef<string>(value);
     const commit = (
@@ -402,7 +427,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
         safeNumber = null;
       }
       const commitValue =
-        safeNumber !== null ? format(String(safeNumber)) : newInputValue;
+        safeNumber !== null ? formatNumber(safeNumber) : newInputValue;
       if (commitValue !== value) {
         setValue(commitValue);
         onChange?.(event, commitValue);
@@ -450,7 +475,8 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
       }
     };
 
-    let floatValue = parse(value) ?? 0;
+    const parsed = parse(value);
+    let floatValue = parsed ?? 0;
     floatValue = Math.max(
       Number.MIN_SAFE_INTEGER,
       Math.min(Number.MAX_SAFE_INTEGER, floatValue),
@@ -582,11 +608,14 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
     } else if (!value?.length) {
       renderedValue = "";
     } else {
-      renderedValue = format(
-        Number.isNaN(floatValue) ? value : String(floatValue),
-      );
+      renderedValue = Number.isNaN(floatValue)
+        ? format(value)
+        : formatNumber(floatValue);
     }
 
+    // While typing, expose the draft before rounding or clamping on blur.
+    const draftValue = finalProps.parse ? parsed : Number.parseFloat(value);
+    const currentValue = isEditing ? draftValue : floatValue;
     const disableDecrement = isDisabled || floatValue - step < min;
     const disableIncrement = isDisabled || floatValue + step > max;
     return (
@@ -651,7 +680,14 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
           required={isRequired}
           aria-valuemax={!isReadOnly && renderedValue.length ? max : undefined}
           aria-valuemin={!isReadOnly && renderedValue.length ? min : undefined}
-          aria-valuenow={!isReadOnly ? floatValue : undefined}
+          aria-valuenow={
+            !isReadOnly &&
+            renderedValue.length &&
+            currentValue !== null &&
+            Number.isFinite(currentValue)
+              ? currentValue
+              : undefined
+          }
           aria-valuetext={
             !isReadOnly
               ? renderedValue.length
