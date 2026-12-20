@@ -1,6 +1,6 @@
-import { Color, ColorChooser } from "@salt-ds/lab";
+import { Color, ColorChooser, ColorPicker } from "@salt-ds/lab";
 import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
 
 const saltColor = Color.makeColorFromHex("#D1F4C9");
@@ -122,4 +122,43 @@ describe("ColorChooser", () => {
     await expect.element(page.getByTestId("b-input")).toHaveValue("78");
     await expect.element(page.getByTestId("g-input")).toHaveValue("162");
   });
+});
+
+describe("GIVEN a ColorPicker inside a form", () => {
+  it.each([
+    ["hex-input", "FFAABB"],
+    ["r-input", "33"],
+    ["a-input", "0.6"],
+  ])(
+    "updates the draft without submitting on Enter in %s",
+    async (id, value) => {
+      const onChange = vi.fn();
+      const onSubmit = vi.fn();
+      await renderWithSalt(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <ColorPicker
+            disableAlphaChooser={false}
+            onChange={onChange}
+            onDialogClosed={vi.fn()}
+          />
+          <button type="submit">Save</button>
+        </form>,
+      );
+      const field = page.getByTestId(id);
+      const input = id === "hex-input" ? field.getByRole("textbox") : field;
+      await input.fill(value);
+      await userEvent.keyboard("{Enter}");
+      expect(onChange).toHaveBeenCalledWith(
+        expect.anything(),
+        false,
+        undefined,
+      );
+      expect(onSubmit).not.toHaveBeenCalled();
+    },
+  );
 });

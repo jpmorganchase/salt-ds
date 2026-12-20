@@ -57,6 +57,7 @@ export const RGBInput = ({
 
   const handleKeyDownRGB = (e: KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === "Enter") {
+      e.preventDefault();
       const newRgb = { ...rgbaValue, [value]: e.currentTarget.value };
       const validatedRgb = {
         r: Math.max(0, Math.min(newRgb.r, 255)),

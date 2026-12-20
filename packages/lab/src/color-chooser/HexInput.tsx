@@ -56,6 +56,7 @@ export const HexInput = ({
 
   const handleKeyDownHex = (e: KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === "Enter") {
+      e.preventDefault();
       isValidHex(hexInputValue) && onSubmit(hexInputValue);
     }
   };

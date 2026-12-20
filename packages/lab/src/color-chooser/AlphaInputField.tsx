@@ -66,6 +66,7 @@ export const AlphaInput = ({
 
   const handleKeyDownAlpha = (e: KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === "Enter") {
+      e.preventDefault();
       const alpha =
         alphaInputValue.trim().replace("%", "") !== ""
           ? Number.parseFloat(alphaInputValue)
