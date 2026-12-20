@@ -24,6 +24,7 @@ import { makePrefixer, useControlled } from "../utils";
 import { mergeAriaIds } from "../utils/mergeAriaIds";
 
 import inputCss from "./Input.css";
+import { isEmptyReadOnlyValue } from "./isEmptyReadOnlyValue";
 
 const withBaseName = makePrefixer("saltInput");
 
@@ -85,16 +86,6 @@ export interface InputProps
    * If `true`, the input has a full border.
    */
   bordered?: boolean;
-}
-
-function isEmptyReadOnlyValue(
-  value: InputProps["value"] | InputProps["defaultValue"],
-) {
-  return (
-    value == null ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  );
 }
 
 export const Input = forwardRef<HTMLDivElement, InputProps>(

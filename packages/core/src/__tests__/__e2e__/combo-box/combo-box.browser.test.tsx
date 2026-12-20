@@ -967,6 +967,24 @@ describe("Given a ComboBox", () => {
     await expect.element(page.getByRole("textbox")).toHaveValue(value);
   });
 
+  it.each([false, true])(
+    "does not submit the read-only marker after unlocking an empty ComboBox (multiselect=%s)",
+    async (multiselect) => {
+      const field = (readOnly: boolean) => (
+        <form aria-label="Address">
+          <ComboBox name="state" multiselect={multiselect} readOnly={readOnly}>
+            <Option value="Alabama" />
+          </ComboBox>
+        </form>
+      );
+      const { rerender } = await renderWithSalt(field(true));
+      await rerender(field(false));
+      const form = page.getByRole("form").element() as HTMLFormElement;
+      expect(new FormData(form).get("state")).toBe("");
+      await expect.element(input()).toHaveValue("");
+    },
+  );
+
   it("renders a custom emptyReadOnlyMarker when read-only with no selection", async () => {
     await renderWithSalt(
       <ComboBox readOnly emptyReadOnlyMarker="None">

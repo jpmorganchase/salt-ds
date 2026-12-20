@@ -1,5 +1,6 @@
 ---
 "@salt-ds/core": patch
+"@salt-ds/lab": patch
 ---
 
-Fixed an issue where an empty uncontrolled `Input` could keep its read-only marker as editable text or fail to show the marker when switched to read-only.
+Fixed empty uncontrolled `Input` and `ComboBox` fields keeping the read-only marker as editable text or failing to show the marker after switching to read-only. This also fixed the deprecated Lab `Input`.

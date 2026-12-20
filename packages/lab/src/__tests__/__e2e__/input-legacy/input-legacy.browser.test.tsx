@@ -130,6 +130,14 @@ describe("GIVEN an Input", () => {
       await runAxeScan(container);
     });
 
+    it("shows the read-only marker only while the empty field is locked", async () => {
+      const { rerender } = await renderWithSalt(<Input readOnly />);
+      await rerender(<Input />);
+      await expect.element(textbox()).toHaveValue("");
+      await rerender(<Input readOnly emptyReadOnlyMarker="None" />);
+      await expect.element(textbox()).toHaveValue("None");
+    });
+
     for (const [name, props, value] of [
       ["default", { readOnly: true }, "—"],
       ["empty default value", { defaultValue: "", readOnly: true }, "—"],

@@ -20,6 +20,7 @@ import {
   type FormFieldValidationStatus,
   useFormFieldProps,
 } from "../form-field-context";
+import { isEmptyReadOnlyValue } from "../input/isEmptyReadOnlyValue";
 import { Pill } from "../pill";
 import { useIcon } from "../semantic-icon-provider";
 import { StatusAdornment } from "../status-adornment";
@@ -110,16 +111,6 @@ export interface PillInputProps
   bordered?: boolean;
 }
 
-function isEmptyReadOnlyValue(
-  value: PillInputProps["value"] | PillInputProps["defaultValue"],
-) {
-  return (
-    value == null ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  );
-}
-
 export const PillInput = forwardRef(function PillInput(
   {
     "aria-activedescendant": ariaActiveDescendant,
@@ -189,19 +180,6 @@ export const PillInput = forwardRef(function PillInput(
   const [focused, setFocused] = useState(false);
   const [focusedPillIndex, setFocusedPillIndex] = useState(-1);
 
-  const isValueEmptyReadOnly = isReadOnly && isEmptyReadOnlyValue(valueProp);
-  const isDefaultValueEmptyReadOnly =
-    isReadOnly && isEmptyReadOnlyValue(defaultValueProp);
-  const controlledValue =
-    valueProp === undefined
-      ? undefined
-      : isValueEmptyReadOnly
-        ? emptyReadOnlyMarker
-        : valueProp;
-  const defaultValue = isDefaultValueEmptyReadOnly
-    ? emptyReadOnlyMarker
-    : defaultValueProp;
-
   const {
     "aria-describedby": inputDescribedBy,
     "aria-labelledby": inputLabelledBy,
@@ -218,11 +196,13 @@ export const PillInput = forwardRef(function PillInput(
     : inputPropsRequired;
 
   const [value, setValue] = useControlled({
-    controlled: controlledValue,
-    default: defaultValue,
+    controlled: valueProp,
+    default: defaultValueProp,
     name: "Input",
     state: "value",
   });
+  const displayValue =
+    isReadOnly && isEmptyReadOnlyValue(value) ? emptyReadOnlyMarker : value;
 
   const { visiblePills, pillListRef } = useTruncatePills({
     pills,
@@ -420,7 +400,7 @@ export const PillInput = forwardRef(function PillInput(
           onFocus={!isDisabled ? handleFocus : undefined}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          value={value}
+          value={displayValue}
           {...restA11yProps}
           {...restInputProps}
           required={isRequired}

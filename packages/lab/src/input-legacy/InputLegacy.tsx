@@ -211,25 +211,14 @@ export const InputLegacy = forwardRef<HTMLInputElement, InputLegacyProps>(
       inputPropsProp,
       misplacedAriaProps,
     );
-    const isValueEmptyReadOnly = isReadOnly && isEmptyReadOnlyValue(valueProp);
-    const isDefaultValueEmptyReadOnly =
-      isReadOnly && isEmptyReadOnlyValue(defaultValueProp);
-    const controlledValue =
-      valueProp === undefined
-        ? undefined
-        : isValueEmptyReadOnly
-          ? emptyReadOnlyMarker
-          : valueProp;
-    const defaultValue = isDefaultValueEmptyReadOnly
-      ? emptyReadOnlyMarker
-      : defaultValueProp;
-
     const [value, setValue] = useControlled({
-      controlled: controlledValue,
-      default: defaultValue,
+      controlled: valueProp,
+      default: defaultValueProp,
       name: "Input",
       state: "value",
     });
+    const displayValue =
+      isReadOnly && isEmptyReadOnlyValue(value) ? emptyReadOnlyMarker : value;
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       const value = event.target.value;
@@ -296,7 +285,7 @@ export const InputLegacy = forwardRef<HTMLInputElement, InputLegacyProps>(
           className={clsx(withBaseName("input"), inputProps?.className)}
           disabled={isDisabled}
           ref={handleRef}
-          value={value}
+          value={displayValue}
           onBlur={handleBlur}
           onChange={handleChange}
           onKeyDown={onKeyDown}
