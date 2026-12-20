@@ -43,6 +43,7 @@ import {
 } from "./DatePickerContext";
 import { useDatePickerOverlay } from "./DatePickerOverlayProvider";
 import datePickerPanelCss from "./DatePickerPanel.css";
+import { useGridPanelFocus } from "./useGridPanelFocus";
 
 /**
  * Base props for the DatePickerPanel grid components.
@@ -232,9 +233,6 @@ export const DatePickerSingleGridPanel = forwardRef(
       state: "visibleMonth",
     });
 
-    const [focusedDate, setFocusedDate] = useState<DateFrameworkType | null>(
-      null,
-    );
     const calendarGridFocused = useRef(false);
 
     const handleSelectionChange = useCallback(
@@ -265,51 +263,13 @@ export const DatePickerSingleGridPanel = forwardRef(
       [onVisibleMonthChange],
     );
 
-    const handleFocusedDateChange = useCallback(
-      (
-        event: SyntheticEvent | null,
-        newFocusedDate: DateFrameworkType | null,
-      ) => {
-        setFocusedDate(newFocusedDate);
-        if (!newFocusedDate) {
-          onFocusedDateChange?.(event, newFocusedDate);
-          return;
-        }
-
-        const startOfFocusedMonth = dateAdapter.startOf(
-          newFocusedDate,
-          "month",
-        );
-        const lastVisibleMonth = dateAdapter.add(visibleMonth, {
-          months: responsiveNumberOfVisibleMonths - 1,
-        });
-
-        const isBeforeVisibleMonth =
-          dateAdapter.compare(startOfFocusedMonth, visibleMonth) < 0;
-        const isAfterLastVisibleMonth =
-          dateAdapter.compare(startOfFocusedMonth, lastVisibleMonth) > 0;
-
-        if (isBeforeVisibleMonth) {
-          handleVisibleMonthChange(event, startOfFocusedMonth);
-        } else if (isAfterLastVisibleMonth) {
-          const newLastVisibleMonth = dateAdapter.subtract(
-            startOfFocusedMonth,
-            {
-              months: responsiveNumberOfVisibleMonths - 1,
-            },
-          );
-          handleVisibleMonthChange(event, newLastVisibleMonth);
-        }
-        onFocusedDateChange?.(event, newFocusedDate as DateFrameworkType);
-      },
-      [
-        dateAdapter,
-        handleVisibleMonthChange,
-        onFocusedDateChange,
-        responsiveNumberOfVisibleMonths,
+    const { focusedDate, setFocusedDate, handleFocusedDateChange } =
+      useGridPanelFocus({
         visibleMonth,
-      ],
-    );
+        numberOfVisibleMonths: responsiveNumberOfVisibleMonths,
+        onVisibleMonthChange: handleVisibleMonthChange,
+        onFocusedDateChange,
+      });
 
     const getNextFocusedDate = useCallback(() => {
       const isOutsideAllowedDates = (date: DateFrameworkType) => {

@@ -40,6 +40,7 @@ import {
 import { useDatePickerOverlay } from "./DatePickerOverlayProvider";
 import datePickerPanelCss from "./DatePickerPanel.css";
 import type { DatePickerPanelBaseProps } from "./DatePickerSingleGridPanel";
+import { useGridPanelFocus } from "./useGridPanelFocus";
 
 const withBaseName = makePrefixer("saltDatePickerPanel");
 
@@ -112,9 +113,6 @@ export const DatePickerRangeGridPanel = forwardRef(
     } = useDatePickerOverlay();
 
     const [hoveredDate, setHoveredDate] = useState<DateFrameworkType | null>(
-      null,
-    );
-    const [focusedDate, setFocusedDate] = useState<DateFrameworkType | null>(
       null,
     );
     const calendarGridFocused = useRef(false);
@@ -292,46 +290,13 @@ export const DatePickerRangeGridPanel = forwardRef(
       [onVisibleMonthChange],
     );
 
-    const handleFocusedDateChange = useCallback(
-      (event: SyntheticEvent | null, newFocusedDate: DateFrameworkType) => {
-        setFocusedDate(newFocusedDate);
-        if (!newFocusedDate) {
-          onFocusedDateChange?.(event, newFocusedDate);
-          return;
-        }
-
-        const startOfFocusedMonth = dateAdapter.startOf(
-          newFocusedDate,
-          "month",
-        );
-        const lastVisibleMonth = dateAdapter.add(visibleMonth, {
-          months: responsiveNumberOfVisibleMonths - 1,
-        });
-
-        const isBeforeVisibleMonth =
-          dateAdapter.compare(startOfFocusedMonth, visibleMonth) < 0;
-        const isAfterLastVisibleMonth =
-          dateAdapter.compare(startOfFocusedMonth, lastVisibleMonth) > 0;
-
-        if (isBeforeVisibleMonth) {
-          handleVisibleMonthChange(event, startOfFocusedMonth);
-        } else if (isAfterLastVisibleMonth) {
-          const newLastVisibleMonth = dateAdapter.subtract(
-            startOfFocusedMonth,
-            { months: responsiveNumberOfVisibleMonths - 1 },
-          );
-          handleVisibleMonthChange(event, newLastVisibleMonth);
-        }
-        onFocusedDateChange?.(event, newFocusedDate);
-      },
-      [
-        dateAdapter,
-        handleVisibleMonthChange,
-        onFocusedDateChange,
-        responsiveNumberOfVisibleMonths,
+    const { focusedDate, setFocusedDate, handleFocusedDateChange } =
+      useGridPanelFocus({
         visibleMonth,
-      ],
-    );
+        numberOfVisibleMonths: responsiveNumberOfVisibleMonths,
+        onVisibleMonthChange: handleVisibleMonthChange,
+        onFocusedDateChange,
+      });
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: only run when overlay focus changes
     useIsomorphicLayoutEffect(() => {
