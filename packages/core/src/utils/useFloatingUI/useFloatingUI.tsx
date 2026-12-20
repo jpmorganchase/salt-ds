@@ -20,6 +20,7 @@ import {
   type ReactNode,
   useContext,
   useMemo,
+  useRef,
 } from "react";
 import { SaltProvider, SaltProviderNext, useTheme } from "../../salt-provider";
 import { usePreventScroll } from "../usePreventScroll";
@@ -278,13 +279,21 @@ export function useFloatingUI(props: UseFloatingUIProps): UseFloatingUIReturn {
     ...other
   } = props;
 
+  const handledEscapes = useRef<WeakSet<Event> | null>(null);
   const handleOpenChange: UseFloatingUIProps["onOpenChange"] = (
     open,
-    boolean,
+    event,
     reason,
   ) => {
+    // React 16 delegates key events to the document, where Floating UI also
+    // listens for Escape. Both handlers can receive the same native event.
+    if (!open && reason === "escape-key" && event) {
+      handledEscapes.current ??= new WeakSet<Event>();
+      if (handledEscapes.current.has(event)) return;
+      handledEscapes.current.add(event);
+    }
     update();
-    onOpenChange?.(open, boolean, reason);
+    onOpenChange?.(open, event, reason);
   };
 
   const {
