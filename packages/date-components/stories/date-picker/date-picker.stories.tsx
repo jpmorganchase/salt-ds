@@ -61,8 +61,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { CustomDatePickerRangePanel } from "./CustomDatePickerRangePanel";
-import { CustomDatePickerSinglePanel } from "./CustomDatePickerSinglePanel";
+import { CustomDatePickerRangePanel } from "../../../../site/src/examples/date-picker/RangeWithCustomPanel";
+import { CustomDatePickerSinglePanel } from "../../../../site/src/examples/date-picker/SingleWithCustomPanel";
 import "moment/dist/locale/zh-cn";
 import "moment/dist/locale/es";
 import "dayjs/locale/es";

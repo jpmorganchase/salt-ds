@@ -1,10 +1,8 @@
-import { Input } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { FormField, FormFieldLabel, Input } from "@salt-ds/core";
 
-export const Spellcheck = (): ReactElement => (
-  <Input
-    defaultValue="Value"
-    style={{ width: "256px" }}
-    inputProps={{ spellCheck: true }}
-  />
+export const Spellcheck = () => (
+  <FormField style={{ width: "100%", maxWidth: 256 }}>
+    <FormFieldLabel>Report title</FormFieldLabel>
+    <Input defaultValue="Quarterly update" inputProps={{ spellCheck: true }} />
+  </FormField>
 );

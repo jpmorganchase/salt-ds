@@ -1,13 +1,15 @@
-import { Dropdown, Option } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { Dropdown, FormField, FormFieldLabel, Option } from "@salt-ds/core";
 import { shortColorData } from "./exampleData";
 
-export const Placeholder = (): ReactElement => {
+export const Placeholder = () => {
   return (
-    <Dropdown placeholder="Color" style={{ width: "266px" }}>
-      {shortColorData.map((color) => (
-        <Option value={color} key={color} />
-      ))}
-    </Dropdown>
+    <FormField style={{ width: "266px" }}>
+      <FormFieldLabel>Color</FormFieldLabel>
+      <Dropdown placeholder="Choose a color">
+        {shortColorData.map((color) => (
+          <Option value={color} key={color} />
+        ))}
+      </Dropdown>
+    </FormField>
   );
 };

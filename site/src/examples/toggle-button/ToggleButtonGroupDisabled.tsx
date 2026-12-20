@@ -3,19 +3,15 @@ import type { ReactElement } from "react";
 
 export const ToggleButtonGroupDisabled = (): ReactElement => (
   <StackLayout align="center">
-    <ToggleButtonGroup disabled>
-      <ToggleButton value="0" disabled>
-        Disabled
-      </ToggleButton>
-      <ToggleButton value="1">Disabled</ToggleButton>
-      <ToggleButton value="2">Disabled</ToggleButton>
+    <ToggleButtonGroup aria-label="Chart type" disabled>
+      <ToggleButton value="bar">Bar</ToggleButton>
+      <ToggleButton value="line">Line</ToggleButton>
+      <ToggleButton value="area">Area</ToggleButton>
     </ToggleButtonGroup>
-    <ToggleButtonGroup defaultValue="0" disabled>
-      <ToggleButton value="0" disabled>
-        Selected disabled
-      </ToggleButton>
-      <ToggleButton value="1">Disabled</ToggleButton>
-      <ToggleButton value="2">Disabled</ToggleButton>
+    <ToggleButtonGroup aria-label="Calendar view" defaultValue="week" disabled>
+      <ToggleButton value="day">Day</ToggleButton>
+      <ToggleButton value="week">Week</ToggleButton>
+      <ToggleButton value="month">Month</ToggleButton>
     </ToggleButtonGroup>
   </StackLayout>
 );

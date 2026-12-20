@@ -1,87 +1,47 @@
-import {
-  FormField,
-  FormFieldHelperText as FormHelperText,
-  FormFieldLabel as FormLabel,
-} from "@salt-ds/core";
+import { FormField, FormFieldHelperText, FormFieldLabel } from "@salt-ds/core";
 import {
   DateInputRange,
-  type DateInputRangeProps,
   type DateRangeSelection,
   useLocalization,
 } from "@salt-ds/date-components";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const RangeControlled = (): ReactElement => {
+export const RangeControlled = () => {
   const { dateAdapter } = useLocalization();
-  const defaultHelperText = "Please enter date in DD MMM YYYY format";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const [selectedDate, setSelectedDate] = useState<DateRangeSelection | null>(
-    null,
-  );
-  const handleDateChange: DateInputRangeProps["onDateChange"] = (
-    _event,
-    date,
-    details,
-  ) => {
-    const { startDate, endDate } = date ?? {};
-    const {
-      startDate: {
-        value: startDateOriginalValue = undefined,
-        errors: startDateErrors = undefined,
-      } = {},
-      endDate: {
-        value: endDateOriginalValue = undefined,
-        errors: endDateErrors = undefined,
-      } = {},
-    } = details || {};
-    console.log(
-      `StartDate: ${dateAdapter.isValid(startDate) ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${dateAdapter.isValid(endDate) ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-    );
-    if (startDateErrors?.length) {
-      console.log(
-        `StartDate Error(s): ${startDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-      );
-      if (startDateOriginalValue) {
-        console.log(`StartDate Original Value: ${startDateOriginalValue}`);
-      }
-    }
-    if (endDateErrors?.length) {
-      console.log(
-        `EndDate Error(s): ${endDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-      );
-      if (endDateOriginalValue) {
-        console.log(`EndDate Original Value: ${endDateOriginalValue}`);
-      }
-    }
-    setSelectedDate({
-      startDate: startDateOriginalValue?.trim().length === 0 ? null : startDate,
-      endDate: endDateOriginalValue?.trim().length === 0 ? null : endDate,
-    });
-    if (startDateErrors?.length && startDateOriginalValue) {
-      setValidationStatus("error");
-      setHelperText(
-        `${errorHelperText} - start date ${startDateErrors[0].message}`,
-      );
-    } else if (endDateErrors?.length && endDateOriginalValue) {
-      setValidationStatus("error");
-      setHelperText(
-        `${errorHelperText} - end date ${endDateErrors[0].message}`,
-      );
-    } else {
-      setValidationStatus(undefined);
-      setHelperText(defaultHelperText);
-    }
-  };
+  const [range, setRange] = useState<DateRangeSelection | null>(null);
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const error = invalid.start
+    ? "Enter a valid start date on or before the end date."
+    : invalid.end
+      ? "Enter a valid end date, such as 30 Jun 2025."
+      : "";
 
   return (
-    <FormField style={{ width: "250px" }} validationStatus={validationStatus}>
-      <FormLabel>Enter a date range</FormLabel>
-      <DateInputRange date={selectedDate} onDateChange={handleDateChange} />
-      <FormHelperText>{helperText}</FormHelperText>
+    <FormField
+      style={{ width: "320px", maxWidth: "100%" }}
+      validationStatus={error ? "error" : undefined}
+    >
+      <FormFieldLabel>Reporting period</FormFieldLabel>
+      <DateInputRange
+        startInputProps={{ "aria-invalid": invalid.start }}
+        endInputProps={{ "aria-invalid": invalid.end }}
+        date={range}
+        onDateChange={(_event, nextRange, { startDate, endDate }) => {
+          setRange(nextRange);
+          const reversed =
+            dateAdapter.isValid(nextRange?.startDate) &&
+            dateAdapter.isValid(nextRange?.endDate) &&
+            dateAdapter.compare(nextRange.startDate, nextRange.endDate) > 0;
+          setInvalid({
+            start:
+              reversed || Boolean(startDate?.value && startDate.errors?.length),
+            end: Boolean(endDate?.value && endDate.errors?.length),
+          });
+        }}
+      />
+      <FormFieldHelperText>
+        {error || "Use DD MMM YYYY for both dates."}
+      </FormFieldHelperText>
     </FormField>
   );
 };

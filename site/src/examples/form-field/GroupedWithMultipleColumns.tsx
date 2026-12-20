@@ -1,66 +1,27 @@
-import {
-  Checkbox,
-  FormField,
-  FormFieldHelperText,
-  FormFieldLabel,
-  Input,
-  StackLayout,
-} from "@salt-ds/core";
-import type { CSSProperties, ReactElement } from "react";
+import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
 
-export const GroupedWithMultipleColumns = (): ReactElement => {
-  return (
-    <StackLayout
-      style={{ "--saltFormField-label-width": "100px" } as CSSProperties}
-    >
+export const GroupedWithMultipleColumns = () => (
+  <StackLayout as="fieldset" style={{ border: 0, minWidth: 0 }}>
+    <legend style={{ marginBottom: "var(--salt-spacing-100)" }}>
+      Mailing address
+    </legend>
+    <FormField>
+      <FormFieldLabel>Street address</FormFieldLabel>
+      <Input defaultValue="12 Lake Street" />
+    </FormField>
+    <StackLayout direction={{ xs: "column", sm: "row" }}>
       <FormField>
-        <FormFieldLabel>Form Field label left</FormFieldLabel>
-        <Input defaultValue="Value" />
-        <FormFieldHelperText>Helper text</FormFieldHelperText>
-      </FormField>
-      <StackLayout direction={{ xs: "column", sm: "row" }}>
-        <FormField>
-          <FormFieldLabel>Form Field label</FormFieldLabel>
-          <Input defaultValue="Value" />
-          <FormFieldHelperText>Helper text</FormFieldHelperText>
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Form Field label</FormFieldLabel>
-          <Input defaultValue="Value" />
-          <FormFieldHelperText>Helper text</FormFieldHelperText>
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Form Field label</FormFieldLabel>
-          <Checkbox defaultValue="Value" />
-        </FormField>
-      </StackLayout>
-      <FormField>
-        <FormFieldLabel>
-          Form Field label that's extra long. Showing that labels wrap around to
-          the line.
-        </FormFieldLabel>
-        <Input defaultValue="Value" />
-      </FormField>
-      <StackLayout direction={{ xs: "column", sm: "row" }}>
-        <FormField>
-          <FormFieldLabel>Form Field label</FormFieldLabel>
-          <Input defaultValue="Value" />
-          <FormFieldHelperText>Helper text</FormFieldHelperText>
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Form Field label</FormFieldLabel>
-          <Input defaultValue="Value" />
-        </FormField>
-      </StackLayout>
-      <FormField>
-        <FormFieldLabel>Form Field label</FormFieldLabel>
-        <Input defaultValue="Value" />
-        <FormFieldHelperText>Helper text</FormFieldHelperText>
+        <FormFieldLabel>City</FormFieldLabel>
+        <Input defaultValue="Chicago" />
       </FormField>
       <FormField>
-        <FormFieldLabel>Form Field label</FormFieldLabel>
-        <Input defaultValue="Value" />
+        <FormFieldLabel>State</FormFieldLabel>
+        <Input defaultValue="Illinois" />
+      </FormField>
+      <FormField>
+        <FormFieldLabel>ZIP code</FormFieldLabel>
+        <Input defaultValue="60601" />
       </FormField>
     </StackLayout>
-  );
-};
+  </StackLayout>
+);

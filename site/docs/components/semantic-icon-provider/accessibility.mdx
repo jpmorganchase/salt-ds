@@ -8,8 +8,8 @@ data:
   $ref: ./#/data
 ---
 
-Review custom icons at every supported density and theme. Verify that status
-icons remain distinguishable without color, directional icons still match the
-application's reading direction, and icon-only controls retain an accessible
-name. Test the components that consume each overridden role rather than only
-rendering the icon map in isolation.
+## Best practices
+
+- Test custom icons in the components that use them at each supported density and theme.
+- Keep the meaning of each icon consistent across the task. Check that users can distinguish status icons without color and that directional icons match the reading direction.
+- Give icon-only controls an accessible name and hide decorative icons with `aria-hidden`.

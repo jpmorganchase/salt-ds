@@ -10,7 +10,7 @@ data:
 
 ## Using the component
 
-Allow enough space for the full date format and any status icon. For a range, allow space for both dates and the separator. See the [forms pattern](/salt/patterns/forms) for layout guidance.
+When [sizing the field](/salt/patterns/forms#standard-layout), allow enough space for the full date format and any status icon. For a range, allow space for both dates and the separator.
 
 ### When to use
 
@@ -19,7 +19,7 @@ Allow enough space for the full date format and any status icon. For a range, al
 
 ### When not to use
 
-Use [`DatePicker`](../date-picker) when users need a calendar to compare dates or see which dates are available.
+Use [`DatePicker`](../date-picker/usage#when-to-use) when users need a calendar to compare dates or see which dates are available.
 
 ## Import
 
@@ -41,7 +41,7 @@ import { DateInputRange } from "@salt-ds/date-components";
 
 ### Setting the date
 
-Wrap date inputs in a [`LocalizationProvider`](../localization-provider) with the adapter for your date library. Choose which value your application needs to manage.
+Wrap date inputs in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Choose which value your application needs to manage.
 
 | Value                                       | Uncontrolled initial value | Controlled props                |
 | ------------------------------------------- | -------------------------- | ------------------------------- |
@@ -119,19 +119,15 @@ export function ReportingPeriod() {
 
 An empty input produces `null`. In a range, either endpoint can be `null`. Invalid text produces an invalid date object from the configured date library. Check `dateAdapter.isValid(date)` to distinguish a valid date from an invalid or empty one.
 
-Use the `parse` prop to supply a custom parser.
+Use the `parse` prop to accept other ways of entering a date. The [custom parser example](./examples#custom-parsing) accepts day offsets such as `+7`.
 
 ### Formatting
 
-When the input loses focus or the user presses <kbd>Enter</kbd>, Salt formats valid dates using `DD MMM YYYY` by default. Use the `format` prop to change the format.
+When the input loses focus or the user presses <kbd>Enter</kbd>, Salt formats valid dates using `DD MMM YYYY` by default. Set `format` to use another [supported format](../localization-provider/usage#supported-formats).
 
-### Locale
+### Locale and time zone
 
-Both inputs use the locale of the nearest [`LocalizationProvider`](../localization-provider). Configure the locale for your date library. For example, with date-fns, import a locale such as `es` or `fr` from `date-fns/locale`.
-
-### Timezone
-
-Use the `timezone` prop to set the time zone for a single date or both endpoints of a range. Supported values depend on the adapter. They include `"default"` for the date library's default, `"system"` for the system time zone, `"UTC"` and IANA names such as `"America/New_York"`. For time zone support with date-fns, use `AdapterDateFnsTZ`.
+The same time zone applies to both dates in a range. See [locale and time zone settings](../localization-provider/usage#locale-and-time-zone) for your date library.
 
 ## Props
 

@@ -1,332 +1,173 @@
 import {
   Dropdown,
-  type DropdownProps,
   FormField,
   FormFieldLabel,
-  FormFieldLabel as FormLabel,
-  GridItem,
-  GridLayout,
   Option,
   StackLayout,
 } from "@salt-ds/core";
-import type { DateFrameworkType, Timezone } from "@salt-ds/date-adapters";
 import { AdapterDateFnsTZ } from "@salt-ds/date-adapters/date-fns-tz";
 import { AdapterDayjs } from "@salt-ds/date-adapters/dayjs";
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import { AdapterMoment } from "@salt-ds/date-adapters/moment";
 import {
-  type DateInputRangeDetails,
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
   DatePickerRangeInput,
   DatePickerRangePanel,
   DatePickerTrigger,
-  type DateRangeSelection,
   LocalizationProvider,
   useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useState } from "react";
 
-const Range = ({
-  selectedTimezone,
-}: {
-  selectedTimezone: Timezone;
-}): ReactElement => {
+const timezones = [
+  "default",
+  "system",
+  "UTC",
+  "America/New_York",
+  "Europe/London",
+  "Asia/Shanghai",
+  "Asia/Kolkata",
+];
+
+const ZonedDatePicker = ({ timezone }: { timezone: string }) => {
   const { dateAdapter } = useLocalization();
-
-  const [currentTimezone, setCurrentTimezone] = useState<string>("");
-  const [startIso8601String, setStartIso8601String] = useState<string>("");
-  const [startLocaleDateString, setStartLocaleDateString] =
-    useState<string>("");
-  const [startDateString, setStartDateString] = useState<string>("");
-  const [endIso8601String, setEndIso8601String] = useState<string>("");
-  const [endLocaleDateString, setEndLocaleDateString] = useState<string>("");
-  const [endDateString, setEndDateString] = useState<string>("");
-
-  const defaultHelperText =
-    "Select range (DD MMM YYYY - DD MMM YYYY) e.g. 09 Jun 2024";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState<string>(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<
-    "error" | undefined
-  >();
-
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      selection: DateRangeSelection | null,
-      details: DateInputRangeDetails | undefined,
-    ) => {
-      const { startDate, endDate } = selection ?? {};
-      const {
-        startDate: {
-          value: startDateOriginalValue = undefined,
-          errors: startDateErrors = undefined,
-        } = {},
-        endDate: {
-          value: endDateOriginalValue = undefined,
-          errors: endDateErrors = undefined,
-        } = {},
-      } = details || {};
-      console.log(
-        `StartDate: ${dateAdapter.isValid(startDate) ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${dateAdapter.isValid(endDate) ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-      );
-      if (startDateErrors?.length) {
-        console.log(
-          `StartDate Error(s): ${startDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (startDateOriginalValue) {
-          console.log(`StartDate Original Value: ${startDateOriginalValue}`);
-        }
-      }
-      if (endDateErrors?.length) {
-        console.log(
-          `EndDate Error(s): ${endDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (endDateOriginalValue) {
-          console.log(`EndDate Original Value: ${endDateOriginalValue}`);
-        }
-      }
-      if (startDateErrors?.length && startDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - start date, ${startDateErrors[0].message}`,
-        );
-      } else if (endDateErrors?.length && endDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - end date, ${endDateErrors[0].message}`,
-        );
-      } else {
-        setValidationStatus(undefined);
-        setHelperText(defaultHelperText);
-      }
-
-      const systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const ianaTimezone =
-        selectedTimezone !== "system" && selectedTimezone !== "default"
-          ? selectedTimezone
-          : undefined;
-
-      const formatDate = (date: DateFrameworkType) => {
-        const jsDate = dateAdapter.toJSDate(date);
-        const iso = jsDate.toISOString();
-        const locale = new Intl.DateTimeFormat(undefined, {
-          timeZone: systemTimeZone,
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-          hour12: true,
-        }).format(jsDate);
-        const formatted = new Intl.DateTimeFormat(undefined, {
-          timeZone: ianaTimezone,
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-          hour12: true,
-        }).format(jsDate);
-        return { iso, locale, formatted };
-      };
-
-      setCurrentTimezone(startDate ? dateAdapter.getTimezone(startDate) : "");
-
-      if (startDate && !startDateErrors?.length) {
-        const start = formatDate(startDate);
-        setStartIso8601String(start.iso);
-        setStartLocaleDateString(start.locale);
-        setStartDateString(start.formatted);
-      } else {
-        setStartIso8601String("");
-        setStartLocaleDateString("");
-        setStartDateString("");
-      }
-      if (endDate && !endDateErrors?.length) {
-        const end = formatDate(endDate);
-        setEndIso8601String(end.iso);
-        setEndLocaleDateString(end.locale);
-        setEndDateString(end.formatted);
-      } else {
-        setEndIso8601String("");
-        setEndLocaleDateString("");
-        setEndDateString("");
-      }
-    },
-    [dateAdapter, selectedTimezone],
-  );
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset related state when timezone changes
-  useEffect(() => {
-    setCurrentTimezone("");
-    setStartIso8601String("");
-    setStartLocaleDateString("");
-    setStartDateString("");
-    setEndIso8601String("");
-    setEndLocaleDateString("");
-    setEndDateString("");
-  }, [selectedTimezone]);
+  const [dates, setDates] = useState<{ start?: Date; end?: Date }>({});
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const helperText = invalid.start
+    ? "Enter a valid start date on or before the end date."
+    : invalid.end
+      ? "Enter a valid end date."
+      : "Enter both dates to compare time zones.";
+  const timeZone =
+    timezone === "default" || timezone === "system" ? undefined : timezone;
+  const format = (date: Date, zone?: string) =>
+    date.toLocaleString(undefined, {
+      timeZone: zone,
+      dateStyle: "long",
+      timeStyle: "short",
+    });
 
   return (
-    <GridLayout gap={1}>
-      <GridItem colSpan={12}>
-        <FormField validationStatus={validationStatus}>
-          <FormLabel>Select a date range</FormLabel>
-          <DatePicker
-            selectionVariant="range"
-            onSelectionChange={handleSelectionChange}
-            timezone={selectedTimezone}
-            key={selectedTimezone}
-          >
-            <DatePickerTrigger>
-              <DatePickerRangeInput />
-            </DatePickerTrigger>
-            <DatePickerOverlay>
-              <DatePickerRangePanel helperText={helperText} />
-            </DatePickerOverlay>
-            <DatePickerHelperText>{helperText}</DatePickerHelperText>
-          </DatePicker>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={12}>
-        <FormField>
-          <FormFieldLabel>Current timezone</FormFieldLabel>
-          <span data-testid={"timezone"}>
-            {currentTimezone?.length ? currentTimezone : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={6}>
-        <FormField>
-          <FormFieldLabel>Start date in ISO8601 format</FormFieldLabel>
-          <span data-testid={"iso-start-date-label"}>
-            {startIso8601String?.length ? startIso8601String : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={6}>
-        <FormField>
-          <FormFieldLabel>End date in ISO8601 format</FormFieldLabel>
-          <span data-testid={"iso-end-date-label"}>
-            {endIso8601String?.length ? endIso8601String : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={6}>
-        <FormField>
-          <FormFieldLabel>Start date in current timezone</FormFieldLabel>
-          <span data-testid={"timezone-start-date-label"}>
-            {startDateString?.length ? startDateString : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={6}>
-        <FormField>
-          <FormFieldLabel>End date in current timezone</FormFieldLabel>
-          <span data-testid={"timezone-end-date-label"}>
-            {endDateString?.length ? endDateString : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={6}>
-        <FormField>
-          <FormFieldLabel>Start date in current locale</FormFieldLabel>
-          <span data-testid={"locale-start-date-label"}>
-            {startLocaleDateString?.length ? startLocaleDateString : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-      <GridItem colSpan={6}>
-        <FormField>
-          <FormFieldLabel>End date in current locale</FormFieldLabel>
-          <span data-testid={"locale-end-date-label"}>
-            {endLocaleDateString?.length ? endLocaleDateString : "-"}
-          </span>
-        </FormField>
-      </GridItem>
-    </GridLayout>
+    <>
+      <FormField
+        validationStatus={invalid.start || invalid.end ? "error" : undefined}
+      >
+        <FormFieldLabel>Reporting period (DD MMM YYYY)</FormFieldLabel>
+        <DatePicker
+          selectionVariant="range"
+          timezone={timezone}
+          onSelectionChange={(_event, range, details) => {
+            const { startDate, endDate } = details ?? {};
+            const start = Boolean(startDate?.value && startDate.errors?.length);
+            const end = Boolean(endDate?.value && endDate.errors?.length);
+            setInvalid({ start, end });
+            setDates({
+              start:
+                !start && dateAdapter.isValid(range?.startDate)
+                  ? dateAdapter.toJSDate(range.startDate)
+                  : undefined,
+              end:
+                !end && dateAdapter.isValid(range?.endDate)
+                  ? dateAdapter.toJSDate(range.endDate)
+                  : undefined,
+            });
+          }}
+        >
+          <DatePickerTrigger>
+            <DatePickerRangeInput
+              startInputProps={{ "aria-invalid": invalid.start }}
+              endInputProps={{ "aria-invalid": invalid.end }}
+            />
+          </DatePickerTrigger>
+          <DatePickerOverlay>
+            <DatePickerRangePanel helperText={helperText} />
+          </DatePickerOverlay>
+          <DatePickerHelperText>{helperText}</DatePickerHelperText>
+        </DatePicker>
+      </FormField>
+      <div aria-live="polite">
+        {(["start", "end"] as const).map((key) => {
+          const date = dates[key];
+          return (
+            date && (
+              <div key={key}>
+                <strong>{key === "start" ? "Start date" : "End date"}</strong>
+                <dl>
+                  <dt>
+                    {timeZone ??
+                      Intl.DateTimeFormat().resolvedOptions().timeZone}
+                  </dt>
+                  <dd>{format(date, timeZone)}</dd>
+                  <dt>Your local time</dt>
+                  <dd>{format(date)}</dd>
+                  <dt>UTC (ISO 8601)</dt>
+                  <dd>{date.toISOString()}</dd>
+                </dl>
+              </div>
+            )
+          );
+        })}
+      </div>
+    </>
   );
 };
 
-export const RangeWithTimezone = (): ReactElement => {
-  // biome-ignore lint/suspicious/noExplicitAny: Date framework adapter
-  const dateAdapterMap: Record<string, any> = {
-    moment: AdapterMoment,
-    dayjs: AdapterDayjs,
-    "date-fns": AdapterDateFnsTZ,
-    luxon: AdapterLuxon,
+export const RangeWithTimezone = () => {
+  const [timezone, setTimezone] = useState("default");
+  const picker = <ZonedDatePicker key={timezone} timezone={timezone} />;
+  const pickers = {
+    luxon: (
+      <LocalizationProvider DateAdapter={AdapterLuxon}>
+        {picker}
+      </LocalizationProvider>
+    ),
+    moment: (
+      <LocalizationProvider DateAdapter={AdapterMoment}>
+        {picker}
+      </LocalizationProvider>
+    ),
+    dayjs: (
+      <LocalizationProvider DateAdapter={AdapterDayjs}>
+        {picker}
+      </LocalizationProvider>
+    ),
+    "date-fns": (
+      <LocalizationProvider DateAdapter={AdapterDateFnsTZ}>
+        {picker}
+      </LocalizationProvider>
+    ),
   };
-  const validAdapters = Object.keys(dateAdapterMap);
-  const [dateAdapterName, setDateAdapterName] = useState<string>("luxon");
-
-  const timezoneOptions = [
-    "default",
-    "system",
-    "UTC",
-    "America/New_York",
-    "Europe/London",
-    "Asia/Shanghai",
-    "Asia/Kolkata",
-  ];
-
-  const [selectedTimezone, setSelectedTimezone] = useState<string>(
-    timezoneOptions[0],
-  );
-
-  const handleAdapterChange: DropdownProps["onSelectionChange"] = (
-    _event,
-    newSelected,
-  ) => {
-    setDateAdapterName(newSelected[0] ?? "date-fns");
-  };
-
-  const handleTimezoneChange = (_e: SyntheticEvent, selection: string[]) => {
-    setSelectedTimezone(selection[0]);
-  };
+  const [adapter, setAdapter] = useState<keyof typeof pickers>("luxon");
 
   return (
-    <StackLayout direction={"column"} style={{ maxWidth: "380px" }}>
-      <StackLayout direction={"row"}>
-        <FormField style={{ width: "120px" }}>
-          <FormFieldLabel>Select Date adapter</FormFieldLabel>
-          <Dropdown
-            selected={[dateAdapterName]}
-            onSelectionChange={handleAdapterChange}
+    <StackLayout style={{ width: "min(100%, 380px)" }}>
+      <StackLayout direction="row">
+        <FormField>
+          <FormFieldLabel>Date adapter</FormFieldLabel>
+          <Dropdown<keyof typeof pickers>
+            selected={[adapter]}
+            onSelectionChange={(_event, [value]) => setAdapter(value)}
           >
-            {validAdapters.map((adapter) => (
-              <Option value={adapter} key={adapter} />
+            {Object.keys(pickers).map((name) => (
+              <Option value={name} key={name} />
             ))}
           </Dropdown>
         </FormField>
-        <FormField style={{ width: "120px" }}>
-          <FormFieldLabel>Select a Timezone</FormFieldLabel>
+        <FormField>
+          <FormFieldLabel>Time zone</FormFieldLabel>
           <Dropdown
-            selected={[selectedTimezone]}
-            onSelectionChange={handleTimezoneChange}
-            style={{ minWidth: "120px", width: "min-content" }}
+            selected={[timezone]}
+            onSelectionChange={(_event, [value]) => setTimezone(value)}
           >
-            {timezoneOptions.map((tz) => (
-              <Option key={tz} value={tz}>
-                {tz}
-              </Option>
+            {timezones.map((zone) => (
+              <Option key={zone} value={zone} />
             ))}
           </Dropdown>
         </FormField>
       </StackLayout>
-      <LocalizationProvider DateAdapter={dateAdapterMap[dateAdapterName]}>
-        <Range key={dateAdapterName} selectedTimezone={selectedTimezone} />
-      </LocalizationProvider>
+      <div key={adapter}>{pickers[adapter]}</div>
     </StackLayout>
   );
 };
