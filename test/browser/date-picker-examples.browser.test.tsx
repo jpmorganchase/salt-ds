@@ -6,6 +6,7 @@ import { RangeControlled } from "../../site/src/examples/date-input/RangeControl
 import { RangeWithLocale } from "../../site/src/examples/date-input/RangeWithLocale";
 import { RangeWithTimezone } from "../../site/src/examples/date-input/RangeWithTimezone";
 import { ControlledOpen } from "../../site/src/examples/date-picker/ControlledOpen";
+import { RangeWithConfirmation } from "../../site/src/examples/date-picker/RangeWithConfirmation";
 import { RangeWithCustomPanel } from "../../site/src/examples/date-picker/RangeWithCustomPanel";
 import { RangeWithFormField } from "../../site/src/examples/date-picker/RangeWithFormField";
 import { RangeWithInitialError } from "../../site/src/examples/date-picker/RangeWithInitialError";
@@ -62,6 +63,19 @@ it("preserves focus on the control clicked outside the date picker", async () =>
   await next.click();
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   await expect.element(next).toHaveFocus();
+});
+
+it("returns to the end date when it opened the range confirmation calendar", async () => {
+  await renderWithSalt(<RangeWithConfirmation />, {
+    dateAdapter: new AdapterLuxon(),
+  });
+  const end = page.getByRole("textbox", { name: /end date/i });
+  await end.click();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await expect.element(end).toHaveFocus();
 });
 
 it("keeps the range correction visible when the calendar opens", async () => {

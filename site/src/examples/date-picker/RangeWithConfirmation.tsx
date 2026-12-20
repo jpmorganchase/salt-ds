@@ -11,8 +11,6 @@ import {
 import { useRef, useState } from "react";
 
 export const RangeWithConfirmation = () => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const focusInput = () => inputRef.current?.focus();
   const [status, setStatus] = useState({
     startError: false,
     endError: false,
@@ -35,9 +33,8 @@ export const RangeWithConfirmation = () => {
       <DatePicker
         selectionVariant="range"
         enableApply
-        onOpenChange={(open, reason) => {
+        onOpenChange={(open) => {
           if (open) previousStatus.current = status;
-          if (reason === "escape-key") focusInput();
         }}
         onCancel={() => setStatus(previousStatus.current)}
         onSelectionChange={(_event, range, details) => {
@@ -51,7 +48,6 @@ export const RangeWithConfirmation = () => {
       >
         <DatePickerTrigger>
           <DatePickerRangeInput
-            startInputRef={inputRef}
             startInputProps={{ "aria-invalid": startError }}
             endInputProps={{ "aria-invalid": endError }}
           />
@@ -62,8 +58,6 @@ export const RangeWithConfirmation = () => {
             <Divider variant="tertiary" />
             <DatePickerActions
               selectionVariant="range"
-              onApply={focusInput}
-              onCancel={focusInput}
               ApplyButtonProps={{
                 disabled: !complete || startError || endError,
               }}
