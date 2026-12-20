@@ -163,19 +163,6 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
 
     const [focused, setFocused] = useState(false);
 
-    const isValueEmptyReadOnly = isReadOnly && isEmptyReadOnlyValue(valueProp);
-    const isDefaultValueEmptyReadOnly =
-      isReadOnly && isEmptyReadOnlyValue(defaultValueProp);
-    const controlledValue =
-      valueProp === undefined
-        ? undefined
-        : isValueEmptyReadOnly
-          ? emptyReadOnlyMarker
-          : valueProp;
-    const defaultValue = isDefaultValueEmptyReadOnly
-      ? emptyReadOnlyMarker
-      : defaultValueProp;
-
     const {
       "aria-describedby": inputDescribedBy,
       "aria-labelledby": inputLabelledBy,
@@ -191,11 +178,13 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       : inputPropsRequired;
 
     const [value, setValue] = useControlled({
-      controlled: controlledValue,
-      default: defaultValue,
+      controlled: valueProp,
+      default: defaultValueProp,
       name: "Input",
       state: "value",
     });
+    const displayValue =
+      isReadOnly && isEmptyReadOnlyValue(value) ? emptyReadOnlyMarker : value;
 
     const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
       setValue(event.currentTarget.value);
@@ -264,7 +253,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
           onChange={handleChange}
           onFocus={!isDisabled ? handleFocus : undefined}
           placeholder={placeholder}
-          value={value}
+          value={displayValue}
           {...restA11yProps}
           {...restInputProps}
           required={isRequired}

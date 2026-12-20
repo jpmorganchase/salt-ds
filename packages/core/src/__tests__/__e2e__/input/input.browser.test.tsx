@@ -371,6 +371,31 @@ describe("GIVEN an Input", () => {
         await renderWithSalt(<Input emptyReadOnlyMarker="#" readOnly />);
         await expect.element(textbox()).toHaveValue("#");
       });
+
+      it("leaves the field empty when it becomes editable", async () => {
+        const { rerender } = await renderWithSalt(<Input readOnly />);
+        await rerender(<Input />);
+        await expect.element(textbox()).toHaveValue("");
+      });
+
+      it("distinguishes an empty field from a value matching the marker when FormField toggles read-only", async () => {
+        const field = (readOnly: boolean) => (
+          <FormField readOnly={readOnly}>
+            <FormFieldLabel>Reference</FormFieldLabel>
+            <Input emptyReadOnlyMarker="None" />
+          </FormField>
+        );
+        const { rerender } = await renderWithSalt(field(false));
+        await rerender(field(true));
+        await expect.element(textbox()).toHaveValue("None");
+        await rerender(field(false));
+        await expect.element(textbox()).toHaveValue("");
+
+        await textbox().fill("None");
+        await rerender(field(true));
+        await rerender(field(false));
+        await expect.element(textbox()).toHaveValue("None");
+      });
     });
 
     describe("AND the value is zero", () => {
