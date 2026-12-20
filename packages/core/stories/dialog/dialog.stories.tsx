@@ -10,6 +10,7 @@ import {
   StackLayout,
   type StackLayoutProps,
   Text,
+  useId,
   useResponsiveProp,
 } from "@salt-ds/core";
 import type { Meta, StoryFn } from "@storybook/react-vite";
@@ -406,32 +407,18 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
   open: openProp = false,
 }) => {
   const [open, setOpen] = useState(openProp);
-
-  const handleRequestOpen = () => {
-    setOpen(true);
-  };
-
-  const onOpenChange = (value: boolean) => {
-    setOpen(value);
-  };
+  const descriptionId = useId();
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
-
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   const cancel = (
     <Button
+      key="cancel"
       ref={cancelRef}
       appearance="bordered"
       sentiment="accented"
@@ -441,41 +428,34 @@ export const MandatoryAction: StoryFn<typeof Dialog> = ({
     </Button>
   );
   const deleteAction = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="delete" sentiment="negative" onClick={handleClose}>
       Delete
     </Button>
   );
 
   return (
     <>
-      <Button data-testid="dialog-button" onClick={handleRequestOpen}>
-        Click to open dialog
+      <Button data-testid="dialog-button" onClick={() => setOpen(true)}>
+        Delete transaction
       </Button>
       <Dialog
         size="small"
         status="error"
         role="alertdialog"
+        aria-describedby={descriptionId}
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={setOpen}
         initialFocus={cancelRef}
         disableDismiss
       >
         <DialogHeader header="Delete transaction?" />
-        <DialogContent>
+        <DialogContent id={descriptionId}>
           This will permanently delete transaction 1428.
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {deleteAction}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {deleteAction}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [deleteAction, cancel] : [cancel, deleteAction]}
         </DialogActions>
       </Dialog>
     </>

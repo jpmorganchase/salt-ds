@@ -23,7 +23,7 @@ If you include icons in the labels, use them consistently across the group so th
 
 ## View switching
 
-Filter the incidents, select one and switch from **List** to **Cards**. The same incident stays selected in the filtered results. The list uses [`ListBox`](../list-box) and the cards follow the [selectable card pattern](/salt/patterns/selectable-card).
+Filter the incidents, select one and switch from **List** to **Cards**. The same incident stays selected in the filtered results. The list uses [`ListBox`](../list-box/examples#single-select) and the cards follow the [single-selection card pattern](/salt/patterns/selectable-card#single-selection).
 
 <LivePreview
   componentName="toggle-button"
@@ -61,7 +61,7 @@ Set `disabled` when the entire group is unavailable. Users can't focus any of it
 
 ## Group sentiments
 
-Set `sentiment` on the group to apply it to all the buttons. You can also set a different sentiment on each button.
+Set `sentiment` on the group to apply it to all the buttons, as in the assignment filter. In the status filter, each button has its own sentiment and a label that conveys the status without relying on color.
 
 <LivePreview
   componentName="toggle-button"
@@ -70,7 +70,7 @@ Set `sentiment` on the group to apply it to all the buttons. You can also set a 
 
 ## Appearance
 
-Set `appearance` on the group to give every button the same selected style. Compare the solid and bordered groups below.
+Set `appearance` on the group to give every button the same selected style. Compare the solid chart controls with the bordered time periods.
 
 <LivePreview
   componentName="toggle-button"

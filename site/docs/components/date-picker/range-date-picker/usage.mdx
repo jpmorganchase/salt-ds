@@ -17,8 +17,8 @@ data:
 
 ### When not to use
 
-- To select one date. Instead, use a [single date picker](../usage).
-- When users already know both dates and only need to type them. Instead, use [`DateInputRange`](../../date-input).
+- To select one date, use a [single date picker](../usage#single-date-selection).
+- When users already know both dates and only need to type them, use [`DateInputRange`](../../date-input/examples#dateinputrange).
 
 ### Date range selection
 
@@ -27,7 +27,9 @@ Set `selectionVariant="range"` and use `DatePickerRangeInput`. Choose a calendar
 - Use [`DatePickerRangeGridPanel`](./examples#calendar-grid-view) for short ranges when users need to see the days between the two dates.
 - Use [`DatePickerRangePanel`](./examples#default) for longer ranges when the start and end dates matter most.
 
-Show the expected format for both dates in the [form field](./examples#within-form-field). For common periods, consider adding [range shortcuts](./examples#custom-content).
+Show the expected format for both dates in the [form field](./examples#within-form-field).
+
+Set `enableApply` on `DatePicker` to let users [confirm the range](./examples#with-confirmation) after reviewing both dates.
 
 ## Import
 
@@ -39,10 +41,10 @@ import { DatePicker } from "@salt-ds/date-components";
 
 ### Setting the date
 
-Use `defaultSelectedDate` with `startDate` and `endDate` to set an initial range. To [control the range](./examples#controlled), pass `selectedDate` and update it with `onSelectionChange`.
+Wrap `DatePicker` in a [`LocalizationProvider`](../../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Use `defaultSelectedDate` with `startDate` and `endDate` to set an initial range. To [control the range](./examples#controlled), pass `selectedDate` and update it with `onSelectionChange`.
 
 ```tsx
-import { DateTime } from "luxon";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import {
   DatePicker,
@@ -52,32 +54,38 @@ import {
   DatePickerTrigger,
   LocalizationProvider,
 } from "@salt-ds/date-components";
+import { DateTime } from "luxon";
 
-<LocalizationProvider DateAdapter={AdapterLuxon}>
-  <DatePicker
-    selectionVariant="range"
-    defaultSelectedDate={{
-      startDate: DateTime.local(2025, 6, 23),
-      endDate: DateTime.local(2025, 6, 25),
-    }}
-  >
-    <DatePickerTrigger>
-      <DatePickerRangeInput />
-    </DatePickerTrigger>
-    <DatePickerOverlay>
-      <DatePickerRangeGridPanel />
-    </DatePickerOverlay>
-  </DatePicker>
-</LocalizationProvider>;
+export function ReportingPeriod() {
+  return (
+    <LocalizationProvider DateAdapter={AdapterLuxon}>
+      <FormField>
+        <FormFieldLabel>Reporting period (DD MMM YYYY)</FormFieldLabel>
+        <DatePicker
+          selectionVariant="range"
+          defaultSelectedDate={{
+            startDate: DateTime.local(2025, 6, 23),
+            endDate: DateTime.local(2025, 6, 25),
+          }}
+        >
+          <DatePickerTrigger>
+            <DatePickerRangeInput />
+          </DatePickerTrigger>
+          <DatePickerOverlay>
+            <DatePickerRangeGridPanel />
+          </DatePickerOverlay>
+        </DatePicker>
+      </FormField>
+    </LocalizationProvider>
+  );
+}
 ```
 
 Both dates use the same time zone. See [locale and time zone settings](../../localization-provider/usage#locale-and-time-zone) for your date library.
 
 ## Props
 
-### DatePicker
-
-<PropsTable packageName="date-components" componentName="DatePicker" />
+See the shared [`DatePicker` props](../usage#datepicker) for selection, date limits and confirmation.
 
 ### DatePickerRangeInput
 
@@ -104,4 +112,4 @@ Both dates use the same time zone. See [locale and time zone settings](../../loc
 
 For the shared [overlay](../usage#datepickeroverlay), [confirmation buttons](../usage#datepickeractions) and [helper text](../usage#datepickerhelpertext), see the date picker reference.
 
-See the [range shortcuts example](./examples#custom-content) for how to use [`useDatePickerContext`](../usage#usedatepickercontext) with `selectionVariant: "range"`. Use [`useDatePickerOverlay`](../usage#usedatepickeroverlay) to open or close the calendar.
+The [Range length example](./examples#custom-content) uses [`useDatePickerContext`](../usage#usedatepickercontext) with `selectionVariant: "range"` to set the end date. Use [`useDatePickerOverlay`](../usage#usedatepickeroverlay) to open or close the calendar.

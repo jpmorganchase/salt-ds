@@ -19,8 +19,8 @@ Dialogs are interruptive by nature and should be used sparingly. Use dialogs to 
 
 ### When not to use
 
-- When you don't need to interrupt the user's flow. If feedback needs to remain visible in the current workflow, use [`Banner`](../banner) in the affected content area. For a non-blocking confirmation or update, including an event in a peripheral application or workflow, consider [`Toast`](../toast/usage). Keep essential error details and recovery actions available in the owning view.
-- For information that affects the whole application, such as a partial outage, planned maintenance or a new platform-wide feature, use [`SystemStatus`](../system-status/usage).
+- When you don't need to interrupt the user's flow. If feedback needs to remain visible in the current workflow, use [`Banner`](../banner/usage#when-to-use) in the affected content area. For a non-blocking confirmation or update, including an event in a peripheral application or workflow, consider [`Toast`](../toast/usage#when-to-use). Keep essential error details and recovery actions available in the owning view.
+- For information that affects the whole application, such as a partial outage, planned maintenance or a new platform-wide feature, use [`SystemStatus`](../system-status/usage#when-to-use).
 - To launch a dialog from another dialog. Users may struggle to dismiss the two dialogs and may not understand which dialog is higher priority. Consider an alternative solution, such as progressively disclosing information in the first dialog.
 
 ### Forms in dialogs
@@ -33,11 +33,11 @@ Place the buttons in `DialogActions` as in the [default example](./examples#defa
 
 ### Status
 
-For status dialogs you can set the `status` prop to `error`, `warning`, `success`, or `info` to render a status icon in the title and change the border color of the dialog. For accessibility reasons, pass `role="alertdialog"` to the dialog component when rendering an alert dialog. You should rely on users' acknowledgment of the message by clicking the action button.
+Set `status` to `error`, `warning`, `success` or `info` to change the title icon and border color. When an urgent message requires a response, use `role="alertdialog"` and associate the message with the dialog using `aria-describedby`.
 
 ### Destructive actions
 
-When a destructive action needs confirmation, name the affected item and explain the consequence in the dialog. Give **Cancel** initial focus.
+When users [confirm a destructive action](./examples#prevent-accidental-dismissal), name the affected item and explain the consequence. Give **Cancel** initial focus.
 
 If the action is asynchronous, show progress and prevent duplicate requests. If it fails, keep the item and show the error and a way to recover in the dialog or the view, not only in a toast.
 
@@ -53,7 +53,6 @@ import {
   DialogHeader,
   DialogActions,
   DialogContent,
-  DialogCloseButton,
 } from "@salt-ds/core";
 ```
 

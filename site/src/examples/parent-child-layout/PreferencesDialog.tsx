@@ -1,7 +1,6 @@
 import {
   Button,
   Dialog,
-  DialogCloseButton,
   DialogContent,
   DialogHeader,
   Dropdown,
@@ -23,11 +22,18 @@ import {
 } from "@salt-ds/core";
 import {
   ChevronLeftIcon,
+  CloseIcon,
   ExportIcon,
   LaptopIcon,
   UserIcon,
 } from "@salt-ds/icons";
-import { useCallback, useRef, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const initialPreferences = {
   language: ["English"],
@@ -205,6 +211,57 @@ const sections = [
   },
 ];
 
+type Pane = "parent" | "child";
+
+export function usePreferencesLayout() {
+  const [view, setView] = useState<Pane>("parent");
+  const [collapsed, setCollapsed] = useState(false);
+  const selectedRef = useRef<HTMLElement | null>(null);
+  const setSelectedRef = useCallback((element: HTMLElement | null) => {
+    selectedRef.current = element;
+  }, []);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const [focusTarget, setFocusTarget] =
+    useState<RefObject<HTMLElement | null>>();
+
+  const onCollapseChange = useCallback((next: boolean) => {
+    if (!next && backRef.current?.matches(":focus")) {
+      selectedRef.current?.focus();
+    }
+    setCollapsed(next);
+  }, []);
+
+  const show = (
+    pane: Pane,
+    target: RefObject<HTMLElement | null> = pane === "parent"
+      ? selectedRef
+      : headingRef,
+  ) => {
+    setView(pane);
+    setFocusTarget(target);
+  };
+
+  // Move focus after the requested view mounts.
+  useEffect(() => {
+    if (focusTarget) {
+      focusTarget.current?.focus();
+      setFocusTarget(undefined);
+    }
+  }, [focusTarget]);
+
+  return {
+    view,
+    setView,
+    collapsed,
+    setSelectedRef,
+    headingRef,
+    backRef,
+    onCollapseChange,
+    show,
+  };
+}
+
 export const PreferencesDialog = () => {
   // Apply changes immediately. Keep preferences above the sections so they
   // survive navigation, layout changes and reopening the dialog.
@@ -213,38 +270,14 @@ export const PreferencesDialog = () => {
     setPreferences((current) => ({ ...current, ...changes }));
   };
 
-  const [visibleView, setVisibleView] = useState<"child" | "parent">("parent");
   const [active, setActive] = useState(sections[0]);
-  const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const pendingFocus = useRef<"settings" | "category" | null>(null);
-
-  // Move focus after an explicit collapsed-view navigation action mounts
-  // its destination, without moving focus on ordinary renders or resizing.
-  const focusSettings = useCallback((node: HTMLHeadingElement | null) => {
-    if (node && pendingFocus.current === "settings") {
-      node.focus();
-      pendingFocus.current = null;
-    }
-  }, []);
-  const focusCategory = useCallback((node: HTMLElement | null) => {
-    if (node && pendingFocus.current === "category") {
-      node.focus();
-      pendingFocus.current = null;
-    }
-  }, []);
-
-  const showParent = () => {
-    pendingFocus.current = "category";
-    setVisibleView("parent");
-  };
-  const showChild = () => {
-    pendingFocus.current = collapsed ? "settings" : null;
-    setVisibleView("child");
-  };
+  const layout = usePreferencesLayout();
+  const { collapsed } = layout;
 
   const parent = (
     <VerticalNavigation
+      onFocus={() => layout.setView("parent")}
       aria-label="Preferences sections"
       appearance="indicator"
       style={{ minWidth: "20ch" }}
@@ -253,11 +286,11 @@ export const PreferencesDialog = () => {
         <VerticalNavigationItem key={item.label} active={active === item}>
           <VerticalNavigationItemContent>
             <VerticalNavigationItemTrigger
-              ref={active === item ? focusCategory : undefined}
+              ref={item === active ? layout.setSelectedRef : undefined}
               render={<button type="button" />}
               onClick={() => {
                 setActive(item);
-                showChild();
+                if (collapsed) layout.show("child");
               }}
             >
               {item.icon}
@@ -272,18 +305,22 @@ export const PreferencesDialog = () => {
   );
 
   const child = (
-    <StackLayout gap="var(--salt-spacing-200)">
+    <StackLayout
+      gap="var(--salt-spacing-200)"
+      onFocus={() => layout.setView("child")}
+    >
       <FlexLayout gap={1} align="center">
         {collapsed && (
           <Button
-            onClick={showParent}
+            ref={layout.backRef}
+            onClick={() => layout.show("parent")}
             appearance="transparent"
             aria-label="Back"
           >
             <ChevronLeftIcon aria-hidden />
           </Button>
         )}
-        <H3 ref={focusSettings} tabIndex={-1} style={{ margin: 0 }}>
+        <H3 ref={layout.headingRef} tabIndex={-1} style={{ margin: 0 }}>
           {active.label}
         </H3>
       </FlexLayout>
@@ -292,8 +329,7 @@ export const PreferencesDialog = () => {
   );
 
   const handleOpen = () => {
-    pendingFocus.current = null;
-    setVisibleView("parent");
+    layout.setView("parent");
     setOpen(true);
   };
 
@@ -301,15 +337,25 @@ export const PreferencesDialog = () => {
     <>
       <Button onClick={handleOpen}>Open Preferences Dialog</Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogHeader header="Preferences" />
-        <DialogCloseButton onClick={() => setOpen(false)} />
+        <DialogHeader
+          header="Preferences"
+          actions={
+            <Button
+              aria-label="Close dialog"
+              appearance="transparent"
+              onClick={() => setOpen(false)}
+            >
+              <CloseIcon aria-hidden />
+            </Button>
+          }
+        />
         <DialogContent>
           <ParentChildLayout
             gap={3}
-            visibleView={visibleView}
+            visibleView={layout.view}
             parent={parent}
             child={child}
-            onCollapseChange={setCollapsed}
+            onCollapseChange={layout.onCollapseChange}
           />
         </DialogContent>
       </Dialog>

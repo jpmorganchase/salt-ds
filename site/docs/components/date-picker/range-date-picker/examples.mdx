@@ -8,7 +8,7 @@ data:
   $ref: ./#/data
 ---
 
-Wrap the picker in a [`LocalizationProvider`](../../localization-provider/usage) for your date library.
+Wrap the picker in a [`LocalizationProvider`](../../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Default
 
@@ -24,11 +24,11 @@ Use `selectedDate` and `onSelectionChange` to track both dates. The range can be
 
 ## Calendar grid view
 
-Use `DatePickerRangeGridPanel` to provide a grid of multiple calendars, enabling the user to select the date from a wider range of visible months.
+Use `DatePickerRangeGridPanel` to show the days between two dates across several months. Set **Months** to 3 and **Months per step** to 3 to move through the year a quarter at a time.
 
 <LivePreview componentName="date-picker" exampleName="RangeGridPanel" />
 
-Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the available space.
+On a narrow screen, stack two months in one column so users can still see both sides of a month boundary. Widen the preview to see more months side by side.
 
 <LivePreview
   componentName="date-picker"
@@ -37,7 +37,7 @@ Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the avail
 
 ## Within form field
 
-Give the range a visible label with `FormFieldLabel`. Show the expected format for both dates and identify which one needs correcting. Keep [helper text visible](../examples#within-form-field) in the calendar with the `helperText` prop on `DatePickerRangePanel`.
+Give the range a visible label with [`FormFieldLabel`](../../form-field/examples#label). Show the expected format for both dates and identify which one needs correcting. Pass the same message to the `helperText` prop on `DatePickerRangePanel` so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithFormField" />
 
@@ -73,13 +73,13 @@ Set `minDate` and `maxDate` to limit both ends of the range. Here, both dates mu
 
 ## Custom content
 
-The shortcuts add years to the start date to set the end date. If the start date is empty, the range starts today. A shortcut is available only when both dates are selectable.
+Under **Range length**, choose **5 years** to set the end date five years after the start date. If the start date is empty, the range starts today. An option is available only when both dates are selectable.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithCustomPanel" />
 
 ## With confirmation
 
-Use `enableApply` when users need to review both dates before confirming the range. **Apply** confirms the selection and **Cancel** restores the previous range.
+Use `enableApply` when users need to review both dates. In this example, **Apply** becomes available once both dates are valid. **Cancel** restores the range shown when the calendar opened.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithConfirmation" />
 
@@ -91,7 +91,7 @@ Set `locale="es-ES"` on [`LocalizationProvider`](../../localization-provider/usa
 
 ## Timezone
 
-Select a range to compare both dates in the [chosen time zone](../../localization-provider/usage#locale-and-time-zone) and your local time zone.
+Select a range to compare both dates in the chosen time zone and your local time zone.
 
 <LivePreview componentName="date-picker" exampleName="RangeWithTimezone" />
 

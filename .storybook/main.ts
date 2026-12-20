@@ -54,6 +54,8 @@ const config: StorybookConfig = {
 
     const customConfig: UserConfig = {
       plugins: [cssInline()],
+      // The site preserves JSX for Next.js. Compile shared examples in Storybook.
+      oxc: { jsx: { runtime: "automatic" } },
       resolve: {
         alias: {
           "@salt-ds/ag-grid-theme/salt-ag-theme.css": join(

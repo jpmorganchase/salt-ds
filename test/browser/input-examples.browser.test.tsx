@@ -1,0 +1,221 @@
+import { type AriaAnnouncer, AriaAnnouncerContext } from "@salt-ds/core";
+import { expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import * as examples from "../../site/src/examples/input";
+import { WithChangeEvents } from "../../site/src/examples/range-slider/WithChangeEvents";
+import { WithFormField as RangeWithFormField } from "../../site/src/examples/range-slider/WithFormField";
+import { WithInput as RangeWithInput } from "../../site/src/examples/range-slider/WithInput";
+import { WithFormField } from "../../site/src/examples/slider/WithFormField";
+import { WithInput } from "../../site/src/examples/slider/WithInput";
+import { renderWithSalt } from "./render";
+
+it("gives each input an accessible name, including essential units", async () => {
+  await renderWithSalt(
+    Object.entries(examples).map(([name, Example]) => <Example key={name} />),
+  );
+  const inputs = page.getByRole("textbox");
+  for (const input of inputs.elements()) {
+    expect(input).toHaveAccessibleName(/\S/);
+  }
+  for (const name of [
+    "Amount (USD)",
+    "Discount (percent)",
+    "Phone number (+1)",
+  ]) {
+    await expect
+      .element(page.getByRole("textbox", { name, exact: true }))
+      .toBeVisible();
+  }
+});
+
+it("shows the default and custom markers for empty read-only fields", async () => {
+  await renderWithSalt(<examples.EmptyReadonlyMarker />);
+  await expect
+    .element(page.getByRole("textbox", { name: "Middle name" }))
+    .toHaveValue("—");
+  await expect
+    .element(page.getByRole("textbox", { name: "Phone number" }))
+    .toHaveValue("Not provided");
+});
+
+it("returns focus after clearing and restoring the name and prevents edits when read-only", async () => {
+  await renderWithSalt(<examples.ButtonAdornments />);
+  const input = page.getByRole("textbox", { name: "Report name" });
+  const clear = page.getByRole("button", { name: "Clear report name" });
+  const restore = page.getByRole("button", { name: "Restore original name" });
+
+  await input.click();
+  await userEvent.tab();
+  await expect.element(clear).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(input).toHaveValue("");
+  await expect.element(input).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(restore).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(input).toHaveValue("Quarterly report");
+  await expect.element(input).toHaveFocus();
+
+  await input.fill("Annual report");
+  await page.getByRole("checkbox", { name: "Make read-only" }).click();
+  await expect.element(input).toHaveAttribute("readonly");
+  await expect.element(clear).toBeDisabled();
+  await expect.element(restore).toBeDisabled();
+});
+
+it("updates the error state and feedback when the title changes", async () => {
+  await renderWithSalt(<examples.Validation />);
+  const input = page.getByRole("textbox", { name: /Report title/ });
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription(/up to 30 characters/);
+  await input.fill("Expenses");
+  await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription(/22 of 30 characters remaining/);
+});
+
+it("labels sliders and both ends of each range with a measure and unit", async () => {
+  await renderWithSalt(
+    <>
+      <WithFormField />
+      <RangeWithFormField />
+    </>,
+  );
+  for (const name of ["Discount (percent)", "Price (USD)"]) {
+    await expect
+      .element(page.getByRole("slider", { name, exact: true }))
+      .toBeVisible();
+  }
+  for (const name of ["Margin range (percent)", "Price range (USD)"]) {
+    expect(
+      page.getByRole("slider", { name, exact: true }).elements(),
+    ).toHaveLength(2);
+  }
+});
+
+it("keeps the slider in sync with valid numbers and corrects edits on blur", async () => {
+  await renderWithSalt(<WithInput />);
+  const input = page.getByRole("spinbutton", { name: "Brightness level" });
+  const slider = page.getByRole("slider", { name: "Adjust brightness" });
+  await input.fill("-12");
+  await expect.element(slider).toHaveAttribute("aria-valuenow", "-12");
+  await input.fill("60");
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription(/Enter a value from -50 to 50/);
+  await expect.element(slider).toHaveAttribute("aria-valuenow", "-12");
+  await userEvent.tab();
+  await expect.element(input).toHaveValue("50");
+  await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+  await expect.element(slider).toHaveAttribute("aria-valuenow", "50");
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(input).toHaveValue("49");
+  for (const draft of ["", "-"]) {
+    await input.fill(draft);
+    await expect.element(input).not.toHaveAttribute("aria-valuenow");
+    await userEvent.tab();
+    await expect.element(input).toHaveValue("49");
+    await expect.element(slider).toHaveAttribute("aria-valuenow", "49");
+  }
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(input).toHaveValue("50");
+});
+
+it("announces each brightness correction once when focus leaves both controls", async () => {
+  const announce = vi.fn<AriaAnnouncer["announce"]>();
+  await renderWithSalt(
+    <AriaAnnouncerContext.Provider value={{ announce }}>
+      <button type="button">Previous field</button>
+      <WithInput />
+    </AriaAnnouncerContext.Provider>,
+  );
+  const input = page.getByRole("spinbutton", { name: "Brightness level" });
+  const previous = page.getByRole("button", { name: "Previous field" });
+  await input.fill("50");
+  await userEvent.tab({ shift: true });
+  expect(announce).not.toHaveBeenCalled();
+
+  await input.fill("60");
+  await userEvent.tab({ shift: true });
+  await expect.element(previous).toHaveFocus();
+  await expect.element(input).toHaveValue("50");
+  expect(announce.mock.calls.map(([message]) => message)).toEqual([
+    "Brightness adjusted from 60 to 50.",
+  ]);
+});
+
+it("labels both range slider thumbs and distinguishes the two ends", async () => {
+  await renderWithSalt(<WithChangeEvents />);
+  const thumbs = page.getByRole("slider", { name: "Discount range (percent)" });
+  expect(thumbs.elements()).toHaveLength(2);
+  await expect.element(thumbs.first()).toHaveAccessibleDescription(/leading/);
+  await expect.element(thumbs.last()).toHaveAccessibleDescription(/trailing/);
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(page.getByText("Preview 1% to 50%")).toBeVisible();
+  await expect.element(page.getByText("Applied 1% to 50%")).toBeVisible();
+});
+
+it("starts each range input at its thumb value and keeps invalid edits visible", async () => {
+  await renderWithSalt(<RangeWithInput />);
+  const minimum = page.getByRole("spinbutton", { name: /Minimum/ });
+  const maximum = page.getByRole("spinbutton", { name: /Maximum/ });
+  const thumbs = page.getByRole("slider");
+  await expect.element(minimum).toHaveValue("-10");
+  await expect.element(thumbs.first()).toHaveAttribute("aria-valuenow", "-10");
+  await expect.element(maximum).toHaveValue("20");
+  await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
+  await maximum.fill(`1.5${"0".repeat(100)}`);
+  await userEvent.tab();
+  await expect.element(maximum).toHaveValue("1.5");
+  await expect.element(maximum).toHaveAccessibleDescription(/whole number/);
+  await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
+  await maximum.fill("60");
+  await userEvent.tab();
+  await expect.element(maximum).toHaveValue("60");
+  await expect.element(maximum).toHaveAttribute("aria-invalid", "true");
+  await expect.element(minimum).not.toHaveAttribute("aria-invalid", "true");
+  await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
+  await maximum.fill("-15");
+  await userEvent.tab();
+  await expect.element(minimum).toHaveAccessibleDescription(/no higher than/);
+  await expect.element(thumbs.first()).toHaveAttribute("aria-valuenow", "-10");
+  await minimum.fill("-20");
+  await expect.element(thumbs.first()).toHaveAttribute("aria-valuenow", "-20");
+  await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "-15");
+});
+
+it("keeps invalid range entries editable without moving either thumb", async () => {
+  await renderWithSalt(<RangeWithInput />);
+  const minimum = page.getByRole("spinbutton", { name: /Minimum/ });
+  const maximum = page.getByRole("spinbutton", { name: /Maximum/ });
+  const thumbs = page.getByRole("slider");
+  for (const input of [minimum, maximum]) {
+    await input.fill("0.0000001");
+    await userEvent.tab({ shift: input === maximum });
+    await expect.element(input).toHaveValue("0.0000001");
+
+    for (const draft of ["-", "+", ".", ""]) {
+      await input.fill(draft);
+      await userEvent.tab({ shift: input === maximum });
+      await expect.element(input).toHaveValue(draft);
+      await expect.element(input).toHaveAttribute("aria-invalid", "true");
+      await expect.element(input).not.toHaveAttribute("aria-valuenow");
+      await expect.element(input).toHaveAccessibleDescription(/whole number/);
+      await expect
+        .element(thumbs.first())
+        .toHaveAttribute("aria-valuenow", "-10");
+      await expect
+        .element(thumbs.last())
+        .toHaveAttribute("aria-valuenow", "20");
+    }
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(input).toHaveValue(input === minimum ? "-9" : "21");
+    await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+    await userEvent.keyboard("{ArrowLeft}");
+  }
+});

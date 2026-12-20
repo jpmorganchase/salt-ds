@@ -45,6 +45,36 @@ describe("GIVEN a ParentChildLayout", () => {
     await expect.poll(() => layout().textContent ?? "").toContain(text);
   });
 
+  it.each(["parent", "child"] as const)(
+    "preserves focus and unsaved input in the %s view across collapse and expansion",
+    async (visibleView) => {
+      await page.viewport(1280, 900);
+      await renderWithSalt(
+        <Default
+          visibleView={visibleView}
+          parent={<input aria-label="parent" />}
+          child={<input aria-label="child" />}
+        />,
+      );
+      const input = page.getByRole("textbox", { name: visibleView });
+      const other = page.getByRole("textbox", {
+        name: visibleView === "parent" ? "child" : "parent",
+      });
+      await input.fill("Draft");
+      await expect.element(input).toHaveFocus();
+
+      await page.viewport(600, 900);
+      await expect.element(other).not.toBeInTheDocument();
+      await expect.element(input).toHaveFocus();
+      await expect.element(input).toHaveValue("Draft");
+
+      await page.viewport(1280, 900);
+      await expect.element(other).toBeVisible();
+      await expect.element(input).toHaveFocus();
+      await expect.element(input).toHaveValue("Draft");
+    },
+  );
+
   it("shows the child by default when collapsed", async () => {
     await page.viewport(600, 900);
     await renderWithSalt(<Default />);

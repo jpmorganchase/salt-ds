@@ -1,6 +1,8 @@
-import { Input } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { FormField, FormFieldLabel, Input } from "@salt-ds/core";
 
-export const Basic = (): ReactElement => (
-  <Input defaultValue="Value" style={{ width: "256px" }} />
+export const Basic = () => (
+  <FormField style={{ width: "100%", maxWidth: 256 }}>
+    <FormFieldLabel>Project name</FormFieldLabel>
+    <Input defaultValue="Annual review" />
+  </FormField>
 );

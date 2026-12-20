@@ -18,14 +18,15 @@ import {
   useDatePickerContext,
   useLocalization,
 } from "@salt-ds/date-components";
-import { forwardRef, type ReactElement, useState } from "react";
+import { useState } from "react";
 // Copy the shortcuts from https://github.com/jpmorganchase/salt-ds/blob/main/site/src/examples/date-picker/YearShortcuts.tsx
 import { YearShortcuts } from "./YearShortcuts";
 
-const CustomDatePickerRangePanel = forwardRef<
-  HTMLDivElement,
-  { helperText: string }
->(function CustomDatePickerRangePanel({ helperText }, ref) {
+export function CustomDatePickerRangePanel({
+  helperText,
+}: {
+  helperText: string;
+}) {
   const picker = useDatePickerContext({
     selectionVariant: "range",
   }) as RangeDatePickerState;
@@ -36,7 +37,7 @@ const CustomDatePickerRangePanel = forwardRef<
     dateAdapter.today(picker.state.timezone);
 
   return (
-    <StackLayout separators gap={0} ref={ref}>
+    <StackLayout separators gap={0}>
       <FlexItem style={{ padding: "var(--salt-spacing-100)" }}>
         <FormFieldHelperText>{helperText}</FormFieldHelperText>
       </FlexItem>
@@ -54,35 +55,37 @@ const CustomDatePickerRangePanel = forwardRef<
       </FlexLayout>
     </StackLayout>
   );
-});
+}
 
-export const RangeWithCustomPanel = (): ReactElement => {
-  const [error, setError] = useState<string>();
-  const helperText = error
-    ? `${error} Use DD MMM YYYY.`
-    : "Enter both dates in DD MMM YYYY format.";
+export const RangeWithCustomPanel = () => {
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const helperText = invalid.start
+    ? "Enter a valid start date on or before the end date."
+    : invalid.end
+      ? "Enter a valid end date, for example 14 Jun 2029."
+      : "Enter both dates or choose a range length.";
 
   return (
     <FormField
       style={{ width: "256px" }}
-      validationStatus={error ? "error" : undefined}
+      validationStatus={invalid.start || invalid.end ? "error" : undefined}
     >
-      <FormFieldLabel>Select a date range</FormFieldLabel>
+      <FormFieldLabel>Select a date range (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="range"
         onSelectionChange={(_event, _dates, details) => {
           const { startDate, endDate } = details ?? {};
-          if (startDate?.value && startDate.errors?.length) {
-            setError(`Check the start date (${startDate.errors[0].message}).`);
-          } else if (endDate?.value && endDate.errors?.length) {
-            setError(`Check the end date (${endDate.errors[0].message}).`);
-          } else {
-            setError(undefined);
-          }
+          setInvalid({
+            start: Boolean(startDate?.value && startDate.errors?.length),
+            end: Boolean(endDate?.value && endDate.errors?.length),
+          });
         }}
       >
         <DatePickerTrigger>
-          <DatePickerRangeInput />
+          <DatePickerRangeInput
+            startInputProps={{ "aria-invalid": invalid.start }}
+            endInputProps={{ "aria-invalid": invalid.end }}
+          />
         </DatePickerTrigger>
         <DatePickerOverlay>
           <CustomDatePickerRangePanel helperText={helperText} />

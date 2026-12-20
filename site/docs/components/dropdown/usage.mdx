@@ -12,22 +12,20 @@ data:
 
 ### When to use
 
-- When a user needs the ability to choose one value from a set of five to 10 options.
-- When only the selected value from a set of options needs to be visible once the selection is made.
+Use a dropdown when users can choose from a list without typing a filter and only the selection needs to stay visible. Set `multiselect` to allow more than one choice.
 
 ### When not to use
 
-- When you have more than 10 options and users would benefit from filtering to narrow down the available options. Instead, use [`ComboBox`](../combo-box).
-- When you have fewer than five options and need to one option to be selected. Instead, use [`RadioButtonGroup`](../button).
-- When you have fewer than five options and multiple selections are required, or possible. Instead, use [`CheckboxGroup`](../checkbox).
-- If you have a Boolean selection, for instance “on” or “off”. Instead, use [`Switch`](../switch).
-- When you have large number (>100) of list items, to prevent performance issues without virtualization, we strongly recommend adding a filter e.g. use a [`ComboBox`](../combo-box) instead.
+- To filter a long list by typing, use [`ComboBox`](../combo-box/usage#when-to-use).
+- To show a small set of choices together, use [`RadioButtonGroup`](../radio-button/usage#when-to-use) for one selection or [`CheckboxGroup`](../checkbox/usage#when-to-use) for multiple selections.
+- For an on/off setting that takes effect immediately, use [`Switch`](../switch/usage#when-to-use).
 
 ### Controlled/Uncontrolled
 
-Just like native input elements in React, dropdowns can be controlled or uncontrolled. By default a dropdown is uncontrolled. Use the `defaultSelected` prop to control the default value of the dropdown.
+By default, a dropdown manages its own selection. Use `defaultSelected` to set the
+initial selection, or `selected` with `onSelectionChange` to control it.
 
-If you want to control the value of the dropdown, use the `value` and `selected` props. The `onSelectionChange` prop is required when using the controlled approach.
+Use `value` to override the text displayed in the button, for example to [show a count of selected items](./examples#custom-value).
 
 ## Import
 

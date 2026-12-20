@@ -43,12 +43,7 @@ Button can display both an icon and text to visually reinforce the meaning of th
 
 ## Icon only
 
-Use an icon-only button without text when screen space is limited, and the icon is easily understood by users.
-
-### Best practices
-
-- **Self-Explanatory Icons**: An icon-only button should use well-known symbols that are self-explanatory. If the icon's purpose isn't clear on its own, include a text description.
-- **Tooltips**: Add a [`Tooltip`](/salt/components/tooltip) to an icon-only button to describe the action, such as “Edit this form”, “Print this document”, or “Lock document state”.
+Focus the print button to see its [`Tooltip`](../tooltip/examples#default). The button uses the same text, “Print document”, for its [accessible name](./accessibility#accessible-name).
 
 <LivePreview componentName="button" exampleName="IconOnly" />
 
@@ -72,12 +67,9 @@ Use `loadingAnnouncement` to tell screen reader users what's happening. Pass an 
 
 ## On solid
 
-Use an `OnSolidButton` button to deliver a consistent, accessible action style on solid semantic surfaces, most commonly for close or dismiss actions within status messages that use solid fills, ensuring the button maintains required contrast regardless of the underlying semantic color.
+Use `OnSolidButton` for supporting actions such as [dismissing a system status](../system-status/examples#announced). Its light text needs the contrast of a solid status background. Avoid it on primary, secondary or tertiary container backgrounds.
 
-### Best practices
-
-- **Solid surfaces only**: `OnSolidButton` renders light text on a transparent background, so it's only legible against a solid semantic fill. It will not provide enough contrast to be reliably visible against container backgrounds (primary/secondary/tertiary).
-- **Low emphasis**: Reserve it for supporting actions such as dismiss or close. For a primary action against a solid surface, use a more prominent button style.
+For a primary action, choose a more prominent button style and check the contrast against the background.
 
 <LivePreview componentName="button" exampleName="OnSolid" />
 

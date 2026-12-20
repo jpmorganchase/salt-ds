@@ -10,6 +10,7 @@ export * from "./FormattingCompactNotation";
 export * from "./FormattingSuffixPrefix";
 export * from "./FormattingThousandsSeparator";
 export * from "./MinMax";
+export * from "./QuantityForm";
 export * from "./Readonly";
 export * from "./StepAndBlock";
 export * from "./TextAlignment";

@@ -17,13 +17,13 @@ data:
 
 ### When not to use
 
-- When users need a start and end date. Instead, use a [range date picker](./range-date-picker).
-- When users know the date and only need to type it. Instead, use [`DateInputSingle`](../date-input).
-- To choose from a short list of preset dates. Instead, use [`Dropdown`](../dropdown).
+- When users need a start and end date, use a [range date picker](./range-date-picker/usage#date-range-selection).
+- When users know the date and only need to type it, use [`DateInputSingle`](../date-input/examples#dateinputsingle).
+- When users choose from a short list of preset dates, use a [single-select dropdown](../dropdown/examples#single-select).
 
 ### Single date selection
 
-Set `selectionVariant="single"` and use `DatePickerSingleInput` with `DatePickerSingleGridPanel`. Show the expected date format in the [form field](./examples#within-form-field). For frequently selected dates, consider adding [shortcuts to the calendar](./examples#custom-content).
+Set `selectionVariant="single"` and use `DatePickerSingleInput` with `DatePickerSingleGridPanel`. Show the expected date format in the [form field](./examples#within-form-field). Add a [Today button](./examples#with-today-button) so users can select the current date in one step.
 
 ## Import
 
@@ -35,10 +35,10 @@ import { DatePicker } from "@salt-ds/date-components";
 
 ### Setting the date
 
-Use `defaultSelectedDate` to set the initial date. To [control the selection](./examples#controlled), pass `selectedDate` and update it with `onSelectionChange`.
+Wrap `DatePicker` in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Use `defaultSelectedDate` to set the initial date. To [control the selection](./examples#controlled), pass `selectedDate` and update it with `onSelectionChange`.
 
 ```tsx
-import { DateTime } from "luxon";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import {
   DatePicker,
@@ -48,17 +48,28 @@ import {
   DatePickerTrigger,
   LocalizationProvider,
 } from "@salt-ds/date-components";
+import { DateTime } from "luxon";
 
-<LocalizationProvider DateAdapter={AdapterLuxon}>
-  <DatePicker selectionVariant="single" defaultSelectedDate={DateTime.now()}>
-    <DatePickerTrigger>
-      <DatePickerSingleInput />
-    </DatePickerTrigger>
-    <DatePickerOverlay>
-      <DatePickerSingleGridPanel />
-    </DatePickerOverlay>
-  </DatePicker>
-</LocalizationProvider>;
+export function TradeDate() {
+  return (
+    <LocalizationProvider DateAdapter={AdapterLuxon}>
+      <FormField>
+        <FormFieldLabel>Trade date (DD MMM YYYY)</FormFieldLabel>
+        <DatePicker
+          selectionVariant="single"
+          defaultSelectedDate={DateTime.now()}
+        >
+          <DatePickerTrigger>
+            <DatePickerSingleInput />
+          </DatePickerTrigger>
+          <DatePickerOverlay>
+            <DatePickerSingleGridPanel />
+          </DatePickerOverlay>
+        </DatePicker>
+      </FormField>
+    </LocalizationProvider>
+  );
+}
 ```
 
 To configure the calendar for your users, see [locale and time zone settings](../localization-provider/usage#locale-and-time-zone).
@@ -91,6 +102,8 @@ For the range input and panels, see [range date picker props](./range-date-picke
 
 ### DatePickerActions
 
+Set `enableApply` on `DatePicker` when users must [confirm a date](./examples#with-confirmation), including when you provide your own Apply and Cancel controls.
+
 <PropsTable packageName="date-components" componentName="DatePickerActions" />
 
 ### DatePickerHelperText
@@ -102,7 +115,7 @@ For the range input and panels, see [range date picker props](./range-date-picke
 
 ### useDatePickerContext
 
-See the [year shortcuts example](./examples#custom-content) for how to use `useDatePickerContext` with `selectionVariant: "single"`.
+The [Add years example](./examples#custom-content) uses `useDatePickerContext` with `selectionVariant: "single"` to change the selected date.
 
 <PropsTable
   packageName="date-components"

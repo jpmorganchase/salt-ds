@@ -8,7 +8,7 @@ data:
   $ref: ./#/data
 ---
 
-Wrap the picker in a [`LocalizationProvider`](../localization-provider/usage) for your date library.
+Wrap the picker in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Default
 
@@ -24,7 +24,7 @@ Use `selectedDate` and `onSelectionChange` when another part of your application
 
 ## Calendar grid view
 
-Use `DatePickerSingleGridPanel` to provide a grid of multiple calendars, enabling the user to select the date from a wider range of visible months.
+Use `DatePickerSingleGridPanel` to show multiple months. Adjust the columns, visible months and how many months the navigation buttons move at a time.
 
 <LivePreview componentName="date-picker" exampleName="SingleGridPanel" />
 
@@ -37,13 +37,13 @@ Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the avail
 
 ## Within form field
 
-Use `FormFieldLabel` for a visible label and `DatePickerHelperText` inside `DatePicker` for instructions or validation feedback. The field hides its helper text when the calendar opens. Pass the same message to the panel’s `helperText` prop so users can still read it.
+Use [`FormFieldLabel`](../form-field/examples#label) to show the expected format and `DatePickerHelperText` for instructions or validation feedback. Pass the same message to the panel’s `helperText` prop so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithFormField" />
 
 ## Initial error
 
-If the initial date is invalid, set `validationStatus="error"` on `FormField` and explain how to correct the date.
+If the initial date is invalid, set `validationStatus="error"` on [`FormField`](../form-field/usage#validation-state) and explain how to correct the date.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithInitialError" />
 
@@ -73,7 +73,7 @@ Use `isDayHighlighted` to draw attention to dates users can still select. In thi
 
 ## Custom content
 
-Use the shortcuts beside the calendar to add years to the selected date. If the input is empty, the shortcuts count from today, even if today is unavailable. A shortcut is disabled if its resulting date is unavailable.
+Under **Add years**, choose **5 years** to move the selected date forward five years. If the input is empty, the picker counts from today, even if today is unavailable. Options that lead to unavailable dates are disabled.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithCustomPanel" />
 
@@ -85,13 +85,13 @@ Choose **Select Today** to jump to the current date without navigating between m
 
 ## With confirmation
 
-Set `enableApply` on `DatePicker` when users need to confirm their selection, including when you provide custom confirmation controls. **Apply** confirms the date and **Cancel** restores the previous selection.
+Set `enableApply` when users need to review a date before confirming it. **Apply** confirms the date and **Cancel** restores the previous selection.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithConfirmation" />
 
 ## Custom parser
 
-Try entering `+7` to move forward a week from the selected date. If there’s no valid selection, the parser counts from today.
+Enter `+7` to move forward a week or `-3` to move back three days. The picker uses the same [day offsets as the date input](../date-input/examples#custom-parsing).
 
 <LivePreview componentName="date-picker" exampleName="SingleWithCustomParser" />
 
@@ -103,7 +103,7 @@ Set `locale="en-US"` on [`LocalizationProvider`](../localization-provider/usage#
 
 ## Timezone
 
-Choose a [time zone](../localization-provider/usage#locale-and-time-zone), then select a date. Compare the selected date with its local and UTC equivalents.
+Choose a date adapter and time zone, then select a date. Compare the time in that zone with your local time and UTC.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithTimezone" />
 
@@ -121,6 +121,6 @@ Use the calendar button or press <kbd>Down arrow</kbd> to open the calendar. Set
 
 ## Controlled open
 
-Use `open` and `onOpenChange` to control when the calendar opens. Return focus to the input when the user selects a date.
+Use `open` and `onOpenChange` to control when the calendar opens. Return focus to the input after **Apply**, **Cancel** or <kbd>Escape</kbd>. If users move to another field, keep focus there.
 
 <LivePreview componentName="date-picker" exampleName="ControlledOpen" />

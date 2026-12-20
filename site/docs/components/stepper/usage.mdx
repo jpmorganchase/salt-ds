@@ -8,21 +8,22 @@ data:
   $ref: ./#/data
 ---
 
-## Using the components
+## When to use
 
-### When to use
+- To show progress through a linear, multi-step process with distinct, closely related steps, such as a checkout or onboarding flow.
+- To break a long form into small, manageable pieces.
 
-- When there are separate steps within a process, such as a wizard or a multi-step form.
-- When you want to split a process into distinct, bite-sized sections that are less daunting than lengthy forms.
+## When not to use
 
-### When not to use
-
-- When there are fewer than three steps in a process.
-- As navigation; users cannot interact with the steps.
+- Use [`Accordion`](/salt/components/accordion) when users expand and collapse sections of content to read them. A stepper shows progress through a sequence and doesn't reveal content.
+- Use [`Tabs`](/salt/components/tabs) when users need to move freely between sections of related content, such as Overview, Activity and Settings, in any order. A stepper shows an ordered sequence with a current position.
+- Use [`Breadcrumbs`](/salt/components/breadcrumbs) to show where a page sits in a hierarchy, such as Home > Products > Shoes. A stepper shows progress through a process, not a location.
+- Use [`Progress`](/salt/components/progress) to show how much of a single task is done, such as a file upload, without naming individual steps. A stepper labels each step and shows which are complete.
 
 ## Content
 
-Step labels never truncate, only wrap. Therefore, ensure they're short and self-explanatory.
+- Keep labels brief and meaningful.
+- Labels and descriptions wrap and never truncate.
 
 ## Import
 

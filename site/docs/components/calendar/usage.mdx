@@ -17,12 +17,12 @@ data:
 
 ### When not to use
 
-- When users need to type a date and open a calendar on demand. Instead, use [`DatePicker`](../date-picker).
-- When users choose from a short list of preset dates. Instead, use [`Dropdown`](../dropdown).
+- When users need to type a date and open a calendar on demand, use [`DatePicker`](../date-picker/examples#default).
+- When users choose from a short list of preset dates, use a [single-select dropdown](../dropdown/examples#single-select).
 
 ### Calendar controls
 
-Use `CalendarNavigation` to move between months and years and `CalendarGrid` to display the days. You can add a shortcut, such as a [Today button](./examples#with-today-button), to help users jump to a common date.
+Pair `CalendarGrid` with `CalendarNavigation` so users can change the month and year shown in the date grid.
 
 ## Import
 
@@ -39,7 +39,7 @@ import {
 
 ### Setting the date
 
-Use `defaultSelectedDate` to set the initial selection. To [control the selection](./examples#with-today-button), pass `selectedDate` and update it with `onSelectionChange`.
+Wrap `Calendar` in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Use `defaultSelectedDate` to set the initial selection.
 
 ```tsx
 import { DateTime } from "luxon";
@@ -58,6 +58,8 @@ import {
   </Calendar>
 </LocalizationProvider>;
 ```
+
+To control the selection, pass `selectedDate` and update it with `onSelectionChange`. The [Today button](./examples#with-today-button) selects the current date and announces it to screen reader users.
 
 For localized month names and dates, see [locale and time zone settings](../localization-provider/usage#locale-and-time-zone).
 

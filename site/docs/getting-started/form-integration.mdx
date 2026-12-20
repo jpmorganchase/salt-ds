@@ -6,41 +6,34 @@ sidebar:
   label: Form integration
 ---
 
-Use a native form, React 19 Actions or a form library to submit Salt controls. Your application decides when to validate fields and what to do with the results. See the [forms pattern](/salt/patterns/forms#submission-and-recovery) for guidance on helping users recover from errors.
+Use a native form, React 19 Actions or a form library to submit Salt controls. Your application decides when to validate fields and [how to show feedback](/salt/patterns/forms#choosing-feedback).
 
 ## Validation and accessible feedback
 
-Give each field a visible label. When a value is invalid, set `validationStatus="error"` on [`FormField`](/salt/components/form-field/usage#validation-state) and explain how to correct it in `FormFieldHelperText`. If the error involves several fields, associate the message with the group.
+Give each field a visible label. When a value is invalid, set `validationStatus="error"` on [`FormField`](/salt/components/form-field/examples#validation) and explain how to correct it in `FormFieldHelperText`. If the error involves several fields, associate the message with the [group](/salt/components/form-field/accessibility#grouping-fields).
 
-Check that assistive technology can identify the invalid control and read its error message. A visual error state alone doesn't guarantee this. For example, set `aria-invalid` through `inputProps` on `Input` or `textAreaProps` on `MultilineInput`. Date inputs set it for errors unless they're read-only.
+Check that assistive technology can identify the invalid control and read its error message. Set `aria-invalid` through `inputProps` on [`Input`](/salt/components/input/examples#validation) or [`textAreaProps` on `MultilineInput`](/salt/components/multiline-input/usage#props).
+
+For editable date inputs, `validationStatus="error"` marks the field invalid. In a range, [identify which date needs correcting](/salt/components/date-picker/range-date-picker/examples#within-form-field) so users can keep the valid date.
 
 ## Bind the value that the user is choosing
 
-For native form submission, set `type="submit"` on the [submit button](/salt/components/button/usage) and give each input a `name`. `FormData` includes named read-only inputs and omits disabled inputs and unchecked checkboxes and radio buttons.
+For native form submission, set `type="submit"` on the `Button` and give each input a `name`. `FormData` omits disabled inputs and unchecked checkboxes and radio buttons.
 
-- For one choice from a set of form options, use [`RadioButtonGroup`](/salt/components/radio-button).
-- For `Dropdown` and `ListBox`, add the selected identifiers to `FormData` yourself. Use a stable identifier even if two options have the same label.
-- For dates, check whether your service expects the displayed text or a [parsed date](/salt/components/date-input/usage#setting-the-date).
-- For `FileDropZone`, include both dropped files and files the user selects by browsing. Keep them in your application until submission.
+Named read-only inputs are submitted too. An empty read-only `Input` submits its [empty marker](/salt/components/input/accessibility#empty-read-only-marker) (an em dash by default). Set `emptyReadOnlyMarker=""` to submit an empty string.
+
+- For one choice from a small set of form options, use [`RadioButtonGroup`](/salt/components/radio-button/usage#when-to-use).
+- For [`Dropdown`](/salt/components/dropdown/usage#controlleduncontrolled) and [`ListBox`](/salt/components/list-box/usage#listbox), use `onSelectionChange` to keep track of the selected options. Add their stable identifiers to `FormData` so options with the same label stay distinct.
+- For dates, check whether your service expects the [displayed text or a parsed date](/salt/components/date-input/usage#setting-the-date).
+- For [`FileDropZone`](/salt/components/file-drop-zone/examples#default), keep both dropped and browsed files until submission. Append each file to `FormData` when you submit the form.
 
 ### NumberInput
 
-Pressing <kbd>Enter</kbd> can submit the form before the field loses focus. If the user changes `1` to `57`, the last number reported by `onNumberChange` may still be `1`. Parse and validate the [current text](/salt/components/number-input/usage#listening-to-changes) on submit, accounting for formatting, incomplete values and range limits.
+Pressing <kbd>Enter</kbd> can submit the form before the field loses focus. If the user changes `1` to `57`, the last number reported by `onNumberChange` may still be `1`. Validate the [current text](/salt/components/number-input/usage#listening-to-changes) on submit.
 
-This example marks an invalid quantity even when the field is empty. When there's no application error, the number input can still flag an out-of-range value.
+Enter a whole number from 1 to 100, then choose **Save** or press <kbd>Enter</kbd>. If you display formatted values, parse them with the same rules you use for the field.
 
-```tsx
-<FormField validationStatus={quantityError ? "error" : undefined}>
-  <FormFieldLabel>Quantity</FormFieldLabel>
-  <NumberInput
-    name="quantity"
-    value={quantity}
-    onChange={(_event, value) => setQuantity(value)}
-    inputProps={quantityError ? { "aria-invalid": true } : undefined}
-  />
-  {quantityError && <FormFieldHelperText>{quantityError}</FormFieldHelperText>}
-</FormField>
-```
+<LivePreview componentName="number-input" exampleName="QuantityForm" />
 
 ### ComboBox
 
@@ -48,30 +41,49 @@ Submit the identifiers of the selected options. A named combo box submits the se
 
 For a required multiselect, check that the user has selected at least one option. Native `required` checks the search text, which can be empty after a selection or contain text without a selection. Use `<form noValidate>` only if your application validates every field.
 
-To let users select several options with <kbd>Enter</kbd>, prevent submission only when the key selects an option. Users can still press <kbd>Enter</kbd> to submit when the list is closed. This example uses `const [selected, setSelected] = useState<string[]>([])`.
+In a multiselect, <kbd>Enter</kbd> selects or deselects the active option without submitting the form. With the list closed, <kbd>Enter</kbd> can submit the form.
+
+Place this field inside a form. Each selection adds a hidden input, so `formData.getAll("color")` returns the selected IDs even when the search text changes.
 
 ```tsx
-<ComboBox
-  multiselect
-  defaultValue=""
-  inputProps={{ "aria-label": "Colors", "aria-autocomplete": "none" }}
-  selected={selected}
-  onSelectionChange={(event, options) => {
-    if (event.type === "keydown" && "key" in event && event.key === "Enter") {
-      event.preventDefault();
-    }
-    setSelected(options);
-  }}
->
-  <Option value="Red" />
-  <Option value="Blue" />
-</ComboBox>
+import { useState } from "react";
+import { ComboBox, FormField, FormFieldLabel, Option } from "@salt-ds/core";
+
+const colors = [
+  { id: "r", label: "Red" },
+  { id: "b", label: "Blue" },
+];
+
+export function ColorField() {
+  const [selected, setSelected] = useState<typeof colors>([]);
+
+  return (
+    <FormField>
+      <FormFieldLabel>Colors</FormFieldLabel>
+      <ComboBox
+        multiselect
+        defaultValue=""
+        inputProps={{ "aria-autocomplete": "none" }}
+        valueToString={(color) => color.label}
+        selected={selected}
+        onSelectionChange={(_event, options) => setSelected(options)}
+      >
+        {colors.map((color) => (
+          <Option key={color.id} value={color} />
+        ))}
+      </ComboBox>
+      {selected.map(({ id }) => (
+        <input key={id} type="hidden" name="color" value={id} />
+      ))}
+    </FormField>
+  );
+}
 ```
 
 ## Submission and reset
 
-- Prevent duplicate submissions and [announce progress](/salt/components/button/examples#loading) while the request is pending.
-- Keep the user's edits if validation or saving fails. Clear stale feedback when the user edits or retries so you can announce the next result once.
+- While the request is pending, call `event.preventDefault()` in `onSubmit` to block repeat submissions and [announce progress](/salt/components/button/examples#loading) on the button.
+- Keep the user's edits if validation or saving fails. Clear field errors when the user corrects the value. Keep a [failed save message](/salt/components/banner/examples#error) visible until the user retries.
 - After a successful save or an explicit reset, clear controlled values, selections, search text and validation messages in your application or form library. `form.reset()` alone can't clear controlled values.
 
 Both examples below take a `save` function that returns a promise. Reject the promise if the save fails so the user can retry.
@@ -118,14 +130,14 @@ export function ActionForm({
       } catch {
         return {
           ...initialResult,
-          saveError: "Could not save. Your details are still here; try again.",
+          saveError: "Could not save. Your details are still here. Try again.",
         };
       }
     },
     initialResult,
   );
-  const { fieldError, saveError, saved } =
-    edited || pending ? initialResult : result;
+  const { fieldError, saved } = edited || pending ? initialResult : result;
+  const saveError = pending ? "" : result.saveError;
 
   useEffect(() => {
     if (result.fieldError) inputRef.current?.focus();
@@ -210,7 +222,6 @@ export function LibraryForm({
     handleSubmit,
     reset,
     setError,
-    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: { name: "" },
@@ -222,7 +233,7 @@ export function LibraryForm({
       setSaved(true);
     } catch {
       setError("root.save", {
-        message: "Could not save. Your details are still here; try again.",
+        message: "Could not save. Your details are still here. Try again.",
       });
     }
   });
@@ -266,7 +277,6 @@ export function LibraryForm({
                 emptyReadOnlyMarker=""
                 onChange={(event) => {
                   setSaved(false);
-                  if (errors.root?.save) clearErrors("root.save");
                   field.onChange(event);
                 }}
                 inputProps={{

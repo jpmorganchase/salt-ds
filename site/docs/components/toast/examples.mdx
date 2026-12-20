@@ -12,25 +12,25 @@ The static examples show how to present different messages. For a working exampl
 
 ## Default toast
 
-Use a toast without a status when you need to display general information in a neutral tone.
+Omit `status` for a neutral update.
 
 <LivePreview componentName="toast" exampleName="Default" />
 
 ## Info toast
 
-Use the info toast when you need to display general information with additional emphasis. An info icon displays alongside a title and supporting message.
+Use an info toast to draw attention to an update that requires no action.
 
 <LivePreview componentName="toast" exampleName="Info" />
 
 ## Error toast
 
-An error toast can notify users of a failure when essential error details and recovery actions remain available in the owning view. For a failure that users need to resolve within a form, follow the [Forms feedback guidance](/salt/patterns/forms#choosing-feedback). An error icon displays alongside a title and supporting message.
+Use an error toast to announce a failure. Keep the details and recovery actions available where the failure occurred. For errors within a form, follow the [Forms feedback guidance](/salt/patterns/forms#choosing-feedback).
 
 <LivePreview componentName="toast" exampleName="Error" />
 
 ## Warning toast
 
-Use the warning toast to inform users of an issue or potential issue. A warning icon displays alongside a title and supporting message.
+Use a warning toast to flag a potential issue, such as who can see comments in a shared file.
 
 <LivePreview componentName="toast" exampleName="Warning" />
 
@@ -40,7 +40,7 @@ Use a success toast for a brief confirmation when the result is available elsewh
 
 <LivePreview componentName="toast" exampleName="Success" />
 
-## Custom Icon
+## Custom icon
 
 Set `status` and pass a custom icon with the `icon` prop. The icon inherits the status color. Hide a decorative icon from screen readers when the message already conveys the outcome.
 
@@ -48,28 +48,14 @@ Set `status` and pass a custom icon with the `icon` prop. The icon inherits the 
 
 ## Positioning
 
-To control where a toast appears on the screen, wrap your Toast component(s) with your own container element and use CSS to position it as needed.
-
-For example, to position a toast in the bottom right corner:
+To show the success toast in the bottom right of the viewport, add `className="toast-container"` to the `<div role="status">` in the example. Check that the toast leaves navigation and important actions visible at narrow widths.
 
 ```css
 .toast-container {
   position: fixed;
   z-index: var(--salt-zIndex-flyover);
   bottom: var(--salt-spacing-100);
-  right: 0;
-  max-width: 45ch;
-  /* other styles */
+  right: var(--salt-spacing-100);
+  max-width: min(45ch, 100% - 2 * var(--salt-spacing-100));
 }
 ```
-
-Example usage:
-
-```jsx
-<div className="toast-container">
-  <Toast>{...}</Toast>
-  <Toast>{...}</Toast>
-</div>
-```
-
-You can adjust the positioning and styles to fit your needs.

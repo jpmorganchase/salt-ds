@@ -9,35 +9,39 @@ import {
   DatePickerTrigger,
   LocalizationProvider,
 } from "@salt-ds/date-components";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const RangeWithLocaleEsES = (): ReactElement => {
-  const [error, setError] = useState<string>();
-  const helperText =
-    error ?? "Enter both dates in Spanish, for example 23 ago 2025.";
+export const RangeWithLocaleEsES = () => {
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const helperText = invalid.start
+    ? "Check the start date, for example 23 ago 2025."
+    : invalid.end
+      ? "Check the end date, for example 25 ago 2025."
+      : "Enter both dates in Spanish, for example 23 ago 2025.";
 
   return (
     <LocalizationProvider DateAdapter={AdapterLuxon} locale="es-ES">
       <FormField
         style={{ width: "256px" }}
-        validationStatus={error ? "error" : undefined}
+        validationStatus={invalid.start || invalid.end ? "error" : undefined}
       >
         <FormFieldLabel>Select a date range</FormFieldLabel>
         <DatePicker
           selectionVariant="range"
           onSelectionChange={(_event, _range, details) => {
             const { startDate, endDate } = details ?? {};
-            if (startDate?.value && startDate.errors?.length) {
-              setError("Check the start date, for example 23 ago 2025.");
-            } else if (endDate?.value && endDate.errors?.length) {
-              setError("Check the end date, for example 25 ago 2025.");
-            } else {
-              setError(undefined);
-            }
+            setInvalid({
+              start: Boolean(startDate?.value && startDate.errors?.length),
+              end: Boolean(endDate?.value && endDate.errors?.length),
+            });
           }}
         >
           <DatePickerTrigger>
-            <DatePickerRangeInput lang="es-ES" />
+            <DatePickerRangeInput
+              lang="es-ES"
+              startInputProps={{ "aria-invalid": invalid.start }}
+              endInputProps={{ "aria-invalid": invalid.end }}
+            />
           </DatePickerTrigger>
           <DatePickerOverlay>
             <DatePickerRangePanel
