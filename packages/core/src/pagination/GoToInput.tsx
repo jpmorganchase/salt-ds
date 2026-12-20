@@ -58,6 +58,7 @@ export const GoToInput = forwardRef<HTMLDivElement, GoToInputProps>(
 
     const onKeyDown: KeyboardEventHandler<HTMLInputElement> = (event) => {
       if (event.key === "Enter") {
+        event.preventDefault();
         const pageValue = Number(inputValue);
         if (
           !inputValue.startsWith("0") &&

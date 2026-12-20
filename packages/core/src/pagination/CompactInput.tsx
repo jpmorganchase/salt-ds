@@ -40,6 +40,7 @@ export const CompactInput = forwardRef<
 
   const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (event) => {
     if (event.key === "Enter") {
+      event.preventDefault();
       const pageValue = Number(inputValue);
       if (!Number.isNaN(pageValue) && pageValue <= count && pageValue > 0) {
         onPageChange(event, pageValue);
