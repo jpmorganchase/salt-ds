@@ -12,14 +12,12 @@ data:
 
 ### When to use
 
-- To manage the top-level layout of your application, or page, with at least one additional region alongside the main content area (e.g., for navigation or a footer).
-- When you need a main content region with optional surrounding shell regions. `center` is the primary content area; `north`, `west`, `east`, and `south` can be added as needed and the layout collapses to the regions that are present.
+- To arrange one or more regions around the main content of a page, such as a header above it or navigation alongside it.
 
 ### When not to use
 
-- When you're not managing the top-level layout of your application, but the layout inside one of the five border layout regions.
-- For a customized layout that you can control in both row and column dimensions (for example, a dashboard). Instead, use [`GridLayout`](../grid-layout).
-- For a side panel that temporarily reveals relevant content. Instead, use [`Drawer`](../../drawer).
+- To arrange content within a region. Use [`GridLayout`](../grid-layout) for rows and columns or [`StackLayout`](../stack-layout) for a single row or column.
+- To show a temporary side panel. Use [`Drawer`](../../drawer).
 
 ## Import
 

@@ -8,24 +8,19 @@ data:
   $ref: ./#/data
 ---
 
-<Callout title="Note">
-
-All date components require a [LocalizationProvider](/salt/components/localization-provider/examples) to be set up in your application.
-For the purpose of the examples, we use type `DateFrameworkType` so the examples can be used across all date adapters. For your own code you can replace this type with the type of your date object (e.g luxon would use `DateTime` type instead).
-
-</Callout>
+Wrap your date inputs in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Enter dates in `DD MMM YYYY` format, such as `09 Jun 2025`. Press <kbd>Enter</kbd> or leave the field to apply a date.
 
 ## DateInputSingle
 
 ### Uncontrolled single date input
 
-An uncontrolled `DateInputSingle` component allows users to select a single date without the need for explicit state management in the parent component. The component internally manages the date value, making it ideal for simple forms where the date input does not need to be programmatically controlled or monitored.
+Use `DateInputSingle` on its own to let the field manage the date. Include the expected format in the label so it stays visible as users type.
 
 <LivePreview componentName="date-input" exampleName="Single" />
 
 ### Controlled single date input
 
-A controlled `DateInputSingle` component allows users to select a single date while the parent component explicitly manages the date value through state. This approach provides greater control over the date input, enabling validation, conditional rendering, and other dynamic behaviors based on the selected date.
+Pass `date` and update it with `onDateChange`. Try `31 Jun 2025` to see how the field keeps an invalid entry visible while explaining how to correct it.
 
 <LivePreview
   componentName="date-input"
@@ -35,7 +30,7 @@ A controlled `DateInputSingle` component allows users to select a single date wh
 
 ### Bordered single date input
 
-A `DateInputSingle` component with a border provides a visually distinct input field for selecting a single date, enhancing the user interface by clearly delineating the date input area. This styling can improve usability and accessibility by making the input field more noticeable and easier to interact with.
+Set `bordered` to outline the entire field.
 
 <LivePreview
   componentName="date-input"
@@ -43,9 +38,9 @@ A `DateInputSingle` component with a border provides a visually distinct input f
   exampleName="SingleBordered"
 />
 
-### Custom Parsing
+### Custom parsing
 
-A custom parser can be provided through the `parse` prop.
+Use `parse` to accept a day offset as well as a date. This example accepts up to 999 days in either direction. Enter `+7` for a week after the date in the field or `-1` for the previous day. If the field has no valid date, the offset starts from today.
 
 <LivePreview
   componentName="date-input"
@@ -55,7 +50,7 @@ A custom parser can be provided through the `parse` prop.
 
 ### Locale
 
-A `DateInputSingle` component will use the locale defined by the nearest [LocalizationProvider](../localization-provider) to determine locale specifics, such as date format.
+Set the [locale on `LocalizationProvider`](../localization-provider/usage#locale-and-time-zone) to parse Spanish month names. Try `23 ago 2025` for 23 August.
 
 <LivePreview
   componentName="date-input"
@@ -65,7 +60,7 @@ A `DateInputSingle` component will use the locale defined by the nearest [Locali
 
 ### Timezone
 
-A `DateInputSingle` component can use the `timezone` prop to display the selected date in a specific timezone. This is particularly useful for applications that need to handle date and time data across different time zones, ensuring that users can accurately select and view dates based on their local time.
+Choose a date adapter and a time zone, then enter a date. Compare the time in the selected zone with your local time and the ISO 8601 value.
 
 <LivePreview
   componentName="date-input"
@@ -77,13 +72,13 @@ A `DateInputSingle` component can use the `timezone` prop to display the selecte
 
 ### Uncontrolled date range input
 
-An uncontrolled `DateInputRange` component allows users to select a range of dates without the need for explicit state management in the parent component. The component internally manages the start and end date values, making it ideal for simple forms where the date range input does not need to be programmatically controlled or monitored.
+Use `DateInputRange` for a start and end date. Give the pair a shared label, such as “Reporting period”.
 
 <LivePreview componentName="date-input" exampleName="Range" />
 
 ### Controlled date range input
 
-A controlled `DateInputRange` component allows users to select a range of dates while the parent component explicitly manages the start and end date values through state. This approach provides greater control over the date range input, enabling validation, conditional rendering, and other dynamic behaviors based on the selected date range.
+Store both dates together. Check each date's parsing errors in `onDateChange` so the message identifies which entry to correct. Two valid dates can still be in the wrong order. For a reporting period, check that the start date is on or before the end date.
 
 <LivePreview
   componentName="date-input"
@@ -93,7 +88,7 @@ A controlled `DateInputRange` component allows users to select a range of dates 
 
 ### Bordered date range input
 
-A `DateInputRange` component with a border provides a visually distinct input field for selecting a range of dates, enhancing the user interface by clearly delineating the date input area. This styling can improve usability and accessibility by making the input field more noticeable and easier to interact with.
+The `bordered` prop draws a single border around both inputs.
 
 <LivePreview
   componentName="date-input"
@@ -103,7 +98,7 @@ A `DateInputRange` component with a border provides a visually distinct input fi
 
 ### Locale
 
-A `DateInputRange` component will use the locale defined by the nearest [LocalizationProvider](../localization-provider) to determine locale specifics, such as date format.
+Both dates use the same locale. Try `01 ago 2025` and `31 ago 2025` for a reporting period covering August.
 
 <LivePreview
   componentName="date-input"
@@ -113,7 +108,7 @@ A `DateInputRange` component will use the locale defined by the nearest [Localiz
 
 ### Timezone
 
-A `DateInputRange` component can use the `timezone` prop to display the selected date range in a specific timezone. This is particularly useful for applications that need to handle date and time data across different time zones, ensuring that users can accurately select and view date ranges based on their local time.
+The `timezone` prop applies to both dates. Choose a time zone and enter a range to compare each endpoint with the date and time in your local zone.
 
 <LivePreview
   componentName="date-input"

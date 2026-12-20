@@ -52,10 +52,6 @@ const Single = ({
     _event: SyntheticEvent,
     selection: SingleDateSelection | null,
   ) => {
-    console.log(
-      `Selected date: ${dateAdapter.isValid(selection) ? dateAdapter.format(selection, "DD MMM YYYY") : selection}`,
-    );
-
     const systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const ianaTimezone =
       selectedTimezone !== "system" && selectedTimezone !== "default"

@@ -5,18 +5,18 @@ import styles from "./index.module.css";
 export const Color = (): ReactElement => (
   <StackLayout align="start">
     <Link
-      href="/salt/foundations/data-visualization/color-and-pattern"
+      href="/salt/foundations/data-visualization/color-and-pattern#color-usage"
       color="accent"
       className={styles.linkExample}
     >
-      Read color guidance
+      Choose chart colors
     </Link>
     <Link
-      href="/salt/components/button"
+      href="/salt/components/button/examples"
       color="primary"
       className={styles.linkExample}
     >
-      View button documentation
+      View button examples
     </Link>
     <Link
       href="/salt/about/supported-platforms"
@@ -27,11 +27,11 @@ export const Color = (): ReactElement => (
     </Link>
     <Text color="error">
       <Link
-        href="/salt/components/form-field/accessibility"
+        href="/salt/getting-started/form-integration#validation-and-accessible-feedback"
         color="inherit"
         className={styles.linkExample}
       >
-        Review validation guidance
+        Review accessible validation guidance
       </Link>
     </Text>
   </StackLayout>

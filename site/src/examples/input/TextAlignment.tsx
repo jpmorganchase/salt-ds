@@ -1,10 +1,18 @@
-import { FlowLayout, Input } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
 
-export const TextAlignment = (): ReactElement => (
-  <FlowLayout style={{ maxWidth: "256px" }}>
-    <Input defaultValue="Value" />
-    <Input textAlign="center" defaultValue="Value" />
-    <Input textAlign="right" defaultValue="Value" />
-  </FlowLayout>
+export const TextAlignment = () => (
+  <StackLayout style={{ width: "100%", maxWidth: 256 }}>
+    <FormField>
+      <FormFieldLabel>City</FormFieldLabel>
+      <Input defaultValue="Chicago" />
+    </FormField>
+    <FormField>
+      <FormFieldLabel>Airport code</FormFieldLabel>
+      <Input defaultValue="ORD" textAlign="center" />
+    </FormField>
+    <FormField readOnly>
+      <FormFieldLabel>Account balance (USD)</FormFieldLabel>
+      <Input defaultValue="1,250.00" textAlign="right" />
+    </FormField>
+  </StackLayout>
 );

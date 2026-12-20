@@ -1,219 +1,96 @@
 ---
 title: Form integration
-description: "Connect Salt form controls to application state, React form Actions and form libraries. Preserve values on failure and reset deliberately."
+description: "Submit the values users choose, show validation errors and keep edits when a save fails. Try examples with React 19 Actions and React Hook Form."
 layout: DetailTechnical
 sidebar:
   label: Form integration
 ---
 
-Salt supplies controls, labels and feedback. The application or form library owns
-values, validation rules, when errors appear, submission and reset. Follow the
-[Forms guidance](/salt/patterns/forms) for interaction and recovery guidance.
+Use a native form, React 19 Actions or a form library to submit Salt controls. Your application decides when to validate fields and [how to show feedback](/salt/patterns/forms#choosing-feedback).
 
 ## Validation and accessible feedback
 
-Set `FormField validationStatus="error"` when the application decides a field is
-invalid. Controls that participate in `FormField` vary in how much context they
-use: some show the error state and associate the label and helper text, while
-others only consume selected values such as the label or disabled state. Most
-don't set `aria-invalid` from the status. Set it on the native control yourself;
-for example, use `inputProps` on Input or `textAreaProps` on MultilineInput.
-DateInput inputs set `aria-invalid` for an error status unless read-only.
-NumberInput sets it for an error status or an out-of-range value only when it has
-a nonempty value and is not read-only. For an empty or read-only NumberInput that
-application validation marks invalid, set `aria-invalid` explicitly through `inputProps`.
-Warning and success statuses alone don't mark a field invalid. Supply specific
-feedback through `FormFieldHelperText`.
+Give each field a visible label. When a value is invalid, set `validationStatus="error"` on [`FormField`](/salt/components/form-field/examples#validation) and explain how to correct it in `FormFieldHelperText`. If the error involves several fields, associate the message with the [group](/salt/components/form-field/accessibility#grouping-fields).
 
-This communicates a validation result; it does not run validation or call
-`setCustomValidity`. Use native constraints or your form library to decide validity.
-Do not show required-field errors before the chosen validation trigger. Keep
-cross-field validation on the group and distinguish field errors from a failed
-save, which belongs in the form's [error feedback](/salt/patterns/forms#submission-and-recovery).
+Check that assistive technology can identify the invalid control and read its error message. Set `aria-invalid` through `inputProps` on [`Input`](/salt/components/input/examples#validation) or [`textAreaProps` on `MultilineInput`](/salt/components/multiline-input/usage#props).
+
+For editable date inputs, `validationStatus="error"` marks the field invalid. In a range, [identify which date needs correcting](/salt/components/date-picker/range-date-picker/examples#within-form-field) so users can keep the valid date.
 
 ## Bind the value that the user is choosing
 
-Match each control's value, native submission and focus target to the form library.
+For native form submission, set `type="submit"` on the `Button` and give each input a `name`. `FormData` omits disabled inputs and unchecked checkboxes and radio buttons.
 
-ListBox, ToggleButtonGroup and other controls without FormField participation need
-explicit labels, error associations and invalid semantics on their accessible
-control/group. Do not assume wrapping any widget in FormField connects it.
+Named read-only inputs are submitted too. An empty read-only `Input` submits its [empty marker](/salt/components/input/accessibility#empty-read-only-marker) (an em dash by default). Set `emptyReadOnlyMarker=""` to submit an empty string.
 
-### Input, MultilineInput
-
-Pass `value` and `onChange` to the control. Read the text from
-`event.currentTarget.value` in the change handler. A named field contributes its
-text to `FormData`.
-
-Use `inputRef` for Input or `textAreaRef` for MultilineInput to focus the native
-element. The ordinary `ref` targets the wrapper. For a native blur handler, use
-`inputProps.onBlur` or `textAreaProps.onBlur`.
+- For one choice from a small set of form options, use [`RadioButtonGroup`](/salt/components/radio-button/usage#when-to-use).
+- For [`Dropdown`](/salt/components/dropdown/usage#controlleduncontrolled) and [`ListBox`](/salt/components/list-box/usage#listbox), use `onSelectionChange` to keep track of the selected options. Add their stable identifiers to `FormData` so options with the same label stay distinct.
+- For dates, check whether your service expects the [displayed text or a parsed date](/salt/components/date-input/usage#setting-the-date).
+- For [`FileDropZone`](/salt/components/file-drop-zone/examples#default), keep both dropped and browsed files until submission. Append each file to `FormData` when you submit the form.
 
 ### NumberInput
 
-Control the draft text with `value` and `onChange`. For an uncontrolled input, set
-`defaultValue` instead. In either case, `onNumberChange` reports the parsed number
-when the user commits a change on blur or with an increment or decrement. An
-empty value is reported as `null`.
+Pressing <kbd>Enter</kbd> can submit the form before the field loses focus. If the user changes `1` to `57`, the last number reported by `onNumberChange` may still be `1`. Validate the [current text](/salt/components/number-input/usage#listening-to-changes) on submit.
 
-Pressing <kbd>Enter</kbd> can submit the form before the input loses focus. If
-the user replaces `1` with `57`, the last number from `onNumberChange` may still
-be `1`. At submission, parse and validate the current draft with the same rules
-as the input. Check for empty, incomplete and out-of-range values before sending
-a number to the server. A named input contributes the displayed text to
-`FormData`, including any formatting. Use `inputRef` and `inputProps` for native
-focus and blur.
+Enter a whole number from 1 to 100, then choose **Save** or press <kbd>Enter</kbd>. If you display formatted values, parse them with the same rules you use for the field.
 
-For example, when `quantityError` contains the application's validation error,
-explicitly mark the input invalid, including when `quantity` is empty:
+<LivePreview componentName="number-input" exampleName="QuantityForm" />
 
-```tsx
-<NumberInput
-  name="quantity"
-  value={quantity}
-  onChange={(_event, value) => setQuantity(value)}
-  validationStatus={quantityError ? "error" : undefined}
-  inputProps={quantityError ? { "aria-invalid": true } : undefined}
-/>
-```
+### ComboBox
 
-Keep the label and specific error feedback in the owning `FormField`. Omitting
-`inputProps` when there is no application error preserves NumberInput's automatic
-out-of-range indication.
+Submit the identifiers of the selected options. A named combo box submits the search text, which can differ from the selection. In a single-select combo box, clear the previous selection if the user edits its label or ask them to choose again.
 
-### Checkbox, RadioButton and their groups
+For a required multiselect, check that the user has selected at least one option. Native `required` checks the search text, which can be empty after a selection or contain text without a selection. Use `<form noValidate>` only if your application validates every field.
 
-Bind `checked`, CheckboxGroup
-`checkedValues`, or RadioButtonGroup `value`, as appropriate. Named checked inputs
-submit their values; unchecked inputs are absent from `FormData`. Use each child's
-`inputRef` and native `inputProps` for the form library's focus/blur binding.
+In a multiselect, <kbd>Enter</kbd> selects or deselects the active option without submitting the form. With the list closed, <kbd>Enter</kbd> can submit the form.
 
-### Switch
-
-Bind `checked` and `onChange`. Its named native checkbox submits only when
-checked. `validationStatus` does not show an error state. Put native input
-handlers in `inputProps`; the ordinary ref targets the label, not the input.
-
-### Slider, RangeSlider
-
-Bind `value` and `onChange`. Use `name`, or `startName` and
-`endName`, to submit numeric text from the native range inputs. From `FormField`,
-Slider and RangeSlider use the field label, helper text and disabled state. The
-helper text describes the focusable thumbs; `validationStatus` does not show an
-error state. The ordinary ref targets the track. Focus the appropriate input inside it when adapting a library's
-error-focus behavior.
-
-### Rating
-
-Bind `value` and `onChange`. A named selected radio submits its value.
-`validationStatus` does not show an error state. The ordinary ref targets the
-wrapper. Focus the selected or first enabled radio when needed.
-
-### Dropdown, ListBox, ToggleButtonGroup
-
-Bind the selected value(s) through their
-selection APIs. They do not create a named native field for the selection. Serialize
-application state or supply a named hidden input. Use the component's focusable
-element and selection callback, rather than assuming a text-input event.
-
-### ComboBox, TokenizedInput / TokenizedInputNext
-
-Bind selected options or tokens separately from the editing text. For
-`ComboBox`, use `onChange` for the text and `onSelectionChange` for the selected
-options. A named input or textarea submits the editing text. Serialize the
-selected identifiers from application state. Use `inputRef` for focus on
-`ComboBox` and `textAreaRef` for focus on `TokenizedInputNext`.
-
-In a single-select `ComboBox`, editing the label can leave the previous option
-selected. If the user must choose an option, clear the selection when the text
-no longer matches its label or ask the user to choose again before submitting.
-
-For a required multiselect `ComboBox`, validate `selected.length > 0` in your
-application. Native `required` checks the text input. Typing a search can satisfy
-that constraint without selecting anything, and selecting an option clears the
-input even though a pill is present. If the application validates all the fields,
-use `<form noValidate>` so the empty search input cannot block submission.
-
-In a multiselect, pressing **Enter** to choose an option can also submit the
-form. Prevent that default action in `onSelectionChange` so users can keep
-choosing options. This leaves **Enter** available to submit when the list is
-closed. This example uses `const [selected, setSelected] = useState<string[]>([])`.
+Place this field inside a form. Each selection adds a hidden input, so `formData.getAll("color")` returns the selected IDs even when the search text changes.
 
 ```tsx
-<ComboBox
-  multiselect
-  defaultValue=""
-  inputProps={{ "aria-label": "Colors", "aria-autocomplete": "none" }}
-  selected={selected}
-  onSelectionChange={(event, options) => {
-    if (event.type === "keydown" && "key" in event && event.key === "Enter") {
-      event.preventDefault();
-    }
-    setSelected(options);
-  }}
->
-  <Option value="Red" />
-  <Option value="Blue" />
-</ComboBox>
+import { useState } from "react";
+import { ComboBox, FormField, FormFieldLabel, Option } from "@salt-ds/core";
+
+const colors = [
+  { id: "r", label: "Red" },
+  { id: "b", label: "Blue" },
+];
+
+export function ColorField() {
+  const [selected, setSelected] = useState<typeof colors>([]);
+
+  return (
+    <FormField>
+      <FormFieldLabel>Colors</FormFieldLabel>
+      <ComboBox
+        multiselect
+        defaultValue=""
+        inputProps={{ "aria-autocomplete": "none" }}
+        valueToString={(color) => color.label}
+        selected={selected}
+        onSelectionChange={(_event, options) => setSelected(options)}
+      >
+        {colors.map((color) => (
+          <Option key={color.id} value={color} />
+        ))}
+      </ComboBox>
+      {selected.map(({ id }) => (
+        <input key={id} type="hidden" name="color" value={id} />
+      ))}
+    </FormField>
+  );
+}
 ```
-
-### DateInputSingle / DatePickerSingleInput, DateInputRange / DatePickerRangeInput
-
-Bind dates using the date APIs. Native named fields submit formatted text; use an
-explicit date/time-zone serialization policy for application data. Range inputs use
-`startName` / `endName`. Use `inputRef`, or `startInputRef` / `endInputRef`.
-`validationStatus="error"` sets `aria-invalid` on the DateInput fields, including
-DatePicker inputs built on them. Range native props can identify an error on one
-endpoint.
-
-### Calendar, selection lists/trees, ColorChooser
-
-Bind selected values and serialize
-them in the host. A selection widget is not automatically a successful native form
-field. Follow the component's own selection and focus API.
-
-### FileDropZone
-
-The host owns the files and their validation. `FileDropZone` passes dropped files
-to `onDrop(event, files)`, and `FileDropZoneTrigger` passes files chosen by browsing
-to `onChange(event, files)`. The trigger's hidden file input is cleared after
-`onChange`, and dropped files never reach it, so files aren't in the form's
-`FormData`: keep files from both callbacks in the host's state and submit them from
-there. Drop-zone status is feedback about the drop, not an input validation API.
-Move focus to the trigger, not the hidden input.
 
 ## Submission and reset
 
-Use `type="submit"` because Salt `Button` defaults to `type="button"`. Guard against
-duplicate submissions. `FormData` includes named read-only fields and excludes
-disabled fields.
+- While the request is pending, call `event.preventDefault()` in `onSubmit` to block repeat submissions and [announce progress](/salt/components/button/examples#loading) on the button.
+- Keep the user's edits if validation or saving fails. Clear field errors when the user corrects the value. Keep a [failed save message](/salt/components/banner/examples#error) visible until the user retries.
+- After a successful save or an explicit reset, clear controlled values, selections, search text and validation messages in your application or form library. `form.reset()` alone can't clear controlled values.
 
-Pair `loading` with `loadingAnnouncement` to announce progress. Pass an empty
-string while idle to keep the button's live region mounted. Clear the previous
-result when the user edits or retries so a repeated outcome produces a fresh
-update. Announce each message in one place.
-
-Controls can own internal state: `form.reset()` is not a reset contract for every
-Salt control. Use controlled values and reset the application/form-library state
-explicitly, including selection, editing text and validation. Keep the draft on
-validation or save failure. Reset after confirmed success or an explicit user action.
+Both examples below take a `save` function that returns a promise. Reject the promise if the save fails so the user can retry.
 
 ## React 19 form Actions
 
-React 19's [form Actions](https://react.dev/reference/react-dom/components/form)
-receive `FormData` and reset uncontrolled native fields after a fulfilled Action.
-Returning validation errors is still a fulfilled Action. The controlled values in
-this example preserve the draft on failure and clear it deliberately on success.
-`save` is supplied by the host; server-side validation remains the host's responsibility.
-
-Test the example in your React 19 application with its own save and validation logic.
-
-[`useActionState`](https://react.dev/reference/react/useActionState) supplies the
-pending state here. If the submit button is a separate component, it can instead
-read `useFormStatus` when rendered **inside** the owning form. Keep these hooks in
-the React 19 application; Salt controls do not require them.
-
-### Action example
+React 19 resets uncontrolled fields when a [form Action](https://react.dev/reference/react-dom/components/form) completes successfully, even if it returns validation errors. This example controls the name so it clears only after `save` succeeds. [`useActionState`](https://react.dev/reference/react/useActionState) supplies the result and pending state.
 
 ```tsx
 "use client";
@@ -253,14 +130,14 @@ export function ActionForm({
       } catch {
         return {
           ...initialResult,
-          saveError: "Could not save. Your details are still here; try again.",
+          saveError: "Could not save. Your details are still here. Try again.",
         };
       }
     },
     initialResult,
   );
-  const { fieldError, saveError, saved } =
-    edited || pending ? initialResult : result;
+  const { fieldError, saved } = edited || pending ? initialResult : result;
+  const saveError = pending ? "" : result.saveError;
 
   useEffect(() => {
     if (result.fieldError) inputRef.current?.focus();
@@ -318,18 +195,7 @@ export function ActionForm({
 
 ## React Hook Form
 
-Use `Controller` for controls with managed values. Connect the library's ref to the
-native input so error focus works; spreading a registration ref onto Core Input
-would target its wrapper. This recipe uses React Hook Form 7 and controlled defaults.
-It is consumer code; React Hook Form is not required by Salt.
-
-For checkbox/radio fields, bind `checked` rather than a text `value`. For Dropdown, ListBox and Core ComboBox, adapt `onSelectionChange` to the
-library's value setter. ToggleButtonGroup uses `onChange` with
-`event.currentTarget.value`; TokenizedInputNext uses `onChange(event, items)`.
-Serialize selected values from library state rather than the editing text. The library decides validation
-on change, blur or submit; Salt presents the resulting state.
-
-### Controller example
+Use [`Controller`](https://react-hook-form.com/docs/usecontroller/controller) to connect a controlled `Input` to React Hook Form 7. Pass `inputRef={field.ref}` so the library can focus the field when validation fails. This example shows a field error for a missing name and a banner if the save fails.
 
 ```tsx
 import { useState } from "react";
@@ -356,7 +222,6 @@ export function LibraryForm({
     handleSubmit,
     reset,
     setError,
-    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: { name: "" },
@@ -368,7 +233,7 @@ export function LibraryForm({
       setSaved(true);
     } catch {
       setError("root.save", {
-        message: "Could not save. Your details are still here; try again.",
+        message: "Could not save. Your details are still here. Try again.",
       });
     }
   });
@@ -412,7 +277,6 @@ export function LibraryForm({
                 emptyReadOnlyMarker=""
                 onChange={(event) => {
                   setSaved(false);
-                  if (errors.root?.save) clearErrors("root.save");
                   field.onChange(event);
                 }}
                 inputProps={{
@@ -442,19 +306,6 @@ export function LibraryForm({
 }
 ```
 
-## Formik and TanStack Form
+## Other form libraries
 
-- With [Formik `useField`](https://formik.org/docs/api/useField), pass `field.name`,
-  `field.value` and `field.onChange` to the control. Pass `field.onBlur` through
-  `inputProps` or `textAreaProps`. Choose when to expose `meta.error`, such as after
-  `meta.touched` or a submit attempt. Use `resetForm` after successful submission
-  and native refs for error focus.
-- With [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries),
-  bind `field.state.value` to `value`. Call `field.handleChange(event.currentTarget.value)`
-  from `onChange` and `field.handleBlur()` from the native blur handler. Adapt
-  checkbox and selection callbacks to their actual values. Map the chosen field
-  error state into FormField and reset through the form API.
-
-Check the full consumer journey: submit the intended values, focus an invalid
-field, retain edits after a failed save, retry, and reset every owned value after
-success. Rendering compatibility alone does not establish these behaviors.
+For [Formik](https://formik.org/docs/api/useField) or [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries), follow the library's guidance for controlled fields. Use the [controlled text input example](/salt/components/input/examples#controlled) for text and the [number input example](#numberinput) for numeric values.

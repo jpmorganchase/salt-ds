@@ -54,7 +54,7 @@ To install with [yarn](https://yarnpkg.com/) or another package manager, run the
 
 Salt requires the Open Sans and PT Mono web fonts. You can integrate them into your application using one of the following methods.
 
-If you’re planning to use the J.P. Morgan theme (recommended in step 3), you’ll also need the **Amplitude** web font—see [Setting up the J.P. Morgan theme](../themes#setting-up-the-jp-morgan-theme) in Themes for where to obtain the font files and the `@font-face` declarations.
+For the J.P. Morgan theme, [add the Amplitude web font](../themes#setting-up-the-jp-morgan-theme) for headings and actions.
 
 #### Use Fontsource (recommended)
 
@@ -148,7 +148,7 @@ Apply themes using the provider components (`<SaltProvider>` or `<SaltProviderNe
 
 #### Using the J.P. Morgan theme (recommended)
 
-Set up the **Amplitude** web font first (see [step 2](#2-add-required-web-fonts)). In a typical React project, add the provider to `src/index.tsx` with the J.P. Morgan brand settings, as follows:
+After [adding the fonts](#2-add-required-web-fonts), import the theme CSS and wrap your app in [`SaltProviderNext`](../components/salt-provider-next/usage). This example sets the J.P. Morgan brand colors, corners and fonts in `src/index.tsx`.
 
 ```tsx
 import { SaltProviderNext } from "@salt-ds/core";
@@ -201,18 +201,7 @@ root.render(
 
 #### Set mode and density
 
-Both `<SaltProvider>` and `<SaltProviderNext>` accept `mode` and `density` props that control the overall look and feel of your application:
-
-- `mode`—`"light"` (default) or `"dark"`. See [Modes](../foundations/modes).
-- `density`—`"high"`, `"medium"` (default), `"low"`, `"touch"` or `"mobile"`. See [Density](../foundations/density).
-
-Add these props to the provider, alongside any theme props from earlier:
-
-```tsx
-<SaltProviderNext mode="dark" density="low">
-  <App />
-</SaltProviderNext>
-```
+Both providers use light [mode](../foundations/modes) and medium [density](../foundations/density) by default. To change them, add props such as `mode="dark"` and `density="low"` alongside your theme settings.
 
 See the [`SaltProviderNext` props](../components/salt-provider-next/usage#props) for the J.P. Morgan theme or the [`SaltProvider` props](../components/salt-provider/usage#props) for the Legacy theme.
 
@@ -220,8 +209,7 @@ Salt injects component styles at runtime by default, so you don’t need to impo
 
 #### Set the page background
 
-Salt doesn't paint the application's background. With the default root provider,
-set it on `body` using a container token. For a secondary page background:
+Salt providers leave the page background unchanged. Set it on `body` using a [container token](../themes/design-tokens/container-characteristic#backgrounds) so it follows the active theme and mode. A secondary background helps primary cards and panels stand out.
 
 ```css
 body {
@@ -229,8 +217,24 @@ body {
 }
 ```
 
-The token follows the active theme and mode. See [Application backgrounds](./application-backgrounds)
-for background choices and applications that scope their provider to part of a page.
+If your application occupies only part of a page, add `applyClassesTo="scope"` to your provider's theme settings and apply the background to a container inside it. This example uses [`Panel`](../components/panel) for a secondary background.
+
+```tsx
+import { Panel, SaltProviderNext } from "@salt-ds/core";
+import App from "./App";
+
+export function EmbeddedApp() {
+  return (
+    <SaltProviderNext applyClassesTo="scope">
+      <Panel variant="secondary">
+        <App />
+      </Panel>
+    </SaltProviderNext>
+  );
+}
+```
+
+With `applyClassesTo="child"`, set the background on the provider's single child. For a region that uses a different mode, see [Mixing modes](../foundations/modes#mixing-modes).
 
 #### (Optional) Apply the CSS baseline reset
 

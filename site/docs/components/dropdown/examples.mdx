@@ -10,37 +10,25 @@ data:
 
 ## Single-select
 
-Users can select a single item from the dropdown options.
-
-### Best practices
-
-You can wrap `Dropdown` in a `FormField` when it’s displayed within a form context. This provides functionality built into `FormField` for increased accessibility. For more information, refer to the [`FormField`](../form-field) guidance.
+By default, users can select one option. In a form, [give the dropdown a visible label](#form-field-support).
 
 <LivePreview componentName="dropdown" exampleName="Default" />
 
 ## Multi-select
 
-When `multiSelect={true}`, users can select multiple items from the dropdown options.
+Set `multiselect` to let users choose more than one option. Select an option again to remove it from the selection.
 
 <LivePreview componentName="dropdown" exampleName="Multiselect" />
 
-## Custom Value
+## Custom value
 
-The `value` prop can be used to control the value of the dropdown. This is useful to show a different message when multiple options are selected.
+Use `selected` and `onSelectionChange` to [control the selection](./usage#controlleduncontrolled). Set `value` to change the text in the button. Try choosing one color, then a second to see the count.
 
 <LivePreview componentName="dropdown" exampleName="CustomValue" />
 
 ## Placeholder
 
-You can use a placeholder to prompt user input if no default value is provided.
-
-### Best practices
-
-Never use placeholder text to provide the user with contextual help. It will be removed when the user starts typing and it does not meet minimum contrast requirements. Doing so is a WCAG failure.
-
-Instead, use [`FormFieldHelperText`](/salt/components/form-field/examples#helper-text) beneath the field to provide instructions or directions which are necessary to complete the field, and reserve the placeholder text to support the help message, or provide an example of the suggested content.
-
-More information can be found [in the W3C form instructions](https://www.w3.org/WAI/tutorials/forms/instructions/).
+Use `placeholder` for a short prompt when nothing is selected. It disappears after selection, so keep the label visible and put essential instructions in [`FormFieldHelperText`](../form-field/examples#helper-text).
 
 <LivePreview componentName="dropdown" exampleName="Placeholder" />
 
@@ -81,7 +69,7 @@ Use the `disabled` prop on the `Option` component to disable an option. Disabled
 
 ## Form field support
 
-Wrap `Dropdown` in a [`FormField`](/salt/components/form-field) to make it accessible within a form. This will provide the dropdown with a visible label, help text and a status message for validation feedback. More information can be found [in the W3C form instructions](https://www.w3.org/WAI/tutorials/forms/instructions/).
+Wrap `Dropdown` in [`FormField`](../form-field/examples#label) and use `FormFieldLabel` to describe what users can choose. Add helper text when users need instructions.
 
 <LivePreview componentName="dropdown" exampleName="WithFormField" />
 
@@ -124,8 +112,7 @@ Start adornments are typically used to describe the purpose of the field (e.g., 
 
 ## Object values
 
-In order to support advanced use-cases, like where the options are fetched from a server. The `value` prop passed to `Option` can be an object.
-When the `value` prop is an object, the `valueToString` prop must be provided to `ComboBox` to specify how to display the option in the button.
+When you pass an object as the `value` of an `Option`, set `valueToString` on `Dropdown` to specify the text to display. This example shows each city's name.
 
 <LivePreview componentName="dropdown" exampleName="ObjectValues" />
 

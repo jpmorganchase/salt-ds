@@ -19,32 +19,25 @@ Dialogs are interruptive by nature and should be used sparingly. Use dialogs to 
 
 ### When not to use
 
-- When you don't need to interrupt the user's flow. If feedback needs to remain visible in the current workflow, use [`Banner`](../banner) in the affected content area. For a non-blocking confirmation or update, including an event in a peripheral application or workflow, consider [`Toast`](../toast/usage). Keep essential error details and recovery actions available in the owning view.
-- For information that affects the whole application, such as a partial outage, planned maintenance or a new platform-wide feature, use [`SystemStatus`](../system-status/usage).
+- When you don't need to interrupt the user's flow. If feedback needs to remain visible in the current workflow, use [`Banner`](../banner/usage#when-to-use) in the affected content area. For a non-blocking confirmation or update, including an event in a peripheral application or workflow, consider [`Toast`](../toast/usage#when-to-use). Keep essential error details and recovery actions available in the owning view.
+- For information that affects the whole application, such as a partial outage, planned maintenance or a new platform-wide feature, use [`SystemStatus`](../system-status/usage#when-to-use).
 - To launch a dialog from another dialog. Users may struggle to dismiss the two dialogs and may not understand which dialog is higher priority. Consider an alternative solution, such as progressively disclosing information in the first dialog.
 
 ### Forms in dialogs
 
-When a dialog contains a form, follow the Forms pattern's
-[submission and recovery guidance](/salt/patterns/forms#submission-and-recovery)
-for draft ownership, validation, pending submission, failure, and retry. Follow
-its [cancellation and draft guidance](/salt/patterns/forms#cancellation-and-drafts)
-to distinguish abandoning edits from pausing work. The [default example](/salt/components/dialog/examples#default)
-shows the header, content, and action composition.
+Let users know whether closing the dialog discards their edits or keeps a draft. See the forms pattern for [cancellation and drafts](/salt/patterns/forms#cancellation-and-drafts) and [submission and recovery](/salt/patterns/forms#submission-and-recovery).
 
 ### Action composition
 
-Compose the buttons in `DialogActions` following the [Button bar pattern](/salt/patterns/button-bar#dialog)
-for hierarchy, grouping, order, layout, and responsive behavior. `DialogActions` only
-places its children in an end-aligned row; it doesn't order or stack them.
+Place the buttons in `DialogActions` as in the [default example](./examples#default). Follow the button bar pattern for [action order](/salt/patterns/button-bar#dialog) and [stacking on narrow screens](/salt/patterns/button-bar#stacked-button-bar).
 
 ### Status
 
-For status dialogs you can set the `status` prop to `error`, `warning`, `success`, or `info` to render a status icon in the title and change the border color of the dialog. For accessibility reasons, pass `role="alertdialog"` to the dialog component when rendering an alert dialog. You should rely on users' acknowledgment of the message by clicking the action button.
+Set `status` to `error`, `warning`, `success` or `info` to change the title icon and border color. When an urgent message requires a response, use `role="alertdialog"` and associate the message with the dialog using `aria-describedby`.
 
 ### Destructive actions
 
-When a destructive action needs confirmation, name the affected item and explain the consequence in the dialog. Give Cancel initial focus and follow the [Button bar pattern](/salt/patterns/button-bar#dialog) for action order.
+When users [confirm a destructive action](./examples#prevent-accidental-dismissal), name the affected item and explain the consequence. Give **Cancel** initial focus.
 
 If the action is asynchronous, show progress and prevent duplicate requests. If it fails, keep the item and show the error and a way to recover in the dialog or the view, not only in a toast.
 
@@ -60,7 +53,6 @@ import {
   DialogHeader,
   DialogActions,
   DialogContent,
-  DialogCloseButton,
 } from "@salt-ds/core";
 ```
 

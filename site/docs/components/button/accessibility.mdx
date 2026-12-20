@@ -12,15 +12,16 @@ data:
 
 ### Accessible name
 
-Keep visible button labels short and action-led. For repeated actions, show
-**Inspect** on the button and the record name in its row. Use `aria-label` or
-`aria-labelledby` to include the visible label text and record context in each
-accessible name; for example, “Inspect Risk calculator”.
+For repeated actions, include the visible label and the record name in each
+button's accessible name using `aria-label` or `aria-labelledby`. For example,
+an **Inspect** button in the Risk calculator row could be named “Inspect Risk calculator”.
 
-Use an icon-only button only when space is limited and users recognize the icon;
-otherwise, keep visible text. Give icon-only buttons an `aria-label` describing
-the action. Add a Tooltip to explain the icon; it does not replace the accessible
-name. Hide decorative icons with `aria-hidden`.
+Keep the label visible unless space is limited and users recognize the icon.
+If an icon repeats the visible label, hide it from screen readers with `aria-hidden`.
+
+For an icon-only button, describe the action with `aria-label` and hide the icon
+with `aria-hidden`. Add a [`Tooltip`](../tooltip/examples#default) to explain
+the action on focus or hover. The button still needs its own accessible name.
 
 ### Focusable disabled button
 

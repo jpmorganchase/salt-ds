@@ -1,72 +1,34 @@
-import { FormField, FormFieldLabel as FormLabel, useId } from "@salt-ds/core";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
-  type DateInputSingleDetails,
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
   DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
-  type SingleDateSelection,
-  useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { useState } from "react";
 
-export const SingleWithFormField = (): ReactElement => {
-  const { dateAdapter } = useLocalization();
-  const defaultHelperText = "Date format DD MMM YYYY (e.g. 09 Jun 2024)";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-      if (errors?.length && details?.value?.length) {
-        setHelperText(`${errorHelperText} - ${errors[0].message}`);
-        setValidationStatus("error");
-      } else {
-        setHelperText(defaultHelperText);
-        setValidationStatus(undefined);
-      }
-    },
-    [dateAdapter],
-  );
-
-  const labelId = useId();
+export const SingleWithFormField = () => {
+  const [invalid, setInvalid] = useState(false);
+  const helperText = invalid
+    ? "Enter a valid date, for example 10 Jun 2024."
+    : "For example, 10 Jun 2024.";
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel id={labelId}>Select a date</FormLabel>
+    <FormField
+      style={{ width: "256px" }}
+      validationStatus={invalid ? "error" : undefined}
+    >
+      <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="single"
-        onSelectionChange={handleSelectionChange}
+        onSelectionChange={(_event, _date, details) => {
+          setInvalid(Boolean(details?.value && details.errors?.length));
+        }}
       >
         <DatePickerTrigger>
-          <DatePickerSingleInput aria-labelledby={labelId} />
+          <DatePickerSingleInput />
         </DatePickerTrigger>
         <DatePickerOverlay>
           <DatePickerSingleGridPanel helperText={helperText} />

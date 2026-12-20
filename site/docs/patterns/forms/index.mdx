@@ -1,6 +1,6 @@
 ---
 title: Forms
-description: "A form allows you to capture data, gather opinions and receive information in a consistent format. This pattern provides guidelines for creating forms that are flexible to business domain, user experience and channel."
+description: "Forms let users enter, check and submit information. Group related fields and make it clear how to correct mistakes and complete the task."
 layout: DetailPattern
 tags:
   - pattern
@@ -39,97 +39,25 @@ data:
 
 ## When to use
 
-Use a form to enable users to input and submit data. Forms can be simple and user-oriented, such as contact forms, surveys, and sign-up pages. They can also be complex and product-oriented, such as app preferences, settings, and multi-step forms split across different screens.
-
-Use the pattern when:
-
-- the user needs to enter, edit, or confirm structured information
-- related fields should stay grouped together with labels, helper text, and validation
-- the workflow needs a clear action area at the end of the form
+Use a form when users need to enter, edit or confirm information. They might update their contact details on one page or complete a loan application over several steps.
 
 ## When not to use
 
-- When the task is only a single action, use a Button or Button bar instead of a full form.
-- When the content is primarily for reading or comparing information, use a dashboard, table, or Data grid instead.
-- When the interaction is a short, bounded decision rather than a data-entry flow, use a Dialog or smaller overlay pattern.
+- For a single action that needs no input, use a [`Button`](/salt/components/button/usage#when-to-use).
+- To compare records, use a [table](/salt/components/table/usage#when-to-use) or data grid.
+- For a decision that requires the user's immediate attention, consider a [`Dialog`](/salt/components/dialog/usage#when-to-use).
 
 ## How to build
 
-### Form integration
-
-For native submission, React 19 Actions, React Hook Form, Formik and TanStack Form,
-see [Form integration](/salt/getting-started/form-integration). It explains validation
-ownership, native refs, composite selection values and explicit reset behavior.
-
-### Submission and recovery
-
-Keep a form's draft in the application that owns the workflow. When validation
-fails, preserve entered values, explain the problem alongside the relevant
-[field](/salt/components/form-field/usage), announce a concise error summary, and move focus to the first field that
-needs attention. While a submission is pending, [make progress clear](/salt/components/button/examples#loading) and avoid
-accepting another submission. A dialog must still close with Escape and restore
-focus. Closing does not itself cancel a request: the host must preserve the draft
-and handle its outcome. If a save fails, retain the draft and offer a retry.
-
-For a form presented in a dialog, follow the [dialog focus guidance](/salt/components/dialog/accessibility#focus). Use the [button bar pattern](/salt/patterns/button-bar#dialog) for action placement and its [stacked layout guidance](/salt/patterns/button-bar#stacked-button-bar) for narrow views.
-
-#### Choosing feedback
-
-Distinguish field validation from a failure to save. If the server rejects a
-specific value, show feedback alongside that field. If valid values could not be
-saved because the service is unavailable, show a persistent [Banner](/salt/components/banner/usage)
-within the affected form or dialog. Do not mark valid fields invalid or open
-another dialog merely to report the failure. Explain how to recover and offer
-Retry when retrying can help.
-
-A [Toast](/salt/components/toast/usage) can provide a non-blocking confirmation
-when additional feedback is useful. It must not be the only place to find
-essential error details or recovery actions; keep those available in the owning
-form or view. Avoid repeating the same feedback in both a Banner and a Toast.
-
-Follow [Banner accessibility guidance](/salt/components/banner/accessibility)
-for announcements. Its visual status alone does not announce the message.
-
-#### Error summary
-
-For a larger form, use a [Banner](/salt/components/banner) above the fields to list
-validation errors. Link each error to its input and repeat the specific feedback
-alongside that field. The summary helps users find problems across the form; it
-does not replace field feedback.
-
-On submit, preserve entered values and move focus to the first invalid input
-after its error message is rendered. Set `FormField validationStatus="error"`
-and `aria-invalid` on the invalid input, and associate the field feedback. Most
-Salt controls don't set `aria-invalid` from the status; see
-[Form integration](/salt/getting-started/form-integration#validation-and-accessible-feedback).
-For custom controls, connect those semantics explicitly. Summary links must also move keyboard
-focus to the input, not just scroll to it. Announce a concise error count politely;
-avoid adding competing live announcements to the banner and every field.
-
-### Cancellation and drafts
-
-In a Save/Cancel editor, **Cancel** abandons unsaved edits. If nothing has changed,
-close immediately. When cancellation would lose meaningful work, offer **Keep
-editing** and **Discard changes** before discarding it. In a dialog, progressively
-disclose this choice within the existing dialog; do not [open a second dialog](/salt/components/dialog/usage#when-not-to-use).
-
-For longer tasks that users can pause and resume, preserve a draft and use
-**Close** to leave the editor or **Save draft** to explicitly save unfinished work.
-Make the preservation policy clear and provide a separate action to discard the
-draft. Closing an editor is not a successful submission: distinguish a draft
-retained only in the current session from one saved durably for later use.
-
 ### Anatomy
 
-You can display a form as a dedicated page, within a dialog, nested into drawers, or within a side panel. Independently of how a form is displayed, you would generally include the following elements in a form:
+1. A **heading** tells users what the form is for.
+2. **Labels** tell users what information to enter.
+3. **Controls** let users enter text or make a selection.
+4. **Helper text** provides instructions and explains how to correct errors.
+5. A **button bar** lets users submit, cancel or move between steps. Follow the button bar pattern for [action order](/salt/patterns/button-bar#button-order) and [stacking on narrow screens](/salt/patterns/button-bar#stacked-button-bar).
 
-1. **Heading**: Provides users with additional context.
-2. **Label**: Helps users understand what information to provide.
-3. **Form controls**: Enable users to provide input on forms.
-4. **Helper text**: Assists users in providing the right information.
-5. **Button bar**: Provides next steps when a user reaches the end of the form, such as navigating to the previous or next steps, submitting the form, or cancelling changes. See [Actions](#actions).
-
-Keep the heading, fields, helper text, and button bar in a consistent vertical reading order so the form stays easy to scan.
+Keep the heading, fields, helper text and button bar in a consistent reading order.
 
 <Diagram
   src="/img/patterns/forms/form-anatomy.png"
@@ -137,43 +65,11 @@ Keep the heading, fields, helper text, and button bar in a consistent vertical r
   border
 />
 
-### Actions
-
-End the form with a [button bar](/salt/patterns/button-bar). Use one solid button for the action that completes the task, a bordered button for the alternative, such as **Cancel**, and transparent buttons for lower-priority actions. Use the accented sentiment unless an action calls for another sentiment.
-
-Where the actions go depends on the form:
-
-- **A single-step form**, the default: group the core actions on the left, with the solid action first. For example, a solid **Save** followed by a bordered **Cancel** to its right.
-- **A multi-step form**: group the core actions on the right, with **Next** to the right of **Previous** and **Cancel**.
-- **A form in a dialog**: keep the core actions on the right, in [`DialogActions`](/salt/components/dialog/usage#action-composition).
-
-Place tertiary actions that aren't core to the task at the opposite end of the button bar.
-
-Stack the buttons on narrow screens, as the [stacked button bar](/salt/patterns/button-bar#stacked-button-bar) recommends. For a single-step form:
-
-```tsx
-<StackLayout direction={{ xs: "column", sm: "row" }} gap={1}>
-  <Button type="submit" appearance="solid" sentiment="accented">
-    Save
-  </Button>
-  <Button type="button" appearance="bordered" sentiment="accented">
-    Cancel
-  </Button>
-</StackLayout>
-```
-
 ### Standard layout
 
-Form controls align to a column layout with an even number of columns across breakpoints.
+Use [`FormField`](/salt/components/form-field/examples#default) to give a control a visible label and space for instructions or feedback. It can wrap a text input, a [combo box](/salt/components/combo-box/examples#form-field-support), a [dropdown](/salt/components/dropdown/examples#form-field-support) or a [group of radio buttons or checkboxes](/salt/components/form-field/examples#with-controls).
 
-A form control consists of a [form field](/salt/components/form-field) wrapped around:
-
-- An input.
-- A combo box.
-- A dropdown.
-- A radio button or checkbox group.
-
-The columns are separated by `--salt-spacing-300` gutters, and each form field spans a whole number of columns.
+Use an even number of columns at each breakpoint and `--salt-spacing-300` for the [space between columns](/salt/foundations/spacing#horizontal-spacing). Each field spans a whole number of columns.
 
 <ImageSwitcher
   images={[
@@ -186,22 +82,20 @@ The columns are separated by `--salt-spacing-300` gutters, and each form field s
       alt: "Column grid overlay showing how four form fields align at different widths, with --salt-spacing-300 gutters.",
     },
   ]}
-  label="Show vertical spacing"
+  label="Show column spacing"
 />
-
-Read more in the [spacing foundation](/salt/foundations/spacing).
 
 <GuidanceCallout type="positive" customPillText="Best practices">
 
 - Align the width of a form field to the number of columns that best reflect the length of its expected text.
 - Use the Figma “Salt Layout Grid” style library, which aligns to Salt breakpoints. Pick the style that fits to your density and frame width.
-- Use “Compact layout” for very data-dense forms.
+- Use a [compact form](#compact-form) when space is limited.
 
 </GuidanceCallout>
 
 #### Headings
 
-Headings create more visual separation (after choosing field and background fill color) and group related fields. This helps users complete forms.
+Use headings to help users scan a form. When a heading gives the fields their meaning, such as “Shipping address”, [associate it with the group](/salt/components/form-field/accessibility#grouping-fields) so screen reader users have the same context.
 
 - Each heading adds space above for more separation in the form: `--salt-spacing-200`.
 - If your heading is followed by a description, spacing is reduced to reinforce the relationship between heading and description: `--salt-spacing-100`.
@@ -221,11 +115,9 @@ Headings create more visual separation (after choosing field and background fill
   label="Show spacing"
 />
 
-Read more in the [spacing foundation](/salt/foundations/spacing).
-
 #### Sections and separators
 
-Use horizontal separators to increase visual hierarchy alongside fills and headings. They use the tertiary separator style (`--salt-separable-tertiary-borderColor`) to denote sections of related fields or information. Leave `--salt-spacing-300` above and below each separator.
+Use horizontal separators to distinguish groups of related fields. Leave `--salt-spacing-300` above and below each separator.
 
 <GuidanceCallout type="positive" customPillText="Best practices">
 
@@ -294,6 +186,27 @@ Align each column to its own layout grid, with the separator attached to the rig
   border
 />
 
+## Submission and recovery
+
+See how to [submit and reset a form](/salt/getting-started/form-integration#submission-and-reset) with React 19 Actions or React Hook Form.
+
+While a save is in progress, [show progress](/salt/components/button/examples#loading) and prevent repeat submissions. If the form is in a dialog, let users close it with <kbd>Escape</kbd> and [restore focus](/salt/components/dialog/accessibility#returning-focus-after-an-action). Closing the dialog doesn't cancel the request. Keep the draft and tell users how the save turned out.
+
+### Choosing feedback
+
+- **Invalid value** — Keep the user's entries, explain how to correct the value beside the field and move focus to the first invalid input once its message is available. See [validation and accessible feedback](/salt/getting-started/form-integration#validation-and-accessible-feedback).
+- **Failed save** — If the service is unavailable, keep the draft and show a persistent [`Banner`](/salt/components/banner/examples#error) in the form or dialog. Explain what happened and offer **Retry** when it can help. Leave valid fields unchanged.
+- **Successful save** — If the result is visible elsewhere, a [`Toast`](/salt/components/toast/examples#success-toast) can provide a brief confirmation. Keep essential details and recovery actions in the form. Avoid repeating the same message in a banner and a toast.
+
+### Error summary
+
+In a long form, add a banner above the fields that summarizes the errors. Keep the specific feedback beside each affected field. Link each summary item to its input and make sure the link moves keyboard focus there. [Announce the error count politely](/salt/components/banner/accessibility#announcing-a-dynamic-banner) and avoid competing announcements from individual fields.
+
+## Cancellation and drafts
+
+- Use **Cancel** to abandon edits. If nothing has changed, close immediately. If users could lose work, offer **Keep editing** and **Discard changes**. In a dialog, present these choices [within the same dialog](/salt/components/dialog/usage#when-not-to-use).
+- For a task users can resume, use **Close** if you preserve edits automatically or **Save draft** if users need to save them. Explain whether the draft lasts beyond the current session and provide a separate way to discard it.
+
 ## Full page
 
 Embed your form in the application layout when the form is:
@@ -310,13 +223,7 @@ Embed your form in the application layout when the form is:
 
 ## Overlay (dialog/drawer)
 
-An overlay typically displays smaller forms that:
-
-- Collect information to inform a larger workflow.
-- Display on application boot (i.e., as the app loads).
-- Enable access/feedback (i.e., credentials input, reviews).
-
-For a dialog form, also apply the [Dialog use and interruption guidance](/salt/components/dialog/usage#using-the-component) when choosing between an overlay and a full page. A dialog keeps its core actions on the right, unlike a single-step form on a page; see [Actions](#actions).
+Use an overlay for a short task within a larger workflow, such as entering credentials or reviewing a request. If you use a [form in a dialog](/salt/components/dialog/usage#forms-in-dialogs), explain what happens to edits when users close it.
 
 <Diagram
   src="/img/patterns/forms/form-overlay.png"
@@ -327,9 +234,9 @@ For a dialog form, also apply the [Dialog use and interruption guidance](/salt/c
 
 ## Field and background fill
 
-Salt provides primary and secondary variants of both form fields and backgrounds.
+Choose a primary or secondary background for the form. Set the [variant on each control](/salt/components/form-field/examples#grouped-with-variant) inside `FormField`. Use the same variant for related controls.
 
-To keep busy forms as simple as possible, choose a combination of these fills to achieve a visual hierarchy. Rather than adding background colors, if you need further visual separation, use:
+For more separation between groups of fields, use:
 
 - Headings.
 - Sections and separators.
@@ -394,7 +301,7 @@ Choose the combination that best fits:
     background="secondary"
   >
 
-### 2a Primary field on secondary background
+### 2b Primary field on secondary background
 
     Alternate option to form 2a, to display the form as a secondary priority.
 
@@ -409,10 +316,7 @@ Use a bordered multiline field when the form field fill matches the background f
 
 ## Label or question
 
-You can display form fields with either:
-
-- A short label.
-- A comprehensive question.
+Use a [short, descriptive label](/salt/components/form-field/examples#label) for most fields. Ask a full question when users need more context to answer.
 
 <Diagrams>
   <Diagram
@@ -423,9 +327,7 @@ You can display form fields with either:
 
 ### Label
 
-    - Default choice for form fields.
-    - Field labels should be short and descriptive, with no more than 3-5 words.
-    - Uses a secondary "Label strong" type style.
+    Use the “Label strong” text style in the secondary text color.
 
 </Diagram>
   <Diagram
@@ -436,11 +338,7 @@ You can display form fields with either:
 
 ### Question
 
-    - Full sentence question.
-    - Generally no limit to the word count of a field question (it wraps over multiple lines).
-    - Brings emphasis to the question over the field content.
-    - Commonly used to create questionnaires and surveys.
-    - Uses the Body text style with the bolder weight, in the primary text color.
+    In questionnaires and surveys, let longer questions wrap. Use the Body text style with the bolder weight in the primary text color to emphasize the question.
 
 </Diagram>
 </Diagrams>
@@ -451,12 +349,7 @@ Forms support either a top or left label placement.
 
 ### Top placement
 
-The default label placement for form fields. Top placement offers:
-
-- The most scannable solution, allowing users to traverse the left edge of the form through labels, fields and onward actions.
-- The fastest completion times.
-- The best label placement across varying devices and viewport sizes.
-- The most accessible/compatible with browser zoom.
+Place labels above their controls by default. Users can scan down the left edge of the form, and longer labels have room to wrap on narrow screens or when users zoom in.
 
 <Diagram
   src="/img/patterns/forms/form-label-placement-top.png"
@@ -467,8 +360,7 @@ The default label placement for form fields. Top placement offers:
 
 ### Left placement
 
-- You can align labels on the left of the form control to the left or right. In code, set `FormField`'s `labelPlacement` to `"right"` for right-aligned labels or `"left"` for left-aligned labels.
-- Often used in very dense, compact forms, where the quantity of visible fields is more important than completion time and viewport size.
+In dense forms, placing labels beside the controls saves vertical space. Compare [right-aligned labels](/salt/components/form-field/examples#grouped-with-right-aligned-label-placement) and [left-aligned labels](/salt/components/form-field/examples#grouped-with-left-aligned-label-placement).
 
 <Diagrams>
   <Diagram
@@ -478,9 +370,7 @@ The default label placement for form fields. Top placement offers:
 
 #### Right aligned
 
-    - Default alignment for left placement.
-    - Maintains proximity of labels to fields.
-    - Often used for dense, editable forms, such as tickets.
+    Right-align the text to keep labels close to their controls in dense, editable forms such as tickets.
 
 </Diagram>
   <Diagram
@@ -490,9 +380,7 @@ The default label placement for form fields. Top placement offers:
 
 #### Left aligned
 
-    - Commonly when users need to review, or take care entering form information.
-    - Generally slower completion time (due to variable label proximity to field).
-    - Use cases include form summaries or to collect sensitive information.
+    Left-align the text to give users a consistent edge to scan when reviewing a form summary or entering sensitive information.
 
 </Diagram>
 </Diagrams>

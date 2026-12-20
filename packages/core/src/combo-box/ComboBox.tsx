@@ -298,11 +298,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         }
 
         select(event, activeState);
-
-        if (!multiselect) {
-          event.preventDefault();
-        }
-
+        event.preventDefault();
         break;
       case "Tab":
         if (

@@ -1,20 +1,15 @@
-import { Button, Link, Text, Toast, ToastContent } from "@salt-ds/core";
-import { CloseIcon } from "@salt-ds/icons";
+import { Link, Text, Toast, ToastContent } from "@salt-ds/core";
 import type { ReactElement } from "react";
 
 export const Default = (): ReactElement => (
   <Toast role="status">
     <ToastContent>
       <Text>
-        Updated to latest version of Salt. See&nbsp;
+        Salt has been updated.{" "}
         <Link href="https://github.com/jpmorganchase/salt-ds/releases">
-          what's new
+          View release notes
         </Link>
-        .
       </Text>
     </ToastContent>
-    <Button appearance="transparent" aria-label="Dismiss">
-      <CloseIcon aria-hidden />
-    </Button>
   </Toast>
 );
