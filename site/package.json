@@ -12,7 +12,7 @@
     "build": "yarn gen:icons && yarn gen:css && next build",
     "dev": "yarn gen:css && next dev",
     "start": "next start",
-    "gen:snapshot": "yarn gen:props && yarn mosaic build --out snapshots --name latest --config mosaic.config.mjs && node scripts/verify-mosaic-snapshot.mjs",
+    "gen:snapshot": "yarn gen:props && yarn gen:css && yarn mosaic build --out snapshots --name latest --config mosaic.config.mjs && node scripts/verify-mosaic-snapshot.mjs",
     "serve:snapshot:file": "yarn cross-env MOSAIC_MODE='snapshot-file' concurrently --kill-others 'yarn dev'",
     "serve:mosaic": "yarn cross-env NODE_ENV=development mosaic serve -c ./mosaic.config.mjs -p 8080",
     "serve": "concurrently --kill-others \"yarn dev\" \"yarn serve:mosaic\"",
