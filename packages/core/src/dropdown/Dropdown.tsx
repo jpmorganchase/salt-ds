@@ -55,6 +55,7 @@ import {
   useId,
 } from "../utils";
 import { mergeAriaIds } from "../utils/mergeAriaIds";
+import { useOutsidePressGuard } from "../utils/useFloatingUI/useOutsidePressGuard";
 import dropdownCss from "./Dropdown.css";
 
 export interface DropdownProps<Item = string>
@@ -232,14 +233,15 @@ export const Dropdown = forwardRef(function Dropdown<Item>(
   const valueText =
     readOnly && displayedValue === "" ? emptyReadOnlyMarker : displayedValue;
 
+  const setOpenFromFloating = useOutsidePressGuard(setOpen);
   const handleOpenChange: UseFloatingUIProps["onOpenChange"] = (
     newOpen,
-    _event,
+    event,
     reason,
   ) => {
     const focusNotBlur = reason === "focus" && newOpen;
     if (readOnly || focusNotBlur) return;
-    setOpen(newOpen);
+    setOpenFromFloating(newOpen, event, reason);
   };
 
   const hasValidChildren =
