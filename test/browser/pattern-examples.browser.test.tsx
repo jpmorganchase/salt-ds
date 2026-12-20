@@ -106,9 +106,10 @@ it("shows one preferences pane on wide screens in the collapsed example and stac
   await expect
     .element(page.getByRole("heading", { name: "General" }))
     .toHaveFocus();
-  await page.viewport(400, 800);
   const save = page.getByRole("button", { name: "Save" });
   const cancel = page.getByRole("button", { name: "Cancel" });
+  (await cancel.element()).focus();
+  await page.viewport(400, 800);
   const back = page.getByRole("button", { name: "Back" });
   await expect
     .poll(() => {
@@ -118,6 +119,7 @@ it("shows one preferences pane on wide screens in the collapsed example and stac
       return rows[0].bottom <= rows[1].top && rows[1].bottom <= rows[2].top;
     })
     .toBe(true);
+  await expect.element(cancel).toHaveFocus();
   await back.click();
   await expect.element(section).toHaveFocus();
 });

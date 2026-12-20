@@ -37,7 +37,7 @@ it("keeps each section's live settings when switching sections and reopening", a
   await expect.element(suffix).toHaveValue("-final");
 });
 
-it("saves edits across sections and discards cancelled edits", async () => {
+it("saves across sections and discards edits only after confirmation", async () => {
   await page.viewport(1280, 900);
   await renderWithSalt(<WithActions />);
   await open();
@@ -55,7 +55,18 @@ it("saves edits across sections and discards cancelled edits", async () => {
   await expect.element(filters).toBeChecked();
   await filters.click();
   await button("Cancel").click();
+  await expect.element(button("Keep editing")).toHaveFocus();
+  await expect
+    .element(button("Keep editing"))
+    .toHaveAccessibleDescription(
+      /unsaved changes across all preference sections/,
+    );
+  await expect
+    .element(page.getByRole("dialog"))
+    .toHaveAccessibleName("Discard changes?");
+  await button("Discard changes").click();
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await expect.element(button("Open Preferences Dialog")).toHaveFocus();
   await open();
   await expect.element(filters).toBeChecked();
 });
