@@ -60,10 +60,8 @@ const SyncAdornment = () => {
 
   useEffect(() => {
     const intervalId = setInterval(() => {
-      const randomDelta = Number.parseFloat((Math.random() * 2 - 1).toFixed(2));
-      setRandomLiveValue((prev) =>
-        String(Number.parseFloat(prev).toFixed(2) + randomDelta),
-      );
+      const delta = Math.random() * 2 - 1;
+      setRandomLiveValue((previous) => (Number(previous) + delta).toFixed(2));
     }, 500);
 
     return () => clearInterval(intervalId);

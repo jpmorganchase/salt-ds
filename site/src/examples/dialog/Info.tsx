@@ -4,77 +4,48 @@ import {
   DialogActions,
   DialogContent,
   DialogHeader,
-  FlexLayout,
-  StackLayout,
-  type StackLayoutProps,
-  useId,
   useResponsiveProp,
 } from "@salt-ds/core";
-import { type ElementType, type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const Info = (): ReactElement => {
+export const Info = () => {
   const [open, setOpen] = useState(false);
-  const id = useId();
-
-  const handleRequestOpen = () => {
-    setOpen(true);
-  };
-
-  const onOpenChange = (value: boolean) => {
-    setOpen(value);
-  };
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const close = (
-    <Button appearance="bordered" sentiment="accented" onClick={handleClose}>
+    <Button
+      key="close"
+      appearance="bordered"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Close
     </Button>
   );
 
   const seeUpdates = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="seeUpdates" sentiment="accented" onClick={handleClose}>
       See updates
     </Button>
   );
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Open info dialog</Button>
-      <Dialog
-        open={open}
-        onOpenChange={onOpenChange}
-        status="info"
-        size="small"
-        id={id}
-      >
+      <Button onClick={() => setOpen(true)}>Open info dialog</Button>
+      <Dialog open={open} onOpenChange={setOpen} status="info" size="small">
         <DialogHeader header="File update" />
         <DialogContent>
           A new version of this file is available with 26 updates.
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {seeUpdates}
-              {close}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {close}
-              {seeUpdates}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [seeUpdates, close] : [close, seeUpdates]}
         </DialogActions>
       </Dialog>
     </>

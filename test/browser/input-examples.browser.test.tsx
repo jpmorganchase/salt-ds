@@ -2,12 +2,14 @@ import { type AriaAnnouncer, AriaAnnouncerContext } from "@salt-ds/core";
 import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import * as examples from "../../site/src/examples/input";
+import { ButtonAdornments as NumberButtonAdornments } from "../../site/src/examples/number-input/ButtonAdornments";
+import { FormattingSuffixPrefix } from "../../site/src/examples/number-input/FormattingSuffixPrefix";
 import { WithChangeEvents } from "../../site/src/examples/range-slider/WithChangeEvents";
 import { WithFormField as RangeWithFormField } from "../../site/src/examples/range-slider/WithFormField";
 import { WithInput as RangeWithInput } from "../../site/src/examples/range-slider/WithInput";
 import { WithFormField } from "../../site/src/examples/slider/WithFormField";
 import { WithInput } from "../../site/src/examples/slider/WithInput";
-import { renderWithSalt } from "./render";
+import { act, renderWithSalt } from "./render";
 
 it("gives each input an accessible name, including essential units", async () => {
   await renderWithSalt(
@@ -75,6 +77,44 @@ it("updates the error state and feedback when the title changes", async () => {
   await expect
     .element(input)
     .toHaveAccessibleDescription(/22 of 30 characters remaining/);
+});
+
+it.each([
+  ["Discount (percent)", "0.0000001%", "0.0000001"],
+  ["Price (USD)", "$0.0000001", "$0.000000"],
+])(
+  "keeps small decimals editable after formatting %s",
+  async (name, formatted, edited) => {
+    await renderWithSalt(<FormattingSuffixPrefix />);
+    const input = page.getByRole("spinbutton", { name });
+    await input.fill("0.0000001");
+    await userEvent.tab();
+    await expect.element(input).toHaveValue(formatted);
+    const field = input.element() as HTMLInputElement;
+    field.focus();
+    field.setSelectionRange(formatted.length, formatted.length);
+    await userEvent.keyboard("{Backspace}");
+    await expect.element(input).toHaveValue(edited);
+  },
+);
+
+it("adds price changes to the live value and only copies it on Sync", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  const random = vi.spyOn(Math, "random").mockReturnValue(0.75);
+  try {
+    await renderWithSalt(<NumberButtonAdornments />);
+    const input = page.getByRole("spinbutton", { name: /with sync adornment/ });
+    await act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    await expect.element(page.getByText("Live value 15.25")).toBeVisible();
+    await expect.element(input).toHaveValue("14.75");
+    await page.getByRole("button", { name: /Sync Number input/ }).click();
+    await expect.element(input).toHaveValue("15.25");
+  } finally {
+    random.mockRestore();
+    vi.useRealTimers();
+  }
 });
 
 it("labels sliders and both ends of each range with a measure and unit", async () => {
