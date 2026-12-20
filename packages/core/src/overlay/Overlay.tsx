@@ -1,5 +1,6 @@
 import {
   arrow,
+  type FloatingFocusManagerProps,
   flip,
   limitShift,
   offset,
@@ -31,6 +32,13 @@ export interface OverlayProps {
    */
   onOpenChange?: (open: boolean) => void;
   /**
+   * By default, focus returns to the trigger when the Overlay closes.
+   * Pass a ref to a focusable element that stays mounted to choose another target,
+   * or `false` if your application manages focus.
+   * @default true
+   */
+  returnFocus?: FloatingFocusManagerProps["returnFocus"];
+  /**
    * The placement of the Overlay relative to the trigger element.
    * @default "top"
    */
@@ -45,6 +53,7 @@ export const Overlay = ({
   children,
   open,
   onOpenChange,
+  returnFocus,
   placement: placementProp = "top",
   hideArrow = false,
 }: OverlayProps) => {
@@ -87,7 +96,11 @@ export const Overlay = ({
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useRole(context, { role: "dialog" }),
     useClick(context),
-    useDismiss(context),
+    useDismiss(context, {
+      // Let the browser finish moving focus before restoring an explicit target.
+      outsidePressEvent:
+        typeof returnFocus === "object" ? "click" : "pointerdown",
+    }),
   ]);
 
   const floatingStyles = useMemo(() => {
@@ -117,6 +130,7 @@ export const Overlay = ({
       context,
       arrowProps,
       hideArrow,
+      returnFocus,
       floating,
       reference,
       getFloatingProps,
@@ -132,6 +146,7 @@ export const Overlay = ({
       context,
       arrowProps,
       hideArrow,
+      returnFocus,
       floating,
       reference,
       getFloatingProps,

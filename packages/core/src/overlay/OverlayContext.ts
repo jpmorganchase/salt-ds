@@ -6,6 +6,7 @@ import type {
 } from "@floating-ui/react";
 import { type HTMLProps, useContext } from "react";
 import { createContext, type useFloatingUI } from "../utils";
+import type { OverlayProps } from "./Overlay";
 
 type FloatingReturn = ReturnType<typeof useFloatingUI>;
 type FloatingStyleProps = {
@@ -21,6 +22,7 @@ export interface OverlayContextValue {
   floatingStyles: FloatingStyleProps;
   arrowProps: FloatingArrowProps;
   hideArrow: boolean;
+  returnFocus?: OverlayProps["returnFocus"];
   context: FloatingContext;
   reference?: (node: ReferenceType | null) => void;
   floating?: (node: HTMLElement | null) => void;

@@ -18,6 +18,8 @@ If you aren't using `SidePanelTitle`, you must provide an accessible name explic
 
 ## Keyboard interactions
 
+When the side panel closes with focus inside it, focus returns to the trigger by default. If an action removes the trigger, set `returnFocus` on `SidePanel` to a ref for a control that remains available. See the [Dialog deletion example](/salt/components/dialog/examples#deletion-with-focus).
+
 <KeyboardControls>
 <KeyboardControl keyOrCombos="Tab">
 
@@ -34,13 +36,13 @@ If you aren't using `SidePanelTitle`, you must provide an accessible name explic
 <KeyboardControl keyOrCombos="Enter / Space">
 
 - If focus is on the trigger element, this action activates the element and opens the side panel. Focus moves into the panel (to the container or first focusable element). Panel items appear immediately after the trigger in the tab sequence.
-- If focus is on the Close button, this action closes the panel. Focus returns to the trigger element.
-- If focus is on a content element configured to close the panel (for example, a Submit button), this action closes the panel and returns focus to the trigger.
+- If focus is on the Close button, this action closes the panel.
+- If focus is on a content element configured to close the panel (for example, a Submit button), this action closes the panel.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Escape">
 
-- If focus is in the side panel, Escape closes the side panel and returns focus to the triggering element.
+- If focus is in the side panel, Escape closes the side panel.
 
 </KeyboardControl>
 </KeyboardControls>
