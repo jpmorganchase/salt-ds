@@ -1,9 +1,11 @@
 import { BorderItem, BorderLayout } from "@salt-ds/core";
 import { GithubIcon, SymphonyIcon } from "@salt-ds/icons";
+import { useState } from "react";
 import { DesktopAppHeader } from "./AppHeader";
 
 export const HeaderOnly = () => {
   const items = ["Home", "About", "Services", "Contact"];
+  const [active, setActive] = useState(items[0]);
   const utilities = [
     { icon: <SymphonyIcon aria-hidden />, key: "Symphony" },
     { icon: <GithubIcon aria-hidden />, key: "GitHub" },
@@ -12,7 +14,10 @@ export const HeaderOnly = () => {
   return (
     <BorderLayout style={{ width: "100%" }}>
       <BorderItem position="north">
-        <DesktopAppHeader items={items} utilities={utilities} />
+        <DesktopAppHeader
+          navigation={{ items, active, onNavigate: setActive }}
+          utilities={utilities}
+        />
       </BorderItem>
       <BorderItem
         style={{

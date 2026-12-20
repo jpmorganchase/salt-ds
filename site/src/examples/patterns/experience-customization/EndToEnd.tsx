@@ -1,28 +1,19 @@
 import {
   type AnnounceFnOptions,
-  Button,
   FlexItem,
   FlexLayout,
-  SplitLayout,
   StackLayout,
-  type StackLayoutProps,
   Step,
   Stepper,
   Text,
   useAriaAnnouncer,
-  useResponsiveProp,
 } from "@salt-ds/core";
-import {
-  type ChangeEvent,
-  type ElementType,
-  type ReactElement,
-  useEffect,
-  useRef,
-} from "react";
+import { type ChangeEvent, type ReactElement, useEffect, useRef } from "react";
 import * as Yup from "yup";
 import { ContentOverflow } from "../wizard/ContentOverflow";
 import { type FieldValidation, useWizardForm } from "../wizard/useWizardForm";
 import { getStepStage, validateStep } from "../wizard/utils";
+import { WizardActions } from "../wizard/WizardActions";
 import { DataFormatContent } from "./DataFormatContent";
 import { FoundationContent } from "./FoundationContent";
 import { NotificationsContent } from "./NotificationsContent";
@@ -144,15 +135,6 @@ export const EndToEnd = () => {
   const stepContentRef = useRef<HTMLDivElement>(null);
   const navigatedRef = useRef(false);
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
-
   const {
     state: { activeStepIndex, formData, validationsByStep },
     currentStepId,
@@ -271,61 +253,26 @@ export const EndToEnd = () => {
     </FlexLayout>
   );
 
-  const cancel = (
-    <Button sentiment="accented" appearance="transparent" onClick={reset}>
-      Cancel
-    </Button>
-  );
-
-  const nextBtn = (
-    <Button sentiment="accented" onClick={handleNext}>
-      {isLastStep ? "Finish and apply changes" : "Next"}
-    </Button>
-  );
-
-  const prevBtn = !isFirstStep && (
-    <Button sentiment="accented" appearance="bordered" onClick={handlePrevious}>
-      Previous
-    </Button>
-  );
-
-  const endFooter = (
-    <FlexLayout gap={1}>
-      {cancel}
-      {prevBtn}
-      {nextBtn}
-    </FlexLayout>
-  );
-
   const handleResetToDefault = () => {
     resetDataFormatFields(updateField);
     focusFirstInteractiveElement(stepContentRef.current);
     announce("Data format settings have been reset to default values.");
   };
 
-  const startFooter =
-    currentStepId === "dataFormat" &&
-    hasDataFormatChanges(formData as ECFormData) ? (
-      <Button
-        sentiment="accented"
-        appearance="transparent"
-        onClick={handleResetToDefault}
-      >
-        Reset to default
-      </Button>
-    ) : null;
-
-  const footer =
-    direction === "column" ? (
-      <StackLayout gap={1} style={{ width: "100%" }} padding={3}>
-        {nextBtn}
-        {prevBtn}
-        {cancel}
-        {startFooter}
-      </StackLayout>
-    ) : (
-      <SplitLayout padding={3} startItem={startFooter} endItem={endFooter} />
-    );
+  const footer = (
+    <WizardActions
+      nextLabel={isLastStep ? "Finish and apply changes" : "Next"}
+      onNext={handleNext}
+      onPrevious={isFirstStep ? undefined : handlePrevious}
+      onCancel={reset}
+      onReset={
+        currentStepId === "dataFormat" &&
+        hasDataFormatChanges(formData as ECFormData)
+          ? handleResetToDefault
+          : undefined
+      }
+    />
+  );
 
   return (
     <StackLayout
@@ -341,7 +288,7 @@ export const EndToEnd = () => {
           <div ref={stepContentRef}>{contentByStep[currentStepId]}</div>
         </ContentOverflow>
       </FlexItem>
-      <FlexItem>{footer}</FlexItem>
+      <FlexItem padding={3}>{footer}</FlexItem>
     </StackLayout>
   );
 };

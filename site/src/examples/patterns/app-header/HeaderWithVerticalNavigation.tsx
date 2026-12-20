@@ -9,7 +9,6 @@ import { useState } from "react";
 import { DesktopAppHeader } from "./AppHeader";
 
 export const HeaderWithVerticalNavigation = () => {
-  const items = ["Home", "About", "Services", "Contact"];
   const utilities = [
     { icon: <StackoverflowIcon aria-hidden />, key: "Stack Overflow" },
     { icon: <GithubIcon aria-hidden />, key: "GitHub" },
@@ -20,11 +19,7 @@ export const HeaderWithVerticalNavigation = () => {
   return (
     <BorderLayout style={{ width: "100%" }}>
       <BorderItem position="north">
-        <DesktopAppHeader
-          items={items}
-          utilities={utilities}
-          showNavigation={false}
-        />
+        <DesktopAppHeader utilities={utilities} />
       </BorderItem>
       <BorderItem
         position="west"

@@ -22,12 +22,7 @@ import { type FC, type ReactNode, useEffect, useState } from "react";
 
 const logo = "/img/examples/logo.svg";
 
-export const DesktopAppHeader: FC<{
-  items?: string[];
-  utilities?: { icon: ReactNode; key: string }[];
-  showNavigation?: boolean;
-}> = ({ items, utilities, showNavigation = true }) => {
-  const [active, setActive] = useState(items?.[0]);
+function useScrollOffset() {
   const [offset, setOffset] = useState(0);
   useEffect(() => {
     const setScroll = () => {
@@ -39,6 +34,24 @@ export const DesktopAppHeader: FC<{
       window.removeEventListener("scroll", setScroll);
     };
   }, []);
+
+  return offset;
+}
+
+interface HeaderProps {
+  navigation?: {
+    items: string[];
+    active: string;
+    onNavigate: (item: string) => void;
+  };
+  utilities: { icon: ReactNode; key: string }[];
+}
+
+export const DesktopAppHeader: FC<HeaderProps> = ({
+  navigation,
+  utilities,
+}) => {
+  const offset = useScrollOffset();
 
   return (
     <header>
@@ -72,7 +85,7 @@ export const DesktopAppHeader: FC<{
             <Text fontWeight="bolder">Atlas</Text>
           </StackLayout>
         </FlexItem>
-        {showNavigation ? (
+        {navigation ? (
           <nav aria-label="Primary">
             <ul
               style={{
@@ -82,14 +95,14 @@ export const DesktopAppHeader: FC<{
                 margin: "0",
               }}
             >
-              {items?.map((item) => (
+              {navigation.items.map((item) => (
                 <li key={item}>
                   <NavigationItem
-                    active={active === item}
+                    active={navigation.active === item}
                     href="#"
                     onClick={(event) => {
                       event.preventDefault();
-                      setActive(item);
+                      navigation.onNavigate(item);
                     }}
                   >
                     {item}
@@ -103,7 +116,7 @@ export const DesktopAppHeader: FC<{
         )}
         <FlexItem align="center">
           <StackLayout direction="row" gap={1}>
-            {utilities?.map((utility) => (
+            {utilities.map((utility) => (
               <Tooltip
                 key={utility.key}
                 content={utility.key}
@@ -121,27 +134,16 @@ export const DesktopAppHeader: FC<{
   );
 };
 
-const MobileAppHeader: FC<{
-  items?: string[];
-  utilities?: { icon: ReactNode; key: string }[];
-}> = ({ items, utilities }) => {
+const MobileAppHeader: FC<Required<HeaderProps>> = ({
+  navigation,
+  utilities,
+}) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [active, setActive] = useState(items?.[0]);
 
-  const [offset, setOffset] = useState(0);
-  useEffect(() => {
-    const setScroll = () => {
-      setOffset(window.scrollY);
-    };
-
-    window.addEventListener("scroll", setScroll);
-    return () => {
-      window.removeEventListener("scroll", setScroll);
-    };
-  }, []);
+  const offset = useScrollOffset();
 
   const handleClick = (item: string) => {
-    setActive(item);
+    navigation.onNavigate(item);
     setDrawerOpen(false);
   };
 
@@ -170,26 +172,16 @@ const MobileAppHeader: FC<{
             paddingLeft: "var(--salt-spacing-100)",
           }}
         >
-          {!drawerOpen && (
-            <Button
-              onClick={() => setDrawerOpen(true)}
-              style={{ alignSelf: "center" }}
-              appearance="transparent"
-              aria-label="Open navigation menu"
-            >
-              <MenuIcon aria-hidden />
-            </Button>
-          )}
-          {drawerOpen && (
-            <Button
-              onClick={() => setDrawerOpen(false)}
-              style={{ alignSelf: "center" }}
-              appearance="transparent"
-              aria-label="Close navigation menu"
-            >
-              <CloseIcon aria-hidden />
-            </Button>
-          )}
+          <Button
+            onClick={() => setDrawerOpen(!drawerOpen)}
+            style={{ alignSelf: "center" }}
+            appearance="transparent"
+            aria-label={
+              drawerOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+          >
+            {drawerOpen ? <CloseIcon aria-hidden /> : <MenuIcon aria-hidden />}
+          </Button>
         </FlexItem>
         <FlexItem align="center">
           <StackLayout direction="row" gap={2} align="center">
@@ -212,19 +204,15 @@ const MobileAppHeader: FC<{
           paddingLeft: "0",
         }}
         open={drawerOpen}
-        onOpenChange={() => {
-          if (drawerOpen) {
-            setDrawerOpen(false);
-          }
-        }}
+        onOpenChange={setDrawerOpen}
       >
         <nav aria-label="Primary">
           <ul style={{ listStyle: "none", padding: "0" }}>
-            {items?.map((item) => (
+            {navigation.items.map((item) => (
               <li key={item}>
                 <NavigationItem
                   orientation="vertical"
-                  active={active === item}
+                  active={navigation.active === item}
                   href="#"
                   onClick={(event) => {
                     event.preventDefault();
@@ -235,7 +223,7 @@ const MobileAppHeader: FC<{
                 </NavigationItem>
               </li>
             ))}
-            {utilities?.map((utility) => (
+            {utilities.map((utility) => (
               <li key={utility.key}>
                 <NavigationItem
                   orientation="vertical"
@@ -259,8 +247,9 @@ const MobileAppHeader: FC<{
 
 export const AppHeader = () => {
   const isMobile = useResponsiveProp({ xs: true, md: false }, false);
-
+  const Header = isMobile ? MobileAppHeader : DesktopAppHeader;
   const items = ["Home", "About", "Services", "Contact", "Blog"];
+  const [active, setActive] = useState(items[0]);
 
   const utilities = [
     {
@@ -280,11 +269,10 @@ export const AppHeader = () => {
   return (
     <BorderLayout style={{ width: "100%" }}>
       <BorderItem position="north">
-        {isMobile ? (
-          <MobileAppHeader items={items} utilities={utilities} />
-        ) : (
-          <DesktopAppHeader items={items} utilities={utilities} />
-        )}
+        <Header
+          navigation={{ items, active, onNavigate: setActive }}
+          utilities={utilities}
+        />
       </BorderItem>
       <BorderItem
         style={{

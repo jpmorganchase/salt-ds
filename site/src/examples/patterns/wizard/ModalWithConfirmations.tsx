@@ -4,18 +4,16 @@ import {
   DialogActions,
   DialogContent,
   DialogHeader,
-  FlexLayout,
   GridItem,
   GridLayout,
   StackLayout,
-  type StackLayoutProps,
   Step,
   Stepper,
   Text,
-  useResponsiveProp,
 } from "@salt-ds/core";
 import { SuccessCircleSolidIcon, WarningSolidIcon } from "@salt-ds/icons";
-import { type ElementType, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CancelActions } from "./AccountCancelDialog";
 import { AccountDetailsContent } from "./AccountDetailsContent";
 import { AccountTypeContent } from "./AccountTypeContent";
 import { AdditionalInfoContent } from "./AdditionalInfoContent";
@@ -29,6 +27,7 @@ import { ReviewAccountContent } from "./ReviewAccountContent";
 import type { FormContentProps } from "./types";
 import { useWizardForm } from "./useWizardForm";
 import { getStepStage, validateStep } from "./utils";
+import { WizardActions } from "./WizardActions";
 
 export const ModalWithConfirmations = () => {
   type WizardState = "form" | "cancel-warning" | "success";
@@ -126,36 +125,6 @@ export const ModalWithConfirmations = () => {
     review: <ReviewAccountContent formData={sharedFormProps.formData} />,
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
-
-  const cancel = (
-    <Button
-      sentiment="accented"
-      appearance="transparent"
-      onClick={showCancelWarning}
-    >
-      Cancel
-    </Button>
-  );
-
-  const nextBtn = (
-    <Button sentiment="accented" onClick={handleNext}>
-      {isLastStep ? "Create" : "Next"}
-    </Button>
-  );
-  const prevBtn = !isFirstStep && (
-    <Button sentiment="accented" appearance="bordered" onClick={handlePrevious}>
-      Previous
-    </Button>
-  );
-
   const wizardStatus =
     wizardState === "cancel-warning"
       ? "warning"
@@ -202,41 +171,10 @@ export const ModalWithConfirmations = () => {
                       </GridItem>
                     </GridLayout>
                   </DialogContent>
-                  <DialogActions>
-                    {direction === "column" ? (
-                      <StackLayout gap={1} style={{ width: "100%" }}>
-                        <Button
-                          sentiment="accented"
-                          onClick={closeWizardAndReset}
-                        >
-                          Yes
-                        </Button>
-                        <Button
-                          appearance="bordered"
-                          sentiment="accented"
-                          onClick={backToForm}
-                        >
-                          No
-                        </Button>
-                      </StackLayout>
-                    ) : (
-                      <FlexLayout gap={1}>
-                        <Button
-                          appearance="bordered"
-                          sentiment="accented"
-                          onClick={backToForm}
-                        >
-                          No
-                        </Button>
-                        <Button
-                          sentiment="accented"
-                          onClick={closeWizardAndReset}
-                        >
-                          Yes
-                        </Button>
-                      </FlexLayout>
-                    )}
-                  </DialogActions>
+                  <CancelActions
+                    onContinue={backToForm}
+                    onConfirm={closeWizardAndReset}
+                  />
                 </>
               );
             case "success":
@@ -313,19 +251,12 @@ export const ModalWithConfirmations = () => {
                     {contentByStep[currentStepId as keyof typeof contentByStep]}
                   </DialogContent>
                   <DialogActions>
-                    {direction === "column" ? (
-                      <StackLayout gap={1} style={{ width: "100%" }}>
-                        {nextBtn}
-                        {prevBtn}
-                        {cancel}
-                      </StackLayout>
-                    ) : (
-                      <FlexLayout gap={1}>
-                        {cancel}
-                        {prevBtn}
-                        {nextBtn}
-                      </FlexLayout>
-                    )}
+                    <WizardActions
+                      nextLabel={isLastStep ? "Create" : "Next"}
+                      onNext={handleNext}
+                      onPrevious={isFirstStep ? undefined : handlePrevious}
+                      onCancel={showCancelWarning}
+                    />
                   </DialogActions>
                 </>
               );

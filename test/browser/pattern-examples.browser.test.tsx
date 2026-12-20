@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { AppHeader } from "../../site/src/examples/patterns/app-header/AppHeader";
+import { ResponsiveReverse } from "../../site/src/examples/patterns/button-bar/ResponsiveReverse";
 import { CreditCard } from "../../site/src/examples/patterns/formatted-input/CreditCard";
 import { Currency } from "../../site/src/examples/patterns/formatted-input/Currency";
 import { PhoneNumber } from "../../site/src/examples/patterns/formatted-input/PhoneNumber";
@@ -96,6 +98,43 @@ it("filters literal punctuation in both previews and limits shortcuts to the foc
   expect(alert).toHaveBeenCalledExactlyOnceWith(
     "Set direction to buy triggered",
   );
+});
+
+it("keeps the active page when switching between the header and drawer", async () => {
+  await page.viewport(1180, 800);
+  await renderWithSalt(<AppHeader />);
+  const about = page.getByRole("link", { name: "About" });
+  await about.click();
+  await page.viewport(390, 800);
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await expect.element(about).toHaveAttribute("aria-current", "page");
+
+  const services = page.getByRole("link", { name: "Services" });
+  await services.click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await page.viewport(1180, 800);
+  await expect.element(services).toHaveAttribute("aria-current", "page");
+});
+
+it("keeps focus and tab order when the button bar reverses", async () => {
+  await page.viewport(1180, 800);
+  await renderWithSalt(<ResponsiveReverse />);
+  const buttons = page.getByRole("button");
+  const save = page.getByRole("button", { name: "Save" });
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  save.element().focus();
+
+  await page.viewport(390, 800);
+  await expect.element(buttons.first()).toHaveTextContent("Save");
+  await expect.element(save).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(cancel).toHaveFocus();
+
+  await page.viewport(1180, 800);
+  await expect.element(buttons.first()).toHaveTextContent("Delete");
+  await expect.element(cancel).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(save).toHaveFocus();
 });
 
 it("shows one preferences pane on wide screens in the collapsed example and stacks XS actions", async () => {

@@ -7,13 +7,11 @@ import {
   FlexItem,
   FlexLayout,
   H3,
-  SplitLayout,
   StackLayout,
-  type StackLayoutProps,
   Text,
   useResponsiveProp,
 } from "@salt-ds/core";
-import { type ElementType, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CloseButton } from "./AnnouncementDialog";
 import styles from "./example.module.css";
 
@@ -56,8 +54,7 @@ export const MultiAnnouncementDialog = () => {
   const isFirst = activeIndex === 0;
   const isLast = activeIndex === multiSlideAnnouncementContent.length - 1;
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp({ xs: "column", sm: "row" }, "row");
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Focus heading when active slide changes via navigation
   useEffect(() => {
@@ -80,7 +77,48 @@ export const MultiAnnouncementDialog = () => {
     }
   };
 
-  const primaryLabel = isLast ? "Try it now" : "Next";
+  const goToDashboard = (
+    <Button
+      key="dashboard"
+      sentiment="accented"
+      appearance="transparent"
+      onClick={() => setOpen(false)}
+      style={{ marginInlineEnd: stackActions ? undefined : "auto" }}
+    >
+      Go to dashboard
+    </Button>
+  );
+  const counter = (
+    <Text
+      key="count"
+      color="secondary"
+      style={{
+        alignSelf: "center",
+        marginInlineEnd: stackActions ? undefined : "var(--salt-spacing-200)",
+      }}
+    >
+      {activeIndex + 1} of {multiSlideAnnouncementContent.length}
+    </Text>
+  );
+  const previous = !isFirst && (
+    <Button
+      key="previous"
+      sentiment="accented"
+      appearance="bordered"
+      onClick={handlePrevious}
+    >
+      Previous
+    </Button>
+  );
+  const primary = (
+    <Button
+      key="next"
+      sentiment="accented"
+      onClick={isLast ? () => setOpen(false) : handleNext}
+    >
+      {isLast ? "Try it now" : "Next"}
+    </Button>
+  );
 
   return (
     <>
@@ -121,75 +159,12 @@ export const MultiAnnouncementDialog = () => {
             </FlexItem>
           </FlexLayout>
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              <Text color="secondary" style={{ textAlign: "center" }}>
-                {`${activeIndex + 1} of ${multiSlideAnnouncementContent.length}`}
-              </Text>
-              <Button
-                sentiment="accented"
-                onClick={isLast ? () => setOpen(false) : handleNext}
-                style={{ width: "100%" }}
-              >
-                {primaryLabel}
-              </Button>
-              {!isFirst && (
-                <Button
-                  sentiment="accented"
-                  appearance="bordered"
-                  onClick={handlePrevious}
-                  style={{ width: "100%" }}
-                >
-                  Previous
-                </Button>
-              )}
-              <Button
-                sentiment="accented"
-                appearance="transparent"
-                onClick={() => setOpen(false)}
-                style={{ width: "100%" }}
-              >
-                Go to dashboard
-              </Button>
-            </StackLayout>
-          ) : (
-            <SplitLayout
-              startItem={
-                <Button
-                  sentiment="accented"
-                  appearance="transparent"
-                  onClick={() => setOpen(false)}
-                >
-                  Go to dashboard
-                </Button>
-              }
-              endItem={
-                <StackLayout direction="row" gap={3} align="center">
-                  <Text color="secondary">
-                    {`${activeIndex + 1} of ${multiSlideAnnouncementContent.length}`}
-                  </Text>
-                  <StackLayout direction="row" gap={1} align="center">
-                    {!isFirst && (
-                      <Button
-                        sentiment="accented"
-                        appearance="bordered"
-                        onClick={handlePrevious}
-                      >
-                        Previous
-                      </Button>
-                    )}
-                    <Button
-                      sentiment="accented"
-                      onClick={isLast ? () => setOpen(false) : handleNext}
-                    >
-                      {primaryLabel}
-                    </Button>
-                  </StackLayout>
-                </StackLayout>
-              }
-            />
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions
+            ? [counter, primary, previous, goToDashboard]
+            : [goToDashboard, counter, previous, primary]}
         </DialogActions>
       </Dialog>
     </>
