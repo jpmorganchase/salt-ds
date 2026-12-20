@@ -1,4 +1,9 @@
-import { useControlled, useForkRef, useFormFieldProps } from "@salt-ds/core";
+import {
+  useControlled,
+  useEventCallback,
+  useForkRef,
+  useFormFieldProps,
+} from "@salt-ds/core";
 import type { DateFrameworkType, Timezone } from "@salt-ds/date-adapters";
 import {
   type SyntheticEvent,
@@ -222,17 +227,21 @@ export function useDatePicker(
   });
 
   const [cancelled, setCancelled] = useState<boolean>(false);
+  const cancelSelection = useEventCallback(() => {
+    setCancelled(true);
+    onCancel?.();
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: should run when open changes and not selected date or value
   useEffect(() => {
     if (open) {
       previousSelectedDate.current = selectedDate;
-      if (enableApply) {
-        setOnDismiss(cancel);
-      }
+      setOnDismiss(() => {
+        if (enableApply) cancelSelection();
+      });
       setCancelled(false);
     }
-  }, [enableApply, open, setOnDismiss, setCancelled]);
+  }, [enableApply, open, setOnDismiss, cancelSelection]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: avoid excessive re-rendering
   useEffect(() => {
@@ -441,11 +450,10 @@ export function useDatePicker(
 
   const cancel = useCallback(
     (event?: Event) => {
-      setCancelled(true);
       setOpen(false, event, "cancel");
-      onCancel?.();
+      cancelSelection();
     },
-    [setOpen, onCancel],
+    [setOpen, cancelSelection],
   );
 
   const returnValue = {

@@ -220,6 +220,35 @@ export function registerAdapterTests(
         await expectCalendarCount(0);
       });
 
+      it("SHOULD return focus to the end input only when the controlled calendar closes", async () => {
+        const onOpenChange = vi.fn();
+        const onCancel = vi.fn();
+        const picker = (open: boolean) => (
+          <Range
+            enableApply
+            open={open}
+            onOpenChange={onOpenChange}
+            onCancel={onCancel}
+          />
+        );
+        const { rerender } = await render(picker(false));
+        await endInput().click();
+        await userEvent.keyboard("{ArrowDown}");
+        await rerender(picker(true));
+        await expectCalendarCount(2);
+        onOpenChange.mockClear();
+
+        await userEvent.keyboard("{Escape}");
+        expect(onOpenChange.mock.calls).toEqual([[false, "escape-key"]]);
+        expect(onCancel).not.toHaveBeenCalled();
+        await expect.element(endInput()).not.toHaveFocus();
+
+        await rerender(picker(false));
+        await expectCalendarCount(0);
+        expect(onCancel).toHaveBeenCalledOnce();
+        await expect.element(endInput()).toHaveFocus();
+      });
+
       it("SHOULD hide calendar upon focus out", async () => {
         await render(<Range />);
         await startInput().click();

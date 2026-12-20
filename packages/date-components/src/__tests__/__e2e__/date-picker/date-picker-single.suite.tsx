@@ -206,10 +206,39 @@ export function registerAdapterTests(
       });
 
       it("SHOULD dismiss the calendar on an outside press", async () => {
-        await render(<Single defaultOpen />);
+        const onOpenChange = vi.fn();
+        const onCancel = vi.fn();
+        await render(
+          <>
+            <Single
+              defaultOpen
+              enableApply
+              defaultSelectedDate={initialDate}
+              onOpenChange={onOpenChange}
+              onCancel={onCancel}
+            />
+            <input
+              aria-label="Notes"
+              style={{ position: "fixed", top: 20, left: 20 }}
+            />
+          </>,
+        );
         await expect.element(page.getByRole("application")).toBeInTheDocument();
-        pressOutside();
+        await page
+          .getByRole("button", {
+            name: adapter.format(updatedDate, "dddd DD MMMM YYYY"),
+          })
+          .click();
+        await expect
+          .element(textInput())
+          .toHaveValue(updatedFormattedDateValue);
+        const notes = page.getByLabelText("Notes");
+        await notes.click();
         await expectCalendarClosed();
+        await expect.element(notes).toHaveFocus();
+        expect(onOpenChange.mock.calls).toEqual([[false, "outside-press"]]);
+        expect(onCancel).toHaveBeenCalledOnce();
+        await expect.element(textInput()).toHaveValue(initialDateValue);
       });
 
       it("SHOULD be able to control the overlay open state", async () => {
@@ -217,16 +246,14 @@ export function registerAdapterTests(
         await expectCalendarClosed();
         await textInput().click();
         await expectCalendarClosed();
-        await openCalendar();
-        await page
-          .getByRole("button", { name: "Cancel no date selected" })
-          .click();
-        await expectCalendarClosed();
-        await openCalendar();
-        await page
-          .getByRole("button", { name: "Apply no date selected" })
-          .click();
-        await expectCalendarClosed();
+        for (const action of ["Cancel", "Apply"]) {
+          await userEvent.keyboard("{ArrowDown}");
+          await page
+            .getByRole("button", { name: `${action} no date selected` })
+            .click();
+          await expectCalendarClosed();
+          await expect.element(textInput()).toHaveFocus();
+        }
       });
     });
 

@@ -7,7 +7,12 @@ import {
   useDismiss,
   useInteractions,
 } from "@floating-ui/react";
-import { createContext, useControlled, useFloatingUI } from "@salt-ds/core";
+import {
+  createContext,
+  useControlled,
+  useFloatingUI,
+  useIsomorphicLayoutEffect,
+} from "@salt-ds/core";
 import {
   type ReactNode,
   useCallback,
@@ -153,13 +158,16 @@ export const DatePickerOverlayProvider: React.FC<
   interactions,
   readOnly,
 }) => {
-  const [open, setOpenState, isOpenControlled] = useControlled({
+  const [open, setOpenState] = useControlled({
     controlled: openProp,
     default: Boolean(defaultOpen),
     name: "DatePicker",
     state: "openDatePickerOverlay",
   });
   const triggeringElementRef = useRef<HTMLElement | null>(null);
+  const closeReasonRef = useRef<DatePickerOpenChangeReason | undefined>(
+    undefined,
+  );
   const initialFocusRef = useRef<HTMLElement | null>(null);
   const [focused, setFocused] = useState(false);
   const onDismissCallback = useRef<((event?: Event) => void) | undefined>(
@@ -173,31 +181,46 @@ export const DatePickerOverlayProvider: React.FC<
         }
         triggeringElementRef.current = document.activeElement as HTMLElement;
         setFocused(true);
-      } else if (!isOpenControlled && reason !== "focus-out") {
-        const trigger = triggeringElementRef.current as HTMLElement;
-        if (trigger) {
-          trigger.focus();
-        }
-        if (trigger instanceof HTMLInputElement) {
-          setTimeout(() => {
-            trigger.setSelectionRange(0, trigger.value.length);
-          }, 1);
-        }
-        triggeringElementRef.current = null;
+      } else {
+        closeReasonRef.current = reason;
       }
       setOpenState(newOpen);
       onOpenChange?.(newOpen, reason);
-
-      if (
-        reason === "focus-out" ||
-        reason === "escape-key" ||
-        (reason === "outside-press" && onDismissCallback.current)
-      ) {
-        onDismissCallback?.current?.();
-      }
     },
-    [isOpenControlled, onOpenChange, readOnly],
+    [onOpenChange, readOnly],
   );
+
+  // A controlled picker can decline the close request. Wait until it closes
+  // before discarding the pending selection or moving keyboard focus.
+  useIsomorphicLayoutEffect(() => {
+    const reason = closeReasonRef.current;
+    closeReasonRef.current = undefined;
+    if (open) return;
+
+    const trigger = triggeringElementRef.current;
+    triggeringElementRef.current = null;
+
+    if (
+      reason === "focus-out" ||
+      reason === "escape-key" ||
+      reason === "outside-press"
+    ) {
+      onDismissCallback.current?.();
+    }
+
+    if (
+      trigger &&
+      (reason === "escape-key" || reason === "apply" || reason === "cancel") &&
+      trigger.ownerDocument.activeElement === trigger.ownerDocument.body
+    ) {
+      trigger.focus();
+      if (trigger instanceof HTMLInputElement) {
+        setTimeout(() => {
+          trigger.setSelectionRange(0, trigger.value.length);
+        }, 1);
+      }
+    }
+  }, [open]);
 
   const openState = open && !readOnly;
   const floatingUIResult = useFloatingUI({
