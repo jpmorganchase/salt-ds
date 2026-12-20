@@ -35,10 +35,7 @@ const ResetAdornment = () => {
             aria-label={`Reset ${formFieldLabel}`}
             onClick={() => {
               setValue(defaultValue);
-              announce(
-                `${formFieldLabel} value was reset ${defaultValue}`,
-                1000,
-              );
+              announce(`${formFieldLabel} reset to ${defaultValue}`);
             }}
           >
             <RefreshIcon aria-hidden />
@@ -86,10 +83,7 @@ const SyncAdornment = () => {
             appearance="solid"
             onClick={() => {
               setValue(randomLiveValue);
-              announce(
-                `Sync ${formFieldLabel} value with live value ${randomLiveValue}`,
-                1000,
-              );
+              announce(`${formFieldLabel} synced to ${randomLiveValue}`);
             }}
           >
             <SyncIcon aria-hidden />
