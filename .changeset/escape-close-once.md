@@ -2,4 +2,4 @@
 "@salt-ds/core": patch
 ---
 
-Fixed an issue in React 16 where pressing Escape once could call `onOpenChange` twice on floating components such as `Dialog` and `Drawer`.
+Fixed duplicate `onOpenChange` calls when pressing Escape in a controlled `Menu` and in floating components such as `Dialog`, `Drawer`, `Toggletip` and `MegaMenu` on React 16.
