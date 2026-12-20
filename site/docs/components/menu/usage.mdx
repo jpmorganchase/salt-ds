@@ -48,7 +48,7 @@ The examples illustrate composition; connect each command to an application acti
 
 A menu command can open a dialog to collect more information or confirm an action. Keep the dialog outside the menu panel so closing the menu does not unmount it. Activating the command should close the menu and move focus into the dialog; for destructive confirmation, give Cancel initial focus.
 
-The menu item is a temporary focus target. Plan where focus returns on Cancel or Escape and where it moves if the action removes the record. See [Returning focus after an action](/salt/getting-started/fixing-accessibility#returning-focus-after-an-action). Verify the menu-to-dialog handoff with both keyboard and pointer activation; rendering the two components together does not establish correct focus behavior.
+On **Cancel** or <kbd>Escape</kbd>, [return focus to the menu trigger](../dialog/accessibility#returning-focus-after-an-action). If the action removes the record, move focus to a control on a remaining record or to an action such as **Add record**. Test the handoff between the menu and dialog with both keyboard and pointer activation.
 
 For deletion, wait for the user to confirm before sending the request. Prevent duplicate requests while it is pending. Keep progress and [recovery actions](#action-outcomes) available in the owning view if the dialog closes.
 
