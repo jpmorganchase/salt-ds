@@ -87,16 +87,6 @@ export interface InputProps
   bordered?: boolean;
 }
 
-function isEmptyReadOnlyValue(
-  value: InputProps["value"] | InputProps["defaultValue"],
-) {
-  return (
-    value == null ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  );
-}
-
 export const Input = forwardRef<HTMLDivElement, InputProps>(
   function Input(props, ref) {
     const { className, props: finalProps } = useClassNameInjection(
@@ -163,25 +153,13 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
 
     const [focused, setFocused] = useState(false);
 
-    const isValueEmptyReadOnly = isReadOnly && isEmptyReadOnlyValue(valueProp);
-    const isDefaultValueEmptyReadOnly =
-      isReadOnly && isEmptyReadOnlyValue(defaultValueProp);
-    const controlledValue =
-      valueProp === undefined
-        ? undefined
-        : isValueEmptyReadOnly
-          ? emptyReadOnlyMarker
-          : valueProp;
-    const defaultValue = isDefaultValueEmptyReadOnly
-      ? emptyReadOnlyMarker
-      : defaultValueProp;
-
     const {
       "aria-describedby": inputDescribedBy,
       "aria-labelledby": inputLabelledBy,
       onBlur,
       onChange: inputOnChange,
       onFocus,
+      placeholder: inputPlaceholder = placeholder,
       required: inputPropsRequired,
       ...restInputProps
     } = inputProps;
@@ -191,8 +169,8 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       : inputPropsRequired;
 
     const [value, setValue] = useControlled({
-      controlled: controlledValue,
-      default: defaultValue,
+      controlled: valueProp,
+      default: defaultValueProp,
       name: "Input",
       state: "value",
     });
@@ -263,7 +241,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
           onBlur={handleBlur}
           onChange={handleChange}
           onFocus={!isDisabled ? handleFocus : undefined}
-          placeholder={placeholder}
+          placeholder={isReadOnly ? emptyReadOnlyMarker : inputPlaceholder}
           value={value}
           {...restA11yProps}
           {...restInputProps}

@@ -354,22 +354,60 @@ describe("GIVEN an Input", () => {
     describe("AND empty", () => {
       it("THEN should render an emdash by default", async () => {
         await renderWithSalt(<Input readOnly />);
-        await expect.element(textbox()).toHaveValue("—");
+        await expect.element(textbox()).toHaveAttribute("placeholder", "—");
       });
 
       it("THEN should show an emdash for an empty default value", async () => {
         await renderWithSalt(<Input defaultValue="" readOnly />);
-        await expect.element(textbox()).toHaveValue("—");
+        await expect.element(textbox()).toHaveAttribute("placeholder", "—");
       });
 
       it("THEN should show an emdash for a controlled empty value", async () => {
         await renderWithSalt(<Input value="" readOnly />);
-        await expect.element(textbox()).toHaveValue("—");
+        await expect.element(textbox()).toHaveAttribute("placeholder", "—");
       });
 
       it("THEN should render a custom marker", async () => {
         await renderWithSalt(<Input emptyReadOnlyMarker="#" readOnly />);
-        await expect.element(textbox()).toHaveValue("#");
+        await expect.element(textbox()).toHaveAttribute("placeholder", "#");
+      });
+
+      it("leaves the field empty when it becomes editable", async () => {
+        const { rerender } = await renderWithSalt(<Input readOnly />);
+        await rerender(<Input />);
+        await expect.element(textbox()).toHaveValue("");
+      });
+
+      it("distinguishes an empty field from a value matching the marker when FormField toggles read-only", async () => {
+        const field = (readOnly: boolean) => (
+          <form aria-label="Details">
+            <FormField readOnly={readOnly}>
+              <FormFieldLabel>Reference</FormFieldLabel>
+              <Input
+                name="reference"
+                placeholder="Enter a reference"
+                emptyReadOnlyMarker="None"
+              />
+            </FormField>
+          </form>
+        );
+        const { rerender } = await renderWithSalt(field(false));
+        const form = page.getByRole("form").element() as HTMLFormElement;
+        await rerender(field(true));
+        await expect.element(textbox()).toHaveAttribute("placeholder", "None");
+        await expect.element(textbox()).toHaveValue("");
+        expect(new FormData(form).getAll("reference")).toEqual([""]);
+        await rerender(field(false));
+        await expect
+          .element(textbox())
+          .toHaveAttribute("placeholder", "Enter a reference");
+        await expect.element(textbox()).toHaveValue("");
+
+        await textbox().fill("None");
+        await rerender(field(true));
+        expect(new FormData(form).getAll("reference")).toEqual(["None"]);
+        await rerender(field(false));
+        await expect.element(textbox()).toHaveValue("None");
       });
     });
 

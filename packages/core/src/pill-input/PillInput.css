@@ -315,3 +315,9 @@
   color: var(--salt-content-secondary-foreground);
   font-weight: var(--salt-text-fontWeight-lighter);
 }
+
+.saltPillInput-input[readonly]::placeholder {
+  color: inherit;
+  font-weight: inherit;
+  opacity: 1;
+}

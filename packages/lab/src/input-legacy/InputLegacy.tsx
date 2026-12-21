@@ -126,12 +126,6 @@ function mergeA11yProps(
   };
 }
 
-function isEmptyReadOnlyValue(
-  value: InputLegacyProps["value"] | InputLegacyProps["defaultValue"],
-) {
-  return value == null || value === "";
-}
-
 /**
  * @deprecated Use `Input` from `@salt-ds/core` instead.
  */
@@ -211,22 +205,9 @@ export const InputLegacy = forwardRef<HTMLInputElement, InputLegacyProps>(
       inputPropsProp,
       misplacedAriaProps,
     );
-    const isValueEmptyReadOnly = isReadOnly && isEmptyReadOnlyValue(valueProp);
-    const isDefaultValueEmptyReadOnly =
-      isReadOnly && isEmptyReadOnlyValue(defaultValueProp);
-    const controlledValue =
-      valueProp === undefined
-        ? undefined
-        : isValueEmptyReadOnly
-          ? emptyReadOnlyMarker
-          : valueProp;
-    const defaultValue = isDefaultValueEmptyReadOnly
-      ? emptyReadOnlyMarker
-      : defaultValueProp;
-
     const [value, setValue] = useControlled({
-      controlled: controlledValue,
-      default: defaultValue,
+      controlled: valueProp,
+      default: defaultValueProp,
       name: "Input",
       state: "value",
     });
@@ -296,6 +277,9 @@ export const InputLegacy = forwardRef<HTMLInputElement, InputLegacyProps>(
           className={clsx(withBaseName("input"), inputProps?.className)}
           disabled={isDisabled}
           ref={handleRef}
+          placeholder={
+            isReadOnly ? emptyReadOnlyMarker : inputProps.placeholder
+          }
           value={value}
           onBlur={handleBlur}
           onChange={handleChange}
