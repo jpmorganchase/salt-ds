@@ -7,6 +7,7 @@ import {
 } from "@floating-ui/react";
 import { type ReactNode, useState } from "react";
 import { useControlled } from "../utils";
+import { useFloatingOpenChange } from "../utils/useFloatingUI/useFloatingOpenChange";
 import { ToggletipContext } from "./ToggletipContext";
 
 export interface ToggletipProps {
@@ -42,10 +43,10 @@ export const Toggletip = ({
     state: "open",
   });
 
-  const handleOpenChange = (newOpen: boolean) => {
+  const handleOpenChange = useFloatingOpenChange((newOpen) => {
     setOpenState(newOpen);
     onOpenChange?.(newOpen);
-  };
+  });
 
   const [reference, setReference] = useState<HTMLButtonElement | null>(null);
   const [floating, setFloating] = useState<HTMLDivElement | null>(null);
