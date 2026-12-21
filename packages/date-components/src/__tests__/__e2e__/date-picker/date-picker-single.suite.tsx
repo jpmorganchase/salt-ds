@@ -282,6 +282,46 @@ export function registerAdapterTests(
         expect(onDismiss).toHaveBeenCalledOnce();
       });
 
+      it("SHOULD cancel the draft when closing also removes the Apply controls", async () => {
+        const onCancel = vi.fn();
+        const onOpenChange = vi.fn();
+        const picker = (open: boolean) => (
+          <DatePicker
+            selectionVariant="single"
+            open={open}
+            enableApply={open}
+            defaultSelectedDate={initialDate}
+            onCancel={onCancel}
+            onOpenChange={onOpenChange}
+          >
+            <DatePickerTrigger>
+              <DatePickerSingleInput />
+            </DatePickerTrigger>
+            {open && (
+              <DatePickerOverlay>
+                <DatePickerSingleGridPanel />
+                <DatePickerActions selectionVariant="single" />
+              </DatePickerOverlay>
+            )}
+          </DatePicker>
+        );
+        const { rerender } = await render(picker(true));
+        await page
+          .getByRole("button", {
+            name: adapter.format(updatedDate, "dddd DD MMMM YYYY"),
+          })
+          .click();
+        await expect
+          .element(textInput())
+          .toHaveValue(updatedFormattedDateValue);
+        await userEvent.keyboard("{Escape}");
+        expect(onOpenChange.mock.calls).toEqual([[false, "escape-key"]]);
+        expect(onCancel).not.toHaveBeenCalled();
+        await rerender(picker(false));
+        expect(onCancel).toHaveBeenCalledOnce();
+        await expect.element(textInput()).toHaveValue(initialDateValue);
+      });
+
       it("SHOULD stop canceling on dismissal when enableApply is turned off", async () => {
         const onCancel = vi.fn();
         const { rerender } = await render(

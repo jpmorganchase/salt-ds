@@ -231,14 +231,16 @@ export function useDatePicker(
     setCancelled(true);
     onCancel?.();
   }, [onCancel]);
+  const applyWhileOpen = useRef(enableApply);
   const dismissSelection = useEventCallback(() => {
-    // Apply mode can be switched off while the calendar is open.
-    if (enableApply) cancelSelection();
+    // Closing a controlled picker can also remove its Apply controls.
+    if (applyWhileOpen.current) cancelSelection();
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: should run when open changes and not selected date or value
   useEffect(() => {
     if (open) {
+      applyWhileOpen.current = enableApply;
       previousSelectedDate.current = selectedDate;
       if (enableApply) setOnDismiss(dismissSelection);
       setCancelled(false);
