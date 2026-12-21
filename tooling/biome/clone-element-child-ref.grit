@@ -18,11 +18,11 @@ JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[
     `React.cloneElement`
   },
   $props <: JsObjectExpression(members=$members),
-  $members <: contains or {
+  $members <: [..., or {
     JsPropertyObjectMember(name=r"ref", value=$value) as $ref where {
       $value <: not `getRefFromChildren($child)`
     },
     JsShorthandPropertyObjectMember(name=r"ref") as $ref
-  },
+  }, ...],
   register_diagnostic(span=$ref, message="cloneElement replaces the child's ref. Merge it with the child's own ref, for example with useForkRef(getRefFromChildren(children), ref).", severity="warn")
 }

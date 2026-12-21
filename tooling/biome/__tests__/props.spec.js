@@ -47,7 +47,7 @@ it("does not suppress a clone ref diagnostic because a different clone preserves
     `cloneElement(child, {});
 cloneElement(child, { ref: getRefFromChildren(child) });
 cloneElement(child, { ref: getRefFromChildren(otherChild) });
-React.cloneElement(child, { ref });
+React.cloneElement(child, { id, ref, className });
 const handleRef = useForkRef(getRefFromChildren(child), ref);
 cloneElement(child, {
   // biome-ignore lint/plugin/clone-element-child-ref: handleRef merges this child's ref.
@@ -80,4 +80,27 @@ const Correct = ({ id, ...rest }) => <li {...getItemProps(rest)} {...metadata} /
     [5, "error"],
     [7, "error"],
   ]);
+});
+
+it("allows a data spread when a callback has an unrelated rest parameter of the same name", () => {
+  const diagnostics = lintFixture(
+    "props-getter-before-rest.grit",
+    `function Panel() {
+  const metadata = { "data-record-id": "42" };
+  const render = ({ ...metadata }) => <span {...metadata} />;
+  return <div {...getFloatingProps()} {...metadata}>{render({})}</div>;
+}`,
+    0,
+  );
+  expect(diagnostics).toEqual([]);
+});
+
+it("allows refs passed to a nested input without replacing the cloned child's ref", () => {
+  const diagnostics = lintFixture(
+    "clone-element-child-ref.grit",
+    `cloneElement(child, { inputProps: { ref } });
+React.cloneElement(child, { inputProps: { ref: inputRef }, disabled: true });`,
+    0,
+  );
+  expect(diagnostics).toEqual([]);
 });

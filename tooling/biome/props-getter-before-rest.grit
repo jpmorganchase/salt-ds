@@ -20,8 +20,15 @@ or {
     JsFunctionExpression(),
     JsArrowFunctionExpression()
   } as $function,
-  $function <: contains JsObjectBindingPatternRest(binding=$restBinding) where {
-    $restBinding <: $restName
+  // Ignore destructuring in nested functions with a different binding of the same name.
+  $function <: contains JsObjectBindingPatternRest(binding=$restBinding) as $binding where {
+    $restBinding <: $restName,
+    $binding <: within or {
+      JsFunctionDeclaration(),
+      JsFunctionExpression(),
+      JsArrowFunctionExpression()
+    } as $owner,
+    $owner <: $function
   },
   $getter <: JsCallExpression(callee=r"get(?:Floating|Reference|Item)Props", arguments=JsCallArguments(args=[
   ])),
