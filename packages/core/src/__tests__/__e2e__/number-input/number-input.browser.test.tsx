@@ -463,10 +463,9 @@ describe("Number Input", () => {
       );
       await input().fill("0.0000001");
       await userEvent.tab();
-      const field = input().element() as HTMLInputElement;
-      field.focus();
-      field.setSelectionRange(field.value.length, field.value.length);
-      await userEvent.keyboard("{Backspace}");
+      await expect.element(input()).toHaveValue("0.0000001");
+      await userEvent.tab({ shift: true });
+      await userEvent.keyboard("{ArrowRight}{Backspace}");
       await expect.element(input()).toHaveValue("0.000000");
     });
 
