@@ -135,6 +135,31 @@ Install the font.<SiteOnly> See the member guide.</SiteOnly> Add the CSS.
     );
   });
 
+  it("marks props required by only one variant as conditional", async () => {
+    const ctx = createContext({
+      props: {
+        get: () => ({
+          props: {
+            selected: {
+              name: "selected",
+              type: { name: "string[]" },
+              required: true,
+              description:
+                "Selected values. Required when selection is enabled.",
+            },
+          },
+        }),
+      },
+    });
+    const markdown = await toMarkdown(
+      '<PropsTable componentName="MenuGroup" />',
+      ctx,
+    );
+    expect(markdown).toContain(
+      "| `selected` (conditionally required) | `string[]` | - | Selected values. Required when selection is enabled. |",
+    );
+  });
+
   it.each(["\n", "\r\n", "\r"])(
     "keeps every props-table cell when a default contains %j line endings",
     async (lineEnding) => {

@@ -174,6 +174,29 @@ describe("salt-check", () => {
     },
   );
 
+  it.each(["compiler", "fallback"])(
+    "ignores classes in JSX expressions but still checks CSS values (%s)",
+    (mode) => {
+      const root = project({
+        "src/App.tsx": `const view = <>
+  <div className={selected ? "--salt-selected" : "--salt-plain"} />
+  <div className={clsx("base --salt-base", { active: on }, on && "--salt-active")}
+    style={{ color: "var(--salt-missing)" }} />
+  <div className={css({ color: "var(--salt-unknown)" })} />
+</>;
+const className = "--salt-compact";`,
+      });
+      const { code, log } = check(root, ["src", "--json"], {
+        typescript: mode === "compiler" ? ts : {},
+      });
+      expect(code).toBe(1);
+      expect(JSON.parse(log[0]).problems).toMatchObject([
+        { line: 4, message: expect.stringContaining("--salt-missing") },
+        { line: 5, message: expect.stringContaining("--salt-unknown") },
+      ]);
+    },
+  );
+
   it("reports deprecated, unknown and palette tokens in CSS, ignores comments, and reports declarations as overrides", () => {
     const root = project({
       "src/app.css": `/* --salt-size-border in a comment */
@@ -972,6 +995,7 @@ export const A = () => <b style={{ padding: "var(--salt-size-border)" }} />;
         "salt-check: checked 0 files: 0 errors, 0 warnings.",
       ],
     });
+    expect(check(root, ["--changed", "src"]).code).toBe(0);
     // Git quotes non-ASCII names unless they're NUL-separated.
     write(
       root,
@@ -981,6 +1005,15 @@ export const A = () => <b style={{ padding: "var(--salt-size-border)" }} />;
     const { code, log } = check(root, ["--changed"]);
     expect(code).toBe(1);
     expect(log.at(-1)).toBe("salt-check: checked 1 file: 1 error, 0 warnings.");
+    write(root, "src-other/app.css", ".a { color: var(--salt-missing); }");
+    for (const scope of ["src", "src/Überblick.css"]) {
+      const scoped = check(root, ["--changed", scope, "--json"]);
+      expect(scoped.code).toBe(1);
+      expect(JSON.parse(scoped.log[0])).toMatchObject({
+        files: 1,
+        problems: [{ file: path.join("src", "Überblick.css") }],
+      });
+    }
   });
 
   it("checks every file with --changed before the first commit", () => {

@@ -4,7 +4,10 @@ import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
-import { formatPropType } from "../../../site/src/components/components/formatPropType.mjs";
+import {
+  formatPropType,
+  requiredLabel,
+} from "../../../site/src/components/components/formatPropType.mjs";
 
 /**
  * A props table and its notes, which `placeExamples` keeps on the page or
@@ -630,10 +633,13 @@ function componentApi(componentName, component, packageDirectory, ctx) {
         ],
         ...props.map((prop) => {
           const { text, tags } = splitJsDocTags(prop.description ?? "");
+          const name = [u.inlineCode(prop.name)];
+          const required = requiredLabel(prop.required, prop.description);
+          if (required === "Yes") name.push(u.text(" (required)"));
+          if (required === "Conditional")
+            name.push(u.text(" (conditionally required)"));
           return [
-            prop.required
-              ? [u.inlineCode(prop.name), u.text(" (required)")]
-              : [u.inlineCode(prop.name)],
+            name,
             [u.inlineCode(typeOf(prop))],
             propDefault(prop, tags),
             propDescription(tags, text),

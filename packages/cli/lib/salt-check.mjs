@@ -42,7 +42,7 @@ Options:
   --project <path>  Application whose Salt packages to use (default: cwd)
   --script-project  Use the package running this npm, Yarn or pnpm script;
                     init adds this to keep the scope after a script changes cwd
-  --changed         Check only files changed since the last commit
+  --changed         Limit checks to changed files, within any paths given
   --json            Print the results as JSON
   --help            Show this help
 
@@ -249,17 +249,15 @@ function listFiles({ project, paths, changed, cwd }) {
       .relative(project, file)
       .split(path.sep)
       .some((part) => SKIPPED_DIRECTORIES.has(part));
+  const targets = paths.map((target) => {
+    const given = path.resolve(cwd, target);
+    if (!existsSync(given))
+      throw new SetupError(`No such file or folder: ${target}`);
+    // Real, like the project and cwd, so Git paths can be compared directly.
+    return realpathSync(given);
+  });
   let files;
-  if (paths.length > 0) {
-    files = paths.flatMap((target) => {
-      const given = path.resolve(cwd, target);
-      if (!existsSync(given))
-        throw new SetupError(`No such file or folder: ${target}`);
-      // Real, like the cwd, so that paths from one print relative to it.
-      const full = realpathSync(given);
-      return statSync(full).isDirectory() ? walk(full) : [full];
-    });
-  } else if (changed) {
+  if (changed) {
     let hasCommit = true;
     try {
       git(project, ["rev-parse", "--verify", "--quiet", "HEAD"]);
@@ -281,6 +279,18 @@ function listFiles({ project, paths, changed, cwd }) {
         "--changed needs a Git repository. Pass the files to check instead.",
       );
     }
+    if (targets.length) {
+      files = files.filter((file) =>
+        targets.some(
+          (target) =>
+            file === target || file.startsWith(path.join(target, path.sep)),
+        ),
+      );
+    }
+  } else if (targets.length) {
+    files = targets.flatMap((target) =>
+      statSync(target).isDirectory() ? walk(target) : [target],
+    );
   } else {
     try {
       files = git(project, [
@@ -314,9 +324,9 @@ function loadTypeScript(project, cwd) {
   return undefined;
 }
 
-// A quoted class list may contain a complete --salt-* class name.
-function isClassValue(text, position) {
-  return /\bclass(?:Name)?\s*=\s*(?:\{\s*)?$/.test(text.slice(0, position));
+// Class builders can include CSS-in-JS such as css({ color: "var(--salt-…)" }).
+function isClassList(value) {
+  return value.includes("--salt-") && !/\bvar\(/i.test(value);
 }
 
 /**
@@ -326,6 +336,13 @@ function isClassValue(text, position) {
  */
 function blankComments(text, { lineComments, style = false }) {
   const blank = (part) => part.replace(/[^\n]/g, " ");
+  const classStarts = new Set();
+  if (!style) {
+    for (const match of text.matchAll(/\bclass(?:Name)?\s*=\s*/g)) {
+      classStarts.add(match.index + match[0].length);
+    }
+  }
+  let classDepth = 0;
   let result = "";
   let i = 0;
   while (i < text.length) {
@@ -344,7 +361,7 @@ function blankComments(text, { lineComments, style = false }) {
       end = Math.min(end + 1, text.length);
       const value = text.slice(i, end);
       result +=
-        !style && value.includes("--salt-") && isClassValue(text, i)
+        (classDepth || classStarts.has(i)) && isClassList(value)
           ? blank(value)
           : value;
     } else if (
@@ -371,6 +388,9 @@ function blankComments(text, { lineComments, style = false }) {
       end = close < 0 ? text.length : close;
       result += blank(text.slice(i, end));
     } else {
+      // Track braces in className={...} outside strings and comments.
+      if (char === "{" && (classDepth || classStarts.has(i))) classDepth++;
+      else if (classDepth && char === "}") classDepth--;
       end = i + 1;
       result += char;
     }
@@ -1042,11 +1062,16 @@ function checkScript({
         // The source text, quotes and all, so escapes such as `\t` don't
         // shift positions; a template part ends with the `${` that follows.
         const start = node.getStart(sourceFile);
-        const valueStart =
-          ts.isTemplateMiddle(node) || ts.isTemplateTail(node)
-            ? node.parent.parent.getStart(sourceFile)
-            : start;
-        if (!isClassValue(text, valueStart)) {
+        const owner = ts.findAncestor(
+          node,
+          (parent) =>
+            ts.isJsxAttribute(parent) || ts.isVariableDeclaration(parent),
+        );
+        if (
+          !owner ||
+          !/^class(?:Name)?$/.test(owner.name.getText(sourceFile)) ||
+          !isClassList(node.text)
+        ) {
           uses.push(...tokenUses(text.slice(start, node.getEnd()), start));
         }
       }
