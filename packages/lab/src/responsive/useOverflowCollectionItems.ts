@@ -37,10 +37,9 @@ const defaultChildIdentity = (children: ReactNode) => {
   return `${childLabels.length}:${childLabels.join(":")}`;
 };
 
-const defaultSourceIdentity = (source: WithLabel[]): string => {
-  const labels = source.map(({ label }) => label).join(":");
-  return `${source.length}:${labels}`;
-};
+// A new Tabs ID changes the tab IDs even when all the labels stay the same.
+const defaultSourceIdentity = (source: OverflowSource[]): string =>
+  JSON.stringify(source.map(({ id, label }) => [id, label]));
 // We need to track structural changes to controlled source or child elements.
 // Simple identity won't work as child elements will be different on every render.
 // structural changes are addition or removal of items, reordering items.
