@@ -1,9 +1,8 @@
 import { Button, FlowLayout, StackLayout } from "@salt-ds/core";
 import { Progress } from "@salt-ds/lab";
-import type { ReactElement } from "react";
 import { useSimulatedTask } from "./useSimulatedTask";
 
-export const Delay = (): ReactElement => {
+export const Delay = () => {
   const quick = useSimulatedTask({ duration: 600 });
   const slow = useSimulatedTask({ duration: 4000 });
 
