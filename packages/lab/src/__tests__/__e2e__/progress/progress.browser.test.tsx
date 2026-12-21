@@ -563,19 +563,24 @@ describe("GIVEN a Progress", () => {
       await expect.poll(barWidth).toBeCloseTo(0.5, 2);
     });
 
-    it("THEN it keeps looping WHEN the value is lost again before the loop ends", async () => {
-      const rendered = await renderWithSalt(
-        <Progress delay={0} label="Uploading" />,
-      );
-      const segment = loop();
-      await rendered.rerender(
-        <Progress delay={0} label="Uploading" value={50} />,
-      );
-      await rendered.rerender(<Progress delay={0} label="Uploading" />);
+    it("keeps the same loop when the value is lost before the current pass ends", async () => {
+      vi.useFakeTimers();
+      mockReducedMotion();
+      try {
+        const rendered = await renderWithSalt(<Progress label="Uploading" />);
+        mockRunningLoop("linear");
+        const segment = loop();
+        expect(segment).not.toBeNull();
+        await rendered.rerender(<Progress label="Uploading" value={50} />);
+        await rendered.rerender(<Progress label="Uploading" />);
 
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // The same segment is still looping, so the loop never restarted
-      expect(loop()).toBe(segment);
+        // Advance a full pass beyond the pending exit.
+        await advanceTime(1000);
+        expect(loop()).toBe(segment);
+        await rendered.unmount();
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("THEN it fills straight away WHEN it's paused", async () => {
@@ -1092,10 +1097,10 @@ describe("GIVEN a Progress", () => {
     try {
       const { InButton } = composedStories;
       const rendered = await renderWithSalt(<InButton delay={1000} />);
-      const button = page
+      const download = page
         .getByRole("button", { name: "Download", exact: true })
-        .nth(0)
-        .element();
+        .first();
+      const button = download.element();
       if (!(button instanceof HTMLButtonElement)) {
         throw new Error("Download button is missing");
       }
@@ -1106,7 +1111,7 @@ describe("GIVEN a Progress", () => {
       };
       const initialBounds = bounds();
 
-      await act(() => button.click());
+      await download.click();
       expect(button.querySelector(".saltProgress")).toBeNull();
       expect(bounds()).toEqual(initialBounds);
       await expect.element(button).toHaveAccessibleName("Download");

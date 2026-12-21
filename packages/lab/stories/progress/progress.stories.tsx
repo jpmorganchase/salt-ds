@@ -550,8 +550,12 @@ export const Delay: StoryFn<StoryArgs> = (args) => {
   return (
     <StackLayout gap={3} style={{ width: 400 }}>
       <FlowLayout gap={1}>
-        <Button onClick={quick.start}>Start a 0.6 second task</Button>
-        <Button onClick={slow.start}>Start a 4 second task</Button>
+        <Button disabled={quick.running} onClick={quick.start}>
+          Start a 0.6 second task
+        </Button>
+        <Button disabled={slow.running} onClick={slow.start}>
+          Start a 4 second task
+        </Button>
       </FlowLayout>
       {quick.running && (
         <Progress label="Quick task" value={quick.value} {...args} />

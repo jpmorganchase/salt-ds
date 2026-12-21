@@ -10,8 +10,12 @@ export const Delay = (): ReactElement => {
   return (
     <StackLayout gap={3} style={{ width: 320 }}>
       <FlowLayout gap={1}>
-        <Button onClick={quick.start}>Start a quick task</Button>
-        <Button onClick={slow.start}>Start a slow task</Button>
+        <Button disabled={quick.running} onClick={quick.start}>
+          Start a quick task
+        </Button>
+        <Button disabled={slow.running} onClick={slow.start}>
+          Start a slow task
+        </Button>
       </FlowLayout>
       {quick.running && (
         <Progress label="Quick task" value={quick.value} delay={1000} />
