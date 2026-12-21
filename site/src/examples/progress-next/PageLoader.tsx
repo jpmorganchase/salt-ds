@@ -1,8 +1,7 @@
 import { StackLayout, Text } from "@salt-ds/core";
 import { Progress } from "@salt-ds/lab";
-import type { ReactElement } from "react";
 
-export const PageLoader = (): ReactElement => (
+export const PageLoader = () => (
   <StackLayout
     align="center"
     gap={3}

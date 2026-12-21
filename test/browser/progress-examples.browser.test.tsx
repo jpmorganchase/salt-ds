@@ -1,11 +1,9 @@
 import { AriaAnnouncerContext } from "@salt-ds/core";
 import { expect, it, vi } from "vitest";
-import {
-  Circular,
-  Indeterminate,
-  PageLoader,
-  States,
-} from "../../site/src/examples/progress-next";
+import { Circular } from "../../site/src/examples/progress-next/Circular";
+import { Indeterminate } from "../../site/src/examples/progress-next/Indeterminate";
+import { PageLoader } from "../../site/src/examples/progress-next/PageLoader";
+import { States } from "../../site/src/examples/progress-next/States";
 import { act, renderWithSalt } from "./render";
 
 it("keeps static documentation previews silent on load and on repeat", async () => {

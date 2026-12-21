@@ -1,8 +1,7 @@
 import { FlowLayout, StackLayout } from "@salt-ds/core";
 import { Progress } from "@salt-ds/lab";
-import type { ReactElement } from "react";
 
-export const States = (): ReactElement => (
+export const States = () => (
   <StackLayout gap={3} style={{ width: 320 }}>
     <Progress label="Uploading report.pdf" value={60} status="paused" />
     <Progress label="Uploading report.pdf" status="success" disableAnnouncer />

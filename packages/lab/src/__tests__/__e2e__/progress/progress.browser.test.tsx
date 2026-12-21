@@ -492,9 +492,12 @@ describe("GIVEN a Progress", () => {
           </AriaAnnouncerContext.Provider>
         );
         const view = await renderWithSalt(task({ label: "Uploading" }));
+        expect(announcer.announce).toHaveBeenCalledWith("Uploading", {});
+        // Strict Mode may run the mount effect twice. Count only subsequent ticks.
+        announcer.announce.mockClear();
         await advanceTime(4000);
         await view.rerender(task({ label: "Uploading files" }));
-        expect(announcer.announce).toHaveBeenCalledTimes(1);
+        expect(announcer.announce).not.toHaveBeenCalled();
         await advanceTime(1000);
         expect(announcer.announce.mock.lastCall?.[0]).toBe("Uploading files");
         await advanceTime(15000);
@@ -505,7 +508,7 @@ describe("GIVEN a Progress", () => {
         );
         await view.rerender(task({ "aria-label": "Processing files" }));
         await advanceTime(10000);
-        expect(announcer.announce).toHaveBeenCalledTimes(6);
+        expect(announcer.announce).toHaveBeenCalledTimes(5);
         await view.unmount();
       } finally {
         vi.useRealTimers();

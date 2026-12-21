@@ -1,8 +1,7 @@
 import { FlowLayout, StackLayout } from "@salt-ds/core";
 import { Progress } from "@salt-ds/lab";
-import type { ReactElement } from "react";
 
-export const Circular = (): ReactElement => (
+export const Circular = () => (
   <StackLayout gap={3}>
     <FlowLayout gap={3} align="center">
       <Progress
