@@ -151,7 +151,7 @@ const MobileAppHeader: FC<Required<HeaderProps>> = ({
     <header>
       <StackLayout
         direction="row"
-        gap={3}
+        gap={2}
         style={{
           width: "100%",
           height: "calc(var(--salt-size-base) + var(--salt-spacing-200))",

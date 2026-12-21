@@ -8,9 +8,8 @@ import {
   StackLayout,
   Text,
 } from "@salt-ds/core";
-import { CallIcon, MessageIcon, UserIcon } from "@salt-ds/icons";
+import { CallIcon, MessageIcon } from "@salt-ds/icons";
 import { useState } from "react";
-import { basicContact } from "./ContactDetails";
 
 const persona = "/img/examples/avatar.png";
 
@@ -83,21 +82,18 @@ export const List = () => {
           }}
         >
           <StackLayout direction={"row"} align="center" gap={1}>
-            <Avatar
-              src={contact.avatarImage as string}
-              aria-label={basicContact.primary}
-              fallbackIcon={<UserIcon />}
-              size={1}
-            />
+            <Avatar aria-hidden src={contact.avatarImage} size={1} />
             <StackLayout direction={"column"} gap={0.5}>
               <Text fontWeight="bolder">{contact.primary}</Text>
               <FlowLayout gap={3}>
                 <FlexLayout gap={1} align="center">
-                  <CallIcon />
+                  <CallIcon aria-hidden />
+                  <span className="salt-visuallyHidden">Phone</span>
                   <Text>{contact.number}</Text>
                 </FlexLayout>
                 <FlexLayout gap={1} align="center">
-                  <MessageIcon />
+                  <MessageIcon aria-hidden />
+                  <span className="salt-visuallyHidden">Email</span>
                   <Text>{contact.email}</Text>
                 </FlexLayout>
               </FlowLayout>

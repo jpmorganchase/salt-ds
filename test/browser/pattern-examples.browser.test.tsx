@@ -3,6 +3,10 @@ import { page, userEvent } from "vitest/browser";
 import { AppHeader } from "../../site/src/examples/patterns/app-header/AppHeader";
 import { ResponsiveReverse } from "../../site/src/examples/patterns/button-bar/ResponsiveReverse";
 import {
+  List as ContactList,
+  WithIcons,
+} from "../../site/src/examples/patterns/contact-details";
+import {
   DynamicLivePreview,
   PreferenceDialog,
   StandardControls,
@@ -311,4 +315,29 @@ it("restores saved experience preferences after Cancel or Escape", async () => {
   }
   await open.click();
   await expect.element(low).toBeChecked();
+});
+
+it("pairs each contact icon with its label and value", async () => {
+  await renderWithSalt(<WithIcons />);
+  const terms = page.getByRole("term");
+  const values = page.getByRole("definition");
+  for (const [index, [label, value]] of [
+    ["Role", "Analyst"],
+    ["Location", "London, GBR"],
+    ["Phone", "+1 (212) 555-0100"],
+    ["Email", "jane.doe@example.com"],
+  ].entries()) {
+    await expect.element(terms.nth(index)).toHaveTextContent(label);
+    await expect.element(values.nth(index)).toHaveTextContent(value);
+  }
+});
+
+it("announces each contact once in the dropdown", async () => {
+  await renderWithSalt(<ContactList />);
+  await page.getByRole("combobox").click();
+  await expect
+    .element(page.getByRole("option", { name: /Logan Rider/ }))
+    .toHaveAccessibleName(
+      "Logan Rider Phone +1 (212) 555-0101 Email logan.rider@company.com",
+    );
 });
