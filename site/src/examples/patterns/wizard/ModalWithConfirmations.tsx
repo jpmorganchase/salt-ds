@@ -101,10 +101,12 @@ export const ModalWithConfirmations = () => {
   const onOpenChange = (value: boolean) => {
     if (value || wizardState === "success") {
       setOpen(value);
-    } else if (wizardState === "cancel-warning") {
-      backToForm();
     } else {
-      showCancelWarning();
+      // Let Escape reach both the panel and document before changing the
+      // dialog content. Otherwise the same key can also dismiss the warning.
+      requestAnimationFrame(
+        wizardState === "cancel-warning" ? backToForm : showCancelWarning,
+      );
     }
   };
 
