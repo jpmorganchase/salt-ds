@@ -18,6 +18,12 @@
   color-scheme: dark;
 }
 
+@supports not selector(:where(*)) {
+  .salt-theme :focus-visible {
+    outline: var(--salt-focused-outline);
+  }
+}
+
 /* This uses the :where selector so it doesn't add any specificity */
 :where(.salt-theme) :focus-visible {
   outline: var(--salt-focused-outline);
@@ -40,11 +46,15 @@
 .focused:focus:after,
 .focused:focus-visible:after {
   content: "";
-  inset: var(--salt-focused-outlineInset);
+  inset: 0;
   outline-color: var(--salt-focused-outlineColor);
   outline-offset: var(--salt-focused-outlineOffset);
   outline-style: var(--salt-focused-outlineStyle);
   outline-width: var(--salt-focused-outlineWidth);
   position: absolute;
+
+  @supports (inset: 0) {
+    inset: var(--salt-focused-outlineInset);
+  }
 }
 /* stylelint-enable selector-class-pattern */

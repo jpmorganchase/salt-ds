@@ -136,7 +136,10 @@
   --avatar-background: var(--salt-category-20-bold-background);
 }
 
-.saltAvatar:has(img),
+.saltAvatar:has(img) {
+  --avatar-background: none;
+}
+
 .saltAvatar-withImage {
   --avatar-background: none;
 }

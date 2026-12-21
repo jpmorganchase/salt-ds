@@ -72,7 +72,7 @@
 
 .saltSwitch-thumb {
   display: flex;
-  aspect-ratio: 1;
+  width: var(--salt-size-selectable);
   height: var(--salt-size-selectable);
   background: currentColor;
   margin: var(--salt-spacing-25);

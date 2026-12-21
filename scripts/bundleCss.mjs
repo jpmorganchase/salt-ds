@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import esbuild from "esbuild";
 import glob from "fast-glob";
+import { esbuildCssBaseline, transformCssFile } from "./cssBaseline.mjs";
 
 const rootDir = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
 const packages = {
@@ -23,11 +24,11 @@ const packages = {
 
 export async function copyCss(source, destination, docsDirectory) {
   await mkdir(path.dirname(destination), { recursive: true });
-  await copyFile(source, destination);
+  await transformCssFile(source, destination);
   if (docsDirectory) {
     await mkdir(docsDirectory, { recursive: true });
     await copyFile(
-      source,
+      destination,
       path.join(docsDirectory, path.basename(destination)),
     );
   }
@@ -55,6 +56,7 @@ export async function bundleCss({ cwd, filename, docsDirectory }) {
     },
     outfile: path.join(buildFolder, filename),
     loader: { ".ttf": "file" },
+    plugins: [esbuildCssBaseline()],
     write: true,
     bundle: true,
     logLevel: "info",

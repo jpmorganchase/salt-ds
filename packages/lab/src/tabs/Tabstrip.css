@@ -17,18 +17,24 @@
 /* Tabstrip orientation is horizontal */
 .saltTabstrip-horizontal {
   --saltTabs-activationIndicator-height: 1px;
-  --saltTabs-activationIndicator-thumb-inset: -1px 0 0 0;
+  --tabs-activationIndicator-thumb-top: -1px;
+  --tabs-activationIndicator-thumb-left: 0;
+  --saltTabs-activationIndicator-thumb-inset: var(--tabs-activationIndicator-thumb-top) 0 0 0;
 
-  --tabs-activationIndicator-inset: auto 0px 0px 0px;
+  --tabs-activationIndicator-top: auto;
+  --tabs-activationIndicator-left: 0;
   --tabs-activationIndicator-thumb-height: 2px;
 }
 
 /* Tabstrip orientation is vertical */
 .saltTabstrip-vertical {
-  --saltTabs-activationIndicator-thumb-inset: 0 0 0 -1px;
+  --tabs-activationIndicator-thumb-top: 0;
+  --tabs-activationIndicator-thumb-left: -1px;
+  --saltTabs-activationIndicator-thumb-inset: 0 0 0 var(--tabs-activationIndicator-thumb-left);
 
   --tabs-activationIndicator-transition: top 0.3s ease;
-  --tabs-activationIndicator-inset: 0px 0px 0px auto;
+  --tabs-activationIndicator-top: 0;
+  --tabs-activationIndicator-left: auto;
   --tabs-activationIndicator-width: 1px;
   --tabs-activationIndicator-thumb-width: 2px;
 
@@ -97,7 +103,6 @@
   --tabs-tab-before-content: "";
   --tabs-tab-before-background: var(--salt-navigable-indicator-hover);
   --tabs-tab-before-height: var(--tabs-activationIndicator-thumb-height);
-  --tabs-tab-before-inset: var(--tabs-activationIndicator-inset);
   --tabs-tab-before-width: var(--tabs-activationIndicator-thumb-width);
   --tabs-tab-cursor: var(--salt-cursor-grab-active);
   --tabs-tab-position: static;
@@ -108,12 +113,14 @@
 .saltDraggable-tabstrip-horizontal {
   --tabs-tabstrip-height: var(--saltTabs-tabstrip-height, calc(var(--salt-size-base) + var(--salt-spacing-100)));
   --tabs-activationIndicator-thumb-height: 2px;
-  --tabs-activationIndicator-inset: auto 0px 0px 0px;
+  --tabs-activationIndicator-top: auto;
+  --tabs-activationIndicator-left: 0;
 
   line-height: var(--tabs-tabstrip-height);
 }
 .saltDraggable-tabstrip-vertical {
-  --tabs-activationIndicator-inset: 0px 0px 0px auto;
+  --tabs-activationIndicator-top: 0;
+  --tabs-activationIndicator-left: auto;
   --tabs-activationIndicator-thumb-width: 2px;
 }
 

@@ -1,18 +1,28 @@
 .saltTabActivationIndicator {
   background: var(--saltTabs-activationIndicator-background, var(--salt-container-bold-borderColor));
   height: var(--saltTabs-activationIndicator-height, auto);
-  inset: var(--tabs-activationIndicator-inset);
+  top: var(--tabs-activationIndicator-top);
+  right: 0;
+  bottom: 0;
+  left: var(--tabs-activationIndicator-left);
   position: absolute;
   width: var(--tabs-activationIndicator-width, auto);
 }
 
 /* the Active Tab indicator, uses navigable styles */
 .saltTabActivationIndicator-thumb {
-  inset: var(--saltTabs-activationIndicator-thumb-inset);
+  top: var(--tabs-activationIndicator-thumb-top);
+  right: 0;
+  bottom: 0;
+  left: var(--tabs-activationIndicator-thumb-left);
   position: absolute;
   height: var(--tabs-activationIndicator-thumb-height, auto);
   background: var(--salt-navigable-accent-indicator-active);
   transition: var(--saltTabs-activationIndicator-transition, var(--tabs-activationIndicator-transition, left 0.3s ease));
   width: var(--tabs-activationIndicator-thumb-width, auto);
   z-index: 1;
+
+  @supports (inset: 0) {
+    inset: var(--saltTabs-activationIndicator-thumb-inset);
+  }
 }

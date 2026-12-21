@@ -3387,6 +3387,7 @@ __metadata:
     get-tsconfig: "npm:^4.7.5"
     highcharts: "npm:10.3.3"
     highcharts-react-official: "npm:^3.2.2"
+    lightningcss: "npm:^1.33.0"
     mockdate: "npm:^3.0.5"
     next: "npm:^16.4.2"
     playwright: "npm:1.65.2"

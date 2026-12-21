@@ -128,6 +128,7 @@
     "execa": "^10.0.0",
     "fast-glob": "^3.3.3",
     "get-tsconfig": "^4.7.5",
+    "lightningcss": "^1.33.0",
     "next": "^16.4.2",
     "playwright": "1.65.2",
     "react-resizable-panels-v3": "npm:react-resizable-panels@^3.0.0",
