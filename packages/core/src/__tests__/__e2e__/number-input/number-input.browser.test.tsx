@@ -80,6 +80,27 @@ describe("Number Input", () => {
     await expect.element(button("decrement")).toBeInTheDocument();
   });
 
+  it("keeps pattern validation and value updates when a nested change handler is supplied", async () => {
+    const edits = vi.fn();
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <NumberInput
+        inputProps={{ onChange: (event) => edits(event.currentTarget.value) }}
+        onChange={onChange}
+      />,
+    );
+
+    await input().fill("12");
+    await expect.element(input()).toHaveValue("12");
+    await input().fill("invalid");
+    await expect.element(input()).toHaveValue("12");
+    await input().fill("");
+    await expect.element(input()).toHaveValue("");
+
+    expect(edits.mock.calls).toEqual([["12"], ["invalid"], [""]]);
+    expect(onChange.mock.calls.map(([, value]) => value)).toEqual(["12", ""]);
+  });
+
   it.each([
     ["increment", "2"],
     ["decrement", "-2"],
@@ -723,21 +744,6 @@ describe("Number Input", () => {
       <NumberInput id="quantity" inputProps={{ id: "override" }} />,
     );
     await expect.element(input()).toHaveAttribute("id", "override");
-  });
-
-  it("calls inputProps.onChange and still updates its value", async () => {
-    const onChange = vi.fn();
-    const inputOnChange = vi.fn();
-    await renderWithSalt(
-      <NumberInput
-        onChange={onChange}
-        inputProps={{ onChange: inputOnChange }}
-      />,
-    );
-    await typeValue("12");
-    await expect.element(input()).toHaveValue("12");
-    expect(onChange.mock.lastCall?.[1]).toBe("12");
-    expect(inputOnChange).toHaveBeenCalled();
   });
 
   it("calls inputProps.onKeyDown when read-only", async () => {
