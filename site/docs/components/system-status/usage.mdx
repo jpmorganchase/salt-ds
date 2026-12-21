@@ -12,7 +12,7 @@ data:
 
 Use `SystemStatus` for messages that affect the whole application. [Place it above the main content](./examples#placement) across the full width of the page.
 
-Remove the message when the issue is resolved or the information is no longer relevant.
+Keep the message visible as users scroll. Update it as the situation changes and remove it when the issue is resolved or the information is no longer relevant.
 
 If users can [take action](./examples#interactive), check the controls' contrast against the status background and [manage focus after dismissal](./accessibility#focus-after-dismissal).
 
@@ -27,6 +27,7 @@ If users can [take action](./examples#interactive), check the controls' contrast
 - For feedback that needs to stay visible within the current task, use [`Banner`](../banner/usage#when-to-use).
 - For a brief, non-blocking update, use [`Toast`](../toast/usage#when-to-use).
 - To show that content is loading or failed to load in a container, use the [content status pattern](/salt/patterns/content-status#when-to-use).
+- To show the health of one service, use [`StatusIndicator`](../status-indicator/usage#using-the-component) with text such as “Operational” or “Degraded”.
 - When users must respond before continuing their current task, use [`Dialog`](../dialog/usage#when-to-use).
 
 ### Stacking

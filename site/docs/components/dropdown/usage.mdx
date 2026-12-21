@@ -18,6 +18,8 @@ Use a dropdown when users can choose from a list without typing a filter and onl
 
 - To filter a long list by typing, use [`ComboBox`](../combo-box/usage#when-to-use).
 - To show a small set of choices together, use [`RadioButtonGroup`](../radio-button/usage#when-to-use) for one selection or [`CheckboxGroup`](../checkbox/usage#when-to-use) for multiple selections.
+- To keep a list of options visible, use [`ListBox`](../list-box/usage#choosing-a-selection-control).
+- For actions such as Edit or Delete, use [`Menu`](../menu/usage#when-to-use).
 - For an on/off setting that takes effect immediately, use [`Switch`](../switch/usage#when-to-use).
 
 ### Controlled/Uncontrolled
@@ -25,7 +27,7 @@ Use a dropdown when users can choose from a list without typing a filter and onl
 By default, a dropdown manages its own selection. Use `defaultSelected` to set the
 initial selection, or `selected` with `onSelectionChange` to control it.
 
-Use `value` to override the text displayed in the button, for example to [show a count of selected items](./examples#custom-value).
+Use `value` to change the text displayed in the button without changing the selection, for example to [show a count of selected items](./examples#custom-value).
 
 ## Import
 

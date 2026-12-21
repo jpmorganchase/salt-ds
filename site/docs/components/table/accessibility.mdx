@@ -26,6 +26,11 @@ data:
 </TableContainer>
 ```
 
+**Announce changes to the rows**
+
+- When filtering, adding or deleting changes the rows away from the user's focus, [announce the result once](/salt/getting-started/fixing-accessibility#an-announcement-is-missing-or-repeated), such as the number of rows shown.
+- When an action removes the focused row, move focus to the same control in the next row or, if there is no next row, in the previous one. If the table is empty, focus a remaining action such as **Add row**. See the [deletion example](../dialog/examples#deletion-with-focus).
+
 ## Table container
 
 This component conditionally wraps tables in a scrollable region container when the viewport shrinks below breakpoints. At narrow viewports, table content can overlap and display incorrectly. The scrollable wrapper prevents this overlap while ensuring the table content remains accessible to all users.
