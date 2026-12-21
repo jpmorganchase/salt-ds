@@ -10,6 +10,7 @@ import {
   useBreakpoint,
   useControlled,
   useIsomorphicLayoutEffect,
+  usePrevious,
 } from "@salt-ds/core";
 import type { DateFrameworkType } from "@salt-ds/date-adapters";
 import { useComponentCssInjection } from "@salt-ds/styles";
@@ -312,13 +313,20 @@ export const DatePickerRangeGridPanel = forwardRef(
       calendarGridFocused.current = focused;
     }, [focused]);
 
+    // Parents may recreate the same range when resizing the calendar.
+    const dateToTrack = selectedDate?.startDate ?? selectedDate?.endDate;
+    const previousDate = usePrevious(dateToTrack, [dateToTrack]);
+
     // Adjust visibleMonth when selectedDate changes (e.g. user types in the input)
     // Clamps to min/max so the calendar always shows a valid month.
     // Uses handleVisibleMonthChange so onVisibleMonthChange fires for userland.
     // biome-ignore lint/correctness/useExhaustiveDependencies: only respond to selectedDate changes
     useIsomorphicLayoutEffect(() => {
-      const dateToTrack = selectedDate?.startDate ?? selectedDate?.endDate;
-      if (!dateToTrack || !dateAdapter.isValid(dateToTrack)) {
+      if (
+        !dateAdapter.isValid(dateToTrack) ||
+        (dateAdapter.isValid(previousDate) &&
+          dateAdapter.isSame(previousDate, dateToTrack, "day"))
+      ) {
         return;
       }
       let targetMonth = dateAdapter.startOf(dateToTrack, "month");
@@ -344,7 +352,7 @@ export const DatePickerRangeGridPanel = forwardRef(
       if (isBeforeVisibleMonth || isAfterLastVisibleMonth) {
         handleVisibleMonthChange(null, targetMonth);
       }
-    }, [selectedDate]);
+    }, [dateToTrack]);
 
     const calendarProps = {
       visibleMonth,
