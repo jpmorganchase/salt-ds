@@ -68,6 +68,14 @@ export interface DialogProps extends HTMLAttributes<HTMLDivElement> {
    */
   initialFocus?: ComponentProps<typeof FloatingFocusManager>["initialFocus"];
   /**
+   * When the Dialog closes, focus returns to the previously focused element.
+   * Set `returnFocus` to `false` to disable automatic focus restoration.
+   * To return focus elsewhere, pass a ref to a focusable element that
+   * remains mounted when the Dialog closes.
+   * @default true
+   */
+  returnFocus?: ComponentProps<typeof FloatingFocusManager>["returnFocus"];
+  /**
    * Size of the Dialog.
    */
   size?: "small" | "medium" | "large";
@@ -102,6 +110,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
       disableScrim,
       idProp,
       initialFocus,
+      returnFocus,
       id,
       "aria-labelledby": ariaLabelledBy,
       ...rest
@@ -167,6 +176,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
             focusManagerProps={{
               context: context,
               initialFocus,
+              returnFocus,
               outsideElementsInert: true,
             }}
             className={clsx(

@@ -9,7 +9,7 @@ import {
   DialogHeader,
 } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Locator, page, server, userEvent } from "vitest/browser";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -17,6 +17,25 @@ import * as dialogStories from "~stories/dialog/dialog.stories";
 
 const { Default, Preheader, LongContent, LongContentWithAriaLabel } =
   composeStories(dialogStories);
+
+function ReturnFocusDialog() {
+  const [open, setOpen] = useState(false);
+  const targetRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open dialog</Button>
+      <Button ref={targetRef}>Return target</Button>
+      <Dialog open={open} onOpenChange={setOpen} returnFocus={targetRef}>
+        <DialogHeader header="Return focus" />
+        <DialogContent>Closing moves focus to the return target.</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -126,10 +145,30 @@ describe("GIVEN a Dialog", () => {
     expect(consoleSpy).toHaveBeenCalledTimes(callCount + 1);
   });
 
-  it("closes on Escape", async () => {
-    await renderAndOpen(<Default />);
+  it.each([
+    { returnFocus: undefined, behavior: "restores focus by default" },
+    { returnFocus: false, behavior: "skips focus restoration when disabled" },
+  ])("closes on Escape and $behavior", async ({ returnFocus }) => {
+    await renderWithSalt(<Default returnFocus={returnFocus} />);
+    const trigger = page.getByRole("button", { name: "Open dialog" }).element();
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .element(page.getByRole("button", { name: "Close dialog" }))
+      .toHaveFocus();
+
+    const onTriggerFocus = vi.fn();
+    trigger.addEventListener("focus", onTriggerFocus);
     await userEvent.keyboard("{Escape}");
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+
+    if (returnFocus === false) {
+      // Allow the focus manager's unmount cleanup to run before checking.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(onTriggerFocus).not.toHaveBeenCalled();
+    } else {
+      await expect.element(trigger).toHaveFocus();
+    }
   });
 
   it("closes from the scrim", async () => {
@@ -156,6 +195,24 @@ describe("GIVEN a Dialog", () => {
       .element(page.getByRole("button", { name: "Next" }))
       .toHaveFocus();
   });
+
+  it.each(["Close", "Escape"])(
+    "moves focus to the returnFocus target on %s",
+    async (dismissal) => {
+      await renderAndOpen(<ReturnFocusDialog />);
+
+      if (dismissal === "Close") {
+        await page.getByRole("button", { name: "Close", exact: true }).click();
+      } else {
+        await userEvent.keyboard("{Escape}");
+      }
+
+      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: "Return target" }))
+        .toHaveFocus();
+    },
+  );
 
   it("keeps non-overflowing content out of the tab order", async () => {
     await renderAndOpen(<Default />);

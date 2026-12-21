@@ -298,11 +298,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
         }
 
         select(event, activeState);
-
-        if (!multiselect) {
-          event.preventDefault();
-        }
-
+        event.preventDefault();
         break;
       case "Tab":
         if (
@@ -350,7 +346,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
+    const value = event.currentTarget.value;
 
     if (!openState) {
       setOpen(true, "input");

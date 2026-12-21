@@ -1,6 +1,6 @@
-const docgen = require("react-docgen-typescript");
+const { writeFileSync } = require("node:fs");
 const path = require("node:path");
-const { writeFile } = require("node:fs");
+const propParser = require("../scripts/propParser.cjs");
 
 const componentPackages = [
   "lab",
@@ -15,29 +15,9 @@ const componentPackages = [
 
 console.log("Generating props in packages:", componentPackages);
 
-const componentFiles = componentPackages.map((pkg) =>
-  path.join(__dirname, "..", "packages", pkg, "src", "index.ts"),
-);
-
-const options = {
-  propFilter: (prop) =>
-    !/@types[\\/]react[\\/]/.test(prop.parent?.fileName || ""),
-};
-
-const components = componentFiles.map((component) =>
-  docgen.parse(component, options),
-);
-
-const filePaths = componentPackages.map(
-  (pkg) => `./src/props/${pkg}-props.json`,
-);
-
-components.forEach((component, index) => {
-  writeFile(filePaths[index], JSON.stringify(component, null, 2), (error) => {
-    if (error) {
-      console.log("An error has occurred ", error);
-      return;
-    }
-    console.log(`${filePaths[index]} successfully generated`);
-  });
-});
+for (const pkg of componentPackages) {
+  const entry = path.join(__dirname, "..", "packages", pkg, "src", "index.ts");
+  const output = path.join(__dirname, "src", "props", `${pkg}-props.json`);
+  writeFileSync(output, JSON.stringify(propParser.parse(entry), null, 2));
+  console.log(`${pkg}-props.json successfully generated`);
+}
