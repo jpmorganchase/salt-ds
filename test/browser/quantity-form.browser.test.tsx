@@ -6,7 +6,7 @@ import { renderWithSalt } from "./render";
 
 const error = "Enter a whole number from 1 to 100.";
 
-it.each(["+57", "57."])(
+it.each(["+57", "57.", "57.000"])(
   "submits %s consistently with Enter and Save",
   async (text) => {
     await renderWithSalt(<QuantityForm />);
@@ -23,6 +23,26 @@ it.each(["+57", "57."])(
     await quantity.fill(text);
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(status).toHaveTextContent("Saved quantity: 57");
+  },
+);
+
+it.each(["0.99999999999999999", "100.000000000000001"])(
+  "rejects %s before rounding on Enter and Save",
+  async (draft) => {
+    await renderWithSalt(<QuantityForm />);
+    const quantity = page.getByRole("spinbutton", { name: /Quantity/ });
+    const status = page.getByRole("status");
+    await quantity.fill(draft);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(quantity).toHaveAccessibleDescription(error);
+    await expect.element(status).toBeEmptyDOMElement();
+
+    await quantity.fill("1");
+    await quantity.fill(draft);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.element(quantity).toHaveValue(draft);
+    await expect.element(quantity).toHaveAccessibleDescription(error);
+    await expect.element(status).toBeEmptyDOMElement();
   },
 );
 

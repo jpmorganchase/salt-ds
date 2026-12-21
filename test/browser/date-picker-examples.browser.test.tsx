@@ -11,8 +11,10 @@ import { RangeWithCustomPanel } from "../../site/src/examples/date-picker/RangeW
 import { RangeWithFormField } from "../../site/src/examples/date-picker/RangeWithFormField";
 import { RangeWithInitialError } from "../../site/src/examples/date-picker/RangeWithInitialError";
 import { RangeWithLocaleEsES } from "../../site/src/examples/date-picker/RangeWithLocaleEsES";
+import { RangeWithMinMaxDate } from "../../site/src/examples/date-picker/RangeWithMinMaxDate";
 import { RangeWithUnselectableDates } from "../../site/src/examples/date-picker/RangeWithUnselectableDates";
 import { SingleWithCustomParser } from "../../site/src/examples/date-picker/SingleWithCustomParser";
+import { SingleWithMinMaxDate } from "../../site/src/examples/date-picker/SingleWithMinMaxDate";
 import { SingleWithUnselectableDates } from "../../site/src/examples/date-picker/SingleWithUnselectableDates";
 import { MinMax } from "../../site/src/examples/localization-provider/MinMax";
 import { renderWithSalt } from "./render";
@@ -170,6 +172,37 @@ it.each([
     await userEvent.keyboard("{Enter}");
     await expect.element(start).not.toHaveAttribute("aria-invalid", "true");
     await expect.element(end).toHaveValue(earlier);
+  },
+);
+
+it.each([
+  ["single", SingleWithMinMaxDate],
+  ["range", RangeWithMinMaxDate],
+] as const)(
+  "uses inclusive date limits with a Spanish locale in the %s picker",
+  async (_, Example) => {
+    await renderWithSalt(<Example />, {
+      dateAdapter: new AdapterLuxon(),
+      dateLocale: "es-ES",
+    });
+    const input = page.getByRole("textbox").first();
+    await expect
+      .element(input)
+      .toHaveAccessibleDescription(/15 ene 2030.*15 ene 2031/);
+    for (const [date, invalid] of [
+      ["14 ene 2030", true],
+      ["15 ene 2030", false],
+      ["16 ene 2031", true],
+      ["15 ene 2031", false],
+    ] as const) {
+      await input.fill(date);
+      await userEvent.keyboard("{Enter}");
+      if (invalid) {
+        await expect.element(input).toHaveAttribute("aria-invalid", "true");
+      } else {
+        await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+      }
+    }
   },
 );
 
