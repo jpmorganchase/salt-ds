@@ -98,7 +98,9 @@ describe("Given a MegaMenu with onOpenChange", () => {
     await renderWithSalt(<Controlled open onOpenChange={onOpenChange} />);
     const link = page.getByRole("link", { name: "Digital Banking" });
     await expect.element(link).toBeVisible();
-    link.element().focus();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(link).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
     expect(onOpenChange.mock.calls).toEqual([[false]]);
