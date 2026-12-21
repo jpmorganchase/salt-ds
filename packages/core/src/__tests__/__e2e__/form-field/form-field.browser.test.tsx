@@ -11,7 +11,7 @@ import {
   Tooltip,
 } from "@salt-ds/core";
 import { createRef, Fragment } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { runAxeScan } from "~browser-test-utils/accessibility";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -102,6 +102,27 @@ describe("GIVEN a FormField", () => {
       await expect.element(page.getByRole("textbox")).toHaveFocus();
     },
   );
+
+  it("activates a checkbox only once when htmlFor and aria-labelledby link it to the label", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <FormField>
+        <FormFieldLabel id="agree-label" htmlFor="agree">
+          Agree
+        </FormFieldLabel>
+        <input
+          id="agree"
+          type="checkbox"
+          aria-labelledby="agree-label"
+          onChange={onChange}
+        />
+      </FormField>,
+    );
+
+    await page.getByText("Agree").click();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    await expect.element(page.getByRole("checkbox")).toBeChecked();
+  });
 
   describe("WHEN an id is provided", () => {
     it("THEN the label and helper text should have the corresponding ids", async () => {

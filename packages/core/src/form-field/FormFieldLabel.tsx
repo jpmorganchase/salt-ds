@@ -59,7 +59,8 @@ export const FormFieldLabel = forwardRef<HTMLLabelElement, FormFieldLabelProps>(
     const id = idProp ?? a11yProps?.["aria-labelledby"];
 
     const handleClick = (event: MouseEvent<HTMLLabelElement>) => {
-      if (id && formFieldRef?.current) {
+      // A native label already activates its associated control.
+      if (!event.currentTarget.control && id && formFieldRef?.current) {
         const element = formFieldRef.current.querySelector<HTMLElement>(
           `[aria-labelledby~="${CSS.escape(id)}"]`,
         );
