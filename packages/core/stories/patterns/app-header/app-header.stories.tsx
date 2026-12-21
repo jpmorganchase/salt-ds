@@ -3,6 +3,7 @@ import {
   BorderLayout,
   Button,
   Drawer,
+  FlexLayout,
   NavigationItem,
   SkipLink,
   StackLayout,
@@ -211,7 +212,7 @@ const AppHeaderPage: FC = () => {
           data-small-viewport={isSmallViewport}
         >
           {isSmallViewport ? (
-            <>
+            <StackLayout direction="row" gap={2} align="center">
               <Button
                 aria-label={drawerOpen ? "Close navigation" : "Open navigation"}
                 appearance="transparent"
@@ -224,13 +225,18 @@ const AppHeaderPage: FC = () => {
                 )}
               </Button>
               <LogoLink />
-            </>
+            </StackLayout>
           ) : (
-            <>
+            <FlexLayout
+              align="center"
+              justify="space-between"
+              gap={3}
+              style={{ width: "100%" }}
+            >
               <LogoLink />
               <NavigationList activePath={pathname} items={navigationItems} />
               <UtilityButtons utilities={utilities} />
-            </>
+            </FlexLayout>
           )}
         </BorderItem>
         <BorderItem

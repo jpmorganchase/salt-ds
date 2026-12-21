@@ -10,9 +10,13 @@ const sourceRoot = new URL("../", import.meta.url);
 const repositoryExamples =
   "https://github.com/jpmorganchase/salt-ds/tree/main/site/src/examples";
 
-function nameAttribute(attributes, name, fallback) {
+function nameAttribute(
+  attributes,
+  name,
+  { fallback, pattern = /^[\w-]+$/ } = {},
+) {
   const value = attributes[name] ?? fallback;
-  if (typeof value !== "string" || !/^[\w-]+$/.test(value)) {
+  if (typeof value !== "string" || !pattern.test(value)) {
     throw new Error(`Expected a literal ${name} for Markdown conversion`);
   }
   return value;
@@ -75,7 +79,9 @@ export function createMarkdownComponents({
     },
 
     async LivePreview({ attributes }) {
-      const component = nameAttribute(attributes, "componentName");
+      const component = nameAttribute(attributes, "componentName", {
+        pattern: /^(?:patterns\/)?[\w-]+$/,
+      });
       const example = nameAttribute(attributes, "exampleName");
       const source = await readFile(
         path.join(examplesDir, component, `${example}.tsx`),
@@ -88,7 +94,9 @@ export function createMarkdownComponents({
     },
 
     async PropsTable({ attributes }) {
-      const packageName = nameAttribute(attributes, "packageName", "core");
+      const packageName = nameAttribute(attributes, "packageName", {
+        fallback: "core",
+      });
       const componentName = nameAttribute(attributes, "componentName");
       const components = await loadProps(packageName);
       const component = components.find(
