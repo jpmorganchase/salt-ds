@@ -43,6 +43,16 @@ export const OverlayPanelContent = forwardRef<
     canScrollUp,
     canScrollDown,
   } = useScrollState(divRef);
+  const defaultLabelledBy =
+    isOverflowing && rest["aria-label"] === undefined
+      ? (headerId ?? context.floatingId)
+      : undefined;
+  const containerProps = {
+    role: isOverflowing ? "region" : undefined,
+    tabIndex: isOverflowing ? 0 : -1,
+    ...rest,
+    "aria-labelledby": rest["aria-labelledby"] ?? defaultLabelledBy,
+  };
 
   return (
     <div className={clsx(withBaseName(), className)}>
@@ -52,14 +62,7 @@ export const OverlayPanelContent = forwardRef<
           [withBaseName("scroll-top")]: canScrollUp,
           [withBaseName("scroll-bottom")]: canScrollDown,
         })}
-        {...(isOverflowing
-          ? {
-              role: "region",
-              tabIndex: 0,
-              "aria-labelledby": headerId ?? context.floatingId,
-            }
-          : { tabIndex: -1 })}
-        {...rest}
+        {...containerProps}
         ref={containerRef}
       >
         {children}

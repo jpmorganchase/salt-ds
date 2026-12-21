@@ -255,6 +255,26 @@ describe("GIVEN an Overlay", () => {
       await expect.element(region).toHaveFocus();
     });
 
+    it("keeps the content's explicit name when it becomes a scrollable region", async () => {
+      await renderWithSalt(
+        <Overlay open>
+          <OverlayTrigger>
+            <Button>Show Overlay</Button>
+          </OverlayTrigger>
+          <OverlayPanel style={{ width: 300, maxHeight: 150 }}>
+            <OverlayHeader header="Report" />
+            <OverlayPanelContent aria-label="Transactions">
+              <Text>{"Transaction details. ".repeat(100)}</Text>
+            </OverlayPanelContent>
+          </OverlayPanel>
+        </Overlay>,
+      );
+
+      await expect
+        .element(page.getByRole("region"))
+        .toHaveAccessibleName("Transactions");
+    });
+
     it("THEN it should add padding to the right of the scroll bar", async () => {
       await renderWithSalt(<LongContent />);
       await trigger().click();
