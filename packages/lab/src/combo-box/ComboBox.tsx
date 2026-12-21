@@ -156,6 +156,7 @@ export const ComboBox = forwardRef(function Combobox<
     <CollectionProvider<Item> collectionHook={collectionHook}>
       <DropdownBase
         {...props}
+        disabled={disabled}
         fullWidth={fullWidth}
         id={id}
         isOpen={isOpen}

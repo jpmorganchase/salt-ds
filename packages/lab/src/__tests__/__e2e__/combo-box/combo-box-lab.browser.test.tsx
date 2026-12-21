@@ -1,3 +1,4 @@
+import { FormField } from "@salt-ds/lab";
 import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -127,6 +128,31 @@ describe("A lab combo box with dropdown props", () => {
     await expect.element(comboBox()).toHaveFocus();
     await expect.element(comboBox()).toHaveAttribute("aria-expanded", "false");
   });
+
+  it.each(["ComboBox", "FormField"])(
+    "stays closed when the input adornment is clicked and %s is disabled",
+    async (disabledBy) => {
+      const onOpenChange = vi.fn();
+      await renderWithSalt(
+        <FormField label="State" disabled={disabledBy === "FormField"}>
+          <Default
+            disabled={disabledBy === "ComboBox"}
+            openOnFocus={false}
+            onOpenChange={onOpenChange}
+            InputProps={{ startAdornment: <span>USA</span> }}
+          />
+        </FormField>,
+      );
+
+      await expect.element(comboBox()).toBeDisabled();
+      await page.getByText("USA").click();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      await expect
+        .element(comboBox())
+        .toHaveAttribute("aria-expanded", "false");
+      await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+    },
+  );
 
   it("is full width by default and respects fullWidth={false}", async () => {
     const { rerender } = await renderWithSalt(<Default />);

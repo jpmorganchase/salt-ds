@@ -14,7 +14,7 @@ const NO_OBSERVER: string[] = [];
 export const useDropdownBase = ({
   ariaLabelledBy: ariaLabelledByProp,
   defaultIsOpen,
-  disabled,
+  disabled: disabledProp,
   // TODO check how we're using fullWidth, do we need a separate value for the popup component
   fullWidth: fullWidthProp,
   id,
@@ -41,8 +41,13 @@ export const useDropdownBase = ({
   const {
     inFormField,
     setFocused: setFormFieldFocused,
-    a11yProps: { "aria-labelledby": ariaLabelledBy, ...restA11yProps } = {},
+    a11yProps: {
+      "aria-labelledby": ariaLabelledBy,
+      disabled: formFieldDisabled,
+      ...restA11yProps
+    } = {},
   } = useFormFieldLegacyProps();
+  const disabled = disabledProp || formFieldDisabled;
 
   const [popup, setPopup] = useState<measurements>({
     width: popupWidthProp ?? width ?? 0,
@@ -137,6 +142,7 @@ export const useDropdownBase = ({
   // TODO do we use aria-popup - valid values are menu, dialog, grid, tree, listbox
   const triggerProps = {
     ...restA11yProps,
+    ...(disabled && { disabled }),
     "aria-expanded": isOpen,
     "aria-labelledby": getAriaLabelledBy(ariaLabelledBy, ariaLabelledByProp),
     "aria-owns": isOpen ? componentId : undefined,
