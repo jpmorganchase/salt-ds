@@ -90,10 +90,9 @@ it.each([
     await input.fill("0.0000001");
     await userEvent.tab();
     await expect.element(input).toHaveValue(formatted);
-    const field = input.element() as HTMLInputElement;
-    field.focus();
-    field.setSelectionRange(formatted.length, formatted.length);
-    await userEvent.keyboard("{Backspace}");
+    await input.click();
+    // End sets a spinbutton to its maximum, so move the caret with ArrowRight.
+    await userEvent.keyboard(`{ArrowRight>${formatted.length}/}{Backspace}`);
     await expect.element(input).toHaveValue(edited);
   },
 );
@@ -259,3 +258,33 @@ it("keeps invalid range entries editable without moving either thumb", async () 
     await userEvent.keyboard("{ArrowLeft}");
   }
 });
+
+it.each([
+  ["Minimum", "-50.000000000000001", "-50"],
+  ["Maximum", "50.000000000000001", "50"],
+] as const)(
+  "keeps a %s fraction invalid when conversion rounds it to a whole number",
+  async (name, draft, corrected) => {
+    await renderWithSalt(<RangeWithInput />);
+    const input = page.getByRole("spinbutton", { name: `${name} (°C)` });
+    const thumbs = page.getByRole("slider");
+
+    await input.fill(draft);
+    await expect.element(input).toHaveAttribute("aria-invalid", "true");
+    await userEvent.tab();
+    await expect.element(input).toHaveValue(draft);
+    await expect.element(input).toHaveAccessibleDescription(/whole number/);
+    await expect.element(input).not.toHaveAttribute("aria-valuenow");
+    await expect
+      .element(thumbs.first())
+      .toHaveAttribute("aria-valuenow", "-10");
+    await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
+
+    await input.fill(`${corrected}.000`);
+    await userEvent.tab();
+    await expect.element(input).toHaveValue(corrected);
+    await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+    const thumb = name === "Minimum" ? thumbs.first() : thumbs.last();
+    await expect.element(thumb).toHaveAttribute("aria-valuenow", corrected);
+  },
+);
