@@ -481,6 +481,10 @@ export const ControlledFormatting: StoryFn<NumberInputProps> = (args) => {
 };
 
 export const UncontrolledFormatting: StoryFn<NumberInputProps> = (args) => {
+  const decimal = new Intl.NumberFormat("en-US", {
+    useGrouping: false,
+    maximumSignificantDigits: 17,
+  });
   const isInternationalFormat = (inputValue: string): boolean =>
     /^[+-]?(\d{1,3}(,\d{0,3})*|\d*)(\.?\d*)?$/.test(inputValue);
   return (
@@ -500,7 +504,11 @@ export const UncontrolledFormatting: StoryFn<NumberInputProps> = (args) => {
           }
           max={100}
           clamp
-          format={(value) => `${value}%`}
+          format={(value) =>
+            Number.isFinite(Number(value))
+              ? `${decimal.format(Number(value))}%`
+              : value
+          }
           parse={(value) => {
             if (!value.length) {
               return null;

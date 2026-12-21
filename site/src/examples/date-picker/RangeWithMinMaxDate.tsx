@@ -12,16 +12,15 @@ import { useState } from "react";
 
 export const RangeWithMinMaxDate = () => {
   const { dateAdapter } = useLocalization();
-  const minDate =
-    dateAdapter.parse("15 Jan 2030", "DD MMM YYYY").date ?? undefined;
-  const maxDate =
-    dateAdapter.parse("15 Jan 2031", "DD MMM YYYY").date ?? undefined;
+  const minDate = dateAdapter.date("2030-01-15");
+  const maxDate = dateAdapter.date("2031-01-15");
+  const limits = `${dateAdapter.format(minDate)} to ${dateAdapter.format(maxDate)}`;
   const [invalid, setInvalid] = useState({ start: false, end: false });
   const helperText = invalid.start
-    ? "Enter a start date from 15 Jan 2030 to 15 Jan 2031, on or before the end date."
+    ? `Enter a start date from ${limits}, on or before the end date.`
     : invalid.end
-      ? "Enter an end date from 15 Jan 2030 to 15 Jan 2031."
-      : "Choose both dates from 15 Jan 2030 to 15 Jan 2031.";
+      ? `Enter an end date from ${limits}.`
+      : `Choose both dates from ${limits}.`;
 
   return (
     <FormField

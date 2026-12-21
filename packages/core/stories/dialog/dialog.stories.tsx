@@ -6,9 +6,7 @@ import {
   type DialogContentProps,
   DialogHeader,
   type DialogProps,
-  FlexLayout,
   StackLayout,
-  type StackLayoutProps,
   Text,
   useId,
   useResponsiveProp,
@@ -16,7 +14,6 @@ import {
 import type { Meta, StoryFn } from "@storybook/react-vite";
 import {
   type ComponentProps,
-  type ElementType,
   type MouseEventHandler,
   type PropsWithChildren,
   type ReactNode,
@@ -135,27 +132,30 @@ const DialogTemplate: StoryFn<
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const cancel = (
-    <Button sentiment="accented" appearance="transparent" onClick={handleClose}>
+    <Button
+      key="cancel"
+      sentiment="accented"
+      appearance="transparent"
+      onClick={handleClose}
+    >
       Cancel
     </Button>
   );
   const previous = (
-    <Button sentiment="accented" appearance="bordered" onClick={handleClose}>
+    <Button
+      key="previous"
+      sentiment="accented"
+      appearance="bordered"
+      onClick={handleClose}
+    >
       Previous
     </Button>
   );
   const next = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="next" sentiment="accented" onClick={handleClose}>
       Next
     </Button>
   );
@@ -182,20 +182,10 @@ const DialogTemplate: StoryFn<
           {content}
           <UnmountLogger />
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {next}
-              {previous}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {previous}
-              {next}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [next, previous, cancel] : [cancel, previous, next]}
         </DialogActions>
       </Dialog>
     </>
@@ -233,22 +223,20 @@ export const LongContentWithAriaLabel: StoryFn<typeof Dialog> = ({
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const cancel = (
-    <Button appearance="bordered" sentiment="accented" onClick={handleClose}>
+    <Button
+      key="cancel"
+      appearance="bordered"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Cancel
     </Button>
   );
   const deleteAction = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="deleteAction" sentiment="accented" onClick={handleClose}>
       Delete
     </Button>
   );
@@ -273,18 +261,10 @@ export const LongContentWithAriaLabel: StoryFn<typeof Dialog> = ({
             {longContent}
           </StackLayout>
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {deleteAction}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {deleteAction}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [deleteAction, cancel] : [cancel, deleteAction]}
         </DialogActions>
       </Dialog>
     </>
@@ -321,28 +301,25 @@ const AlertDialogTemplate: StoryFn<
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
+  const okRef = useRef<HTMLButtonElement>(null);
   const ok = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="ok" ref={okRef} sentiment="accented" onClick={handleClose}>
       Ok
     </Button>
   );
 
   const cancel = (
-    <Button appearance="bordered" sentiment="accented" onClick={handleClose}>
+    <Button
+      key="cancel"
+      appearance="bordered"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Cancel
     </Button>
   );
-
-  const initialFocusButtonIndex = direction === "column" ? 0 : 1;
 
   return (
     <>
@@ -356,23 +333,14 @@ const AlertDialogTemplate: StoryFn<
         status={status}
         open={open}
         onOpenChange={onOpenChange}
-        // focus the ok instead of the cancel button
-        initialFocus={initialFocusButtonIndex}
+        initialFocus={okRef}
       >
         <DialogHeader header={header} />
         <DialogContent>{content}</DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {ok}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {ok}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [ok, cancel] : [cancel, ok]}
         </DialogActions>
       </Dialog>
     </>
@@ -529,27 +497,30 @@ export const StickyFooter: StoryFn<typeof Dialog> = ({
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const cancel = (
-    <Button appearance="transparent" sentiment="accented" onClick={handleClose}>
+    <Button
+      key="cancel"
+      appearance="transparent"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Cancel
     </Button>
   );
   const previous = (
-    <Button appearance="bordered" sentiment="accented" onClick={handleClose}>
+    <Button
+      key="previous"
+      appearance="bordered"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Previous
     </Button>
   );
   const next = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="next" sentiment="accented" onClick={handleClose}>
       Next
     </Button>
   );
@@ -570,20 +541,10 @@ export const StickyFooter: StoryFn<typeof Dialog> = ({
           since the 1500s, when an unknown printer took a galley of type and
           scrambled it to make a type specimen book.
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {next}
-              {previous}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {cancel}
-              {previous}
-              {next}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [next, previous, cancel] : [cancel, previous, next]}
         </DialogActions>
       </Dialog>
     </>

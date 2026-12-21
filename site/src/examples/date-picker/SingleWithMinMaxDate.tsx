@@ -12,11 +12,13 @@ import { useState } from "react";
 
 export const SingleWithMinMaxDate = () => {
   const { dateAdapter } = useLocalization();
-
+  const minDate = dateAdapter.date("2030-01-15");
+  const maxDate = dateAdapter.date("2031-01-15");
+  const limits = `${dateAdapter.format(minDate)} through ${dateAdapter.format(maxDate)}`;
   const [invalid, setInvalid] = useState(false);
   const helperText = invalid
-    ? "Enter a valid date from 15 Jan 2030 through 15 Jan 2031."
-    : "Choose a date from 15 Jan 2030 through 15 Jan 2031.";
+    ? `Enter a valid date from ${limits}.`
+    : `Choose a date from ${limits}.`;
 
   return (
     <FormField
@@ -26,12 +28,8 @@ export const SingleWithMinMaxDate = () => {
       <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="single"
-        minDate={
-          dateAdapter.parse("15 Jan 2030", "DD MMM YYYY").date ?? undefined
-        }
-        maxDate={
-          dateAdapter.parse("15 Jan 2031", "DD MMM YYYY").date ?? undefined
-        }
+        minDate={minDate}
+        maxDate={maxDate}
         onSelectionChange={(_event, _date, details) => {
           setInvalid(Boolean(details?.value && details.errors?.length));
         }}

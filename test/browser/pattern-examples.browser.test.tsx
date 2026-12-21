@@ -3,6 +3,10 @@ import { page, userEvent } from "vitest/browser";
 import { AppHeader } from "../../site/src/examples/patterns/app-header/AppHeader";
 import { ResponsiveReverse } from "../../site/src/examples/patterns/button-bar/ResponsiveReverse";
 import {
+  List as ContactList,
+  WithIcons,
+} from "../../site/src/examples/patterns/contact-details";
+import {
   DynamicLivePreview,
   PreferenceDialog,
   StandardControls,
@@ -20,6 +24,7 @@ import { CollapsedPreferencesDialog } from "../../site/src/examples/patterns/pre
 import { SecondaryNavigation } from "../../site/src/examples/patterns/vertical-navigation/SecondaryNavigation";
 import {
   Horizontal,
+  ModalWithConfirmations,
   VerticalWithCancelConfirmation,
 } from "../../site/src/examples/patterns/wizard";
 import { renderWithSalt } from "./render";
@@ -64,9 +69,9 @@ it("filters literal punctuation in both previews and limits shortcuts to the foc
   const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
   await renderWithSalt(
     <>
+      <button type="button">Outside</button>
       <WithDialog />
       <Shortcuts />
-      <button type="button">Outside</button>
     </>,
   );
   const trigger = page.getByRole("button", {
@@ -95,14 +100,16 @@ it("filters literal punctuation in both previews and limits shortcuts to the foc
   await page.getByRole("button", { name: "Outside" }).click();
   await userEvent.keyboard(openPanel);
   await expect.element(dialog).not.toBeInTheDocument();
-  // Use focus rather than a click, which would open the dialog by itself.
-  (await trigger.element()).focus();
+  await userEvent.tab();
+  await expect.element(trigger).toHaveFocus();
   await userEvent.keyboard(openPanel);
   await expect.element(dialog).toBeVisible();
   await expect.element(dialog.getByRole("textbox")).toHaveValue("");
   await userEvent.keyboard("{Escape}");
   await expect.element(dialog).not.toBeInTheDocument();
-  (await toggle.element()).focus();
+  await expect.element(trigger).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(toggle).toHaveFocus();
   await userEvent.keyboard(`{${actionKey}>}b{/${actionKey}}`);
   expect(alert).toHaveBeenCalledExactlyOnceWith(
     "Set direction to buy triggered",
@@ -131,7 +138,14 @@ it("keeps focus and tab order when the button bar reverses", async () => {
   const buttons = page.getByRole("button");
   const save = page.getByRole("button", { name: "Save" });
   const cancel = page.getByRole("button", { name: "Cancel" });
-  save.element().focus();
+  await userEvent.tab();
+  await expect
+    .element(page.getByRole("button", { name: "Delete" }))
+    .toHaveFocus();
+  await userEvent.tab();
+  await expect.element(cancel).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(save).toHaveFocus();
 
   await page.viewport(390, 800);
   await expect.element(buttons.first()).toHaveTextContent("Save");
@@ -156,9 +170,13 @@ it("shows one preferences pane on wide screens in the collapsed example and stac
     .toHaveFocus();
   const save = page.getByRole("button", { name: "Save" });
   const cancel = page.getByRole("button", { name: "Cancel" });
-  (await cancel.element()).focus();
-  await page.viewport(400, 800);
   const back = page.getByRole("button", { name: "Back" });
+  await page.getByRole("radio", { name: "Horizontal" }).click();
+  await userEvent.tab();
+  await expect.element(back).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(cancel).toHaveFocus();
+  await page.viewport(400, 800);
   await expect
     .poll(() => {
       const rows = [save, cancel, back].map((button) =>
@@ -217,8 +235,10 @@ it.each([
 
 it("moves keyboard focus to the section selected in secondary navigation", async () => {
   await renderWithSalt(<SecondaryNavigation />);
-  const limits = page.getByRole("link", { name: "Limits" });
-  limits.element().focus();
+  for (const name of ["Overview", "Exposure", "Positions", "Limits"]) {
+    await userEvent.tab();
+    await expect.element(page.getByRole("link", { name })).toHaveFocus();
+  }
   await userEvent.keyboard("{Enter}");
   await expect
     .element(page.getByRole("region", { name: "Limits" }))
@@ -241,6 +261,48 @@ it("keeps invalid wizard steps visible until the required fields are filled", as
   await expect
     .element(page.getByText("Account type is required."))
     .toBeVisible();
+});
+
+it("confirms Escape on the review step and preserves the draft until the account is created", async () => {
+  await renderWithSalt(<ModalWithConfirmations />);
+  await page.getByRole("button", { name: "Open wizard" }).click();
+  const name = page.getByRole("textbox", { name: "Full name" });
+  const next = page.getByRole("button", { name: "Next" });
+  const dialog = page.getByRole("dialog");
+  await name.fill("Taylor Smith");
+  await next.click();
+  await page.getByRole("radio", { name: /Checking Account/ }).click();
+  await next.click();
+  await next.click();
+  await expect.element(dialog).toHaveAccessibleName(/Review and create/);
+
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(page.getByText("Are you sure you want to cancel?"))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).toHaveAccessibleName(/Review and create/);
+  await expect.element(name).toHaveValue("Taylor Smith");
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect.element(dialog).toHaveAccessibleName("Account created");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeInTheDocument();
+});
+
+it("names the wizard cancellation warning and returns focus to the current step after No", async () => {
+  await renderWithSalt(<ModalWithConfirmations />);
+  await page.getByRole("button", { name: "Open wizard" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  const warning = "Are you sure you want to cancel?";
+  await expect.element(page.getByRole("dialog")).toHaveAccessibleName(warning);
+  await expect
+    .element(page.getByRole("heading", { name: warning }))
+    .toHaveFocus();
+  await page.getByRole("button", { name: "No" }).click();
+  const step = page.getByRole("heading", { name: /Account details/ });
+  await expect
+    .element(step.getByText("Account details", { exact: true }))
+    .toHaveFocus();
 });
 
 it("keeps account type selections independent across wizard previews", async () => {
@@ -288,17 +350,18 @@ it.each([
   },
 );
 
-it("restores saved experience preferences after Cancel or Escape", async () => {
-  await renderWithSalt(<PreferenceDialog />);
-  const open = page.getByRole("button", { name: "Open preferences dialog" });
-  const dialog = page.getByRole("dialog");
-  const low = dialog.getByRole("radio", { name: "Low density" });
-  const medium = dialog.getByRole("radio", { name: "Medium density" });
-  await open.click();
-  await low.click();
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect.element(dialog).not.toBeInTheDocument();
-  for (const action of ["Cancel", "Escape"]) {
+it.each(["Cancel", "Escape"])(
+  "restores saved density after %s",
+  async (action) => {
+    await renderWithSalt(<PreferenceDialog />);
+    const open = page.getByRole("button", { name: "Open preferences dialog" });
+    const dialog = page.getByRole("dialog");
+    const low = dialog.getByRole("radio", { name: "Low density" });
+    const medium = dialog.getByRole("radio", { name: "Medium density" });
+    await open.click();
+    await low.click();
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect.element(dialog).not.toBeInTheDocument();
     await open.click();
     await expect.element(low).toBeChecked();
     await medium.click();
@@ -308,7 +371,71 @@ it("restores saved experience preferences after Cancel or Escape", async () => {
       await userEvent.keyboard("{Escape}");
     }
     await expect.element(dialog).not.toBeInTheDocument();
+    await open.click();
+    await expect.element(low).toBeChecked();
+  },
+);
+
+it.each([
+  { field: "Region/Country", saved: "France", discarded: "Canada" },
+  {
+    field: "Public holiday calendar",
+    saved: "Japan (National)",
+    discarded: "India (National)",
+  },
+])(
+  "keeps the saved $field option selected after reopening and canceling edits",
+  async ({ field, saved, discarded }) => {
+    await renderWithSalt(<PreferenceDialog />);
+    const open = page.getByRole("button", { name: "Open preferences dialog" });
+    const dialog = page.getByRole("dialog");
+    const dropdown = dialog.getByRole("combobox", { name: field });
+    const option = page.getByRole("option", { name: saved });
+    await open.click();
+    await dialog.getByRole("button", { name: "Regional" }).click();
+    await dropdown.click();
+    await option.click();
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    await open.click();
+    await dropdown.click();
+    await expect.element(option).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("option", { name: discarded }).click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    await open.click();
+    await expect.element(dropdown).toHaveTextContent(saved);
+    await dropdown.click();
+    await expect.element(option).toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(page.getByRole("option", { name: discarded }))
+      .toHaveAttribute("aria-selected", "false");
+  },
+);
+
+it("pairs each contact icon with its label and value", async () => {
+  await renderWithSalt(<WithIcons />);
+  const terms = page.getByRole("term");
+  const values = page.getByRole("definition");
+  for (const [index, [label, value]] of [
+    ["Role", "Analyst"],
+    ["Location", "London, GBR"],
+    ["Phone", "+1 (212) 555-0100"],
+    ["Email", "jane.doe@example.com"],
+  ].entries()) {
+    await expect.element(terms.nth(index)).toHaveTextContent(label);
+    await expect.element(values.nth(index)).toHaveTextContent(value);
   }
-  await open.click();
-  await expect.element(low).toBeChecked();
+});
+
+it("announces each contact once in the dropdown", async () => {
+  await renderWithSalt(<ContactList />);
+  await page.getByRole("combobox").click();
+  await expect
+    .element(page.getByRole("option", { name: /Logan Rider/ }))
+    .toHaveAccessibleName(
+      "Logan Rider Phone +1 (212) 555-0101 Email logan.rider@company.com",
+    );
 });

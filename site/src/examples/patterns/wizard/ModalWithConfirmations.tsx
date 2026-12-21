@@ -6,10 +6,12 @@ import {
   DialogHeader,
   GridItem,
   GridLayout,
+  H2,
   StackLayout,
   Step,
   Stepper,
   Text,
+  useDialogContext,
 } from "@salt-ds/core";
 import { SuccessCircleSolidIcon, WarningSolidIcon } from "@salt-ds/icons";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +30,21 @@ import type { FormContentProps } from "./types";
 import { useWizardForm } from "./useWizardForm";
 import { getStepStage, validateStep } from "./utils";
 import { WizardActions } from "./WizardActions";
+
+function ConfirmationHeading({ children }: { children: string }) {
+  // Keep the dialog's title connected when the message replaces DialogHeader.
+  const { id, status } = useDialogContext();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (status === "warning") heading.current?.focus();
+  }, [status]);
+
+  return (
+    <H2 id={id} ref={heading} tabIndex={-1} style={{ margin: 0 }}>
+      {children}
+    </H2>
+  );
+}
 
 export const ModalWithConfirmations = () => {
   type WizardState = "form" | "cancel-warning" | "success";
@@ -59,12 +76,12 @@ export const ModalWithConfirmations = () => {
   const isLastStep = activeStepIndex === wizardSteps.length - 1;
   const isFirstStep = activeStepIndex === 0;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Update focus when active step changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Focus the heading when changing steps or resuming the form.
   useEffect(() => {
     if (!navigatedRef.current) return;
     navigatedRef.current = false;
     stepHeadingRef.current?.focus();
-  }, [activeStepIndex]);
+  }, [activeStepIndex, wizardState]);
 
   const openWizard = () => {
     reset();
@@ -72,24 +89,23 @@ export const ModalWithConfirmations = () => {
     setOpen(true);
   };
 
-  const closeWizardAndReset = () => {
-    setOpen(false);
-    setTimeout(() => {
-      reset();
-      setWizardState("form");
-    }, 300);
-  };
+  const closeWizard = () => setOpen(false);
 
   const createAccount = () => setWizardState("success");
   const showCancelWarning = () => setWizardState("cancel-warning");
-  const backToForm = () => setWizardState("form");
+  const backToForm = () => {
+    navigatedRef.current = true;
+    setWizardState("form");
+  };
 
   const onOpenChange = (value: boolean) => {
-    if (!value && !isLastStep) {
+    if (value || wizardState === "success") {
+      setOpen(value);
+    } else if (wizardState === "cancel-warning") {
+      backToForm();
+    } else {
       showCancelWarning();
-      return;
     }
-    setOpen(value);
   };
 
   const handleNext = async () => {
@@ -159,9 +175,9 @@ export const ModalWithConfirmations = () => {
                                 "var(--salt-status-warning-foreground-decorative)",
                             }}
                           />
-                          <Text styleAs="h2">
+                          <ConfirmationHeading>
                             Are you sure you want to cancel?
-                          </Text>
+                          </ConfirmationHeading>
                           <Text>
                             Any updates you've made so far will be lost after
                             you confirm cancelling.
@@ -172,7 +188,7 @@ export const ModalWithConfirmations = () => {
                   </DialogContent>
                   <CancelActions
                     onContinue={backToForm}
-                    onConfirm={closeWizardAndReset}
+                    onConfirm={closeWizard}
                   />
                 </>
               );
@@ -193,7 +209,9 @@ export const ModalWithConfirmations = () => {
                                 "var(--salt-status-success-foreground-decorative)",
                             }}
                           />
-                          <Text styleAs="h2">Account created</Text>
+                          <ConfirmationHeading>
+                            Account created
+                          </ConfirmationHeading>
                           <Text>You can now start using this new account.</Text>
                         </StackLayout>
                       </GridItem>
@@ -202,7 +220,7 @@ export const ModalWithConfirmations = () => {
                   <DialogActions>
                     <Button
                       sentiment="accented"
-                      onClick={closeWizardAndReset}
+                      onClick={closeWizard}
                       autoFocus
                     >
                       Done

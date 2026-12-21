@@ -22,7 +22,7 @@ import {
 
 ## Trigger
 
-`CollapsibleTrigger` renders no element of its own. It adds `aria-expanded`, `aria-controls` and the click handler that toggles the panel to its child, so wrap a single interactive element, such as a `Button`. Other children render as they are and don't toggle the panel.
+`CollapsibleTrigger` renders no element of its own. It adds `aria-expanded`, `aria-controls` and the click handler that toggles the panel to a single child element. Use an interactive element such as a `Button` so users can also toggle the panel with the keyboard. Plain text and multiple children render unchanged and don't toggle the panel.
 
 ## Props
 

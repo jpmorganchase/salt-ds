@@ -1,5 +1,5 @@
-import { Avatar, StackLayout, Text } from "@salt-ds/core";
-import { UserIcon } from "@salt-ds/icons";
+import { Avatar, GridLayout, StackLayout, Text } from "@salt-ds/core";
+import { Fragment } from "react";
 import { basicContact } from "./ContactDetails";
 
 const persona = "/img/examples/avatar.png";
@@ -10,16 +10,12 @@ export const WithIcons = ({ avatarSrc = persona }) => {
       direction={"row"}
       gap={2}
       style={{
-        width: "min-content",
+        width: "max-content",
+        maxWidth: "100%",
       }}
     >
-      <Avatar
-        src={avatarSrc as string}
-        aria-label={basicContact.primary}
-        fallbackIcon={<UserIcon />}
-        size={2}
-      />
-      <StackLayout direction={"column"} gap={1}>
+      <Avatar aria-hidden src={avatarSrc} size={2} />
+      <StackLayout direction="column" gap={1} style={{ minWidth: 0 }}>
         <StackLayout direction={"column"} gap={0.5}>
           <Text styleAs="h2">{basicContact.primary}</Text>
           <StackLayout direction={"column"} gap={0}>
@@ -27,25 +23,25 @@ export const WithIcons = ({ avatarSrc = persona }) => {
             <Text styleAs="h4">{basicContact.tertiary}</Text>
           </StackLayout>
         </StackLayout>
-        <StackLayout direction={"row"} gap={2}>
-          <StackLayout gap={0.5} direction={"column"}>
-            {basicContact.metadata.map((metadata) => {
-              return (
-                <StackLayout
-                  direction={"row"}
-                  key={metadata.label}
-                  align="center"
-                  gap={1}
-                >
-                  {metadata.icon}
-                  <Text aria-label={`Phone ${basicContact.primary}`}>
-                    {metadata.value}
-                  </Text>
-                </StackLayout>
-              );
-            })}
-          </StackLayout>
-        </StackLayout>
+        <GridLayout
+          as="dl"
+          columns="max-content minmax(0, 1fr)"
+          rows="auto"
+          columnGap={2}
+          rowGap={0.5}
+        >
+          {basicContact.metadata.map(({ label, icon, value }) => (
+            <Fragment key={label}>
+              <Text as="dt" color="secondary">
+                {icon}
+                <span className="salt-visuallyHidden">{label}</span>
+              </Text>
+              <Text as="dd" style={{ margin: 0, overflowWrap: "anywhere" }}>
+                {value}
+              </Text>
+            </Fragment>
+          ))}
+        </GridLayout>
       </StackLayout>
     </StackLayout>
   );
