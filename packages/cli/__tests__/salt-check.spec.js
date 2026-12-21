@@ -127,6 +127,18 @@ function check(root, args = ["src"], options = {}) {
   return { code, log };
 }
 
+function commitProject(root) {
+  const git = (...args) =>
+    execFileSync(
+      "git",
+      ["-c", "user.name=t", "-c", "user.email=t@t", ...args],
+      { cwd: root },
+    );
+  git("init", "-q");
+  git("add", "-A");
+  git("commit", "-q", "-m", "init");
+}
+
 describe("salt-check", () => {
   it("matches complete token names in CSS and JSX, ignoring class names", () => {
     const root = project({
@@ -158,8 +170,7 @@ describe("salt-check", () => {
       const root = project({
         "src/panel.scss":
           ".panel { &--salt-compact { padding: 4px } } .--salt-large { color: red }",
-        "src/App.tsx":
-          'const view = <><div className={`${base}--salt-compact --salt-selected`} /><b className="--salt-large" style={{ color: "var(--salt-missing)" }} /></>;',
+        "src/App.tsx": `const view = <><div className={\`\${base}--salt-compact --salt-selected\`} /><b className="--salt-large" style={{ color: "var(--salt-missing)" }} /></>;`,
       });
       const { code, log } = check(root, ["src", "--json"], {
         typescript: mode === "compiler" ? ts : {},
@@ -196,6 +207,69 @@ const className = "--salt-compact";`,
       ]);
     },
   );
+
+  it.each(["compiler", "fallback"])(
+    "checks token lookups inside class expressions (%s)",
+    (mode) => {
+      const root = project({
+        "src/App.tsx": `const view = <div className={
+  getComputedStyle(document.body).getPropertyValue("--salt-typo")
+    ? "--salt-dark" : "--salt-light"
+} />;`,
+      });
+      const { code, log } = check(root, ["src", "--json"], {
+        typescript: mode === "compiler" ? ts : {},
+      });
+      expect(code).toBe(1);
+      expect(JSON.parse(log[0]).problems).toMatchObject([
+        {
+          line: 2,
+          rule: "unknown-token",
+          message: expect.stringContaining("--salt-typo"),
+        },
+      ]);
+    },
+  );
+
+  it.each(["compiler", "fallback"])(
+    "ignores class builder assignments without hiding later token uses (%s)",
+    (mode) => {
+      const root = project({
+        "src/App.tsx": `const className = clsx(
+  active && "--salt-selected",
+  "--salt-compact",
+  clsx({ "--salt-content-primary-foreground": active })
+);
+const token = "--salt-missing";`,
+      });
+      const { code, log } = check(root, ["src", "--json"], {
+        typescript: mode === "compiler" ? ts : {},
+      });
+      expect(code).toBe(1);
+      expect(JSON.parse(log[0]).problems).toMatchObject([
+        {
+          line: 6,
+          rule: "unknown-token",
+          message: expect.stringContaining("--salt-missing"),
+        },
+      ]);
+    },
+  );
+
+  it("distinguishes class maps from overrides in the same class expression", () => {
+    const root = project({
+      "src/App.tsx": `import { css } from "@emotion/css";
+const view = <div className={clsx(
+  { "--salt-content-primary-foreground": active },
+  css({ "--salt-content-primary-foreground": "red" })
+)} />;`,
+    });
+    const { code, log } = check(root, ["src", "--json"]);
+    expect(code).toBe(0);
+    expect(JSON.parse(log[0]).problems).toMatchObject([
+      { line: 4, rule: "token-override" },
+    ]);
+  });
 
   it("reports deprecated, unknown and palette tokens in CSS, ignores comments, and reports declarations as overrides", () => {
     const root = project({
@@ -694,6 +768,29 @@ export const App = ({ message }: { message: string }) => (
     ]);
   });
 
+  it("warns about silent clamping when live regions are commented out or disabled", () => {
+    const app = (content) => `import { NumberInput } from "@salt-ds/core";
+export const App = () => <><NumberInput clamp />${content}</>;`;
+    const root = project({
+      "src/Comment.tsx": app('{/* <span role="status" /> */}'),
+      "src/Off.tsx": app('<span aria-live="off" />'),
+      "src/Disabled.tsx": app('<span role="status" aria-live={"off"} />'),
+      "src/Empty.tsx": app("<span aria-live={undefined} />"),
+      "src/Active.tsx": app('<span role={"status"} />'),
+      "src/Notify.tsx": app(
+        '<button onClick={() => document.ariaNotify("Updated")} />',
+      ),
+    });
+    const { code, log } = check(root, ["src", "--json"]);
+    expect(code).toBe(0);
+    expect(JSON.parse(log[0]).problems).toMatchObject(
+      ["Comment.tsx", "Disabled.tsx", "Empty.tsx", "Off.tsx"].map((name) => ({
+        file: path.join("src", name),
+        rule: "clamp-announcement",
+      })),
+    );
+  });
+
   it("asks for a NumberInput's range in its FormField's helper text", () => {
     const source = `import { FormField, FormFieldHelperText, FormFieldLabel, NumberInput, Slider } from "@salt-ds/core";
 export const App = ({ hint }: { hint: string }) => (
@@ -978,15 +1075,7 @@ export const A = () => <b style={{ padding: "var(--salt-size-border)" }} />;
     const root = project({
       "src/old.css": ".a { color: var(--salt-size-border); }\n",
     });
-    const git = (...args) =>
-      execFileSync(
-        "git",
-        ["-c", "user.name=t", "-c", "user.email=t@t", ...args],
-        { cwd: root },
-      );
-    git("init", "-q");
-    git("add", "-A");
-    git("commit", "-q", "-m", "init");
+    commitProject(root);
     // Nothing changed is a clean result, not a setup error.
     expect(check(root, ["--changed"])).toEqual({
       code: 0,
@@ -1015,6 +1104,32 @@ export const A = () => <b style={{ padding: "var(--salt-size-border)" }} />;
       });
     }
   });
+
+  it.each(["out/shared/a.css", "out/shared"])(
+    "checks changed files under an explicit build path %s",
+    (target) => {
+      const root = project({
+        "out/shared/a.css": ".a { color: red; }",
+        "out/shared/b.css": ".b { color: var(--salt-missing); }",
+      });
+      commitProject(root);
+      write(root, "out/shared/a.css", ".a { color: var(--salt-missing); }");
+      write(
+        root,
+        "out/shared/dist/app.css",
+        ".c { color: var(--salt-missing); }",
+      );
+      expect(check(root, ["--changed"]).code).toBe(0);
+      const { code, log } = check(root, ["--changed", target, "--json"]);
+      expect(code).toBe(1);
+      expect(JSON.parse(log[0])).toMatchObject({
+        files: 1,
+        problems: [
+          { file: path.join("out", "shared", "a.css"), rule: "unknown-token" },
+        ],
+      });
+    },
+  );
 
   it("checks every file with --changed before the first commit", () => {
     const root = project({

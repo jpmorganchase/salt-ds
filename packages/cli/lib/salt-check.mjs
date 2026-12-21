@@ -244,11 +244,15 @@ function walk(directory, files = []) {
 function listFiles({ project, paths, changed, cwd }) {
   // Build output and dependencies that Git lists are left out; files and
   // folders passed explicitly are checked wherever they are.
-  const inSkippedFolder = (file) =>
-    path
-      .relative(project, file)
-      .split(path.sep)
-      .some((part) => SKIPPED_DIRECTORIES.has(part));
+  const included = (root, file) => {
+    const relative = path.relative(root, file);
+    return (
+      !path.isAbsolute(relative) &&
+      !relative
+        .split(path.sep)
+        .some((part) => part === ".." || SKIPPED_DIRECTORIES.has(part))
+    );
+  };
   const targets = paths.map((target) => {
     const given = path.resolve(cwd, target);
     if (!existsSync(given))
@@ -271,22 +275,15 @@ function listFiles({ project, paths, changed, cwd }) {
           ? git(project, ["diff", "--name-only", "--relative", "HEAD"])
           : git(project, ["ls-files", "--cached"])),
         ...git(project, ["ls-files", "--others", "--exclude-standard"]),
-      ]
-        .map((file) => path.join(project, file))
-        .filter((file) => !inSkippedFolder(file));
+      ].map((file) => path.join(project, file));
     } catch {
       throw new SetupError(
         "--changed needs a Git repository. Pass the files to check instead.",
       );
     }
-    if (targets.length) {
-      files = files.filter((file) =>
-        targets.some(
-          (target) =>
-            file === target || file.startsWith(path.join(target, path.sep)),
-        ),
-      );
-    }
+    // As with walk(), skip build directories only below each chosen root.
+    const roots = targets.length ? targets : [project];
+    files = files.filter((file) => roots.some((root) => included(root, file)));
   } else if (targets.length) {
     files = targets.flatMap((target) =>
       statSync(target).isDirectory() ? walk(target) : [target],
@@ -300,7 +297,7 @@ function listFiles({ project, paths, changed, cwd }) {
         "--exclude-standard",
       ])
         .map((file) => path.join(project, file))
-        .filter((file) => !inSkippedFolder(file));
+        .filter((file) => included(project, file));
     } catch {
       files = walk(project);
     }
@@ -338,7 +335,10 @@ function blankComments(text, { lineComments, style = false }) {
   const blank = (part) => part.replace(/[^\n]/g, " ");
   const classStarts = new Set();
   if (!style) {
-    for (const match of text.matchAll(/\bclass(?:Name)?\s*=\s*/g)) {
+    // Start at the quote, JSX brace or opening parenthesis of a class builder.
+    for (const match of text.matchAll(
+      /\bclass(?:Name)?\s*=\s*(?:[\w$.]+\s*(?=\())?/g,
+    )) {
       classStarts.add(match.index + match[0].length);
     }
   }
@@ -361,7 +361,11 @@ function blankComments(text, { lineComments, style = false }) {
       end = Math.min(end + 1, text.length);
       const value = text.slice(i, end);
       result +=
-        (classDepth || classStarts.has(i)) && isClassList(value)
+        (classDepth || classStarts.has(i)) &&
+        isClassList(value) &&
+        !/\b(?:getPropertyValue|getPropertyPriority|removeProperty)\s*\(\s*$/.test(
+          result,
+        )
           ? blank(value)
           : value;
     } else if (
@@ -388,9 +392,10 @@ function blankComments(text, { lineComments, style = false }) {
       end = close < 0 ? text.length : close;
       result += blank(text.slice(i, end));
     } else {
-      // Track braces in className={...} outside strings and comments.
-      if (char === "{" && (classDepth || classStarts.has(i))) classDepth++;
-      else if (classDepth && char === "}") classDepth--;
+      // Track nested className={...} and className = clsx(...) expressions.
+      if ((char === "{" || char === "(") && (classDepth || classStarts.has(i)))
+        classDepth++;
+      else if (classDepth && (char === "}" || char === ")")) classDepth--;
       end = i + 1;
       result += char;
     }
@@ -852,6 +857,16 @@ function parseScript(ts, file, text) {
   );
 }
 
+function attributeValue(ts, attribute) {
+  const value = attribute.initializer;
+  return value && ts.isJsxExpression(value) ? value.expression : value;
+}
+
+function stringValue(ts, attribute) {
+  const value = attributeValue(ts, attribute);
+  return value && ts.isStringLiteralLike(value) ? value.text : undefined;
+}
+
 /**
  * Whether an element's attributes, or the object literal in its `inputProps`,
  * set `type="number"` or a numeric or decimal `inputMode`.
@@ -860,22 +875,11 @@ function numericInput(ts, sourceFile, attributes) {
   const numeric = (name, value) =>
     (name === "type" && value === "number") ||
     (name === "inputMode" && (value === "numeric" || value === "decimal"));
-  const literal = (node) => {
-    const expression =
-      node && ts.isJsxExpression(node) ? node.expression : node;
-    return expression && ts.isStringLiteralLike(expression)
-      ? expression.text
-      : undefined;
-  };
   return attributes.some((attribute) => {
     if (!ts.isJsxAttribute(attribute)) return false;
     const name = attribute.name.getText(sourceFile);
-    if (numeric(name, literal(attribute.initializer))) return true;
-    const object =
-      name === "inputProps" &&
-      attribute.initializer &&
-      ts.isJsxExpression(attribute.initializer) &&
-      attribute.initializer.expression;
+    if (numeric(name, stringValue(ts, attribute))) return true;
+    const object = name === "inputProps" && attributeValue(ts, attribute);
     return (
       !!object &&
       ts.isObjectLiteralExpression(object) &&
@@ -884,7 +888,7 @@ function numericInput(ts, sourceFile, attributes) {
           ts.isPropertyAssignment(property) &&
           numeric(
             property.name.text ?? property.name.getText(sourceFile),
-            literal(property.initializer),
+            stringValue(ts, property),
           ),
       )
     );
@@ -895,7 +899,7 @@ function numericInput(ts, sourceFile, attributes) {
  * Whether a file announces to screen readers: it imports Salt's announcer, or
  * renders a live region or calls ariaNotify.
  */
-function announces(ts, sourceFile, text) {
+function announces(ts, sourceFile) {
   const imported = sourceFile.statements.some(
     (statement) =>
       ts.isImportDeclaration(statement) &&
@@ -909,12 +913,47 @@ function announces(ts, sourceFile, text) {
         ),
       ),
   );
-  return (
-    imported ||
-    /\baria-live\s*=|\brole\s*=\s*\{?\s*["'](?:status|alert|log)["']|\bariaNotify\s*\(/.test(
-      text,
-    )
-  );
+  const visit = (node) => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee) && callee.text === "ariaNotify") return true;
+      if (
+        ts.isPropertyAccessExpression(callee) &&
+        callee.name.text === "ariaNotify"
+      )
+        return true;
+    }
+    if (ts.isJsxAttributes(node)) {
+      let liveRole = false;
+      let live;
+      for (const attribute of node.properties) {
+        if (!ts.isJsxAttribute(attribute)) continue;
+        const name = attribute.name.getText(sourceFile);
+        if (name === "aria-live") {
+          const value = attributeValue(ts, attribute);
+          if (
+            !value ||
+            value.kind === ts.SyntaxKind.NullKeyword ||
+            (ts.isIdentifier(value) && value.text === "undefined")
+          )
+            continue;
+          // A dynamic value can enable announcements. An explicit "off"
+          // disables even the implicit live region of a status or alert.
+          live = ts.isStringLiteralLike(value)
+            ? value.text === "polite" || value.text === "assertive"
+            : value.kind !== ts.SyntaxKind.FalseKeyword;
+        }
+        if (name === "role") {
+          liveRole = ["status", "alert", "log"].includes(
+            stringValue(ts, attribute),
+          );
+        }
+      }
+      if (live ?? liveRole) return true;
+    }
+    return ts.forEachChild(node, visit);
+  };
+  return imported || Boolean(visit(sourceFile));
 }
 
 /** Whether a JSX attribute is set to anything but `false`. */
@@ -939,6 +978,32 @@ function checkScript({
 }) {
   const resolve = saltImports(ts, sourceFile, checker);
   const isCssTag = cssTags(ts, sourceFile, checker);
+  const inClassList = (node) => {
+    if (!isClassList(node.text)) return false;
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (ts.isJsxAttribute(parent) || ts.isVariableDeclaration(parent)) {
+        return /^class(?:Name)?$/.test(parent.name.getText(sourceFile));
+      }
+      if (ts.isCallExpression(parent)) {
+        const callee = parent.expression;
+        if (isCssTag(callee)) return false;
+        if (
+          ts.isPropertyAccessExpression(callee) &&
+          /^(?:getPropertyValue|getPropertyPriority|removeProperty|setProperty)$/.test(
+            callee.name.text,
+          )
+        ) {
+          return false;
+        }
+        if (
+          ts.isIdentifier(callee) &&
+          /^(?:clsx|classNames|classnames)$/.test(callee.text)
+        )
+          return true;
+      }
+    }
+    return false;
+  };
   const cssParts = new Set();
   const uses = [];
   const at = (node) => ({
@@ -948,7 +1013,7 @@ function checkScript({
   // Whether the file announces anything, worked out when a rule needs it.
   let announcing;
   const fileAnnounces = () => {
-    if (announcing === undefined) announcing = announces(ts, sourceFile, text);
+    if (announcing === undefined) announcing = announces(ts, sourceFile);
     return announcing;
   };
 
@@ -1042,7 +1107,9 @@ function checkScript({
       (ts.isStringLiteralLike(node) ||
         ts.isTemplateHead(node) ||
         ts.isTemplateMiddle(node) ||
-        ts.isTemplateTail(node))
+        ts.isTemplateTail(node)) &&
+      node.text.includes("--salt-") &&
+      !inClassList(node)
     ) {
       const declared =
         (ts.isPropertyAssignment(node.parent) && node.parent.name === node) ||
@@ -1058,22 +1125,11 @@ function checkScript({
         });
         if (problem) problems.push(problem);
       }
-      if (!declared && node.text.includes("--salt-")) {
+      if (!declared) {
         // The source text, quotes and all, so escapes such as `\t` don't
         // shift positions; a template part ends with the `${` that follows.
         const start = node.getStart(sourceFile);
-        const owner = ts.findAncestor(
-          node,
-          (parent) =>
-            ts.isJsxAttribute(parent) || ts.isVariableDeclaration(parent),
-        );
-        if (
-          !owner ||
-          !/^class(?:Name)?$/.test(owner.name.getText(sourceFile)) ||
-          !isClassList(node.text)
-        ) {
-          uses.push(...tokenUses(text.slice(start, node.getEnd()), start));
-        }
+        uses.push(...tokenUses(text.slice(start, node.getEnd()), start));
       }
     }
     const opening = ts.isJsxElement(node)
