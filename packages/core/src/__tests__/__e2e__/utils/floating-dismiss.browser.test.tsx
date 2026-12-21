@@ -8,9 +8,10 @@ import {
   Option,
   Tooltip,
 } from "@salt-ds/core";
+import { createRef } from "react";
 import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { supportsTouch, touch } from "~browser-test-utils/pointer";
+import { mouse, supportsTouch, touch } from "~browser-test-utils/pointer";
 import { renderWithSalt } from "~browser-test-utils/render";
 
 it("closes a focused Tooltip once on outside press and again after a new keyboard interaction", async () => {
@@ -36,6 +37,55 @@ it("closes a focused Tooltip once on outside press and again after a new keyboar
   expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
 });
 
+it("requests close once when a held outside press moves focus on click and again on a later Tab", async () => {
+  const onOpenChange = vi.fn();
+  const input = createRef<HTMLInputElement>();
+  await renderWithSalt(
+    <>
+      <button
+        type="button"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => input.current?.focus()}
+      >
+        Move focus
+      </button>
+      <input ref={input} aria-label="Outside" />
+      <ComboBox open onOpenChange={onOpenChange}>
+        <Option value="Red" />
+      </ComboBox>
+    </>,
+  );
+  const inside = page.getByRole("combobox");
+  const outside = page.getByRole("textbox");
+  await userEvent.tab();
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(inside).toHaveFocus();
+  onOpenChange.mockClear();
+
+  const { left, top, width, height } = page
+    .getByRole("button", { name: "Move focus" })
+    .element()
+    .getBoundingClientRect();
+  await mouse.down({ x: left + width / 2, y: top + height / 2 });
+  await new Promise(requestAnimationFrame);
+  await expect.element(inside).toHaveFocus();
+  expect(onOpenChange).toHaveBeenCalledOnce();
+  await mouse.up();
+  await expect.element(outside).toHaveFocus();
+  await userEvent.keyboard("x");
+  await expect.element(outside).toHaveValue("x");
+  expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([false]);
+
+  await userEvent.tab();
+  await expect.element(inside).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(outside).toHaveFocus();
+  await expect
+    .poll(() => onOpenChange.mock.calls.map(([open]) => open))
+    .toEqual([false, false]);
+});
+
 it.runIf(supportsTouch)(
   "requests close once when an outside tap moves focus on release",
   async () => {
@@ -49,7 +99,8 @@ it.runIf(supportsTouch)(
       </>,
     );
     const inside = page.getByRole("combobox");
-    inside.element().focus();
+    await userEvent.tab();
+    await userEvent.tab();
     await expect.element(inside).toHaveFocus();
     onOpenChange.mockClear();
     const outside = page.getByRole("textbox");
@@ -62,8 +113,8 @@ it.runIf(supportsTouch)(
     expect(onOpenChange).toHaveBeenCalledOnce();
     await touch.end();
     await expect.element(outside).toHaveFocus();
-    // Floating UI handles the resulting blur in a timer.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await userEvent.keyboard("x");
+    await expect.element(outside).toHaveValue("x");
     expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([false]);
   },
 );
@@ -96,7 +147,12 @@ it.each(["ComboBox", "Dropdown", "Menu"])(
       component === "Menu" ? "menuitem" : "combobox",
     );
     await expect.element(inside).toBeVisible();
-    inside.element().focus();
+    if (component === "Menu") {
+      await inside.hover();
+    } else {
+      await userEvent.tab();
+      await userEvent.tab();
+    }
     await expect.element(inside).toHaveFocus();
     onOpenChange.mockClear();
 

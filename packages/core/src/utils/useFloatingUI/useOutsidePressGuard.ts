@@ -2,12 +2,17 @@ import type { UseFloatingOptions } from "@floating-ui/react";
 import { useEffect, useRef } from "react";
 import { ownerDocument } from "../ownerDocument";
 
+const pressEvents = ["mousedown", "pointerup", "click"];
+const cancelEvents = ["pointerdown", "pointercancel", "keydown"];
+
 function watchBlur(active: Element, remember: (event: Event) => void) {
-  active.addEventListener("blur", remember, { once: true });
-  active.addEventListener("focusout", remember, { once: true });
+  // Capture before Floating UI's focusout listener when the menu panel
+  // itself has focus. Its microtask can run before a later listener.
+  active.addEventListener("blur", remember, { capture: true, once: true });
+  active.addEventListener("focusout", remember, { capture: true, once: true });
   setTimeout(() => {
-    active.removeEventListener("blur", remember);
-    active.removeEventListener("focusout", remember);
+    active.removeEventListener("blur", remember, true);
+    active.removeEventListener("focusout", remember, true);
   });
 }
 
@@ -31,25 +36,27 @@ export function useOutsidePressGuard(
           handled.current.add(event);
         };
         watchBlur(active, remember);
-        if ("pointerType" in event && event.pointerType === "touch") {
-          // A tap moves focus on the compatibility mousedown, which can run
-          // in a later task even after pointerup. Only watch that interaction.
-          const cleanup = () => {
-            doc.removeEventListener("mousedown", onMouseDown, true);
-            doc.removeEventListener("pointerdown", cleanup, true);
-            doc.removeEventListener("pointercancel", cleanup, true);
-            doc.removeEventListener("keydown", cleanup, true);
-            stopWatching.current = null;
-          };
-          const onMouseDown = () => {
-            cleanup();
-            if (doc.activeElement === active) watchBlur(active, remember);
-          };
-          stopWatching.current = cleanup;
-          doc.addEventListener("mousedown", onMouseDown, true);
-          doc.addEventListener("pointerdown", cleanup, true);
-          doc.addEventListener("pointercancel", cleanup, true);
-          doc.addEventListener("keydown", cleanup, true);
+        // Focus may move on a touch-generated mousedown or in a click
+        // handler after a held press. Only watch tasks in this gesture.
+        const cleanup = () => {
+          for (const type of pressEvents) {
+            doc.removeEventListener(type, resume, true);
+          }
+          for (const type of cancelEvents) {
+            doc.removeEventListener(type, cleanup, true);
+          }
+          stopWatching.current = null;
+        };
+        const resume = (event: Event) => {
+          if (event.type === "click") cleanup();
+          if (doc.activeElement === active) watchBlur(active, remember);
+        };
+        stopWatching.current = cleanup;
+        for (const type of pressEvents) {
+          doc.addEventListener(type, resume, true);
+        }
+        for (const type of cancelEvents) {
+          doc.addEventListener(type, cleanup, true);
         }
       }
     } else if (!open && event && handled.current?.has(event)) {
