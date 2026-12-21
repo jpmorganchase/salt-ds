@@ -7,12 +7,13 @@ import {
   DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
+  useDatePickerOverlay,
 } from "@salt-ds/date-components";
 import type { Dayjs } from "dayjs";
 import type { DateTime } from "luxon";
 import MockDate from "mockdate";
 import type { Moment } from "moment";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   afterEach,
   beforeEach,
@@ -137,6 +138,67 @@ export function registerAdapterTests(
       "DD MMM YYYY",
     ).date;
 
+    it("keeps the original controlled date in the form after Escape removes the Apply controls", async () => {
+      const onCancel = vi.fn();
+
+      function DateForm() {
+        const [open, setOpen] = useState(false);
+        const [selectedDate, setSelectedDate] = useState(initialDate);
+        const rollback = () => {
+          onCancel(adapter.format(selectedDate, "DD MMM YYYY"));
+          setSelectedDate(initialDate);
+        };
+
+        return (
+          <form aria-label="Schedule">
+            <input
+              type="hidden"
+              name="date"
+              value={adapter.format(selectedDate, "DD MMM YYYY")}
+            />
+            <DatePicker
+              selectionVariant="single"
+              open={open}
+              onOpenChange={setOpen}
+              selectedDate={selectedDate}
+              onSelectionChange={(_, date) => setSelectedDate(date)}
+              enableApply={open}
+              onCancel={open ? rollback : undefined}
+            >
+              <DatePickerTrigger>
+                <DatePickerSingleInput />
+              </DatePickerTrigger>
+              {open && (
+                <DatePickerOverlay>
+                  <DatePickerSingleGridPanel />
+                  <DatePickerActions selectionVariant="single" />
+                </DatePickerOverlay>
+              )}
+            </DatePicker>
+          </form>
+        );
+      }
+
+      await render(<DateForm />);
+      const input = page.getByLabelText("date input");
+      await input.click();
+      await userEvent.keyboard("{ArrowDown}");
+      await page
+        .getByRole("button", {
+          name: adapter.format(updatedDate, "dddd DD MMMM YYYY"),
+        })
+        .click();
+      await expect.element(input).toHaveValue(updatedFormattedDateValue);
+      await userEvent.keyboard("{Escape}");
+      await expectCalendarClosed();
+      await expect.element(input).toHaveValue(initialDateValue);
+      const form = page
+        .getByRole("form", { name: "Schedule" })
+        .element() as HTMLFormElement;
+      expect(new FormData(form).get("date")).toBe(initialDateValue);
+      expect(onCancel.mock.calls).toEqual([[updatedFormattedDateValue]]);
+    });
+
     describe("WHEN default state", () => {
       it("SHOULD show calendar overlay when click the calendar icon button", async () => {
         await render(<Single />);
@@ -205,29 +267,156 @@ export function registerAdapterTests(
         await expectCalendarClosed();
       });
 
-      it("SHOULD dismiss the calendar on an outside press", async () => {
-        await render(<Single defaultOpen />);
+      it("cancels the draft on an outside press without moving focus", async () => {
+        const onOpenChange = vi.fn();
+        const onCancel = vi.fn();
+        await render(
+          <>
+            <Single
+              defaultOpen
+              enableApply
+              defaultSelectedDate={initialDate}
+              onOpenChange={onOpenChange}
+              onCancel={onCancel}
+            />
+            <input
+              aria-label="Notes"
+              style={{ position: "fixed", top: 20, left: 20 }}
+            />
+          </>,
+        );
         await expect.element(page.getByRole("application")).toBeInTheDocument();
-        pressOutside();
+        await page
+          .getByRole("button", {
+            name: adapter.format(updatedDate, "dddd DD MMMM YYYY"),
+          })
+          .click();
+        await expect
+          .element(page.getByLabelText("date input"))
+          .toHaveValue(updatedFormattedDateValue);
+        const notes = page.getByLabelText("Notes");
+        await notes.click();
         await expectCalendarClosed();
+        await expect.element(notes).toHaveFocus();
+        expect(onOpenChange.mock.calls).toEqual([[false, "outside-press"]]);
+        expect(onCancel).toHaveBeenCalledOnce();
+        await expect
+          .element(page.getByLabelText("date input"))
+          .toHaveValue(initialDateValue);
       });
 
-      it("SHOULD be able to control the overlay open state", async () => {
-        await render(<ControlledOpen />);
-        await expectCalendarClosed();
-        await textInput().click();
-        await expectCalendarClosed();
-        await openCalendar();
-        await page
-          .getByRole("button", { name: "Cancel no date selected" })
-          .click();
-        await expectCalendarClosed();
-        await openCalendar();
-        await page
-          .getByRole("button", { name: "Apply no date selected" })
-          .click();
-        await expectCalendarClosed();
+      it("calls a custom overlay dismiss handler only for a dismissal", async () => {
+        const onDismiss = vi.fn();
+        function CustomOverlay() {
+          const {
+            helpers: { setOnDismiss, setOpen },
+          } = useDatePickerOverlay();
+          useEffect(() => setOnDismiss(onDismiss), [setOnDismiss]);
+          return (
+            <DatePickerOverlay>
+              <button
+                type="button"
+                onClick={(event) => setOpen(false, event.nativeEvent, "done")}
+              >
+                Done
+              </button>
+            </DatePickerOverlay>
+          );
+        }
+        await render(
+          <DatePicker selectionVariant="single">
+            <DatePickerTrigger>
+              <DatePickerSingleInput />
+            </DatePickerTrigger>
+            <CustomOverlay />
+          </DatePicker>,
+        );
+        await page.getByLabelText("date input").click();
+        await userEvent.keyboard("{ArrowDown}");
+        const done = page.getByRole("button", { name: "Done" });
+        await expect.element(done).toBeVisible();
+        await userEvent.keyboard("{Escape}");
+        expect(onDismiss).toHaveBeenCalledOnce();
+        await expect.element(page.getByLabelText("date input")).toHaveFocus();
+
+        await userEvent.keyboard("{ArrowDown}");
+        await done.click();
+        await expect.element(page.getByLabelText("date input")).toHaveFocus();
+        expect(onDismiss).toHaveBeenCalledOnce();
       });
+
+      it("cancels the draft only after the parent removes the Apply controls", async () => {
+        const onCancel = vi.fn();
+        const onOpenChange = vi.fn();
+        const picker = (open: boolean) => (
+          <DatePicker
+            selectionVariant="single"
+            open={open}
+            enableApply={open}
+            defaultSelectedDate={initialDate}
+            onCancel={onCancel}
+            onOpenChange={onOpenChange}
+          >
+            <DatePickerTrigger>
+              <DatePickerSingleInput />
+            </DatePickerTrigger>
+            {open && (
+              <DatePickerOverlay>
+                <DatePickerSingleGridPanel />
+                <DatePickerActions selectionVariant="single" />
+              </DatePickerOverlay>
+            )}
+          </DatePicker>
+        );
+        const { rerender } = await render(picker(true));
+        await page
+          .getByRole("button", {
+            name: adapter.format(updatedDate, "dddd DD MMMM YYYY"),
+          })
+          .click();
+        await expect
+          .element(page.getByLabelText("date input"))
+          .toHaveValue(updatedFormattedDateValue);
+        await userEvent.keyboard("{Escape}");
+        expect(onOpenChange.mock.calls).toEqual([[false, "escape-key"]]);
+        expect(onCancel).not.toHaveBeenCalled();
+        await rerender(picker(false));
+        expect(onCancel).toHaveBeenCalledOnce();
+        await expect
+          .element(page.getByLabelText("date input"))
+          .toHaveValue(initialDateValue);
+      });
+
+      it("stops canceling on dismissal when enableApply is turned off", async () => {
+        const onCancel = vi.fn();
+        const { rerender } = await render(
+          <Single defaultOpen enableApply onCancel={onCancel} />,
+        );
+        await expect.element(page.getByRole("application")).toBeVisible();
+        await rerender(
+          <Single defaultOpen enableApply={false} onCancel={onCancel} />,
+        );
+        await userEvent.keyboard("{Escape}");
+        await expectCalendarClosed();
+        expect(onCancel).not.toHaveBeenCalled();
+      });
+
+      it.each(["Cancel", "Apply"])(
+        "returns focus to the input after %s closes a controlled picker",
+        async (action) => {
+          await render(<ControlledOpen />);
+          const input = page.getByLabelText("date input");
+          await expectCalendarClosed();
+          await input.click();
+          await expectCalendarClosed();
+          await userEvent.keyboard("{ArrowDown}");
+          await page
+            .getByRole("button", { name: `${action} no date selected` })
+            .click();
+          await expectCalendarClosed();
+          await expect.element(input).toHaveFocus();
+        },
+      );
     });
 
     describe("WHEN readOnly", () => {

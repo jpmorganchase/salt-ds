@@ -1,4 +1,9 @@
-import { useControlled, useForkRef, useFormFieldProps } from "@salt-ds/core";
+import {
+  useControlled,
+  useForkRef,
+  useFormFieldProps,
+  useIsomorphicLayoutEffect,
+} from "@salt-ds/core";
 import type { DateFrameworkType, Timezone } from "@salt-ds/date-adapters";
 import {
   type SyntheticEvent,
@@ -222,17 +227,26 @@ export function useDatePicker(
   });
 
   const [cancelled, setCancelled] = useState<boolean>(false);
+  const cancelSelection = useCallback(() => {
+    setCancelled(true);
+    onCancel?.();
+  }, [onCancel]);
+
+  // A controlled picker can remove the Apply controls and onCancel as it closes.
+  // Keep the latest open handler without resetting the original selection.
+  const cancelWhileOpen = useRef<typeof cancelSelection | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    if (open) cancelWhileOpen.current = enableApply ? cancelSelection : null;
+  }, [cancelSelection, enableApply, open]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: should run when open changes and not selected date or value
   useEffect(() => {
     if (open) {
       previousSelectedDate.current = selectedDate;
-      if (enableApply) {
-        setOnDismiss(cancel);
-      }
+      if (enableApply) setOnDismiss(() => cancelWhileOpen.current?.());
       setCancelled(false);
     }
-  }, [enableApply, open, setOnDismiss, setCancelled]);
+  }, [enableApply, open, setOnDismiss]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: avoid excessive re-rendering
   useEffect(() => {
@@ -441,11 +455,10 @@ export function useDatePicker(
 
   const cancel = useCallback(
     (event?: Event) => {
-      setCancelled(true);
       setOpen(false, event, "cancel");
-      onCancel?.();
+      cancelSelection();
     },
-    [setOpen, onCancel],
+    [setOpen, cancelSelection],
   );
 
   const returnValue = {
