@@ -34,9 +34,9 @@ Repeat the same action twice with a screen reader. Check that users hear each ou
 | Evidence                                                                                                                  | Repair to investigate                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | The control is appropriate, but its name, state, feedback or event binding is missing or applied to the wrong element.    | Correct the application's content or wiring using the documented Salt API.                                                       |
-| Components work individually, but their composition creates conflicting interaction owners or loses focus during updates. | Review the composition and state transitions using [composition pitfalls](./composition-pitfalls).                                |
+| Components work individually, but their composition creates conflicting interaction owners or loses focus during updates. | Review the composition and state transitions using [composition pitfalls](./composition-pitfalls).                               |
 | The component's semantics or interaction model do not match the user's task.                                              | Consult [Choosing the right primitive](./choosing-the-right-primitive), then change the component with evidence for that choice. |
-| A supported usage still fails in a minimal reproduction.                                                                  | Investigate a Salt defect or documentation discrepancy and record the version, reproduction and expected behavior.                  |
+| A supported usage still fails in a minimal reproduction.                                                                  | Investigate a Salt defect or documentation discrepancy and record the version, reproduction and expected behavior.               |
 
 Use the current component's documented API and native semantics when they support the task. Check that any added ARIA attributes agree with the rendered behavior.
 
