@@ -12,8 +12,17 @@ or {
   $attributes <: [
     ..., JsxSpreadAttribute(argument=$getter) as $getterSpread, ...,
 
-    JsxSpreadAttribute(argument=JsIdentifierExpression()), ...
+    JsxSpreadAttribute(argument=JsIdentifierExpression(name=$restName)), ...
   ],
+  // A local object such as data attributes is not a spread of consumer props.
+  $getterSpread <: within or {
+    JsFunctionDeclaration(),
+    JsFunctionExpression(),
+    JsArrowFunctionExpression()
+  } as $function,
+  $function <: contains JsObjectBindingPatternRest(binding=$restBinding) where {
+    $restBinding <: $restName
+  },
   $getter <: JsCallExpression(callee=r"get(?:Floating|Reference|Item)Props", arguments=JsCallArguments(args=[
   ])),
   register_diagnostic(span=$getterSpread, message="Pass the rest props to the props getter, for example {...getFloatingProps(rest)}, so its event handlers are combined with the consumer's instead of being replaced by them.")
