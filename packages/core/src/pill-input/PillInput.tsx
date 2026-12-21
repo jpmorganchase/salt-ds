@@ -20,7 +20,6 @@ import {
   type FormFieldValidationStatus,
   useFormFieldProps,
 } from "../form-field-context";
-import { isEmptyReadOnlyValue } from "../input/isEmptyReadOnlyValue";
 import { Pill } from "../pill";
 import { useIcon } from "../semantic-icon-provider";
 import { StatusAdornment } from "../status-adornment";
@@ -186,6 +185,7 @@ export const PillInput = forwardRef(function PillInput(
     onBlur,
     onFocus,
     onChange: inputOnChange,
+    placeholder: inputPlaceholder = placeholder,
     required: inputPropsRequired,
     onKeyDown: inputOnKeyDown,
     ...restInputProps
@@ -201,8 +201,6 @@ export const PillInput = forwardRef(function PillInput(
     name: "Input",
     state: "value",
   });
-  const displayValue =
-    isReadOnly && isEmptyReadOnlyValue(value) ? emptyReadOnlyMarker : value;
 
   const { visiblePills, pillListRef } = useTruncatePills({
     pills,
@@ -399,8 +397,8 @@ export const PillInput = forwardRef(function PillInput(
           onChange={handleChange}
           onFocus={!isDisabled ? handleFocus : undefined}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          value={displayValue}
+          placeholder={isReadOnly ? emptyReadOnlyMarker : inputPlaceholder}
+          value={value}
           {...restA11yProps}
           {...restInputProps}
           required={isRequired}

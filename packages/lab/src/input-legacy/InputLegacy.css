@@ -68,6 +68,12 @@
   width: 100%;
 }
 
+.saltInputLegacy-input[readonly]::placeholder {
+  color: inherit;
+  font-weight: inherit;
+  opacity: 1;
+}
+
 /* Style applied to input if `disabled={true}` */
 .saltInputLegacy-disabled .saltInputLegacy-input {
   cursor: var(--salt-cursor-disabled);

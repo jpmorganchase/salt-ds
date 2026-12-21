@@ -24,7 +24,6 @@ import { makePrefixer, useControlled } from "../utils";
 import { mergeAriaIds } from "../utils/mergeAriaIds";
 
 import inputCss from "./Input.css";
-import { isEmptyReadOnlyValue } from "./isEmptyReadOnlyValue";
 
 const withBaseName = makePrefixer("saltInput");
 
@@ -160,6 +159,7 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       onBlur,
       onChange: inputOnChange,
       onFocus,
+      placeholder: inputPlaceholder = placeholder,
       required: inputPropsRequired,
       ...restInputProps
     } = inputProps;
@@ -174,8 +174,6 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
       name: "Input",
       state: "value",
     });
-    const displayValue =
-      isReadOnly && isEmptyReadOnlyValue(value) ? emptyReadOnlyMarker : value;
 
     const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
       setValue(event.currentTarget.value);
@@ -243,8 +241,8 @@ export const Input = forwardRef<HTMLDivElement, InputProps>(
           onBlur={handleBlur}
           onChange={handleChange}
           onFocus={!isDisabled ? handleFocus : undefined}
-          placeholder={placeholder}
-          value={displayValue}
+          placeholder={isReadOnly ? emptyReadOnlyMarker : inputPlaceholder}
+          value={value}
           {...restA11yProps}
           {...restInputProps}
           required={isRequired}

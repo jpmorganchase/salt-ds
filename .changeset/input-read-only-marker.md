@@ -3,4 +3,4 @@
 "@salt-ds/lab": patch
 ---
 
-Fixed empty uncontrolled `Input` and `ComboBox` fields keeping the read-only marker as editable text or failing to show the marker after switching to read-only. This also fixed the deprecated Lab `Input`.
+Empty `Input` and `ComboBox` fields now display the read-only marker as a placeholder. The field stays empty when submitted or made editable. This also fixes the deprecated Lab `Input`.

@@ -959,16 +959,20 @@ describe("Given a ComboBox", () => {
     await expect.element(input()).toHaveAttribute("name", "override");
   });
 
-  it.each([
-    [Readonly, "California"],
-    [ReadonlyEmpty, "—"],
-  ] as const)("renders read-only value '%s'", async (Story, value) => {
-    await renderWithSalt(<Story />);
-    await expect.element(page.getByRole("textbox")).toHaveValue(value);
+  it("shows the selected value when read-only", async () => {
+    await renderWithSalt(<Readonly />);
+    await expect.element(page.getByRole("textbox")).toHaveValue("California");
+  });
+
+  it("shows the default marker when read-only and empty", async () => {
+    await renderWithSalt(<ReadonlyEmpty />);
+    await expect
+      .element(page.getByRole("textbox"))
+      .toHaveAttribute("placeholder", "—");
   });
 
   it.each([false, true])(
-    "does not submit the read-only marker after unlocking an empty ComboBox (multiselect=%s)",
+    "keeps form data empty while locking and unlocking a ComboBox (multiselect=%s)",
     async (multiselect) => {
       const field = (readOnly: boolean) => (
         <form aria-label="Address">
@@ -977,10 +981,15 @@ describe("Given a ComboBox", () => {
           </ComboBox>
         </form>
       );
-      const { rerender } = await renderWithSalt(field(true));
-      await rerender(field(false));
+      const { rerender } = await renderWithSalt(field(false));
       const form = page.getByRole("form").element() as HTMLFormElement;
-      expect(new FormData(form).get("state")).toBe("");
+      await rerender(field(true));
+      await expect
+        .element(page.getByRole("textbox"))
+        .toHaveAttribute("placeholder", "—");
+      expect(new FormData(form).getAll("state")).toEqual([""]);
+      await rerender(field(false));
+      expect(new FormData(form).getAll("state")).toEqual([""]);
       await expect.element(input()).toHaveValue("");
     },
   );
@@ -991,7 +1000,9 @@ describe("Given a ComboBox", () => {
         <Option value="Alabama" />
       </ComboBox>,
     );
-    await expect.element(page.getByRole("textbox")).toHaveValue("None");
+    await expect
+      .element(page.getByRole("textbox"))
+      .toHaveAttribute("placeholder", "None");
   });
 });
 

@@ -126,12 +126,6 @@ function mergeA11yProps(
   };
 }
 
-function isEmptyReadOnlyValue(
-  value: InputLegacyProps["value"] | InputLegacyProps["defaultValue"],
-) {
-  return value == null || value === "";
-}
-
 /**
  * @deprecated Use `Input` from `@salt-ds/core` instead.
  */
@@ -217,8 +211,6 @@ export const InputLegacy = forwardRef<HTMLInputElement, InputLegacyProps>(
       name: "Input",
       state: "value",
     });
-    const displayValue =
-      isReadOnly && isEmptyReadOnlyValue(value) ? emptyReadOnlyMarker : value;
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       const value = event.target.value;
@@ -285,7 +277,10 @@ export const InputLegacy = forwardRef<HTMLInputElement, InputLegacyProps>(
           className={clsx(withBaseName("input"), inputProps?.className)}
           disabled={isDisabled}
           ref={handleRef}
-          value={displayValue}
+          placeholder={
+            isReadOnly ? emptyReadOnlyMarker : inputProps.placeholder
+          }
+          value={value}
           onBlur={handleBlur}
           onChange={handleChange}
           onKeyDown={onKeyDown}
