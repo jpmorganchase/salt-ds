@@ -44,6 +44,13 @@ export interface SidePanelProps extends ComponentPropsWithRef<"div"> {
    */
   initialFocus?: number | RefObject<HTMLElement | null>;
   /**
+   * By default, focus returns to the trigger when the SidePanel closes with focus inside it.
+   * Pass a ref to a focusable element that stays mounted to choose another target,
+   * or `false` if your application manages focus.
+   * @default true
+   */
+  returnFocus?: boolean | RefObject<HTMLElement | null>;
+  /**
    * The background color palette. `"none"` removes the background and border.
    * @default "primary"
    */
@@ -56,6 +63,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       disableAnimation = false,
       position = "right",
       initialFocus,
+      returnFocus = true,
       variant = "primary",
       children,
       id: idProp,
@@ -111,16 +119,8 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       // we leave focus alone.
       if (initialMountRef.current) {
         const reference =
-          sidePanelContext.floatingRootContext.elements.reference;
-        const activeElement =
-          reference instanceof Element
-            ? reference.ownerDocument?.activeElement
-            : null;
-        const focusCameFromTrigger =
-          reference instanceof Element &&
-          activeElement instanceof Node &&
-          reference.contains(activeElement);
-        if (!focusCameFromTrigger) {
+          sidePanelContext.floatingRootContext.elements.domReference;
+        if (!reference?.contains(reference.ownerDocument.activeElement)) {
           return;
         }
         initialMountRef.current = false;
@@ -199,24 +199,22 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       };
     }, [id, setPanelId]);
 
-    // Return focus to the trigger on close (mirrors floating-ui's
-    // returnFocus). Initial previousOpenState of `false` ensures we never
-    // restore on mount — only on a real true→false transition.
-    const reference = sidePanelContext.floatingRootContext.elements.reference;
+    // Restore focus only when the panel closes and focus hasn't moved elsewhere.
+    const reference =
+      sidePanelContext.floatingRootContext.elements.domReference;
     const previousOpenState = usePrevious(openState, [openState], false);
     useEffect(() => {
-      if (!previousOpenState || openState) return;
+      if (!previousOpenState || openState || !returnFocus) return;
       const panel = panelRef.current;
-      if (!(reference instanceof HTMLElement)) return;
-      const doc = reference.ownerDocument;
-      const active = doc?.activeElement;
-      const focusInsidePanel =
-        panel && active instanceof Node && panel.contains(active);
-      const focusOnBody = active === doc?.body || active == null;
-      if (focusInsidePanel || focusOnBody) {
-        reference.focus();
+      const target = returnFocus === true ? reference : returnFocus.current;
+      const ownerWindow = target?.ownerDocument.defaultView;
+      if (!ownerWindow || !(target instanceof ownerWindow.HTMLElement)) return;
+      const doc = target.ownerDocument;
+      const active = doc.activeElement;
+      if (panel?.contains(active) || active === doc.body || active == null) {
+        target.focus();
       }
-    }, [openState, previousOpenState, reference]);
+    }, [openState, previousOpenState, reference, returnFocus]);
 
     useIsomorphicLayoutEffect(() => {
       if (disableAnimation) {

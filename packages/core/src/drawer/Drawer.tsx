@@ -84,6 +84,15 @@ export interface DrawerProps extends ComponentPropsWithoutRef<"div"> {
   initialFocus?: ComponentPropsWithoutRef<
     typeof FloatingFocusManager
   >["initialFocus"];
+  /**
+   * By default, focus returns to the previously focused element when the Drawer closes.
+   * Pass a ref to a focusable element that stays mounted to choose another target,
+   * or `false` if your application manages focus.
+   * @default true
+   */
+  returnFocus?: ComponentPropsWithoutRef<
+    typeof FloatingFocusManager
+  >["returnFocus"];
 }
 
 const withBaseName = makePrefixer("saltDrawer");
@@ -101,6 +110,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       disableScrim,
       resizable = false,
       initialFocus,
+      returnFocus,
       id,
       style,
       "aria-labelledby": ariaLabelledBy,
@@ -199,6 +209,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
             focusManagerProps={{
               context: context,
               initialFocus,
+              returnFocus,
               outsideElementsInert: true,
             }}
             className={clsx(
