@@ -2,12 +2,14 @@ import { type AriaAnnouncer, AriaAnnouncerContext } from "@salt-ds/core";
 import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import * as examples from "../../site/src/examples/input";
+import { ButtonAdornments as NumberButtonAdornments } from "../../site/src/examples/number-input/ButtonAdornments";
+import { FormattingSuffixPrefix } from "../../site/src/examples/number-input/FormattingSuffixPrefix";
 import { WithChangeEvents } from "../../site/src/examples/range-slider/WithChangeEvents";
 import { WithFormField as RangeWithFormField } from "../../site/src/examples/range-slider/WithFormField";
 import { WithInput as RangeWithInput } from "../../site/src/examples/range-slider/WithInput";
 import { WithFormField } from "../../site/src/examples/slider/WithFormField";
 import { WithInput } from "../../site/src/examples/slider/WithInput";
-import { renderWithSalt } from "./render";
+import { act, renderWithSalt } from "./render";
 
 it("gives each input an accessible name, including essential units", async () => {
   await renderWithSalt(
@@ -75,6 +77,43 @@ it("updates the error state and feedback when the title changes", async () => {
   await expect
     .element(input)
     .toHaveAccessibleDescription(/22 of 30 characters remaining/);
+});
+
+it.each([
+  ["Discount (percent)", "0.0000001%", "0.0000001"],
+  ["Price (USD)", "$0.0000001", "$0.000000"],
+])(
+  "keeps small decimals editable after formatting %s",
+  async (name, formatted, edited) => {
+    await renderWithSalt(<FormattingSuffixPrefix />);
+    const input = page.getByRole("spinbutton", { name });
+    await input.fill("0.0000001");
+    await userEvent.tab();
+    await expect.element(input).toHaveValue(formatted);
+    await input.click();
+    // End sets a spinbutton to its maximum, so move the caret with ArrowRight.
+    await userEvent.keyboard(`{ArrowRight>${formatted.length}/}{Backspace}`);
+    await expect.element(input).toHaveValue(edited);
+  },
+);
+
+it("adds price changes to the live value and only copies it on Sync", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  const random = vi.spyOn(Math, "random").mockReturnValue(0.75);
+  try {
+    await renderWithSalt(<NumberButtonAdornments />);
+    const input = page.getByRole("spinbutton", { name: /with sync adornment/ });
+    await act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    await expect.element(page.getByText("Live value 15.25")).toBeVisible();
+    await expect.element(input).toHaveValue("14.75");
+    await page.getByRole("button", { name: /Sync Number input/ }).click();
+    await expect.element(input).toHaveValue("15.25");
+  } finally {
+    random.mockRestore();
+    vi.useRealTimers();
+  }
 });
 
 it("labels sliders and both ends of each range with a measure and unit", async () => {
@@ -219,3 +258,33 @@ it("keeps invalid range entries editable without moving either thumb", async () 
     await userEvent.keyboard("{ArrowLeft}");
   }
 });
+
+it.each([
+  ["Minimum", "-50.000000000000001", "-50"],
+  ["Maximum", "50.000000000000001", "50"],
+] as const)(
+  "keeps a %s fraction invalid when conversion rounds it to a whole number",
+  async (name, draft, corrected) => {
+    await renderWithSalt(<RangeWithInput />);
+    const input = page.getByRole("spinbutton", { name: `${name} (°C)` });
+    const thumbs = page.getByRole("slider");
+
+    await input.fill(draft);
+    await expect.element(input).toHaveAttribute("aria-invalid", "true");
+    await userEvent.tab();
+    await expect.element(input).toHaveValue(draft);
+    await expect.element(input).toHaveAccessibleDescription(/whole number/);
+    await expect.element(input).not.toHaveAttribute("aria-valuenow");
+    await expect
+      .element(thumbs.first())
+      .toHaveAttribute("aria-valuenow", "-10");
+    await expect.element(thumbs.last()).toHaveAttribute("aria-valuenow", "20");
+
+    await input.fill(`${corrected}.000`);
+    await userEvent.tab();
+    await expect.element(input).toHaveValue(corrected);
+    await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
+    const thumb = name === "Minimum" ? thumbs.first() : thumbs.last();
+    await expect.element(thumb).toHaveAttribute("aria-valuenow", corrected);
+  },
+);

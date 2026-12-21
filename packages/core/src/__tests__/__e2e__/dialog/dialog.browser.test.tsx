@@ -106,6 +106,26 @@ describe("GIVEN a Dialog", () => {
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("requests close once per Escape when the dialog stays open", async () => {
+    const requestedStates: boolean[] = [];
+    await renderWithSalt(
+      <Dialog open onOpenChange={(open) => requestedStates.push(open)}>
+        <DialogHeader header="Preferences" />
+        <DialogActions>
+          <Button>Save</Button>
+        </DialogActions>
+      </Dialog>,
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Save" }))
+      .toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    expect(requestedStates).toEqual([false]);
+    await userEvent.keyboard("{Escape}");
+    expect(requestedStates).toEqual([false, false]);
+  });
+
   it.each([
     [1921, "large", "saltDialog-large-xl"],
     [600, "small", "saltDialog-small-sm"],
