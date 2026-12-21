@@ -422,8 +422,7 @@ export const PreferencesDialog = ({
         open={open}
         disableDismiss={hasChanges}
         onOpenChange={(nextOpen) => {
-          // Let Escape finish propagating before switching the dialog content.
-          if (!nextOpen) requestAnimationFrame(requestClose);
+          if (!nextOpen) requestClose();
         }}
       >
         <DialogHeader

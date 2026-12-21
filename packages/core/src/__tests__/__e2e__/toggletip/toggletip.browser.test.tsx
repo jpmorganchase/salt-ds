@@ -57,6 +57,17 @@ describe("GIVEN a Toggletip", () => {
     await expect.element(defaultTrigger()).toHaveFocus();
   });
 
+  it("requests close once per Escape when the panel stays open", async () => {
+    const onOpenChange = vi.fn();
+    await renderWithSalt(<Default open onOpenChange={onOpenChange} />);
+    await expect.element(page.getByRole("dialog")).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
+  });
+
   it("flows focus through interactive panel content", async () => {
     await renderWithSalt(
       <div>

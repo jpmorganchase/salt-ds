@@ -10,7 +10,11 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 function parseQuantity(text: string) {
-  return text ? Number(text) : null;
+  if (!text) return null;
+  const value = Number(text);
+  // Keep a nonzero fraction invalid if conversion rounds it to a whole number.
+  if (Number.isInteger(value) && /\.\d*[1-9]/.test(text)) return Number.NaN;
+  return value;
 }
 
 export function QuantityForm() {

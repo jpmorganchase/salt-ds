@@ -5,90 +5,56 @@ import {
   DialogCloseButton,
   DialogContent,
   DialogHeader,
-  FlexItem,
   H3,
-  SplitLayout,
   StackLayout,
-  type StackLayoutProps,
-  useId,
   useResponsiveProp,
 } from "@salt-ds/core";
-import { type ElementType, type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const CloseButton = (): ReactElement => {
+export const CloseButton = () => {
   const [open, setOpen] = useState(false);
-  const id = useId();
-
-  const handleRequestOpen = () => {
-    setOpen(true);
-  };
-
-  const onOpenChange = (value: boolean) => {
-    setOpen(value);
-  };
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const privacySettings = (
-    <FlexItem>
-      <Button
-        sentiment="accented"
-        appearance="transparent"
-        onClick={handleClose}
-        style={{ width: "100%" }}
-      >
-        My privacy settings
-      </Button>
-    </FlexItem>
+    <Button
+      key="privacy"
+      sentiment="accented"
+      appearance="transparent"
+      onClick={handleClose}
+      style={{ marginInlineEnd: stackActions ? undefined : "auto" }}
+    >
+      My privacy settings
+    </Button>
   );
 
   const cancel = (
-    <FlexItem>
-      <Button
-        sentiment="accented"
-        appearance="bordered"
-        onClick={handleClose}
-        style={{ width: "100%" }}
-      >
-        Cancel
-      </Button>
-    </FlexItem>
+    <Button
+      key="cancel"
+      sentiment="accented"
+      appearance="bordered"
+      onClick={handleClose}
+    >
+      Cancel
+    </Button>
   );
 
   const accept = (
-    <FlexItem>
-      <Button
-        sentiment="accented"
-        onClick={handleClose}
-        style={{ width: "100%" }}
-      >
-        Accept
-      </Button>
-    </FlexItem>
-  );
-
-  const endItem = (
-    <StackLayout direction={{ xs: "column", sm: "row" }} gap={1}>
-      {cancel}
-      {accept}
-    </StackLayout>
+    <Button key="accept" sentiment="accented" onClick={handleClose}>
+      Accept
+    </Button>
   );
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Open dialog with close button</Button>
-      <Dialog open={open} onOpenChange={onOpenChange} id={id}>
+      <Button onClick={() => setOpen(true)}>
+        Open dialog with close button
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogHeader header="Terms and conditions" />
         <DialogContent style={{ maxHeight: 250 }}>
           <div>
@@ -133,28 +99,12 @@ export const CloseButton = (): ReactElement => {
             </div>
           </StackLayout>
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout
-              gap={1}
-              style={{
-                width: "100%",
-              }}
-            >
-              {accept}
-              {cancel}
-              {privacySettings}
-            </StackLayout>
-          ) : (
-            <SplitLayout
-              direction={"row"}
-              startItem={privacySettings}
-              endItem={endItem}
-              style={{
-                width: "100%",
-              }}
-            />
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions
+            ? [accept, cancel, privacySettings]
+            : [privacySettings, cancel, accept]}
         </DialogActions>
         <DialogCloseButton onClick={handleClose} />
       </Dialog>

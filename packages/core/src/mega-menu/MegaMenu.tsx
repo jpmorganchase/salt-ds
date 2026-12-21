@@ -6,6 +6,7 @@ import {
 } from "@floating-ui/react";
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { useControlled } from "../utils";
+import { useFloatingOpenChange } from "../utils/useFloatingUI/useFloatingOpenChange";
 import { MegaMenuContext } from "./MegaMenuContext";
 import { useMegaMenuNavigation } from "./useMegaMenuNavigation";
 
@@ -74,9 +75,10 @@ export function MegaMenu({
     [onOpenChange],
   );
 
+  const handleOpenChange = useFloatingOpenChange(setOpen);
   const floatingRootContext = useFloatingRootContext({
     open: openState,
-    onOpenChange: setOpen,
+    onOpenChange: handleOpenChange,
     elements: { reference, floating },
   });
 

@@ -4,77 +4,48 @@ import {
   DialogActions,
   DialogContent,
   DialogHeader,
-  FlexLayout,
-  StackLayout,
-  type StackLayoutProps,
-  useId,
   useResponsiveProp,
 } from "@salt-ds/core";
-import { type ElementType, type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const Success = (): ReactElement => {
+export const Success = () => {
   const [open, setOpen] = useState(false);
-  const id = useId();
-
-  const handleRequestOpen = () => {
-    setOpen(true);
-  };
-
-  const onOpenChange = (value: boolean) => {
-    setOpen(value);
-  };
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const close = (
-    <Button appearance="bordered" sentiment="accented" onClick={handleClose}>
+    <Button
+      key="close"
+      appearance="bordered"
+      sentiment="accented"
+      onClick={handleClose}
+    >
       Close
     </Button>
   );
 
   const file = (
-    <Button sentiment="accented" onClick={handleClose}>
+    <Button key="file" sentiment="accented" onClick={handleClose}>
       Go to file
     </Button>
   );
 
   return (
     <>
-      <Button onClick={handleRequestOpen}>Open success dialog</Button>
-      <Dialog
-        open={open}
-        onOpenChange={onOpenChange}
-        status="success"
-        size="small"
-        id={id}
-      >
+      <Button onClick={() => setOpen(true)}>Open success dialog</Button>
+      <Dialog open={open} onOpenChange={setOpen} status="success" size="small">
         <DialogHeader header="File uploaded" />
         <DialogContent>
           File has been successfully uploaded to the shared drive.
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {file}
-              {close}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1}>
-              {close}
-              {file}
-            </FlexLayout>
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions ? [file, close] : [close, file]}
         </DialogActions>
       </Dialog>
     </>
