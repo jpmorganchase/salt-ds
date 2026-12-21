@@ -15,6 +15,7 @@ import {
   clamp,
   clampRange,
   getStepSettings,
+  getValueAtPosition,
   toFloat,
 } from "./internal/utils";
 
@@ -44,7 +45,8 @@ export interface RangeSliderProps
   decimalPlaces?: number;
   /**
    * The initial start and end values. Use when the component is uncontrolled.
-   * @default [min, min + (max - min) / 2]
+   * The start defaults to `min`. The end defaults to the midpoint between
+   * `min` and `max`.
    */
   defaultValue?: [number, number];
   /**
@@ -173,7 +175,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       step: stepProp = 1,
       stepMultiplier = 2,
       value: valueProp,
-      defaultValue = [min, min + (max - min) / 2],
+      defaultValue = [min, getValueAtPosition(min, max, 1, 2)],
       ...rest
     },
     ref,

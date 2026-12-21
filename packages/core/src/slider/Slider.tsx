@@ -14,6 +14,7 @@ import {
   calculatePercentage,
   clamp,
   getStepSettings,
+  getValueAtPosition,
   toFloat,
 } from "./internal/utils";
 
@@ -43,7 +44,7 @@ export interface SliderProps
   decimalPlaces?: number;
   /**
    * The initial value. Use when the component is uncontrolled.
-   * @default min + (max - min) / 2
+   * Defaults to the midpoint between `min` and `max`.
    */
   defaultValue?: number;
   /**
@@ -166,7 +167,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     step: stepProp = 1,
     stepMultiplier = 2,
     value: valueProp,
-    defaultValue = min + (max - min) / 2,
+    defaultValue = getValueAtPosition(min, max, 1, 2),
     ...rest
   },
   ref,

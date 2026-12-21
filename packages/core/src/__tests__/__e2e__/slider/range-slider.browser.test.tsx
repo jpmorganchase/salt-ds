@@ -91,7 +91,10 @@ describe("Given a Range Slider", () => {
       </form>,
     );
     await clickTrackAt(0.44);
-    await press(1, "{ArrowRight}");
+    await expect.element(sliders().nth(0)).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(sliders().nth(1)).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
     const start = sliders().nth(0).element() as HTMLInputElement;
     const end = sliders().nth(1).element();
     expect(start.getAttribute("aria-valuenow")).toBe("5");
@@ -100,6 +103,11 @@ describe("Given a Range Slider", () => {
     expect([data.get("start"), data.get("end")]).toEqual(["5", "9"]);
     expect(onChange.mock.lastCall?.[1]).toEqual([5, 9]);
     expect(onChangeEnd.mock.lastCall?.[1]).toEqual([5, 9]);
+  });
+
+  it("rounds the upper thumb's computed decimal midpoint up by default", async () => {
+    await renderWithSalt(<Default min={0.3} max={0.6} step={0.3} />);
+    await expectValues("0.3", "0.6");
   });
 
   it("rounds both decimal midpoint ties toward the larger step", async () => {

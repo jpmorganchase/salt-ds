@@ -209,11 +209,36 @@ describe("Given a Slider", () => {
     );
     const input = slider().element() as HTMLInputElement;
     expect(input.valueAsNumber).toBe(3);
-    await press("{ArrowRight}");
+    await userEvent.tab();
+    await expect.element(slider()).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
     expect(input.getAttribute("aria-valuenow")).toBe("5");
     expect(new FormData(input.form ?? undefined).get("quantity")).toBe("5");
     expect(onChange.mock.lastCall?.[1]).toBe(5);
     expect(onChangeEnd.mock.lastCall?.[1]).toBe(5);
+  });
+
+  it("rounds a computed decimal midpoint up by default", async () => {
+    await renderWithSalt(<Default min={0.3} max={0.6} step={0.3} />);
+    await expect.element(slider()).toHaveValue("0.6");
+  });
+
+  it("rounds a center click up without rounding an explicit value below the midpoint", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <Default
+        min={0.3}
+        max={0.6}
+        step={0.3}
+        defaultValue={0.44999999999999996}
+        style={{ width: 100 }}
+        onChange={onChange}
+      />,
+    );
+    await expect.element(slider()).toHaveValue("0.3");
+    await page.getByTestId("sliderTrack").click();
+    await expect.element(slider()).toHaveValue("0.6");
+    expect(onChange.mock.lastCall?.[1]).toBe(0.6);
   });
 
   it.each([
@@ -400,7 +425,9 @@ describe("Given a Slider", () => {
           onChange={onChange}
         />,
       );
-      await press("{ArrowRight}");
+      await userEvent.tab();
+      await expect.element(slider()).toHaveFocus();
+      await userEvent.keyboard("{ArrowRight}");
       expect((slider().element() as HTMLInputElement).valueAsNumber).toBe(
         0.001,
       );

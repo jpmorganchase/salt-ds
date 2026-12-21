@@ -56,6 +56,24 @@ export function getStepSettings(
   };
 }
 
+// Interpolate in whole decimal units before snapping to a step. Otherwise,
+// halfway between 0.3 and 0.6 becomes 0.44999999999999996. Keep explicit
+// values that far below a midpoint distinct from a computed tie.
+export function getValueAtPosition(
+  min: number,
+  max: number,
+  offset: number,
+  width: number,
+) {
+  const scale = 10 ** Math.max(fractionDigits(min), fractionDigits(max));
+  const start = Math.round(min * scale);
+  const end = Math.round(max * scale);
+  if (Number.isSafeInteger(start) && Number.isSafeInteger(end)) {
+    return (start * (width - offset) + end * offset) / (width * scale);
+  }
+  return min + (max - min) * (offset / width);
+}
+
 function getStepIndex(value: number, min: number, step: number) {
   // Count in whole decimal units so midpoint ties round up like a native
   // range input. For example, (0.25 - 0.1) / 0.1 falls just below 1.5.
@@ -153,8 +171,12 @@ export const getClickedPosition = (
   if (!sliderRef.current) return;
 
   const sliderRect = sliderRef.current.getBoundingClientRect();
-  const rawValue =
-    ((clientX - sliderRect.left) / sliderRect.width) * (max - min) + min;
+  const rawValue = getValueAtPosition(
+    min,
+    max,
+    clientX - sliderRect.left,
+    sliderRect.width,
+  );
   return clamp(rawValue, max, min, step, decimalPlaces, marks, restrictToMarks);
 };
 
