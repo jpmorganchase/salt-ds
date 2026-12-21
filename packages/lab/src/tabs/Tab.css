@@ -138,7 +138,10 @@
   content: var(--tabs-tab-before-content, none);
   background: var(--tabs-tab-before-background);
   height: var(--tabs-tab-before-height);
-  inset: var(--tabs-tab-before-inset);
+  top: var(--tabs-activationIndicator-top);
+  right: 0;
+  bottom: 0;
+  left: var(--tabs-activationIndicator-left);
   position: absolute;
   width: var(--tabs-tab-before-width);
   z-index: 1;
@@ -148,7 +151,6 @@
   --tabs-tab-before-content: "";
   --tabs-tab-before-background: var(--salt-navigable-accent-indicator-active);
   --tabs-tab-before-height: var(--tabs-activationIndicator-thumb-height);
-  --tabs-tab-before-inset: var(--tabs-activationIndicator-inset);
   --tabs-tab-before-width: var(--tabs-activationIndicator-thumb-width);
 }
 
@@ -158,7 +160,6 @@
   --tabs-tab-before-content: "";
   --tabs-tab-before-background: var(--salt-navigable-indicator-hover);
   --tabs-tab-before-height: var(--tabs-activationIndicator-thumb-height);
-  --tabs-tab-before-inset: var(--tabs-activationIndicator-inset);
   --tabs-tab-before-width: var(--tabs-activationIndicator-thumb-width);
 }
 

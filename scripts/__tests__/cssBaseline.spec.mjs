@@ -37,6 +37,41 @@ describe("transformCss", () => {
     expect(css).toContain("margin-inline-end: 2px");
   });
 
+  it.each([
+    [
+      "core/src/drawer/internal/DrawerResizeHandle.css",
+      ".saltDrawerResizeHandle:before",
+    ],
+    ["theme/src/css/global.css", ".saltFocusVisible:after"],
+    [
+      "ag-grid-theme/src/css/parts/ag-checkbox.css",
+      ".ag-theme-salt-light .ag-checkbox-input-wrapper input",
+    ],
+    ["lab/src/tabs/Tab.css", ".saltTab:before"],
+    ["lab/src/tabs/TabActivationIndicator.css", ".saltTabActivationIndicator"],
+    [
+      "lab/src/tabs/TabActivationIndicator.css",
+      ".saltTabActivationIndicator-thumb",
+    ],
+  ])("positions elements without inset in %s (%s)", async (file, selector) => {
+    const source = await readFile(
+      new URL(`../../packages/${file}`, import.meta.url),
+      "utf8",
+    );
+    const output = postcss.parse(transformCss(source, file));
+    const properties = [];
+    output.walkRules((rule) => {
+      if (rule.parent.type === "root" && rule.selectors.includes(selector)) {
+        rule.walkDecls(({ prop }) => {
+          properties.push(prop);
+        });
+      }
+    });
+    expect(properties).toEqual(
+      expect.arrayContaining(["top", "right", "bottom", "left"]),
+    );
+  });
+
   it("adds vendor prefixes the baseline needs", () => {
     expect(lower(".a { mask: url(a.svg) }")).toContain("-webkit-mask:");
   });

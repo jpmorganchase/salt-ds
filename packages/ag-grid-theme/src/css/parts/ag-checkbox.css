@@ -23,7 +23,10 @@
 .ag-theme-salt-compact-dark .ag-checkbox-input-wrapper input {
   /* Keep the whole box clickable, including the border */
   position: absolute;
-  inset: calc(-1 * var(--salt-size-fixed-100));
+  top: calc(-1 * var(--salt-size-fixed-100));
+  right: calc(-1 * var(--salt-size-fixed-100));
+  bottom: calc(-1 * var(--salt-size-fixed-100));
+  left: calc(-1 * var(--salt-size-fixed-100));
   width: auto;
   height: auto;
 }

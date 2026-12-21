@@ -189,10 +189,11 @@ To check types, run:
 
 ### Supporting browsers
 
-Salt supports the browsers in the `production` browserslist in the root `package.json`. Write modern CSS: the package builds, Storybook and the browser tests lower it to those browsers with Lightning CSS, through `scripts/cssBaseline.mjs`. Lowering adds vendor prefixes and fallbacks such as `:-webkit-any()` for `:is()`, flattens nesting and expands properties such as `inset`.
+Salt supports the browsers in the `production` browserslist in the root `package.json`. Write modern CSS: the package builds, Storybook and the browser tests lower it to those browsers with Lightning CSS, through `scripts/cssBaseline.mjs`. Lowering adds vendor prefixes and fallbacks such as `:-webkit-any()` for `:is()`, flattens nesting and expands properties such as `inset: 0`.
 
 Lowering can't help with:
 
+- Shorthands containing `var()` may depend on how many values a custom property supplies. For `inset` in Chrome 86, write the four sides explicitly or provide a literal fallback before the variable shorthand.
 - Features that have no fallback, such as `:has()`, `:where()`, `aspect-ratio` and `overflow: clip`. Use them only where older browsers can do without them, for example inside `@supports`, or after a fallback declaration. A selector a browser doesn't support invalidates every selector in its list, so give such a selector a rule of its own.
 - `inset-inline-start`, `inset-inline-end`, `inset-inline` and the logical corner radii such as `border-start-end-radius`, which Lightning CSS could only lower by guessing the text direction from the element's language. The build keeps these as written, so they don't work in browsers that lack them.
 
