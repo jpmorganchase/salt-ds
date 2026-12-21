@@ -63,6 +63,10 @@ export const OverlayContext = createContext<OverlayContextValue>(
   },
 );
 
+export const OverlayPanelContentLabelContext = createContext<
+  string | undefined
+>("OverlayPanelContentLabelContext", undefined);
+
 export function useOverlayContext() {
   return useContext(OverlayContext);
 }

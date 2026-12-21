@@ -9,7 +9,10 @@ import {
 } from "react";
 import { makePrefixer, useFloatingComponent, useForkRef } from "../utils";
 import { hasOverlaySection } from "./hasOverlaySection";
-import { useOverlayContext } from "./OverlayContext";
+import {
+  OverlayPanelContentLabelContext,
+  useOverlayContext,
+} from "./OverlayContext";
 import overlayPanelCss from "./OverlayPanel.css";
 
 const withBaseName = makePrefixer("saltOverlayPanel");
@@ -55,6 +58,7 @@ export const OverlayPanel = forwardRef<HTMLDivElement, OverlayPanelProps>(
     const handleRef = useForkRef<HTMLDivElement>(floating, ref);
 
     const sectioned = hasOverlaySection(children);
+    const labelledBy = clsx(ariaLabelledby, headerId) || undefined;
 
     const { top, left, width, height, position } = floatingStyles;
 
@@ -75,7 +79,7 @@ export const OverlayPanel = forwardRef<HTMLDivElement, OverlayPanelProps>(
           outsideElementsInert: true,
         }}
         aria-label={ariaLabel}
-        aria-labelledby={clsx(ariaLabelledby, headerId) || undefined}
+        aria-labelledby={labelledBy}
         aria-describedby={clsx(ariaDescribedby, descriptionId) || undefined}
       >
         <div
@@ -84,7 +88,11 @@ export const OverlayPanel = forwardRef<HTMLDivElement, OverlayPanelProps>(
           })}
           {...rest}
         >
-          {children}
+          <OverlayPanelContentLabelContext.Provider
+            value={labelledBy ?? context.floatingId}
+          >
+            {children}
+          </OverlayPanelContentLabelContext.Provider>
         </div>
         {!hideArrow && (
           <FloatingArrow

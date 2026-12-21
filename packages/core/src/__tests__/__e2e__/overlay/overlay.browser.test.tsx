@@ -233,6 +233,48 @@ describe("GIVEN an Overlay", () => {
   });
 
   describe("WHEN overflowing content is detected", () => {
+    it("THEN it should make the content a named focusable region", async () => {
+      await renderWithSalt(
+        <Overlay open>
+          <OverlayTrigger>
+            <Button>Show Overlay</Button>
+          </OverlayTrigger>
+          <OverlayPanel style={{ width: 300, maxHeight: 150 }}>
+            <OverlayHeader header="Notes" actions={<Button>Close</Button>} />
+            <OverlayPanelContent>
+              <Text>{"Meeting notes. ".repeat(100)}</Text>
+            </OverlayPanelContent>
+          </OverlayPanel>
+        </Overlay>,
+      );
+
+      const region = page.getByRole("region", { name: "Notes" });
+      await expect.element(region).toHaveAttribute("tabindex", "0");
+      await page.getByRole("button", { name: "Close" }).click();
+      await userEvent.tab();
+      await expect.element(region).toHaveFocus();
+    });
+
+    it("keeps the content's explicit name when it becomes a scrollable region", async () => {
+      await renderWithSalt(
+        <Overlay open>
+          <OverlayTrigger>
+            <Button>Show Overlay</Button>
+          </OverlayTrigger>
+          <OverlayPanel style={{ width: 300, maxHeight: 150 }}>
+            <OverlayHeader header="Report" />
+            <OverlayPanelContent aria-label="Transactions">
+              <Text>{"Transaction details. ".repeat(100)}</Text>
+            </OverlayPanelContent>
+          </OverlayPanel>
+        </Overlay>,
+      );
+
+      await expect
+        .element(page.getByRole("region"))
+        .toHaveAccessibleName("Transactions");
+    });
+
     it("THEN it should add padding to the right of the scroll bar", async () => {
       await renderWithSalt(<LongContent />);
       await trigger().click();
@@ -370,4 +412,29 @@ describe("GIVEN an Overlay", () => {
       panel.getBoundingClientRect().bottom,
     );
   });
+});
+
+it("names a scrollable region from the panel's custom title without an OverlayHeader", async () => {
+  await renderWithSalt(
+    <Overlay open>
+      <OverlayTrigger>
+        <Button>Show Overlay</Button>
+      </OverlayTrigger>
+      <OverlayPanel
+        aria-labelledby="report-title"
+        style={{ width: 300, maxHeight: 150 }}
+      >
+        <h2 id="report-title">Transactions report</h2>
+        <OverlayPanelContent>
+          <Text>{"Transaction details. ".repeat(100)}</Text>
+        </OverlayPanelContent>
+      </OverlayPanel>
+    </Overlay>,
+  );
+  await expect
+    .element(page.getByRole("dialog"))
+    .toHaveAccessibleName("Transactions report");
+  await expect
+    .element(page.getByRole("region"))
+    .toHaveAccessibleName("Transactions report");
 });

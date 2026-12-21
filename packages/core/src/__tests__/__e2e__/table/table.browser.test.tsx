@@ -1,4 +1,6 @@
+import { Button, Table, TableContainer, TBody, TD, TR } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { checkAccessibility } from "~browser-test-utils/accessibility";
@@ -31,6 +33,36 @@ describe("GIVEN a Table", () => {
 });
 
 describe("GIVEN a Table inside a TableContainer", () => {
+  it("becomes a named focusable region when rows are added", async () => {
+    function GrowingTable() {
+      const [rows, setRows] = useState(2);
+      return (
+        <>
+          <Button onClick={() => setRows(40)}>Add rows</Button>
+          <TableContainer style={{ height: 200 }}>
+            <Table aria-label="Orders">
+              <TBody>
+                {Array.from(
+                  { length: rows },
+                  (_, index) => `Order ${index + 1}`,
+                ).map((order) => (
+                  <TR key={order}>
+                    <TD>{order}</TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          </TableContainer>
+        </>
+      );
+    }
+
+    await renderWithSalt(<GrowingTable />);
+    await expect.element(page.getByRole("region")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Add rows" }).click();
+    await expectFocusableRegion("Orders");
+  });
+
   it("is a named focusable region when vertically scrollable", async () => {
     await renderWithSalt(<ScrollableVertically />);
     await expectFocusableRegion("Scrollable vertically");
@@ -51,7 +83,7 @@ describe("GIVEN a Table inside a TableContainer", () => {
     await expectFocusableRegion("External Table Name");
   });
 
-  it("is not a region or focusable when it does not scroll", async () => {
+  it("is not a region or a tab stop when it does not scroll", async () => {
     await renderWithSalt(<ColumnHeaders />);
     await expect
       .element(page.getByRole("table", { name: "Column headers" }))
@@ -59,7 +91,7 @@ describe("GIVEN a Table inside a TableContainer", () => {
     await expect.element(page.getByRole("region")).toHaveLength(0);
     const container = page.getByTestId("non-scrollable-container");
     await expect.element(container).toBeVisible();
-    await expect.element(container).not.toHaveAttribute("tabindex");
+    await expect.element(container).toHaveAttribute("tabindex", "-1");
     await expect.element(container).not.toHaveAttribute("role");
     await expect.element(container).not.toHaveAttribute("aria-labelledby");
     await expect.element(container).not.toHaveAttribute("aria-label");
