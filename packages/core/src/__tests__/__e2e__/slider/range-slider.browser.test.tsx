@@ -466,6 +466,9 @@ describe("Given a Range Slider", () => {
     await expect
       .element(sliders().nth(0))
       .toHaveAttribute("aria-valuetext", "2%");
+    await expect
+      .element(sliders().nth(1))
+      .toHaveAttribute("aria-valuetext", "4%");
   });
 
   it("omits tooltips when showTooltip is false", async () => {

@@ -13,7 +13,7 @@ data:
 - Give the `RangeSlider` an accessible name. Wrap it in a [`FormField`](/salt/components/form-field) with a `FormFieldLabel`, or set the `aria-label` or `aria-labelledby` prop.
 - Screen readers announce the value of the focused thumb and describe the range. The description says whether the thumb is the leading or trailing thumb and includes the selected interval, for example, "leading, 20 to 50, range minimum 0, maximum 100". If `step` isn't 1, the description includes the increment. If `restrictToMarks` is `true`, it includes "custom increments".
 - If you set custom `minLabel` and `maxLabel` text, set `accessibleMinText` and `accessibleMaxText` so screen readers announce the same text. Refer to the [labels example](/salt/components/slider/range-slider/examples#labels).
-- Use the `format()` callback to announce values with units or currency. For non-numeric values, also set `aria-valuetext`. Refer to the [example with non-numeric values](/salt/components/slider/range-slider/examples#with-non-numeric-values).
+- Use `format` to give each thumb its own spoken value, including units, currency or a non-numeric label. Leave `aria-valuetext` unset because a value supplied on `RangeSlider` overrides the formatted text on both thumbs. Refer to the [example with non-numeric values](/salt/components/slider/range-slider/examples#with-non-numeric-values).
 - The tooltip is visual only. Screen readers announce the value from the `RangeSlider` itself.
 
 ## Keyboard interactions

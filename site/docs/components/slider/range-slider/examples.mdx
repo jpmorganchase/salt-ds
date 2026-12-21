@@ -117,17 +117,9 @@ By default, a tooltip displays the value when a thumb is hovered, focused or dra
 
 ## With non-numeric values
 
-You can implement a `RangeSlider` that allows users to select non-numeric values with the help of the `format()` callback and with a focus on accessibility through the use of `aria-valuetext`.
+Use `format` to map each thumb's numeric value to a label. In this example the initial values 1 and 3 correspond to Monday and Wednesday. `RangeSlider` uses the formatted value for each thumb's tooltip and `aria-valuetext`. Leave the shared `aria-valuetext` prop unset so the two thumbs keep their individual labels.
 
-The `RangeSlider` maps numeric values to meaningful non-numeric options, enabling intuitive selection beyond simple numbers. The `aria-valuetext` attribute is, by default, dynamically updated based on the `format()` callback to announce the selected option, providing clear feedback for users with assistive technologies. You also have the choice to update the `aria-valuetext` attribute via props.
-
-### Best practices:
-
-- Create a controlled slider and use your `format()` callback to create formatted `marks`.
-- Update `aria-valuetext` with the formatted current slider value.
-- Make the `marks` responsive on smaller screens by implementing logic to render them based on breakpoints.
-
-This approach ensures a user-friendly and accessible interface for selecting non-numeric values.
+Use shorter labels for the visible `marks` on small screens while keeping the full day names in `format`.
 
 <LivePreview componentName="range-slider" exampleName="WithNonNumericValues" />
 
