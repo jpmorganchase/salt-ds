@@ -102,6 +102,13 @@ describe("Given a Range Slider", () => {
     expect(onChangeEnd.mock.lastCall?.[1]).toEqual([5, 9]);
   });
 
+  it("rounds both decimal midpoint ties toward the larger step", async () => {
+    await renderWithSalt(
+      <Default min={0.1} max={0.6} step={0.1} defaultValue={[0.25, 0.45]} />,
+    );
+    await expectValues("0.3", "0.5");
+  });
+
   it("moves the start thumb when the track is clicked nearer to it", async () => {
     const onChange = vi.fn();
     await renderWithSalt(

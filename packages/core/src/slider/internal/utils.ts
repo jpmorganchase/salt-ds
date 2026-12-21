@@ -56,6 +56,26 @@ export function getStepSettings(
   };
 }
 
+function getStepIndex(value: number, min: number, step: number) {
+  // Count in whole decimal units so midpoint ties round up like a native
+  // range input. For example, (0.25 - 0.1) / 0.1 falls just below 1.5.
+  const scale =
+    10 **
+    Math.max(fractionDigits(value), fractionDigits(min), fractionDigits(step));
+  const scaledValue = Math.round(value * scale);
+  const scaledMin = Math.round(min * scale);
+  const scaledStep = Math.round(step * scale);
+  if (
+    Number.isSafeInteger(scaledValue) &&
+    Number.isSafeInteger(scaledMin) &&
+    Number.isSafeInteger(scaledStep) &&
+    Number.isSafeInteger(scaledValue - scaledMin)
+  ) {
+    return Math.round((scaledValue - scaledMin) / scaledStep);
+  }
+  return Math.round((value - min) / step);
+}
+
 export const clamp = (
   value: number,
   max: number,
@@ -85,7 +105,7 @@ export const clamp = (
   }
   // Native range inputs count steps from min. If max falls between steps,
   // the last reachable value is the preceding step.
-  const index = Math.round((clampedValue - min) / step);
+  const index = getStepIndex(clampedValue, min, step);
   const round = (n: number) =>
     decimalPlaces > 100 ? n : Number(n.toFixed(decimalPlaces));
   const stepped = min + index * step;

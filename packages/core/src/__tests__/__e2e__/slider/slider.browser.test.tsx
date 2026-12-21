@@ -216,6 +216,32 @@ describe("Given a Slider", () => {
     expect(onChangeEnd.mock.lastCall?.[1]).toBe(5);
   });
 
+  it.each([
+    [0.2499, "0.2"],
+    [0.25, "0.3"],
+    [0.2501, "0.3"],
+  ] as const)(
+    "snaps %s to the nearest decimal step, rounding ties up",
+    async (value, expected) => {
+      await renderWithSalt(
+        <form>
+          <Default
+            name="quantity"
+            min={0.1}
+            max={0.4}
+            step={0.1}
+            defaultValue={value}
+          />
+        </form>,
+      );
+      const input = slider().element() as HTMLInputElement;
+      expect(input.getAttribute("aria-valuenow")).toBe(expected);
+      expect(new FormData(input.form ?? undefined).get("quantity")).toBe(
+        expected,
+      );
+    },
+  );
+
   it("ignores non-interactive keys", async () => {
     const onChange = vi.fn();
     const onChangeEnd = vi.fn();
