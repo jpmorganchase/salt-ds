@@ -145,7 +145,7 @@ function PreferencesContent({
           <Dropdown
             bordered
             placeholder="Select"
-            value={formData.region}
+            selected={[formData.region]}
             onSelectionChange={(_event, value) =>
               onDropdownChange("region", value[0])
             }
@@ -171,7 +171,7 @@ function PreferencesContent({
           <Dropdown
             bordered
             placeholder="Select"
-            value={formData.publicHolidayCalendar}
+            selected={[formData.publicHolidayCalendar]}
             onSelectionChange={(_event, value) =>
               onDropdownChange("publicHolidayCalendar", value[0])
             }
