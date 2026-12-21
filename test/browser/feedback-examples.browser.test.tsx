@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import * as dialogs from "~stories/dialog/dialog.stories";
 import { Success as BannerSuccess } from "../../site/src/examples/banner/Success";
+import { Default as DefaultDialog } from "../../site/src/examples/dialog/Default";
 import { PreventAccidentalDismissal } from "../../site/src/examples/dialog/PreventAccidentalDismissal";
 import { Announced } from "../../site/src/examples/system-status/Announced";
 import { Interactive } from "../../site/src/examples/system-status/Interactive";
@@ -11,6 +12,29 @@ import { Success as ToastSuccess } from "../../site/src/examples/toast/Success";
 import { renderWithSalt } from "./render";
 
 const { MandatoryAction } = composeStories(dialogs);
+
+it("keeps focus and follows the new dialog action order after resizing", async () => {
+  await page.viewport(1280, 1024);
+  await renderWithSalt(<DefaultDialog />);
+  await page.getByRole("button", { name: "Open default dialog" }).click();
+  const dialog = page.getByRole("dialog");
+  const cancel = dialog.getByRole("button", { name: "Cancel" });
+  const privacy = dialog.getByRole("button", { name: "My privacy settings" });
+  const first = dialog.getByRole("button").first();
+  (cancel.element() as HTMLButtonElement).focus();
+
+  await page.viewport(390, 844);
+  await expect.element(first).toHaveTextContent("Accept");
+  await expect.element(cancel).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(privacy).toHaveFocus();
+
+  await page.viewport(1280, 1024);
+  await expect.element(first).toHaveTextContent("My privacy settings");
+  await expect.element(privacy).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(cancel).toHaveFocus();
+});
 
 it.each([
   ["site", PreventAccidentalDismissal],

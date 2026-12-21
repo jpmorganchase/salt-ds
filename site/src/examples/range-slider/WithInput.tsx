@@ -12,42 +12,45 @@ const min = -50;
 const max = 50;
 
 function parse(text: string) {
-  return text ? Number(text) : null;
+  if (!text) return null;
+  const value = Number(text);
+  // Keep a nonzero fraction invalid if conversion rounds it to a whole number.
+  if (Number.isInteger(value) && /\.\d*[1-9]/.test(text)) return Number.NaN;
+  return value;
 }
 
 function inputProps(text: string, error?: string) {
-  const value = Number.parseFloat(text);
+  const value = parse(text);
   return {
     "aria-invalid": !!error,
-    "aria-valuenow": Number.isFinite(value) ? value : undefined,
+    "aria-valuenow":
+      value !== null && Number.isFinite(value) ? value : undefined,
   };
 }
 
-function validate(start: number, end: number) {
+function validate(first: string, last: string) {
+  const start = parse(first) ?? Number.NaN;
+  const end = parse(last) ?? Number.NaN;
   const inRange = (value: number) =>
     Number.isInteger(value) && value >= min && value <= max;
   const hint = "Enter a whole number from -50 to 50.";
-  return {
-    start: !inRange(start)
-      ? hint
-      : inRange(end) && start > end
-        ? "Enter a minimum no higher than the maximum."
-        : undefined,
-    end: !inRange(end) ? hint : undefined,
-  };
+  const startError = !inRange(start) ? hint : undefined;
+  const endError = !inRange(end) ? hint : undefined;
+  if (startError || endError) return { start: startError, end: endError };
+  if (start > end)
+    return { start: "Enter a minimum no higher than the maximum." };
+  return { range: [start, end] as [number, number] };
 }
 
 export const WithInput = () => {
   const [range, setRange] = useState<[number, number]>([-10, 20]);
   const [[start, end], setInputs] = useState(range.map(String));
-  const errors = validate(Number.parseFloat(start), Number.parseFloat(end));
+  const errors = validate(start, end);
 
   function edit(first: string, last: string) {
     setInputs([first, last]);
-    const lower = Number.parseFloat(first);
-    const upper = Number.parseFloat(last);
-    const { start, end } = validate(lower, upper);
-    if (!start && !end) setRange([lower, upper]);
+    const { range } = validate(first, last);
+    if (range) setRange(range);
   }
 
   return (
