@@ -327,3 +327,53 @@ describe("GIVEN a List box and a navigation key pressed with a modifier", () => 
     await expectActiveOption("Alabama");
   });
 });
+
+describe("GIVEN a List box with mouse and focus handlers", () => {
+  it("calls mouse and focus handlers without activating an option on mouse down", async () => {
+    const onFocus = vi.fn();
+    const onMouseDown = vi.fn();
+    await renderWithSalt(
+      <ListBox
+        onFocus={onFocus}
+        onMouseDown={onMouseDown}
+        style={{ paddingTop: 16 }}
+      >
+        <Option value="Alabama" />
+        <Option value="Alaska" />
+      </ListBox>,
+    );
+    const listbox = page.getByRole("listbox");
+
+    // Click the list padding so the pointer doesn't select an option.
+    await listbox.click({ position: { x: 8, y: 8 } });
+    await expect.element(listbox).toHaveFocus();
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    await expect.element(listbox).not.toHaveAttribute("aria-activedescendant");
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expectActiveOption("Alabama");
+  });
+
+  it("calls onMouseOver and hides focus-visible styling on hover", async () => {
+    const onMouseOver = vi.fn();
+    await renderWithSalt(
+      <ListBox onMouseOver={onMouseOver}>
+        <Option value="Alabama" />
+        <Option value="Alaska" />
+      </ListBox>,
+    );
+    await userEvent.tab();
+    await expectActiveOption("Alabama");
+    await expect
+      .element(page.getByRole("option", { name: "Alabama" }))
+      .toHaveClass("saltOption-focusVisible");
+
+    await page.getByRole("option", { name: "Alaska" }).hover();
+
+    expect(onMouseOver).toHaveBeenCalled();
+    await expect
+      .poll(() => document.querySelectorAll(".saltOption-focusVisible").length)
+      .toBe(0);
+  });
+});

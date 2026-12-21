@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   useRef,
 } from "react";
-import { makePrefixer, type RenderPropsType, renderProps } from "../utils";
+import { makePrefixer, type RenderPropsType, useRenderProps } from "../utils";
 import { useVerticalNavigationItem } from "./VerticalNavigationItem";
 import verticalNavigationItemTriggerCss from "./VerticalNavigationItemTrigger.css";
 
@@ -17,7 +17,7 @@ const ItemAction = forwardRef<
   // biome-ignore lint/suspicious/noExplicitAny: We don't know the exact type here
   ComponentPropsWithoutRef<any>
 >(function ItemAction(props, ref) {
-  return renderProps("a", { ...props, ref });
+  return useRenderProps("a", { ...props, ref });
 });
 
 export interface VerticalNavigationItemTriggerProps

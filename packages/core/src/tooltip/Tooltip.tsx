@@ -20,6 +20,7 @@ import {
   type UseFloatingUIProps,
   useFloatingComponent,
   useForkRef,
+  useId,
 } from "../utils";
 import { TooltipBase } from "./TooltipBase";
 import { type UseTooltipProps, useTooltip } from "./useTooltip";
@@ -28,7 +29,7 @@ const withBaseName = makePrefixer("saltTooltip");
 
 export interface TooltipProps
   extends Pick<UseFloatingUIProps, "open" | "onOpenChange" | "placement">,
-    Omit<HTMLAttributes<HTMLDivElement>, "content"> {
+    Omit<HTMLAttributes<HTMLDivElement>, "content" | "role"> {
   /**
    * The children will be the Tooltip's trigger. Custom triggers must forward
    * the injected props and ref to the element that triggers the tooltip.
@@ -99,6 +100,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       children,
       disabled: disabledProp = false,
       hideArrow = false,
+      id,
       hideIcon = false,
       open: openProp,
       content,
@@ -106,6 +108,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       placement = "right",
       enterDelay = 300,
       leaveDelay = 0,
+      onOpenChange,
+      disableHoverListener,
+      disableFocusListener,
       ...rest
     } = finalProps;
 
@@ -124,7 +129,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       placement,
       enterDelay,
       leaveDelay,
-      ...rest,
+      onOpenChange,
+      disableHoverListener,
+      disableFocusListener,
     };
 
     const {
@@ -137,17 +144,19 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       getTooltipPosition,
     } = useTooltip(hookProps);
 
+    // Floating UI can retain the first custom ID while the tooltip stays open.
+    // Generate an independent fallback so that ID can be reused elsewhere.
+    const generatedId = useId();
+    const tooltipId = id ?? generatedId;
+
     const triggerRef = useForkRef(getRefFromChildren(children), reference);
 
     const floatingRef = useForkRef<HTMLDivElement>(floating, ref);
     const hasContent = content != null && content !== "";
     const isOpen = open && !disabled && hasContent;
-    const generatedTriggerProps = getTriggerProps();
     const triggerProps = {
-      ...generatedTriggerProps,
-      "aria-describedby": isOpen
-        ? generatedTriggerProps["aria-describedby"]
-        : undefined,
+      ...getTriggerProps(),
+      "aria-describedby": isOpen ? tooltipId : undefined,
     };
 
     return (
@@ -165,7 +174,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
             className,
           )}
           open={isOpen}
-          {...getTooltipProps()}
+          {...mergeProps({ ...getTooltipProps() }, rest)}
+          id={tooltipId}
+          role="tooltip"
           ref={floatingRef}
           {...getTooltipPosition()}
         >

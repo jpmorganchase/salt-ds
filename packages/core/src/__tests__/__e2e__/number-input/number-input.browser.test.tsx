@@ -733,6 +733,31 @@ describe("Number Input", () => {
     await expect.element(input()).toHaveAttribute("name", "override");
   });
 
+  it("applies id to the input with inputProps taking precedence", async () => {
+    await renderWithSalt(
+      <NumberInput id="quantity" validationStatus="error" />,
+    );
+    await expect.element(input()).toHaveAttribute("id", "quantity");
+    expect(document.querySelectorAll("#quantity")).toHaveLength(1);
+
+    await renderWithSalt(
+      <NumberInput id="quantity" inputProps={{ id: "override" }} />,
+    );
+    await expect.element(input()).toHaveAttribute("id", "override");
+  });
+
+  it("calls inputProps.onKeyDown when read-only", async () => {
+    const onKeyDown = vi.fn();
+    await renderWithSalt(
+      <NumberInput readOnly defaultValue={5} inputProps={{ onKeyDown }} />,
+    );
+    await userEvent.tab();
+    await expect.element(page.getByRole("textbox")).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    await expect.element(page.getByRole("textbox")).toHaveValue("5");
+  });
+
   it("applies aria-label to the input with inputProps taking precedence", async () => {
     await renderWithSalt(<NumberInput aria-label="Quantity" />);
     await expect.element(input()).toHaveAccessibleName("Quantity");

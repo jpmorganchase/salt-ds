@@ -39,11 +39,11 @@ export interface CalendarGridProps extends ComponentPropsWithoutRef<"div"> {
   /**
    * Props applied to the `CalendarMonthHeader` component. The month header is only shown when more than one month is visible.
    */
-  CalendarMonthHeaderProps?: Partial<CalendarMonthHeaderProps>;
+  CalendarMonthHeaderProps?: Partial<Omit<CalendarMonthHeaderProps, "month">>;
   /**
    * Props applied to each `CalendarDay` component.
    */
-  CalendarDayProps?: Partial<CalendarDayProps>;
+  CalendarDayProps?: Partial<Omit<CalendarDayProps, "date" | "month">>;
 }
 
 export const CalendarGrid = forwardRef<HTMLDivElement, CalendarGridProps>(

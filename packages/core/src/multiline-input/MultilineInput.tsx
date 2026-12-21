@@ -147,6 +147,7 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
     const {
       "aria-describedby": textAreaDescribedBy,
       "aria-labelledby": textAreaLabelledBy,
+      className: textAreaClassName,
       onBlur,
       onChange: textAreaOnChange,
       onFocus,
@@ -266,7 +267,7 @@ export const MultilineInput = forwardRef<HTMLDivElement, MultilineInputProps>(
               textAreaLabelledBy,
               ariaLabelledBy,
             )}
-            className={clsx(withBaseName("textarea"), textAreaProps?.className)}
+            className={clsx(withBaseName("textarea"), textAreaClassName)}
             disabled={isDisabled}
             id={id}
             name={name}

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useIcon } from "../semantic-icon-provider";
-import { makePrefixer, type RenderPropsType, renderProps } from "../utils";
+import { makePrefixer, type RenderPropsType, useRenderProps } from "../utils";
 import avatarCss from "./Avatar.css";
 import { useAvatarImage } from "./useAvatarImage";
 
@@ -87,7 +87,7 @@ interface AvatarActionProps extends ComponentPropsWithoutRef<"div"> {
 
 const AvatarAction = forwardRef<HTMLDivElement, AvatarActionProps>(
   function AvatarAction(props, ref) {
-    return renderProps("div", { ...props, ref });
+    return useRenderProps("div", { ...props, ref });
   },
 );
 

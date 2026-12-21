@@ -282,6 +282,41 @@ describe("GIVEN an Overlay", () => {
         .toBe(true);
     });
 
+    it("updates the scroll dividers while notifying the onScrollCapture handler", async () => {
+      const onScrollCapture = vi.fn();
+      await renderWithSalt(
+        <Overlay open>
+          <OverlayTrigger>
+            <Button>Show Overlay</Button>
+          </OverlayTrigger>
+          <OverlayPanel style={{ width: 320, maxHeight: 200 }}>
+            <OverlayHeader header="Review changes" />
+            <OverlayPanelContent
+              role="region"
+              aria-label="Changes"
+              tabIndex={0}
+              onScrollCapture={onScrollCapture}
+            >
+              <div style={{ height: 600 }}>Long content</div>
+            </OverlayPanelContent>
+          </OverlayPanel>
+        </Overlay>,
+      );
+
+      const region = page.getByRole("region", { name: "Changes" });
+      await region.click();
+      await expect.element(region).toHaveFocus();
+      const topBorder = () => getComputedStyle(region.element()).borderTopColor;
+      const bottomBorder = () =>
+        getComputedStyle(region.element()).borderBottomColor;
+      await expect.poll(() => topBorder() !== bottomBorder()).toBe(true);
+      const divider = bottomBorder();
+      await userEvent.keyboard("{End}");
+      await expect.poll(topBorder).toBe(divider);
+      await expect.poll(bottomBorder).not.toBe(divider);
+      expect(onScrollCapture).toHaveBeenCalled();
+    });
+
     it("THEN it should keep the header and footer in place while the content scrolls", async () => {
       await renderWithSalt(<WithSections />);
       await trigger().click();
