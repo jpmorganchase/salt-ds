@@ -406,18 +406,36 @@ describe("Number Input", () => {
       <Default min={10} max={100} clamp onNumberChange={onNumberChange} />,
     );
     await typeValue("10000000");
-    await expect.element(input()).toHaveAttribute("aria-valuenow", "10000000");
+    await expect.element(input()).toHaveAttribute("aria-valuenow", "100");
+    await expect.element(input()).toHaveAttribute("aria-valuetext", "10000000");
+    await expect.element(input()).toHaveAttribute("aria-invalid", "true");
     await userEvent.tab();
     await expect.element(input()).toHaveValue("100");
     await expect.element(input()).toHaveAttribute("aria-valuenow", "100");
+    await expect.element(input()).toHaveAttribute("aria-valuetext", "100");
+    await expect.element(input()).toHaveAttribute("aria-invalid", "false");
     expect(onNumberChange.mock.lastCall?.[1]).toBe(100);
     await button("decrement").click();
     await expect.element(input()).toHaveValue("99");
     await typeValue("1");
+    await expect.element(input()).toHaveAttribute("aria-valuenow", "10");
+    await expect.element(input()).toHaveAttribute("aria-valuetext", "1");
+    await expect.element(input()).toHaveAttribute("aria-invalid", "true");
     await userEvent.tab();
     await expect.element(input()).toHaveValue("10");
+    await expect.element(input()).toHaveAttribute("aria-invalid", "false");
     await button("increment").click();
     await expect.element(input()).toHaveValue("11");
+  });
+
+  it("keeps an out-of-range entry accessible after blur without clamp", async () => {
+    await renderWithFocusableAfter(<NumberInput min={0} max={10} />);
+    await input().fill("11");
+    await userEvent.tab();
+    await expect.element(input()).toHaveValue("11");
+    await expect.element(input()).toHaveAttribute("aria-valuetext", "11");
+    await expect.element(input()).toHaveAttribute("aria-valuenow", "10");
+    await expect.element(input()).toHaveAttribute("aria-invalid", "true");
   });
 
   it("clamps an out-of-range typed value before the first keyboard step", async () => {

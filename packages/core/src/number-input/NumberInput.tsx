@@ -616,6 +616,12 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
     // While typing, expose the draft before rounding or clamping on blur.
     const draftValue = finalProps.parse ? parsed : Number.parseFloat(value);
     const currentValue = isEditing ? draftValue : floatValue;
+    // aria-valuenow must stay within the advertised bounds. aria-valuetext
+    // carries the full draft, including values outside those bounds.
+    const accessibleValue =
+      currentValue !== null && Number.isFinite(currentValue)
+        ? Math.max(min, Math.min(max, currentValue))
+        : undefined;
     const disableDecrement = isDisabled || floatValue - step < min;
     const disableIncrement = isDisabled || floatValue + step > max;
     return (
@@ -657,7 +663,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
           )}
           aria-invalid={
             !isReadOnly && renderedValue.length
-              ? isOutOfRange(floatValue, min, max) ||
+              ? isOutOfRange(currentValue ?? floatValue, min, max) ||
                 validationStatus === "error"
               : undefined
           }
@@ -681,12 +687,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
           aria-valuemax={!isReadOnly && renderedValue.length ? max : undefined}
           aria-valuemin={!isReadOnly && renderedValue.length ? min : undefined}
           aria-valuenow={
-            !isReadOnly &&
-            renderedValue.length &&
-            currentValue !== null &&
-            Number.isFinite(currentValue)
-              ? currentValue
-              : undefined
+            !isReadOnly && renderedValue.length ? accessibleValue : undefined
           }
           aria-valuetext={
             !isReadOnly
