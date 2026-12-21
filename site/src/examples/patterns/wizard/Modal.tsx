@@ -90,7 +90,6 @@ export const Modal = () => {
     handleInputChange: (e) => updateField(e.target.name, e.target.value),
     handleSelectChange: (value, name) => updateField(name, value),
     onBlur: () => {}, // Add blur logic if needed
-    handleRadioChange: (e) => updateField(e.target.name, e.target.value),
     stepFieldValidation: validationsByStep[currentStepId]?.fields || {},
   };
 

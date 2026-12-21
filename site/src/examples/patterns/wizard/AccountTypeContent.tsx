@@ -45,14 +45,16 @@ export const accountTypeOptions = [
 export const AccountTypeContent = ({
   formData,
   stepFieldValidation,
-  handleRadioChange,
+  handleSelectChange,
 }: FormContentProps) => {
   return (
     <FormField validationStatus={stepFieldValidation.accountType?.status}>
       <FormFieldLabel>Select Account Type</FormFieldLabel>
       <RadioButtonGroup
         direction="vertical"
-        onChange={handleRadioChange}
+        onChange={(event) =>
+          handleSelectChange?.(event.target.value, "accountType")
+        }
         value={formData.accountType}
       >
         {accountTypeOptions.map(({ value, title, subtitle }) => (
@@ -66,7 +68,6 @@ export const AccountTypeContent = ({
                 </Text>
               </StackLayout>
             }
-            name="accountType"
             value={value}
           />
         ))}

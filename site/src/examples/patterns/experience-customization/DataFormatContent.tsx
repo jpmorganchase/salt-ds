@@ -64,7 +64,7 @@ const stockCards: StockCardData[] = [
 
 export const DataFormatContent = ({
   formData,
-  handleRadioChange,
+  handleSelectChange,
   handleCheckboxChange,
   tickerAs,
 }: DataFormatContentProps) => {
@@ -75,8 +75,9 @@ export const DataFormatContent = ({
           <FormField>
             <FormFieldLabel>Stock name display</FormFieldLabel>
             <RadioButtonGroup
-              onChange={handleRadioChange}
-              name="stockNameDisplay"
+              onChange={(event) =>
+                handleSelectChange?.(event.target.value, "stockNameDisplay")
+              }
               value={formData.stockNameDisplay}
             >
               <RadioButton label="Ticker only" value="tickerOnly" />
@@ -89,8 +90,12 @@ export const DataFormatContent = ({
           <FormField>
             <FormFieldLabel>Exchange and region</FormFieldLabel>
             <RadioButtonGroup
-              onChange={handleRadioChange}
-              name="exchangeAndRegionDisplay"
+              onChange={(event) =>
+                handleSelectChange?.(
+                  event.target.value,
+                  "exchangeAndRegionDisplay",
+                )
+              }
               value={formData.exchangeAndRegionDisplay}
             >
               <RadioButton label="Text only" value="text" />
@@ -101,8 +106,9 @@ export const DataFormatContent = ({
           <FormField>
             <FormFieldLabel>Visible metrics</FormFieldLabel>
             <RadioButtonGroup
-              onChange={handleRadioChange}
-              name="visibleMetrics"
+              onChange={(event) =>
+                handleSelectChange?.(event.target.value, "visibleMetrics")
+              }
               value={formData.visibleMetrics}
             >
               <RadioButton label="Last price" value="lastPrice" />

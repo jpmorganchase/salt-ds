@@ -137,7 +137,6 @@ export const ReviewAccountContent = ({
                         </Text>
                       </StackLayout>
                     }
-                    name="accountType"
                     value={value}
                   />
                 ))}

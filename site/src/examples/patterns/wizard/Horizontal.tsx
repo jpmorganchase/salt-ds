@@ -121,7 +121,7 @@ export const Horizontal = () => {
   }, [activeStepIndex]);
 
   const handleNext = async () => {
-    const valid = await runValidationAndStore();
+    const { valid } = await runValidationAndStore();
     if (!valid) return;
     if (isLastStep) {
       setSuccessOpen(true);
@@ -141,7 +141,6 @@ export const Horizontal = () => {
     handleInputChange: (e) => updateField(e.target.name, e.target.value),
     handleSelectChange: (value: string, name: string) =>
       updateField(name, value),
-    handleRadioChange: (e) => updateField(e.target.name, e.target.value),
     stepFieldValidation: validationsByStep[currentStepId]?.fields || {},
   };
 

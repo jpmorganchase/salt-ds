@@ -203,7 +203,6 @@ export const EndToEnd = () => {
     handleInputChange: (e) => updateField(e.target.name, e.target.value),
     handleCheckboxChange: (e) => updateField(e.target.name, e.target.checked),
     handleSelectChange: (value, name) => updateField(name, value),
-    handleRadioChange: (e) => updateField(e.target.name, e.target.value),
     stepFieldValidation: validationsByStep[currentStepId]?.fields || {},
   };
 

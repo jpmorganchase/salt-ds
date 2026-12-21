@@ -2,6 +2,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { AppHeader } from "../../site/src/examples/patterns/app-header/AppHeader";
 import { ResponsiveReverse } from "../../site/src/examples/patterns/button-bar/ResponsiveReverse";
+import {
+  DynamicLivePreview,
+  PreferenceDialog,
+  StandardControls,
+} from "../../site/src/examples/patterns/experience-customization";
 import { CreditCard } from "../../site/src/examples/patterns/formatted-input/CreditCard";
 import { Currency } from "../../site/src/examples/patterns/formatted-input/Currency";
 import { PhoneNumber } from "../../site/src/examples/patterns/formatted-input/PhoneNumber";
@@ -13,6 +18,10 @@ import {
 } from "../../site/src/examples/patterns/keyboard-shortcuts";
 import { CollapsedPreferencesDialog } from "../../site/src/examples/patterns/preferences-dialog";
 import { SecondaryNavigation } from "../../site/src/examples/patterns/vertical-navigation/SecondaryNavigation";
+import {
+  Horizontal,
+  VerticalWithCancelConfirmation,
+} from "../../site/src/examples/patterns/wizard";
 import { renderWithSalt } from "./render";
 
 afterEach(async () => {
@@ -214,4 +223,92 @@ it("moves keyboard focus to the section selected in secondary navigation", async
   await expect
     .element(page.getByRole("region", { name: "Limits" }))
     .toHaveFocus();
+});
+
+it("keeps invalid wizard steps visible until the required fields are filled", async () => {
+  await renderWithSalt(<Horizontal />);
+  const next = page.getByRole("button", { name: "Next" });
+  const fullName = page.getByRole("textbox", { name: "Full name" });
+  await fullName.fill("");
+  await next.click();
+  await expect.element(page.getByText("Full name is required.")).toBeVisible();
+  await fullName.fill("Jane Doe");
+  await next.click();
+  await expect
+    .element(page.getByRole("heading", { name: "Account type" }))
+    .toBeVisible();
+  await next.click();
+  await expect
+    .element(page.getByText("Account type is required."))
+    .toBeVisible();
+});
+
+it("keeps account type selections independent across wizard previews", async () => {
+  await renderWithSalt(
+    <>
+      <Horizontal />
+      <VerticalWithCancelConfirmation />
+    </>,
+  );
+  const next = page.getByRole("button", { name: "Next" });
+  await next.first().click();
+  await next.nth(1).click();
+  const checking = page
+    .getByRole("radio", { name: /Checking Account/ })
+    .first();
+  const savings = page.getByRole("radio", { name: /Savings Account/ }).nth(1);
+  await checking.click();
+  await savings.click();
+  await expect.element(checking).toBeChecked();
+  await expect.element(savings).toBeChecked();
+  await next.first().click();
+  await next.first().click();
+  await expect.element(checking).toBeChecked();
+  await expect.element(savings).toBeChecked();
+});
+
+it.each([
+  { Example: StandardControls, change: "Monday", initial: "Sunday" },
+  { Example: DynamicLivePreview, change: "Flag only", initial: "Both" },
+])(
+  "isolates the $change radio option in each customization preview",
+  async ({ Example, change, initial }) => {
+    await renderWithSalt(
+      <>
+        <Example />
+        <Example />
+      </>,
+    );
+    const radio = page.getByRole("radio", { name: change }).first();
+    await radio.click();
+    await expect.element(radio).toBeChecked();
+    await expect
+      .element(page.getByRole("radio", { name: initial }).nth(1))
+      .toBeChecked();
+  },
+);
+
+it("restores saved experience preferences after Cancel or Escape", async () => {
+  await renderWithSalt(<PreferenceDialog />);
+  const open = page.getByRole("button", { name: "Open preferences dialog" });
+  const dialog = page.getByRole("dialog");
+  const low = dialog.getByRole("radio", { name: "Low density" });
+  const medium = dialog.getByRole("radio", { name: "Medium density" });
+  await open.click();
+  await low.click();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  for (const action of ["Cancel", "Escape"]) {
+    await open.click();
+    await expect.element(low).toBeChecked();
+    await medium.click();
+    if (action === "Cancel") {
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+    } else {
+      await userEvent.keyboard("{Escape}");
+    }
+    await expect.element(dialog).not.toBeInTheDocument();
+  }
+  await open.click();
+  await expect.element(low).toBeChecked();
 });

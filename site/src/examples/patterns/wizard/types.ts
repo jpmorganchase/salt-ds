@@ -23,6 +23,5 @@ export interface FormContentProps {
   stepFieldValidation: Record<string, FieldValidation>;
   handleSelectChange?: (value: string, name: string) => void;
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
-  handleRadioChange?: (event: ChangeEvent<HTMLInputElement>) => void;
   style?: CSSProperties;
 }

@@ -11,8 +11,7 @@ export const DynamicLivePreview = () => {
     setFormData((prev) => ({ ...prev, [name]: checked }));
   };
 
-  const handleRadioChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = event.target;
+  const handleSelectChange = (value: string, name: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -20,7 +19,7 @@ export const DynamicLivePreview = () => {
     <div style={{ maxWidth: 752 }}>
       <DataFormatContent
         formData={formData}
-        handleRadioChange={handleRadioChange}
+        handleSelectChange={handleSelectChange}
         handleCheckboxChange={handleCheckboxChange}
         stepFieldValidation={{}}
       />

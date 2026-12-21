@@ -1,4 +1,4 @@
-import { type ChangeEvent, useState } from "react";
+import { useState } from "react";
 import { RegionalSettingsContent } from "./RegionalSettingsContent";
 import type { ECFormData } from "./types";
 
@@ -26,11 +26,6 @@ export const initialFormData: ECFormData = {
 export const StandardControls = () => {
   const [formData, setFormData] = useState<ECFormData>({ ...initialFormData });
 
-  const handleRadioChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = event.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
   const handleSelectChange = (value: string, name: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -39,7 +34,6 @@ export const StandardControls = () => {
     <div style={{ maxWidth: 700 }}>
       <RegionalSettingsContent
         formData={formData}
-        handleRadioChange={handleRadioChange}
         handleSelectChange={handleSelectChange}
         stepFieldValidation={{}}
       />

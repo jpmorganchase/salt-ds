@@ -355,7 +355,7 @@ export const PreferenceDialog = () => {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"parent" | "child">("parent");
-  const [formData, setFormData] = useState<PreferenceDialogFormData>({
+  const [saved, setSaved] = useState<PreferenceDialogFormData>({
     displayDensity: "medium",
     acceptTerms: false,
     region: "United States",
@@ -371,6 +371,18 @@ export const PreferenceDialog = () => {
     autoDismiss: false,
     extendDisplayTime: false,
   });
+
+  const [formData, setFormData] = useState(saved);
+
+  const handleOpen = () => {
+    setFormData(saved);
+    setOpen(true);
+  };
+
+  const handleSave = () => {
+    setSaved(formData);
+    setOpen(false);
+  };
 
   const handleSectionChange = (section: string) => {
     setView("child");
@@ -400,7 +412,7 @@ export const PreferenceDialog = () => {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <Button onClick={handleOpen} aria-haspopup="dialog">
         Open preferences dialog
       </Button>
       <Dialog style={{ minHeight: "60%" }} open={open} onOpenChange={setOpen}>
@@ -453,7 +465,7 @@ export const PreferenceDialog = () => {
                 <Button
                   sentiment="accented"
                   appearance="solid"
-                  onClick={() => setOpen(false)}
+                  onClick={handleSave}
                 >
                   Save
                 </Button>
