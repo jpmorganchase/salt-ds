@@ -133,9 +133,9 @@ A row's height includes the border below it.
 
 ### HD Compact (opt-in)
 
-For specialized, high-density grids, use `ag-theme-salt-compact` instead of `ag-theme-salt` for 21px rows and a 20px header. **HD Compact is not a Salt density:** other Salt components and patterns do not support it. Prefer the standard theme unless your grid needs the extra density.
+At high density, `ag-theme-salt-compact` gives the grid 21px rows and a 20px header. **HD Compact is a grid theme variant.** Other Salt components and patterns do not support it. Prefer the standard theme unless your grid needs the extra density.
 
-The compact class sets compact sizes at every density. If your application switches density dynamically, apply the compact class only in high density and fall back to `ag-theme-salt` otherwise:
+The compact class sets a 16px base size and uses the spacing of the current density. At medium density, for example, this gives 25px rows and a 24px header. If your application switches density dynamically, apply the compact class only at high density and fall back to `ag-theme-salt` at other densities.
 
 ```tsx
 const density = useDensity();
