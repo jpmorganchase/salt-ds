@@ -8,8 +8,10 @@ import {
   SidePanelProvider,
   SidePanelTrigger,
 } from "@salt-ds/core";
+import { WindowProvider } from "@salt-ds/window";
 import { useRef, useState } from "react";
-import { describe, expect, it } from "vitest";
+import { createPortal } from "react-dom";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mouse } from "~browser-test-utils/pointer";
 import { renderWithSalt } from "~browser-test-utils/render";
@@ -117,4 +119,26 @@ it("keeps focus on the Overlay return target after an outside click", async () =
   await expect
     .element(page.getByRole("button", { name: "Add record" }))
     .toHaveFocus();
+});
+
+it("moves focus into the SidePanel and back to the return target inside an iframe", async () => {
+  const frame = document.body.appendChild(document.createElement("iframe"));
+  onTestFinished(() => frame.remove());
+  const doc = frame.contentDocument;
+  if (!doc || !frame.contentWindow) throw new Error("Could not load the frame");
+  await renderWithSalt(
+    <WindowProvider window={frame.contentWindow}>
+      {createPortal(<RecordActions panel="SidePanel" />, doc.body)}
+    </WindowProvider>,
+  );
+
+  const focusedText = () => doc.querySelector("button:focus")?.textContent;
+  await userEvent.tab();
+  await expect.poll(focusedText).toBe("Add record");
+  await userEvent.tab();
+  await expect.poll(focusedText).toBe("Edit record");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(focusedText).toBe("Delete");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(focusedText).toBe("Add record");
 });

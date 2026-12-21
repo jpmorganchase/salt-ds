@@ -119,16 +119,8 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       // we leave focus alone.
       if (initialMountRef.current) {
         const reference =
-          sidePanelContext.floatingRootContext.elements.reference;
-        const activeElement =
-          reference instanceof Element
-            ? reference.ownerDocument?.activeElement
-            : null;
-        const focusCameFromTrigger =
-          reference instanceof Element &&
-          activeElement instanceof Node &&
-          reference.contains(activeElement);
-        if (!focusCameFromTrigger) {
+          sidePanelContext.floatingRootContext.elements.domReference;
+        if (!reference?.contains(reference.ownerDocument.activeElement)) {
           return;
         }
         initialMountRef.current = false;
@@ -208,19 +200,18 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
     }, [id, setPanelId]);
 
     // Restore focus only when the panel closes and focus hasn't moved elsewhere.
-    const reference = sidePanelContext.floatingRootContext.elements.reference;
+    const reference =
+      sidePanelContext.floatingRootContext.elements.domReference;
     const previousOpenState = usePrevious(openState, [openState], false);
     useEffect(() => {
       if (!previousOpenState || openState || !returnFocus) return;
       const panel = panelRef.current;
       const target = returnFocus === true ? reference : returnFocus.current;
-      if (!(target instanceof HTMLElement)) return;
+      const ownerWindow = target?.ownerDocument.defaultView;
+      if (!ownerWindow || !(target instanceof ownerWindow.HTMLElement)) return;
       const doc = target.ownerDocument;
-      const active = doc?.activeElement;
-      const focusInsidePanel =
-        panel && active instanceof Node && panel.contains(active);
-      const focusOnBody = active === doc?.body || active == null;
-      if (focusInsidePanel || focusOnBody) {
+      const active = doc.activeElement;
+      if (panel?.contains(active) || active === doc.body || active == null) {
         target.focus();
       }
     }, [openState, previousOpenState, reference, returnFocus]);
