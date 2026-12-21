@@ -17,6 +17,7 @@ data:
 - Avoid rich content such as bold text, italics, headings, icons, etc. as these will not be conveyed through `aria-describedby`.
 - If you wrap the trigger in a custom component, forward Tooltip's props and ref to the same interactive element. This keeps the tooltip description on that element, not on other controls in the wrapper.
 - Do not use a timeout to hide the tooltip.
+- Setting `aria-describedby` directly on the trigger replaces the tooltip's description. To keep both descriptions on an `Input`, pass the additional reference in `inputProps`.
 
 ## Anti-Pattern
 
