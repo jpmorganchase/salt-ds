@@ -10,44 +10,44 @@ data:
 
 ## Best practices
 
-- When a toggle button has both an icon and text, use `aria-hidden` on the icon so that screen readers don't announce its text.
-- When a toggle button has an icon only and no text, pass an `aria-label` to the button that describes its purpose.
+- Give the group an accessible name, such as **View**. Use `aria-labelledby` to reference a visible label or `aria-label` if there's no visible label.
+- Give each toggle button a visible label, such as **List** or **Cards**. For an icon-only button, use `aria-label` to describe the action. Hide decorative icons with `aria-hidden`.
 
-A standalone toggle button exposes its state as `aria-pressed`. Within a toggle button group, each option is a radio with `aria-checked`. Give the group an accessible name. Arrow keys move focus within the group without changing selection; Space or Enter selects the focused option. On a standalone toggle button, Space or Enter toggles its pressed state.
+A standalone toggle button uses `aria-pressed` to indicate its state. In a group, each button acts as a radio button and uses `aria-checked` to indicate selection.
 
 ## Keyboard interactions
 
 <KeyboardControls>
 <KeyboardControl keyOrCombos="Tab">
 
-- Tab moves focus into the toggle button group. Focus is set to the active button.
-- If the active button is disabled, or no button is active, focus is set to the first enabled button.
-- If focus is inside the toggle button group, Tab moves focus out of the toggle button group. Focus is set to the next component in the tab order.
-
-</KeyboardControl>
-<KeyboardControl keyOrCombos="Space / Enter">
-
-- When focus is on the toggle button and the button is inactive, this action activates the button.
-- If focus is on an active button, this actions keeps the button active.
+- When Tab first moves focus into a group, it focuses the selected button. If no button is selected or the selected button is disabled, Tab focuses the first enabled button.
+- When you return to the group, Tab moves focus to the button you last focused if it's still enabled.
+- Tab moves focus out of the group to the next component in the tab order.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Shift + Tab">
 
-- If focus is inside the toggle button group, this action moves focus out of the component. Focus is set to the previous component in the tab order.
-- If focus is below the toggle button group, this action move focus into the toggle button group. Focus is set to the active button.
-- If the active button is disabled, or no button is active, focus is set to the first enabled button.
+- This action moves focus into the group from the opposite direction, following the same rules as Tab.
+- This action moves focus out of the group to the previous component in the tab order.
+
+</KeyboardControl>
+<KeyboardControl keyOrCombos="Space / Enter">
+
+- On a standalone button, this action toggles the pressed state.
+- In a group, this action selects the focused button. If it's already selected, it stays selected.
+- Read-only buttons keep their current state. Arrow keys still move focus within a [read-only group](./examples#read-only-group).
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Right arrow / Down arrow">
 
-- This action moves focus to the next enabled toggle button in the toggle button group.
-- If focus is on the last enabled toggle button, this action wraps focus to the first enabled toggle button.
+- This action moves focus to the next enabled button in the group without changing the selection.
+- From the last enabled button, this action wraps focus to the first enabled button.
 
 </KeyboardControl>
 <KeyboardControl keyOrCombos="Left arrow / Up arrow">
 
-- This action moves focus to the previous enabled toggle button in the toggle button group.
-- If focus is on the first enabled toggle button, this action wraps focus to the last enabled toggle button.
+- This action moves focus to the previous enabled button in the group without changing the selection.
+- From the first enabled button, this action wraps focus to the last enabled button.
 
 </KeyboardControl>
 </KeyboardControls>

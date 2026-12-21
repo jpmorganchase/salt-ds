@@ -62,8 +62,6 @@ The JPMorganChase theme enables teams to build and deliver products aligned to t
 
 ## How to use themes in code
 
-You can set themes in code using a provider and CSS imports. For a step-by-step walkthrough that covers installing the packages, adding web fonts and wrapping your application, see [Developing with Salt](../getting-started/developing).
-
 ### Setting up the J.P. Morgan theme
 
 Import the base theme CSS and the J.P. Morgan layer, then wrap your app in [`SaltProviderNext`](../components/salt-provider-next/usage). The J.P. Morgan brand uses a teal accent, rounded corners and Amplitude for headings and actions. Without these props, `SaltProviderNext` uses a blue accent, sharp corners and Open Sans.
@@ -87,7 +85,9 @@ export function App() {
 }
 ```
 
-The J.P. Morgan theme requires the **Amplitude** web font.<SiteOnly> JPMC employees can download the font files from [Salt internal resources](https://go/saltds/marketplace/index).</SiteOnly> Add the following `@font-face` declarations to your application CSS:
+<SiteOnly>JPMorganChase employees can download the **Amplitude** font files from [Salt internal resources](https://go/saltds/marketplace/index).</SiteOnly>
+
+Add the `@font-face` declarations to your CSS and update the paths to match the location of your font files.
 
 <Disclosure
   id="amplitude-font-face"
@@ -134,9 +134,11 @@ The J.P. Morgan theme requires the **Amplitude** web font.<SiteOnly> JPMC employ
 
 </Disclosure>
 
+Follow the [J.P. Morgan theme setup](../getting-started/developing#using-the-jp-morgan-theme-recommended) to import the theme CSS and configure `SaltProviderNext`.
+
 ### Setting up the Legacy (UITK) theme
 
-The Legacy theme uses `<SaltProvider>` with the base theme CSS—no additional fonts or props are required. See [Using the Legacy theme](../getting-started/developing#using-the-legacy-uitk-theme) in Developing with Salt for the full setup.
+Follow the [Legacy theme setup](../getting-started/developing#using-the-legacy-uitk-theme) to import the base theme CSS and configure `SaltProvider`.
 
 ## How to use themes in Figma
 

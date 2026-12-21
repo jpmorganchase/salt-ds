@@ -15,16 +15,16 @@ export const FullWidthImage = (): ReactElement => {
       <img src="/img/examples/cardExample.jpg" alt="" aria-hidden />
       <CardContent>
         <StackLayout gap={1}>
-          <H3>Sustainable investing products</H3>
+          <H3>Responsive navigation</H3>
           <Text as="p">
-            We have a commitment to provide a wide range of investment solutions
-            to enable you to align your financial goals to your values.
+            Adjust the width of the navigation pane to leave room for content on
+            smaller screens.
           </Text>
         </StackLayout>
       </CardContent>
       <CardFooter>
-        <Link href="#" IconComponent={null}>
-          Learn more
+        <Link href="/salt/patterns/navigation#responsive-navigation-pane">
+          Explore responsive navigation
         </Link>
       </CardFooter>
     </Card>

@@ -5,18 +5,12 @@ import {
   DialogActions,
   DialogContent,
   DialogHeader,
-  FlexLayout,
-  SplitLayout,
-  StackLayout,
-  type StackLayoutProps,
   Step,
   Stepper,
   useAriaAnnouncer,
-  useResponsiveProp,
 } from "@salt-ds/core";
 import {
   type ChangeEvent,
-  type ElementType,
   type ReactElement,
   useEffect,
   useRef,
@@ -24,6 +18,7 @@ import {
 } from "react";
 import { useWizardForm } from "../wizard/useWizardForm";
 import { getStepStage, validateStep } from "../wizard/utils";
+import { WizardActions } from "../wizard/WizardActions";
 import { DataFormatContent } from "./DataFormatContent";
 import {
   announceValidationErrors,
@@ -118,15 +113,6 @@ function EndToEndModalContent({
       validateStep(stepValidationSchemas, stepId, data),
   });
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
-
   const isLastStep = activeStepIndex === wizardSteps.length - 1;
   const isFirstStep = activeStepIndex === 0;
 
@@ -187,7 +173,6 @@ function EndToEndModalContent({
     handleInputChange: (e) => updateField(e.target.name, e.target.value),
     handleCheckboxChange: (e) => updateField(e.target.name, e.target.checked),
     handleSelectChange: (value, name) => updateField(name, value),
-    handleRadioChange: (e) => updateField(e.target.name, e.target.value),
     stepFieldValidation: validationsByStep[currentStepId]?.fields || {},
   };
 
@@ -204,65 +189,26 @@ function EndToEndModalContent({
     notifications: <NotificationsContent {...sharedFormProps} />,
   };
 
-  const cancel = (
-    <Button
-      sentiment="accented"
-      appearance="transparent"
-      onClick={closeWizardAndReset}
-    >
-      Cancel
-    </Button>
-  );
-
-  const nextBtn = (
-    <Button sentiment="accented" onClick={handleNext}>
-      {isLastStep ? "Finish and apply changes" : "Next"}
-    </Button>
-  );
-
-  const prevBtn = !isFirstStep && (
-    <Button sentiment="accented" appearance="bordered" onClick={handlePrevious}>
-      Previous
-    </Button>
-  );
-
-  const endFooter = (
-    <FlexLayout gap={1}>
-      {cancel}
-      {prevBtn}
-      {nextBtn}
-    </FlexLayout>
-  );
-
   const handleResetToDefault = () => {
     resetDataFormatFields(updateField);
     focusFirstInteractiveElement(stepContentRef.current);
     announce("Data format settings have been reset to default values.");
   };
 
-  const startFooter =
-    currentStepId === "dataFormat" &&
-    hasDataFormatChanges(formData as ECFormData) ? (
-      <Button
-        sentiment="accented"
-        appearance="transparent"
-        onClick={handleResetToDefault}
-      >
-        Reset to default
-      </Button>
-    ) : null;
-
-  const footer =
-    direction === "column" ? (
-      <StackLayout gap={1} style={{ width: "100%" }}>
-        {nextBtn}
-        {prevBtn}
-        {cancel}
-        {startFooter}
-      </StackLayout>
-    ) : (
-      <SplitLayout padding={0} startItem={startFooter} endItem={endFooter} />
-    );
+  const footer = (
+    <WizardActions
+      nextLabel={isLastStep ? "Finish and apply changes" : "Next"}
+      onNext={handleNext}
+      onPrevious={isFirstStep ? undefined : handlePrevious}
+      onCancel={closeWizardAndReset}
+      onReset={
+        currentStepId === "dataFormat" &&
+        hasDataFormatChanges(formData as ECFormData)
+          ? handleResetToDefault
+          : undefined
+      }
+    />
+  );
 
   return (
     <>

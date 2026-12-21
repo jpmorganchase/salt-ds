@@ -12,29 +12,22 @@ data:
 
 ### When to use
 
-- When users need to select one or more values and the list of options does not need to stay visible.
-- When available space favors a popup and users can find the options without typing a filter. Use `multiselect` when multiple values are allowed.
+Use a dropdown when users can choose from a list without typing a filter and only the selection needs to stay visible. Set `multiselect` to allow more than one choice.
 
 ### When not to use
 
-- When typing would help users find an option. Instead, use [`ComboBox`](../combo-box) and supply the filtering logic.
-- When users should compare a small set of mutually exclusive choices without opening a popup. Instead, use [`RadioButtonGroup`](../radio-button).
-- When multiple independent choices should remain visible together. Instead, use [`CheckboxGroup`](../checkbox).
-- When a selectable list should remain visible. Instead, use [`ListBox`](../list-box).
-- For a popup list of actions such as Edit or Delete. Instead, use [`Menu`](../menu).
-- For an on/off setting that takes effect immediately. Instead, use [`Switch`](../switch).
-
-See [Choosing a selection control](../list-box/usage#choosing-a-selection-control)
-for the decision and the distinction between filtering and large-list performance.
+- To filter a long list by typing, use [`ComboBox`](../combo-box/usage#when-to-use).
+- To show a small set of choices together, use [`RadioButtonGroup`](../radio-button/usage#when-to-use) for one selection or [`CheckboxGroup`](../checkbox/usage#when-to-use) for multiple selections.
+- To keep a list of options visible, use [`ListBox`](../list-box/usage#choosing-a-selection-control).
+- For actions such as Edit or Delete, use [`Menu`](../menu/usage#when-to-use).
+- For an on/off setting that takes effect immediately, use [`Switch`](../switch/usage#when-to-use).
 
 ### Controlled/Uncontrolled
 
 By default, a dropdown manages its own selection. Use `defaultSelected` to set the
 initial selection, or `selected` with `onSelectionChange` to control it.
 
-The `value` prop overrides the text displayed in the button, for example to show a
-summary of multiple selected options. It does not replace `selected` as the
-selection state.
+Use `value` to change the text displayed in the button without changing the selection, for example to [show a count of selected items](./examples#custom-value).
 
 ## Import
 

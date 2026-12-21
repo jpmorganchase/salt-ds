@@ -1,97 +1,54 @@
 ---
 title: Fixing accessibility
-description: "Diagnose accessibility issues in Salt applications, identify who owns the behavior, and verify a focused repair."
+description: Trace a missed announcement, lost focus or an unlabeled control and check the fix with a keyboard and screen reader.
 layout: DetailTechnical
 sidebar:
   label: Fixing accessibility
 ---
 
-Use this guide for a reported accessibility issue or a failing accessibility
-check, including one found while working on another task.
+Reproduce the issue using the reported browser, assistive technology and display settings. Note where the experience first differs from what the user expects. Record the installed Salt version and check the documented behavior for that version.
 
-## Reproduce the issue
+## A control is hard to identify
 
-Reproduce the issue in the rendered application before editing, and note the
-installed Salt version. Inspect the element that users interact with, not only
-its React props: its accessible name, role, state and relationships, and the
-keyboard and focus sequence through the interaction. For a visual issue,
-reproduce the theme, density, zoom or viewport it occurs in.
+Inspect the control in the browser's accessibility tree. Check its name, role, state and description. Then navigate to it with the keyboard and listen to what the screen reader announces.
 
-## Read the relevant Salt guidance
+- If several buttons have the same label, include the record name in each [accessible name](/salt/components/button/accessibility#accessible-name).
+- If an error is visible but a screen reader skips it, check that the field is identified as invalid and that its error message is associated with the control. Follow [Validation and accessible feedback](./form-integration#validation-and-accessible-feedback). Correct the value and check that the error clears.
 
-Read the affected components' usage and accessibility pages, plus any pattern or
-integration guidance they reference. Check the installed public types and
-exports when it's unclear which element a prop, ref or attribute reaches.
+## Focus moves to the wrong place
 
-For example, a field can show an error visually without exposing invalidity on
-its native control. Follow [FormField validation state](/salt/components/form-field/usage#validation-state)
-and [Form integration](./form-integration#validation-and-accessible-feedback)
-to connect the application's validation result, feedback and native attributes.
+Use <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> to trace the focus order. If one action takes two stops, check for [nested controls](./composition-pitfalls#give-each-action-one-control).
 
-### Returning focus after an action
+If focus disappears after a dialog closes, check whether the control that opened it still exists. Try both canceling and confirming the action. The [deletion example](/salt/components/dialog/examples#deletion-with-focus) shows how to [return focus](/salt/components/dialog/accessibility#returning-focus-after-an-action) when a record disappears. Test deleting the last record as well.
 
-Check the [Dialog focus behavior](/salt/components/dialog/accessibility#focus)
-and whether the control that opened the dialog still exists. If a menu item
-disappears when the menu closes, return focus to the menu trigger on Cancel or
-Escape. If deletion removes the trigger too, choose a control that lets the user
-continue, such as the same action on a neighboring record or an Add button when
-the list is empty.
+## An announcement is missing or repeated
 
-Check the installed API before proposing a focus prop or callback. Setting
-`open={false}` does not immediately make the background interactive. Verify that
-the destination can receive focus after the dialog closes and the view updates.
+Repeat the same action twice with a screen reader. Check that users hear each outcome once and that the previous message clears when they try again.
 
-### Announcing an update
-
-When content changes away from the user's focus, first check whether the update
-is already announced. Give each message one source.
-
-- For a result count, call `announce` from `useAriaAnnouncer` once the result is
-  known. The [view switching example](/salt/components/toggle-button/examples#view-switching)
-  waits until the user pauses typing.
-- For a [banner](/salt/components/banner/accessibility#announcing-a-dynamic-banner)
-  or [toast](/salt/components/toast/accessibility#announcing-a-routine-update),
-  check the live region. Some screen readers miss a polite update if the
-  application adds the region and its message together. Keep the empty region
-  mounted and update its content.
-
-Repeat the same action twice. Check that users hear each outcome once and that
-an earlier success or error clears when they start a new attempt.
+- **The first message is missing.** Some screen readers miss a polite update when the live region and its content appear together. Keep the empty region mounted before the first update. See the guidance for [dynamic banners](/salt/components/banner/accessibility#announcing-a-dynamic-banner), [routine toasts](/salt/components/toast/accessibility#announcing-a-routine-update) and [loading buttons](/salt/components/button/examples#loading).
+- **The same message plays twice.** Check whether a focus change or another live region already announces it. Give each message one source.
+- **Each keystroke triggers an announcement.** For a filtered list, wait until the user pauses typing. The [view switching example](/salt/components/toggle-button/examples#view-switching) uses `useAriaAnnouncer` to announce the result count.
 
 ## Identify who owns the repair
 
 | Evidence                                                                                                                  | Repair to investigate                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | The control is appropriate, but its name, state, feedback or event binding is missing or applied to the wrong element.    | Correct the application's content or wiring using the documented Salt API.                                                       |
-| Components work individually, but their composition creates conflicting interaction owners or loses focus during updates. | Fix the composition and state transitions; review [composition pitfalls](./composition-pitfalls).                                |
+| Components work individually, but their composition creates conflicting interaction owners or loses focus during updates. | Review the composition and state transitions using [composition pitfalls](./composition-pitfalls).                                |
 | The component's semantics or interaction model do not match the user's task.                                              | Consult [Choosing the right primitive](./choosing-the-right-primitive), then change the component with evidence for that choice. |
-| A supported usage still fails in a minimal reproduction.                                                                  | Investigate a Salt defect or documentation discrepancy; record the version, reproduction and expected behavior.                  |
+| A supported usage still fails in a minimal reproduction.                                                                  | Investigate a Salt defect or documentation discrepancy and record the version, reproduction and expected behavior.                  |
 
-Preserve the current component when its API can support the required behavior:
-an accessibility issue doesn't by itself call for a different component. Prefer
-documented props and native semantics; added ARIA must agree with the behavior of
-the rendered control.
+Use the current component's documented API and native semantics when they support the task. Check that any added ARIA attributes agree with the rendered behavior.
 
-For a Salt defect, provide a focused reproduction, then fix it in Salt or use a
-documented workaround scoped to the problem. Editing the installed copy in
-`node_modules` is not a durable repair.
+For a Salt defect, provide a focused reproduction. Fix the defect in Salt or use a documented workaround in your application. Changes made directly in `node_modules` disappear on reinstall.
 
-## Verify the repair
+## Verify the fix
 
-Repeat the original reproduction after the change, and add a focused regression
-test when the behavior can be tested reliably. Assert what users get, such as the
-control's accessible name or where focus lands, rather than only the presence of
-a prop in source.
+Repeat the original task with the browsers and assistive technologies you support. Add a regression test for behavior you can check automatically, such as a control's accessible name or where focus lands.
 
-- For names, descriptions and errors, check the rendered associations, including
-  recovery from an error.
-- For keyboard or focus repairs, exercise the documented keys and the open, close,
-  cancel or removal transitions involved.
-- For announcements, verify with a browser and screen reader; a DOM assertion
-  doesn't confirm what is announced.
-- For visual repairs, check the affected theme, contrast, focus visibility, zoom
-  or layout.
+- Check the rendered associations for names, descriptions and errors, including recovery from an error.
+- Exercise the documented keys when opening, closing, canceling or removing an item.
+- Verify spoken announcements with a screen reader.
+- Check focus visibility, contrast and layout at the affected zoom level, theme, density and viewport width.
 
-`salt-ds check` checks tokens, props and component parts, not keyboard, focus or
-screen-reader behavior. Automated accessibility scans also have limits; see the
-[W3C accessibility evaluation guidance](https://www.w3.org/WAI/test-evaluate/).
+`salt-ds check` checks tokens, props and component parts. Keyboard navigation, focus and spoken feedback still need testing. See the [W3C guidance on evaluating accessibility](https://www.w3.org/WAI/test-evaluate/).

@@ -28,8 +28,8 @@ data:
 
 **Announce changes to the rows**
 
-- When filtering, adding or deleting changes the rows away from the user's focus, [announce](/salt/getting-started/fixing-accessibility#announcing-an-update) the result, such as the number of rows shown. A change to the table's content isn't announced on its own.
-- When an action removes the row that has focus, move focus to the same control in the next row, or in the previous row when the last row goes. See [Returning focus after an action](/salt/getting-started/fixing-accessibility#returning-focus-after-an-action).
+- When filtering, adding or deleting changes the rows away from the user's focus, [announce the result once](/salt/getting-started/fixing-accessibility#an-announcement-is-missing-or-repeated), such as the number of rows shown.
+- When an action removes the focused row, move focus to the same control in the next row or, if there is no next row, in the previous one. If the table is empty, focus a remaining action such as **Add row**. See the [deletion example](../dialog/examples#deletion-with-focus).
 
 ## Table container
 

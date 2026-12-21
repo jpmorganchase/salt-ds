@@ -1,70 +1,37 @@
-import {
-  Button,
-  FlexItem,
-  SplitLayout,
-  StackLayout,
-  type StackLayoutProps,
-  useResponsiveProp,
-} from "@salt-ds/core";
-import type { ElementType } from "react";
+import { Button, StackLayout, useResponsiveProp } from "@salt-ds/core";
 
 export const ResponsiveReverse = () => {
-  const bordered = (
-    <FlexItem>
-      <Button appearance="bordered" style={{ width: "100%" }}>
-        Cancel
-      </Button>
-    </FlexItem>
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
+
+  const deleteAction = (
+    <Button
+      key="delete"
+      appearance="transparent"
+      style={{ marginInlineEnd: stackActions ? undefined : "auto" }}
+    >
+      Delete
+    </Button>
   );
-
-  const transparent = (
-    <FlexItem>
-      <Button appearance="transparent" style={{ width: "100%" }}>
-        Delete
-      </Button>
-    </FlexItem>
+  const cancel = (
+    <Button key="cancel" appearance="bordered">
+      Cancel
+    </Button>
   );
-
-  const accented = (
-    <FlexItem>
-      <Button sentiment="accented" style={{ width: "100%" }}>
-        Save
-      </Button>
-    </FlexItem>
-  );
-
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp({ xs: "column", sm: "row" }, "row");
-
-  const startItem = <StackLayout gap={1}>{transparent}</StackLayout>;
-
-  const endItem = (
-    <StackLayout direction={"row"} gap={1}>
-      {bordered}
-      {accented}
-    </StackLayout>
-  );
-
-  const columnStack = (
-    <StackLayout direction="column" gap={1} style={{ width: "100%" }}>
-      {accented}
-      {bordered}
-      {transparent}
-    </StackLayout>
+  const save = (
+    <Button key="save" sentiment="accented">
+      Save
+    </Button>
   );
 
   return (
-    <div style={{ width: "40vw" }}>
-      {direction === "column" ? (
-        columnStack
-      ) : (
-        <SplitLayout
-          startItem={startItem}
-          endItem={endItem}
-          style={{ width: "100%" }}
-          direction={direction}
-        />
-      )}
-    </div>
+    <StackLayout
+      direction={stackActions ? "column" : "row"}
+      gap={1}
+      style={{ width: "40vw" }}
+    >
+      {stackActions
+        ? [save, cancel, deleteAction]
+        : [deleteAction, cancel, save]}
+    </StackLayout>
   );
 };

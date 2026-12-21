@@ -1,73 +1,10 @@
-import {
-  FlexItem,
-  FormField,
-  FormFieldLabel,
-  type LayoutDirection,
-  RadioButton,
-  RadioButtonGroup,
-  SplitLayout,
-  StackLayout,
-} from "@salt-ds/core";
-import { clsx } from "clsx";
-import { type ChangeEventHandler, type ReactElement, useState } from "react";
-import styles from "./index.module.css";
-import responsiveLayoutStyles from "./ResponsiveLayout.module.css";
+import { SplitLayout, Text } from "@salt-ds/core";
+import type { ReactElement } from "react";
 
-const viewportOptions = ["Large", "Small"] as const;
-type Viewport = (typeof viewportOptions)[number];
-
-const StartItem = ({ direction }: { direction: LayoutDirection }) => (
-  <StackLayout direction={direction}>
-    {Array.from({ length: 3 }, (_, index) => (
-      <FlexItem key={index} className={styles.flexItem}>
-        {index + 1}
-      </FlexItem>
-    ))}
-  </StackLayout>
+export const ResponsiveLayout = (): ReactElement => (
+  <SplitLayout
+    direction={{ xs: "column", md: "row" }}
+    startItem={<Text>Available balance</Text>}
+    endItem={<Text fontWeight="bolder">$1,250.00</Text>}
+  />
 );
-const EndItem = ({ direction }: { direction: LayoutDirection }) => (
-  <StackLayout direction={direction}>
-    {Array.from({ length: 2 }, (_, index) => (
-      <FlexItem key={index} className={styles.flexItem}>
-        {index + 4}
-      </FlexItem>
-    ))}
-  </StackLayout>
-);
-
-export const ResponsiveLayout = (): ReactElement => {
-  const [viewport, setViewport] = useState<Viewport>("Large");
-  const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    const { value } = event.target;
-    setViewport(value as Viewport);
-  };
-  const direction = viewport === "Large" ? "row" : "column";
-  return (
-    <div className={responsiveLayoutStyles.container}>
-      <div className={responsiveLayoutStyles.radioButtonGroup}>
-        <FormField>
-          <FormFieldLabel>Viewport size</FormFieldLabel>
-          <RadioButtonGroup
-            direction={"horizontal"}
-            name="viewport"
-            onChange={handleChange}
-            value={viewport}
-          >
-            {viewportOptions.map((viewport) => (
-              <RadioButton key={viewport} label={viewport} value={viewport} />
-            ))}
-          </RadioButtonGroup>
-        </FormField>
-      </div>
-      <SplitLayout
-        startItem={<StartItem direction={direction} />}
-        endItem={<EndItem direction={direction} />}
-        direction={direction}
-        align="center"
-        className={clsx(styles.splitLayout, {
-          [responsiveLayoutStyles.column]: direction === "column",
-        })}
-      />
-    </div>
-  );
-};

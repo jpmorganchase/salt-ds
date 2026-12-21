@@ -1,103 +1,64 @@
-import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
 import {
-  type DateInputSingleDetails,
+  Dropdown,
+  FormField,
+  FormFieldLabel,
+  Option,
+  StackLayout,
+} from "@salt-ds/core";
+import {
   DatePicker,
   DatePickerOverlay,
   DatePickerSingleGridPanel,
-  type DatePickerSingleGridPanelProps,
   DatePickerSingleInput,
   DatePickerTrigger,
-  type SingleDateSelection,
-  useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ChangeEvent,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { useState } from "react";
+
+const counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+type Count = (typeof counts)[number];
 
 export const SingleGridPanel = () => {
-  const { dateAdapter } = useLocalization();
-  const [numberOfVisibleMonths, setNumberOfVisibleMonths] = useState("1");
-  const [columns, setColumns] = useState("1");
-  const [step, setStep] = useState("1");
-
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-    },
-    [dateAdapter],
-  );
+  const [columns, setColumns] = useState<Count>(2);
+  const [months, setMonths] = useState<Count>(2);
+  const [step, setStep] = useState<Count>(1);
+  const controls = [
+    ["Columns", columns, setColumns],
+    ["Months", months, setMonths],
+    ["Months per step", step, setStep],
+  ] as const;
 
   return (
     <StackLayout>
-      <StackLayout direction={"row"}>
-        <FormField>
-          <FormFieldLabel>Number of columns</FormFieldLabel>
-          <Input
-            value={columns}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setColumns(event.target.value);
-            }}
-          />
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Number of months in grid</FormFieldLabel>
-          <Input
-            value={numberOfVisibleMonths}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setNumberOfVisibleMonths(event.target.value);
-            }}
-          />
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Step</FormFieldLabel>
-          <Input
-            value={step}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setStep(event.target.value);
-            }}
-          />
-        </FormField>
+      <StackLayout direction="row">
+        {controls.map(([label, value, setValue]) => (
+          <FormField key={label}>
+            <FormFieldLabel>{label}</FormFieldLabel>
+            <Dropdown<Count>
+              selected={[value]}
+              onSelectionChange={(_event, [count]) => setValue(count)}
+            >
+              {counts.map((count) => (
+                <Option value={count} key={count} />
+              ))}
+            </Dropdown>
+          </FormField>
+        ))}
       </StackLayout>
-      <DatePicker
-        selectionVariant="single"
-        onSelectionChange={handleSelectionChange}
-      >
-        <DatePickerTrigger>
-          <DatePickerSingleInput />
-        </DatePickerTrigger>
-        <DatePickerOverlay>
-          <DatePickerSingleGridPanel
-            columns={Number.parseInt(columns, 10)}
-            numberOfVisibleMonths={
-              Number.parseInt(
-                numberOfVisibleMonths,
-                10,
-              ) as DatePickerSingleGridPanelProps["numberOfVisibleMonths"]
-            }
-            CalendarNavigationProps={{ step: Number.parseInt(step, 10) }}
-          />
-        </DatePickerOverlay>
-      </DatePicker>
+      <FormField>
+        <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
+        <DatePicker selectionVariant="single">
+          <DatePickerTrigger>
+            <DatePickerSingleInput />
+          </DatePickerTrigger>
+          <DatePickerOverlay>
+            <DatePickerSingleGridPanel
+              columns={columns}
+              numberOfVisibleMonths={months}
+              CalendarNavigationProps={{ step }}
+            />
+          </DatePickerOverlay>
+        </DatePicker>
+      </FormField>
     </StackLayout>
   );
 };

@@ -22,7 +22,7 @@ export const Default = (): ReactElement => {
   return (
     <FlexLayout style={{ maxWidth: "400px" }}>
       <SemanticIconProvider>
-        <Dropdown>
+        <Dropdown aria-label="State">
           {usStates.map((state) => (
             <Option value={state} key={state} />
           ))}

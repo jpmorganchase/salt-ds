@@ -10,112 +10,58 @@ data:
 
 ## Using the component
 
-## Compose a standard Calendar
-
-To use the `Calendar` component, compose it with the provided children.
-
-- `CalendarNavigation` - provides year/month dropdowns and forward/back controls for the visible month.
-- `CalendarWeekHeader` - provides a header for `CalendarGrid` indicating the day of the week.
-- `CalendarGrid` - provides a grid of buttons that represent the days from a calendar month.
-
-<LivePreview componentName="calendar" exampleName="Single" />
-
-## Compose a custom Calendar
-
-Alternatively, you can compose it with your own calendar controls or add additional content.
-
-<LivePreview componentName="calendar" exampleName="TodayButton" />
-
 ### When to use
 
-Use the `Calendar` component when you need a versatile date selection tool that supports single, range, multiselect, or offset dates. This flexibility makes it ideal for financial applications, event scheduling, project timelines, and other scenarios where different date selection modes are necessary.
+- When users need to compare dates or see availability without opening a picker.
+- To select [individual dates](./examples#single-date-selection), a [date range](./examples#date-range-selection) or a [fixed period](./examples#offset-selection).
 
 ### When not to use
 
-- For tasks other than selecting a date, such as picking a time or displaying event information.
-- If the date or range is pre-determined and cannot be specified by the user. In such cases, consider showing date options in a dropdown instead.
+- When users need to type a date and open a calendar on demand, use [`DatePicker`](../date-picker/examples#default).
+- When users choose from a short list of preset dates, use a [single-select dropdown](../dropdown/examples#single-select).
+
+### Calendar controls
+
+Pair `CalendarGrid` with `CalendarNavigation` so users can change the month and year shown in the date grid.
 
 ## Import
 
-### Calendar
-
-To import `Calendar` from the Salt date components package, use:
+To import `Calendar` and related components from the Salt date components package, use:
 
 ```js
-import { Calendar } from "@salt-ds/date-components";
-```
-
-### CalendarNavigation
-
-To import `CalendarNavigation` from the Salt date components package, use:
-
-```js
-import { CalendarNavigation } from "@salt-ds/date-components";
-```
-
-### CalendarWeekHeader
-
-To import `CalendarWeekHeader` from the Salt date components package, use:
-
-```js
-import { CalendarWeekHeader } from "@salt-ds/date-components";
-```
-
-### CalendarGrid
-
-To import `CalendarGrid` from the Salt date components package, use:
-
-```js
-import { CalendarGrid } from "@salt-ds/date-components";
+import {
+  Calendar,
+  CalendarGrid,
+  CalendarNavigation,
+  CalendarWeekHeader,
+} from "@salt-ds/date-components";
 ```
 
 ### Setting the date
 
-Date controls, require your application to contain a [LocalizationProvider](../localization-provider).
-
-Pass a date object from your configured date framework via the `defaultDate` or `date` props.
+Wrap `Calendar` in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library. Use `defaultSelectedDate` to set the initial selection.
 
 ```tsx
 import { DateTime } from "luxon";
 import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import {
-  LocalizationProvider,
-  DateInputSingle,
-  DateInputRange,
   Calendar,
   CalendarNavigation,
   CalendarGrid,
+  LocalizationProvider,
 } from "@salt-ds/date-components";
 
 <LocalizationProvider DateAdapter={AdapterLuxon}>
-  <Calendar selectionVariant={"single"} defaultSelectedDate={DateTime.now()}>
+  <Calendar selectionVariant="single" defaultSelectedDate={DateTime.now()}>
     <CalendarNavigation />
     <CalendarGrid />
   </Calendar>
 </LocalizationProvider>;
 ```
 
-### Locale
+To control the selection, pass `selectedDate` and update it with `onSelectionChange`. The [Today button](./examples#with-today-button) selects the current date and announces it to screen reader users.
 
-The default locale for Salt's date adapters is "enUS".
-
-`Calendar` uses the locale of the configured date adapter provided by the nearest [LocalizationProvider](../localization-provider).
-Configuration of locales is date framework specific and may require you to import specific locales from the date library you are using.
-
-Refer to the documentation of the date library you are using for information on how to configure other locales.
-
-### Timezone
-
-`Calendar` accepts a `timezone` prop that defines the timezone.
-
-The default timezone for Salt's components is "default".
-
-Valid values for `timezone` are date framework specific and can be one of the following:
-
-- "default" uses the local timezone of the user's browser.
-- "system" uses the timezone of the system running the code.
-- "UTC" uses the UTC timezone.
-- string uses a specific IANA timezone string, such as "America/New_York" or "Europe/London".
+For localized month names and dates, see [locale and time zone settings](../localization-provider/usage#locale-and-time-zone).
 
 ## Props
 

@@ -51,16 +51,14 @@ Set the `breakpoints` prop to customize the minimum widths for
 [responsive props](/salt/foundations/responsiveness/breakpoints#responsive-props).
 Use `useBreakpoints()` to read the configured widths.
 
-Use `useBreakpoint()` to match the viewport breakpoint used by responsive
-props such as `GridLayout`'s `columns`. The example below uses
-`useCurrentBreakpoint()`, which measures the width of the document body.
-`ParentChildLayout` uses this width to decide when to collapse. It can differ
-from the viewport width when the body has margins or a maximum width.
+This example uses `useCurrentBreakpoint()` to show the breakpoint for the document body. To match the viewport width used by responsive props such as `columns` on `GridLayout`, use `useBreakpoint()`.
 
 <LivePreview componentName="salt-provider" exampleName="Breakpoints" />
 
 ## Nested providers
 
-You can use `SaltProvider` to create scoped themes, allowing you to mix themes, modes, densities and breakpoints in your application. Familiarize yourself with the guidance on our [foundations](/salt/foundations/index) pages, where we recommend that you use this sparingly. Nested providers inherit values such as theme, mode and density from parent providers, but not `breakpoints`. If you customize breakpoints, pass the same `breakpoints` to each nested provider.
+Nest a provider to change the [mode of one region](/salt/foundations/modes#mixing-modes). The inner card uses the opposite mode and inherits the outer card's theme and density.
+
+Nested providers use the default breakpoints. If you customize them, pass the same `breakpoints` prop to each provider to keep the layouts in sync.
 
 <LivePreview componentName="salt-provider" exampleName="NestedProviders" />

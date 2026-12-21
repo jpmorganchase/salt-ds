@@ -2,40 +2,25 @@ import {
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
-  type FormFieldLabelPlacement,
   Input,
   StackLayout,
 } from "@salt-ds/core";
 import type { ReactElement } from "react";
 
-export const GroupedWithLabelTop = (): ReactElement => {
-  const groupedProps: { labelPlacement: FormFieldLabelPlacement } = {
-    labelPlacement: "top",
-  };
-
-  return (
-    <StackLayout role={"group"}>
-      <FormField {...groupedProps}>
-        <FormFieldLabel>Form Field label left</FormFieldLabel>
-        <Input defaultValue="Value" />
-        <FormFieldHelperText>Helper text</FormFieldHelperText>
-      </FormField>
-      <FormField {...groupedProps}>
-        <FormFieldLabel>
-          Form Field label that's extra long. Showing that labels wrap around to
-          the line.
-        </FormFieldLabel>
-        <Input defaultValue="Primary Input value" />
-      </FormField>
-      <FormField {...groupedProps}>
-        <FormFieldLabel>Form Field label</FormFieldLabel>
-        <Input defaultValue="Value" />
-        <FormFieldHelperText>Helper text</FormFieldHelperText>
-      </FormField>
-      <FormField {...groupedProps}>
-        <FormFieldLabel>Form Field label</FormFieldLabel>
-        <Input defaultValue="Primary Input value" />
-      </FormField>
-    </StackLayout>
-  );
-};
+export const GroupedWithLabelTop = (): ReactElement => (
+  <StackLayout role="group" aria-label="Contact details">
+    <FormField labelPlacement="top">
+      <FormFieldLabel>Full name</FormFieldLabel>
+      <Input defaultValue="Alex Chen" />
+    </FormField>
+    <FormField labelPlacement="top">
+      <FormFieldLabel>Email address</FormFieldLabel>
+      <Input defaultValue="alex@example.com" inputProps={{ type: "email" }} />
+    </FormField>
+    <FormField labelPlacement="top">
+      <FormFieldLabel>Phone number</FormFieldLabel>
+      <Input inputProps={{ type: "tel" }} />
+      <FormFieldHelperText>Include the country code.</FormFieldHelperText>
+    </FormField>
+  </StackLayout>
+);

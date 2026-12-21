@@ -1,21 +1,27 @@
 import { StackLayout, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
-import type { ReactElement } from "react";
 
-export const ToggleButtonGroupSentiment = (): ReactElement => (
+export const ToggleButtonGroupSentiment = () => (
   <StackLayout align="center">
-    <ToggleButtonGroup defaultValue="0" sentiment="accented">
-      <ToggleButton value="0">Accented group</ToggleButton>
-      <ToggleButton value="1">Accented group</ToggleButton>
+    <ToggleButtonGroup
+      aria-label="Filter by assignment"
+      defaultValue="all"
+      sentiment="accented"
+    >
+      <ToggleButton value="all">All tasks</ToggleButton>
+      <ToggleButton value="mine">My tasks</ToggleButton>
     </ToggleButtonGroup>
-    <ToggleButtonGroup defaultValue="0">
-      <ToggleButton value="0" sentiment="positive">
-        Positive button
+    <ToggleButtonGroup
+      aria-label="Filter by task status"
+      defaultValue="on-track"
+    >
+      <ToggleButton value="on-track" sentiment="positive">
+        On track
       </ToggleButton>
-      <ToggleButton value="1" sentiment="caution">
-        Caution button
+      <ToggleButton value="at-risk" sentiment="caution">
+        At risk
       </ToggleButton>
-      <ToggleButton value="2" sentiment="negative">
-        Negative button
+      <ToggleButton value="overdue" sentiment="negative">
+        Overdue
       </ToggleButton>
     </ToggleButtonGroup>
   </StackLayout>

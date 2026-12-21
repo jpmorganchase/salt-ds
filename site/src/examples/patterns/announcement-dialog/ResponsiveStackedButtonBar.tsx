@@ -6,13 +6,11 @@ import {
   DialogHeader,
   FlexItem,
   FlexLayout,
-  SplitLayout,
   StackLayout,
-  type StackLayoutProps,
   Text,
   useResponsiveProp,
 } from "@salt-ds/core";
-import { type ElementType, useState } from "react";
+import { useState } from "react";
 import { CloseButton } from "./AnnouncementDialog";
 import styles from "./example.module.css";
 
@@ -21,45 +19,35 @@ const exampleImage = "/img/examples/exampleImage4x.png";
 export const ResponsiveStackedButtonBar = () => {
   const [open, setOpen] = useState(false);
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp({ xs: "column", sm: "row" }, "row");
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
+
+  const handleClose = () => setOpen(false);
 
   const remindMeLater = (
-    <FlexItem>
-      <Button
-        sentiment="accented"
-        appearance="transparent"
-        onClick={() => setOpen(false)}
-        style={{ width: "100%" }}
-      >
-        Remind me later
-      </Button>
-    </FlexItem>
+    <Button
+      key="remind"
+      sentiment="accented"
+      appearance="transparent"
+      onClick={handleClose}
+      style={{ marginInlineEnd: stackActions ? undefined : "auto" }}
+    >
+      Remind me later
+    </Button>
   );
-
   const goToDashboard = (
-    <FlexItem>
-      <Button
-        sentiment="accented"
-        appearance="bordered"
-        onClick={() => setOpen(false)}
-        style={{ width: "100%" }}
-      >
-        Go to dashboard
-      </Button>
-    </FlexItem>
+    <Button
+      key="dashboard"
+      sentiment="accented"
+      appearance="bordered"
+      onClick={handleClose}
+    >
+      Go to dashboard
+    </Button>
   );
-
   const tryItNow = (
-    <FlexItem>
-      <Button
-        sentiment="accented"
-        onClick={() => setOpen(false)}
-        style={{ width: "100%" }}
-      >
-        Try it now
-      </Button>
-    </FlexItem>
+    <Button key="try" sentiment="accented" onClick={handleClose}>
+      Try it now
+    </Button>
   );
 
   return (
@@ -69,7 +57,7 @@ export const ResponsiveStackedButtonBar = () => {
         <DialogHeader
           preheader="Product update"
           header="Change the viewport to see how the buttons stack"
-          actions={<CloseButton onClick={() => setOpen(false)} />}
+          actions={<CloseButton onClick={handleClose} />}
           disableAccent
         />
         <DialogContent>
@@ -96,24 +84,12 @@ export const ResponsiveStackedButtonBar = () => {
             </FlexItem>
           </FlexLayout>
         </DialogContent>
-        <DialogActions>
-          {direction === "column" ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {tryItNow}
-              {goToDashboard}
-              {remindMeLater}
-            </StackLayout>
-          ) : (
-            <SplitLayout
-              startItem={remindMeLater}
-              endItem={
-                <StackLayout direction="row" gap={1}>
-                  {goToDashboard}
-                  {tryItNow}
-                </StackLayout>
-              }
-            />
-          )}
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions
+            ? [tryItNow, goToDashboard, remindMeLater]
+            : [remindMeLater, goToDashboard, tryItNow]}
         </DialogActions>
       </Dialog>
     </>

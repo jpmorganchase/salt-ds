@@ -1,87 +1,30 @@
 ---
 title: Choosing the right primitive
-description: "Choose a Salt component, layout or pattern for the task, from navigating and selecting records to reporting errors."
+description: Choose a Salt component, layout or pattern for the task, from navigating and selecting records to reporting errors.
 layout: DetailTechnical
 sidebar:
   label: Choosing primitives
 ---
 
-## Start with user intent
+Start with what the user needs to do. For example, **Open report** could take the user to a new page or show a preview in the current view.
 
-Choose a component by what users need to do. For example, **Open report** might
-navigate to a report or open a preview in the current view. Use a link for the destination and a button for the preview.
+| Task                                   | Start with                                                                                                                       | Example                             |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Perform an action                      | [`Button`](/salt/components/button/usage)                                                                                        | Open a preview dialog               |
+| Follow a link in content               | [`Link`](/salt/components/link/usage)                                                                                            | Open a report at its own URL        |
+| Navigate an application                | [`NavigationItem`](/salt/components/navigation-item/usage) or [`VerticalNavigation`](/salt/components/vertical-navigation/usage) | Move from Orders to Accounts        |
+| Switch between distinct panels         | [`Tabs`](/salt/components/tabs/usage)                                                                                            | Show order details or history       |
+| Change how the same records appear     | [`ToggleButtonGroup`](/salt/components/toggle-button/usage#view-switching)                                                       | Switch between a list and cards     |
+| Choose one or more values              | [Selection controls](/salt/components/list-box/usage#choosing-a-selection-control)                                               | Select countries for a filter       |
+| Change an on/off setting immediately   | [`Switch`](/salt/components/switch/usage)                                                                                        | Turn on email notifications         |
+| Show or hide details                   | [`Accordion`](/salt/components/accordion/usage) or [`Collapsible`](/salt/components/collapsible/usage)                           | Expand advanced filters             |
+| Explain a field error                  | [`FormField`](/salt/components/form-field/usage#validation-state)                                                                | Show how to correct an invalid date |
+| Keep feedback beside the task          | [`Banner`](/salt/components/banner/usage)                                                                                        | Explain why a save failed           |
+| Confirm a nonessential update          | [`Toast`](/salt/components/toast/usage)                                                                                          | Confirm a file upload               |
+| Report an issue across the application | [`SystemStatus`](/salt/components/system-status/usage)                                                                           | Warn users about a service outage   |
+| Arrange related content                | [Layouts](/salt/components/layouts/index)                                                                                        | Stack fields or align actions       |
+| Combine controls into a workflow       | [Patterns](/salt/patterns/index)                                                                                                 | Guide a user through a wizard       |
 
-| Task                               | Start with                                                                                                                       | Example                         |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Perform an action                  | [`Button`](/salt/components/button/usage)                                                                                        | Open a preview dialog           |
-| Follow a link in content           | [`Link`](/salt/components/link/usage)                                                                                            | Open a report at its own URL    |
-| Navigate an application            | [`NavigationItem`](/salt/components/navigation-item/usage) or [`VerticalNavigation`](/salt/components/vertical-navigation/usage) | Move from Orders to Accounts    |
-| Switch between distinct panels     | [`Tabs`](/salt/components/tabs/usage)                                                                                            | Show order details or history   |
-| Change how the same records appear | [`ToggleButtonGroup`](/salt/components/toggle-button/usage#view-switching)                                                       | Switch between a list and cards |
-| Show or hide details               | [`Accordion`](/salt/components/accordion/usage) or [`Collapsible`](/salt/components/collapsible/usage)                           | Expand advanced filters         |
-| Keep feedback beside the task      | [`Banner`](/salt/components/banner/usage)                                                                                        | Explain why a save failed       |
-| Confirm a nonessential update      | [`Toast`](/salt/components/toast/usage)                                                                                          | Confirm a file upload           |
-| Arrange related content            | [Layouts](/salt/components/layouts/index)                                                                                        | Stack fields or align actions   |
-| Build a flow with several steps    | [Patterns](/salt/patterns/index)                                                                                                 | Guide a user through a wizard   |
+Use tabs for panels within a page, even when each panel has its own URL fragment. Use navigation when each choice takes users to a different destination.
 
-## Common decisions
-
-### Button or Link
-
-- Use `Button` for actions such as save, apply, retry, or open dialog.
-- Use `Link` for real destinations within page content, such as help articles
-  or document downloads. For application navigation, use the navigation
-  components below.
-
-### Navigation or Tabs
-
-- Use horizontal `NavigationItem` for application or website destinations,
-  such as a header linking Overview, Team, and Settings. Use
-  `VerticalNavigation` for new structured vertical navigation.
-- Use `Tabs` for distinct content panels within the same page. The presence
-  of a URL fragment alone does not decide the component: establish whether
-  the user is navigating to a destination or switching a local panel.
-- Preserve the application's routing owner. Follow the selected component's
-  usage guidance for integrating its link with the existing router.
-
-### Tabs or ToggleButtonGroup
-
-Use `Tabs` for distinct panels such as Details and History. Use `ToggleButtonGroup`
-for different presentations of the same records, such as List and Cards. Keep the
-query, filters, sort and selected record in shared application state. Follow the
-[view-switching guidance](/salt/components/toggle-button/usage#view-switching)
-for selection, focus and the distinction from `SegmentedButtonGroup`.
-
-### Radio buttons, checkboxes or a selectable list
-
-Choose by single or multiple selection, whether the options should remain visible,
-and whether typing would help users find an option. Use `RadioButtonGroup` for a
-small, mutually exclusive set, `CheckboxGroup` for visible independent choices,
-`ListBox` for an always-visible list, `Dropdown` for a popup and `ComboBox` when
-filtering helps. Follow [Choosing a selection control](/salt/components/list-box/usage#choosing-a-selection-control)
-for the full decision and application responsibilities.
-
-### Banner, Toast or SystemStatus
-
-Use `Banner` when feedback needs to stay with the current task, `Toast` for a
-brief update that users can find elsewhere, and [`SystemStatus`](/salt/components/system-status/usage)
-for an issue that affects the whole application. For validation, keep the
-specific error with the field. See [choosing feedback](/salt/patterns/forms#choosing-feedback)
-and [announcing an update](./fixing-accessibility#announcing-an-update).
-
-### Component or pattern
-
-Use a component for a single job. For example, a [`Card`](/salt/components/card/usage)
-can group a metric with its label. Choose a link card to navigate to a details page or an interactable card to select an option.
-
-Use a pattern when several controls need to work together. For example,
-the [forms pattern](/salt/patterns/forms) covers how to lay out fields,
-report errors and recover from failed saves. Start with the components in
-the pattern and use design tokens for any additional styling.
-
-### Salt primitive or custom wrapper
-
-Use a Salt component directly when its API covers the task. A wrapper can
-help when several screens need the same behavior, such as a shared currency
-format. Check [custom wrappers](./custom-wrappers) and
-[composition pitfalls](./composition-pitfalls) before adding a new API.
+If a task involves several controls, check the relevant pattern before adding a [custom wrapper](./composition-pitfalls#wrap-components-for-shared-behavior). For example, the [forms pattern](/salt/patterns/forms#choosing-feedback) shows where to put feedback when a save fails.

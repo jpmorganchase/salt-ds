@@ -51,7 +51,7 @@ Apply fast local filters as the user changes criteria when results can update pr
 
 With explicit submission, distinguish edited criteria from the criteria currently applied to the results. Indicate unapplied changes, including after clearing or resetting controls. Label the scope: filtering only the loaded page is different from filtering the whole collection.
 
-The application owns filtering, fetching, and request timing. Salt controls do not supply that logic; see [ComboBox filtering and submitted values](/salt/components/list-box/usage#filtering-and-submitted-values).
+Your application controls how and when to fetch and filter results. See the [custom filtering example for ComboBox](/salt/components/combo-box/examples#custom-filtering).
 
 ## Clearing and selection
 
@@ -59,13 +59,13 @@ A clear action within one input clears that criterion. A separate **Clear filter
 
 In a work list, filtering must not silently discard selected records or unsaved edits. If filtering hides a selected record, show that the selection is retained and provide a way to reveal it or clear the relevant filters. Make any required selection change explicit.
 
-Selection controls have their own behavior. In a single-select `ComboBox`, clearing the input also clears its selection. When controlling the component, manage input text and selected values through their respective callbacks; see [controlled and uncontrolled ComboBox behavior](/salt/components/combo-box/usage).
+Selection controls have their own behavior. In a single-select `ComboBox`, clearing the input also clears its selection. When controlling the component, manage input text and selected values through their [respective callbacks](/salt/components/combo-box/usage#controlleduncontrolled).
 
 ## Focus and result updates
 
 Keep keyboard focus in the filter control while results update. When a clear button clears an input, return focus to that input. Do not move focus into the results just because they have arrived.
 
-The application should [announce](/salt/getting-started/fixing-accessibility#announcing-an-update) a useful result count or no-match message politely after updates settle, rather than announcing every keystroke or reading the whole list. Avoid competing announcements. A response to an older query must not replace results for a newer query. Follow [Content status guidance](/salt/patterns/content-status#choosing-how-to-communicate-loading-and-recovery) for loading, retained results, and failures.
+Wait until the user pauses typing, then [announce the result count](/salt/components/toggle-button/examples#view-switching) or a no-match message politely. Use one announcement for each update. A response to an older query must not replace results for a newer query. Follow [Content status guidance](/salt/patterns/content-status#choosing-how-to-communicate-loading-and-recovery) for loading, retained results, and failures.
 
 ## Filter logic
 

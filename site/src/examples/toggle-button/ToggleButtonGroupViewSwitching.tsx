@@ -60,12 +60,6 @@ export const ToggleButtonGroupViewSwitching = () => {
     (incident) => incident.id === selectedId,
   );
 
-  const visibleSelectedId = visibleIncidents.some(
-    (incident) => incident.id === selectedId,
-  )
-    ? selectedId
-    : "";
-
   useEffect(() => {
     if (filter === undefined) return;
     const message =
@@ -103,7 +97,7 @@ export const ToggleButtonGroupViewSwitching = () => {
       ) : view === "cards" ? (
         <InteractableCardGroup
           aria-label="Select an incident"
-          value={visibleSelectedId}
+          value={selectedId}
           onChange={(_event, value) => {
             if (typeof value === "string") setSelectedId(value);
           }}

@@ -1,78 +1,19 @@
 import { FormField, FormFieldLabel, Slider, StackLayout } from "@salt-ds/core";
-import type { ReactElement } from "react";
 
-const marks = [
-  {
-    value: 0,
-    label: "0",
-  },
-  {
-    value: 10,
-    label: "10",
-  },
-  {
-    value: 20,
-    label: "20",
-  },
-  {
-    value: 30,
-    label: "30",
-  },
-  {
-    value: 40,
-    label: "40",
-  },
-  {
-    value: 50,
-    label: "50",
-  },
-];
+const marks = [0, 10, 20, 30, 40, 50].map((value) => ({
+  value,
+  label: String(value),
+}));
 
-export const WithFormField = (): ReactElement => {
-  return (
-    <StackLayout gap={3} style={{ width: "80%" }}>
-      <FormField>
-        <FormFieldLabel>Field label</FormFieldLabel>
-        <Slider minLabel="0" maxLabel="50" min={0} max={50} />
-      </FormField>
-      <FormField>
-        <FormFieldLabel>Field label</FormFieldLabel>
-        <Slider
-          constrainLabelPosition
-          showTicks
-          marks={marks}
-          min={0}
-          max={50}
-        />
-      </FormField>
-      <FormField
-        labelPlacement="left"
-        style={
-          {
-            "--saltFormField-label-width": "20%",
-          } as React.CSSProperties
-        }
-      >
-        <FormFieldLabel>Field label left</FormFieldLabel>
-        <Slider minLabel="0" maxLabel="50" min={0} max={50} />
-      </FormField>
-      <FormField
-        labelPlacement="left"
-        style={
-          {
-            "--saltFormField-label-width": "20%",
-          } as React.CSSProperties
-        }
-      >
-        <FormFieldLabel>Field label left</FormFieldLabel>
-        <Slider
-          marks={marks}
-          showTicks
-          constrainLabelPosition
-          min={0}
-          max={50}
-        />
-      </FormField>
-    </StackLayout>
-  );
-};
+export const WithFormField = () => (
+  <StackLayout gap={3} style={{ width: "80%" }}>
+    <FormField>
+      <FormFieldLabel>Discount (percent)</FormFieldLabel>
+      <Slider minLabel="0" maxLabel="50" min={0} max={50} />
+    </FormField>
+    <FormField labelPlacement="left">
+      <FormFieldLabel>Price (USD)</FormFieldLabel>
+      <Slider marks={marks} showTicks constrainLabelPosition min={0} max={50} />
+    </FormField>
+  </StackLayout>
+);

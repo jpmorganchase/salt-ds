@@ -24,5 +24,4 @@ export interface FormContentProps {
   handleCheckboxChange?: (event: ChangeEvent<HTMLInputElement>) => void;
   stepFieldValidation: Record<string, FieldValidation>;
   handleSelectChange?: (value: string, name: string) => void;
-  handleRadioChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }

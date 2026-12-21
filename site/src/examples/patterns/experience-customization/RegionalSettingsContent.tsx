@@ -13,7 +13,6 @@ import type { FormContentProps } from "./types";
 
 export const RegionalSettingsContent = ({
   formData,
-  handleRadioChange,
   handleSelectChange,
 }: FormContentProps) => {
   return (
@@ -76,8 +75,9 @@ export const RegionalSettingsContent = ({
             <FormFieldLabel>First day of the week</FormFieldLabel>
             <RadioButtonGroup
               direction="horizontal"
-              onChange={handleRadioChange}
-              name="firstDayOfWeek"
+              onChange={(event) =>
+                handleSelectChange?.(event.target.value, "firstDayOfWeek")
+              }
               value={formData.firstDayOfWeek}
             >
               <RadioButton label="Sunday" value="sunday" />
@@ -89,8 +89,9 @@ export const RegionalSettingsContent = ({
             <FormFieldLabel>Time format</FormFieldLabel>
             <RadioButtonGroup
               direction="horizontal"
-              onChange={handleRadioChange}
-              name="timeFormat"
+              onChange={(event) =>
+                handleSelectChange?.(event.target.value, "timeFormat")
+              }
               value={formData.timeFormat}
             >
               <RadioButton label="12-hour" value="12-hour" />
@@ -101,8 +102,9 @@ export const RegionalSettingsContent = ({
             <FormFieldLabel>Measurement system</FormFieldLabel>
             <RadioButtonGroup
               direction="horizontal"
-              onChange={handleRadioChange}
-              name="measurementSystem"
+              onChange={(event) =>
+                handleSelectChange?.(event.target.value, "measurementSystem")
+              }
               value={formData.measurementSystem}
             >
               <RadioButton label="Metric" value="metric" />

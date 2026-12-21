@@ -1,17 +1,16 @@
 import { FormField, FormFieldLabel, Input } from "@salt-ds/core";
-import { type ChangeEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
 
-export const Controlled = (): ReactElement => {
-  const [value, setValue] = useState("Value");
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setValue(event.currentTarget.value);
-  };
+export const Controlled = () => {
+  const [name, setName] = useState("Annual review");
 
   return (
-    <FormField style={{ width: "256px" }}>
-      <FormFieldLabel>Name</FormFieldLabel>
-      <Input value={value} onChange={handleChange} />
+    <FormField style={{ width: "100%", maxWidth: 256 }}>
+      <FormFieldLabel>Project name</FormFieldLabel>
+      <Input
+        value={name}
+        onChange={(event) => setName(event.currentTarget.value)}
+      />
     </FormField>
   );
 };

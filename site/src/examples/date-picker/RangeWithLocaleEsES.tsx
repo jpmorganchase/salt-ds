@@ -1,119 +1,58 @@
-import { FormField, FormFieldLabel as FormLabel } from "@salt-ds/core";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
+import { AdapterLuxon } from "@salt-ds/date-adapters/luxon";
 import {
-  type DateInputRangeDetails,
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
   DatePickerRangeInput,
   DatePickerRangePanel,
   DatePickerTrigger,
-  type DateRangeSelection,
-  useLocalization,
+  LocalizationProvider,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
-// As required by locale specific examples
-import "moment/dist/locale/es";
-import "dayjs/locale/es";
-import { es as dateFnsEs } from "date-fns/locale";
+import { useState } from "react";
 
-export const RangeWithLocaleEsES = (): ReactElement => {
-  // Include any locales, required by your DateAdapter of choice.
-  // Wrap in your own LocalizationProvider to specify the locale or modify the current context
-  // <LocalizationProvider DateAdapter={DateAdapter} locale="es-ES"></LocalizationProvider>
-  const { dateAdapter } = useLocalization();
-  const isDateFns = dateAdapter.lib === "date-fns";
-  const isDayjs = dateAdapter.lib === "dayjs";
-  if (isDateFns) {
-    dateAdapter.locale = dateFnsEs;
-  } else if (isDayjs) {
-    dateAdapter.locale = "es";
-  } else {
-    dateAdapter.locale = "es-ES";
-  }
-  const defaultHelperText = `Locale ${isDateFns ? dateAdapter.locale.code : dateAdapter.locale}`;
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: DateRangeSelection | null,
-      details: DateInputRangeDetails | undefined,
-    ) => {
-      const { startDate, endDate } = date ?? {};
-      const {
-        startDate: {
-          value: startDateOriginalValue = undefined,
-          errors: startDateErrors = undefined,
-        } = {},
-        endDate: {
-          value: endDateOriginalValue = undefined,
-          errors: endDateErrors = undefined,
-        } = {},
-      } = details || {};
-      console.log(
-        `StartDate: ${dateAdapter.isValid(startDate) ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${dateAdapter.isValid(endDate) ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-      );
-      if (startDateErrors?.length) {
-        console.log(
-          `StartDate Error(s): ${startDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (startDateOriginalValue) {
-          console.log(`StartDate Original Value: ${startDateOriginalValue}`);
-        }
-      }
-      if (endDateErrors?.length) {
-        console.log(
-          `EndDate Error(s): ${endDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (endDateOriginalValue) {
-          console.log(`EndDate Original Value: ${endDateOriginalValue}`);
-        }
-      }
-      if (startDateErrors?.length && startDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - start date ${startDateErrors[0].message}`,
-        );
-      } else if (endDateErrors?.length && endDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - end date ${endDateErrors[0].message}`,
-        );
-      } else {
-        setValidationStatus(undefined);
-        setHelperText(defaultHelperText);
-      }
-    },
-    [dateAdapter, defaultHelperText],
-  );
+export const RangeWithLocaleEsES = () => {
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const helperText = invalid.start
+    ? "Check the start date, for example 23 ago 2025."
+    : invalid.end
+      ? "Check the end date, for example 25 ago 2025."
+      : "Enter both dates in Spanish, for example 23 ago 2025.";
 
   return (
-    <FormField
-      style={{ width: "256px" }}
-      validationStatus={validationStatus}
-      lang="es"
-    >
-      <FormLabel>Select a date</FormLabel>
-      <DatePicker
-        selectionVariant={"range"}
-        onSelectionChange={handleSelectionChange}
+    <LocalizationProvider DateAdapter={AdapterLuxon} locale="es-ES">
+      <FormField
+        style={{ width: "256px" }}
+        validationStatus={invalid.start || invalid.end ? "error" : undefined}
       >
-        <DatePickerTrigger>
-          <DatePickerRangeInput />
-        </DatePickerTrigger>
-        <DatePickerOverlay>
-          <DatePickerRangePanel helperText={helperText} />
-        </DatePickerOverlay>
-        <DatePickerHelperText>{helperText}</DatePickerHelperText>
-      </DatePicker>
-    </FormField>
+        <FormFieldLabel>Select a date range</FormFieldLabel>
+        <DatePicker
+          selectionVariant="range"
+          onSelectionChange={(_event, _range, details) => {
+            const { startDate, endDate } = details ?? {};
+            setInvalid({
+              start: Boolean(startDate?.value && startDate.errors?.length),
+              end: Boolean(endDate?.value && endDate.errors?.length),
+            });
+          }}
+        >
+          <DatePickerTrigger>
+            <DatePickerRangeInput
+              lang="es-ES"
+              startInputProps={{ "aria-invalid": invalid.start }}
+              endInputProps={{ "aria-invalid": invalid.end }}
+            />
+          </DatePickerTrigger>
+          <DatePickerOverlay>
+            <DatePickerRangePanel
+              StartCalendarProps={{ lang: "es-ES" }}
+              EndCalendarProps={{ lang: "es-ES" }}
+              helperText={helperText}
+            />
+          </DatePickerOverlay>
+          <DatePickerHelperText>{helperText}</DatePickerHelperText>
+        </DatePicker>
+      </FormField>
+    </LocalizationProvider>
   );
 };

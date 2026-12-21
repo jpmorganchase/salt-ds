@@ -1,94 +1,38 @@
-import { FormField, FormFieldLabel as FormLabel } from "@salt-ds/core";
-import type { DateFrameworkType } from "@salt-ds/date-adapters";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
-  type DateInputSingleDetails,
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
   DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
-  type SingleDateSelection,
   useLocalization,
 } from "@salt-ds/date-components";
-import type { Dayjs } from "dayjs";
-import type { DateTime } from "luxon";
-import type { Moment } from "moment/moment";
-import type { ReactElement } from "react";
-import { type SyntheticEvent, useCallback, useState } from "react";
+import { useState } from "react";
 
-export const SingleWithHighlightedDates = (): ReactElement => {
+export const SingleWithHighlightedDates = () => {
   const { dateAdapter } = useLocalization();
-  const defaultHelperText =
-    "A weekday, in the format DD MMM YYYY (e.g. 09 Jun 2024)";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-      if (errors?.length && details?.value?.length) {
-        setHelperText(`${errorHelperText} - ${errors[0].message}`);
-        setValidationStatus("error");
-      } else {
-        setHelperText(defaultHelperText);
-        setValidationStatus(undefined);
-      }
-    },
-    [dateAdapter],
-  );
 
-  const isDayHighlighted = (day: DateFrameworkType) => {
-    let dayOfWeek: number;
-
-    if (dateAdapter.lib === "luxon") {
-      // Luxon: 1 (Monday) to 7 (Sunday)
-      dayOfWeek = (day as DateTime).weekday;
-    } else if (dateAdapter.lib === "moment") {
-      // Moment: 0 (Sunday) to 6 (Saturday)
-      dayOfWeek = (day as Moment).day();
-    } else if (dateAdapter.lib === "dayjs") {
-      // Day.js: 0 (Sunday) to 6 (Saturday)
-      dayOfWeek = (day as Dayjs).day();
-    } else {
-      // date-fns: 0 (Sunday) to 6 (Saturday)
-      dayOfWeek = (day as Date).getDay();
-    }
-
-    const isWeekend =
-      dateAdapter.lib === "luxon"
-        ? dayOfWeek === 6 || dayOfWeek === 7 // Saturday or Sunday
-        : dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
-
-    return isWeekend ? "weekends are highlighted" : false;
-  };
+  const [invalid, setInvalid] = useState(false);
+  const helperText = invalid
+    ? "Enter a valid date, for example 10 Jun 2024."
+    : "Weekends are highlighted and can still be selected.";
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel>Select a date</FormLabel>
+    <FormField
+      style={{ width: "256px" }}
+      validationStatus={invalid ? "error" : undefined}
+    >
+      <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="single"
-        isDayHighlighted={isDayHighlighted}
-        onSelectionChange={handleSelectionChange}
+        isDayHighlighted={(date) => {
+          const day = dateAdapter.toJSDate(date).getDay();
+          return day === 0 || day === 6 ? "Weekend" : false;
+        }}
+        onSelectionChange={(_event, _date, details) => {
+          setInvalid(Boolean(details?.value && details.errors?.length));
+        }}
       >
         <DatePickerTrigger>
           <DatePickerSingleInput />

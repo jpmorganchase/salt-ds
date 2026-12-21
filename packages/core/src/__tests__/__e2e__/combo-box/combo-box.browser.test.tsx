@@ -2,6 +2,7 @@ import { ComboBox, Option } from "@salt-ds/core";
 import { composeStories } from "@storybook/react-vite";
 import {
   type ChangeEvent,
+  type FormEvent,
   type KeyboardEventHandler,
   useRef,
   useState,
@@ -404,6 +405,45 @@ describe("Given a ComboBox", () => {
     await userEvent.tab();
     expect(onSelectionChange).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])(
+    "prevents Enter from submitting a form when toggling an option (multiselect=%s)",
+    async (multiselect) => {
+      const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+      const onSelectionChange = vi.fn();
+      await renderWithSalt(
+        <form onSubmit={onSubmit}>
+          <ComboBox
+            multiselect={multiselect}
+            onSelectionChange={onSelectionChange}
+            defaultValue=""
+          >
+            <Option value="Alabama" />
+            <Option value="Alaska" />
+          </ComboBox>
+          <button type="submit">Save</button>
+        </form>,
+      );
+
+      await userEvent.tab();
+      await userEvent.keyboard("{ArrowDown}");
+      await expectActive("Alabama");
+      await userEvent.keyboard("{Enter}");
+      expect(onSelectionChange.mock.lastCall?.[1]).toEqual(["Alabama"]);
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      if (multiselect) {
+        await userEvent.keyboard("{Enter}");
+        expect(onSelectionChange.mock.lastCall?.[1]).toEqual([]);
+        expect(onSubmit).not.toHaveBeenCalled();
+        await userEvent.keyboard("{Escape}");
+      }
+
+      await expect.element(input()).toHaveAttribute("aria-expanded", "false");
+      await userEvent.keyboard("{Enter}");
+      expect(onSubmit).toHaveBeenCalledOnce();
+    },
+  );
 
   it.each(["mouse", "keyboard"])(
     "selects multiple options with a %s",

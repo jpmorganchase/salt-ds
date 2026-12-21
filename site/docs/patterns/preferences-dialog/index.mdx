@@ -60,10 +60,10 @@ A preferences dialog comprises three key features:
 
 ### Layout
 
-- Use the [dialog](/salt/components/dialog) components as the base structure of the preferences dialog.
-- Use [`VerticalNavigation`](/salt/components/vertical-navigation) and its item components to display the settings categories, following the [vertical navigation pattern](/salt/patterns/vertical-navigation).
+- Use [`Dialog`](/salt/components/dialog/usage#forms-in-dialogs) to present the settings.
+- Use [`VerticalNavigation`](/salt/components/vertical-navigation/usage#structure) and its item components to display the settings categories, following the [vertical navigation pattern](/salt/patterns/vertical-navigation).
 - Use a [button bar](/salt/patterns/button-bar) to display any actions at the bottom of the dialog. See the button bar pattern to understand how to implement actionable interactions within dialogs across your applications.
-- Use a [parent-child layout](/salt/components/layouts/parent-child-layout) component to position the navigation and content within a preferences dialog.
+- Use a [`ParentChildLayout`](/salt/components/layouts/parent-child-layout/examples#preferences-dialog) to position the navigation and content within a preferences dialog.
 - Use `--salt-spacing-300` around the dialog edges and between the header, content and button bar. Set `gap={3}` on `ParentChildLayout` to separate the navigation and content by three times `--salt-spacing-100`. At mobile density, this gives 48px while `--salt-spacing-300` gives 24px.
 
 <Diagram
@@ -82,7 +82,7 @@ To implement a responsive experience for preferences dialogs, refer to the layou
 
 </Callout>
 
-For a flat set of local content panels such as Details and History, use [`Tabs`](/salt/components/tabs). This preferences pattern uses section navigation because the narrow layout becomes categories, settings, then Back to categories.
+For a flat set of local content panels such as Details and History, use [`Tabs`](/salt/components/tabs/usage#when-to-use). This preferences pattern uses section navigation because the narrow layout becomes categories, settings, then Back to categories.
 
 Use links when categories have real URL destinations, including page fragments. When a category only changes the dialog's local state, omit `href` from `VerticalNavigationItemTrigger` so it renders as a button. Do not fabricate URLs for local sections.
 
@@ -116,12 +116,7 @@ Display either a button bar at the bottom of the dialog, or a close button in th
 
 ### Button bar
 
-**Cancel** and **Save** button bar actions allow the user to manually apply preferences in the application. We recommend this when the user wants to:
-
-- Make multiple changes with ease and apply them simultaneously.
-- Easily cancel any unwanted changes.
-- Change technically complex or performance-intensive preferences.
-- Change preferences that can't take immediate effect for any other reason.
+Use **Save** and **Cancel** when users need to review changes across sections or apply several settings together. Keep edits as users switch sections. If users could lose work, [ask before discarding their changes](/salt/patterns/preferences-dialog/examples#preferences-dialog) when they choose **Cancel** or press <kbd>Escape</kbd>. Give them a way to keep editing.
 
 <Diagram
   src="/img/patterns/preferences-dialog/preferences-dialog-button-bar.png"
@@ -173,7 +168,9 @@ When the navigation collapses, selecting a category opens its settings across th
 - On Back, restore focus to the category that opened the section.
 - In the wide layout, keep focus on the category control when its settings change; users can move into the content themselves. Move focus for the collapsed navigation actions, without resetting it on every render or update to the wide layout.
 
-Keep the [Dialog keyboard behavior](/salt/components/dialog/accessibility#keyboard-interactions): Escape dismisses the dialog. Return focus to the control that opened it when that control remains available. For a menu command whose item is no longer mounted, return focus to the surviving menu trigger; see [Returning focus after an action](/salt/getting-started/fixing-accessibility#returning-focus-after-an-action).
+Keep focus on the current control when the layout changes. If the **Back** button disappears while focused, move focus to the selected category.
+
+When the dialog closes, return focus to the control that opened it. If that control is no longer available, [choose a focus target that lets users continue their task](/salt/components/dialog/accessibility#returning-focus-after-an-action).
 
 <Diagram
   src="/img/patterns/preferences-dialog/preferences-dialog-collapsed-navigation.png"

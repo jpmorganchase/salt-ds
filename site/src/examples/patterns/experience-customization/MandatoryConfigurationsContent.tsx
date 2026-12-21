@@ -10,14 +10,13 @@ import {
   type InteractableCardValue,
   RadioButtonIcon,
   StackLayout,
-  type StackLayoutProps,
   Text,
   useAriaAnnouncer,
   useId,
   useResponsiveProp,
 } from "@salt-ds/core";
 import { BuildingIcon, GlobeIcon, LockedIcon } from "@salt-ds/icons";
-import { type ElementType, useState } from "react";
+import { useState } from "react";
 import { ContentOverflow } from "../wizard/ContentOverflow";
 
 export const MandatoryConfigurationsContent = () => {
@@ -58,17 +57,11 @@ export const MandatoryConfigurationsContent = () => {
 
   const headingId = useId();
 
-  const direction: StackLayoutProps<ElementType>["direction"] =
-    useResponsiveProp(
-      {
-        xs: "column",
-        sm: "row",
-      },
-      "row",
-    );
+  const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
   const cancel = (
     <Button
+      key="cancel"
       sentiment="accented"
       appearance="bordered"
       onClick={() => {
@@ -81,7 +74,7 @@ export const MandatoryConfigurationsContent = () => {
   );
 
   const finish = (
-    <Button sentiment="accented" onClick={handleSubmit}>
+    <Button key="finish" sentiment="accented" onClick={handleSubmit}>
       Finish
     </Button>
   );
@@ -147,19 +140,14 @@ export const MandatoryConfigurationsContent = () => {
           </ContentOverflow>
         </FlexItem>
 
-        <FlexItem>
-          {direction === "column" ? (
-            <StackLayout gap={1}>
-              {finish}
-              {cancel}
-            </StackLayout>
-          ) : (
-            <FlexLayout gap={1} justify="end" padding={3}>
-              {cancel}
-              {finish}
-            </FlexLayout>
-          )}
-        </FlexItem>
+        <FlexLayout
+          direction={stackActions ? "column" : "row"}
+          gap={1}
+          justify="end"
+          padding={{ xs: 0, sm: 3 }}
+        >
+          {stackActions ? [finish, cancel] : [cancel, finish]}
+        </FlexLayout>
       </StackLayout>
     </StackLayout>
   );

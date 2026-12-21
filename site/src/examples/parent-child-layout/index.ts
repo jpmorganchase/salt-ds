@@ -1,4 +1,4 @@
 export * from "./Collapsed";
 export * from "./Default";
-export * from "./PreferencesDialog";
+export { PreferencesDialog } from "./PreferencesDialog";
 export * from "./ReducedMotion";

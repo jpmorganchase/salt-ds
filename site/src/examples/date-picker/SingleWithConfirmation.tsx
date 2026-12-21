@@ -1,12 +1,5 @@
+import { Divider, FormField, FormFieldLabel, StackLayout } from "@salt-ds/core";
 import {
-  Divider,
-  FlexItem,
-  FlexLayout,
-  FormField,
-  FormFieldLabel as FormLabel,
-} from "@salt-ds/core";
-import {
-  type DateInputSingleDetails,
   DatePicker,
   DatePickerActions,
   DatePickerHelperText,
@@ -14,136 +7,50 @@ import {
   DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
-  type SingleDateSelection,
-  useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { useRef, useState } from "react";
 
-export const SingleWithConfirmation = (): ReactElement => {
-  const { dateAdapter } = useLocalization();
-  const defaultHelperText = "Date format DD MMM YYYY (e.g. 09 Jun 2024)";
-  const errorHelperText = "Please enter a valid date in DD MMM YYYY format";
+export const SingleWithConfirmation = () => {
+  const previousInvalid = useRef(false);
   const applyButtonRef = useRef<HTMLButtonElement>(null);
-  const [helperText, setHelperText] = useState<string>(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-
-  const [selectedDate, setSelectedDate] = useState<
-    SingleDateSelection | null | undefined
-  >(null);
-  const previousSelectedDate = useRef<typeof selectedDate>(selectedDate);
-
-  const savedState = useRef<{
-    validationStatus: typeof validationStatus;
-    helperText: typeof helperText;
-  }>({
-    validationStatus: undefined,
-    helperText: defaultHelperText,
-  });
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-      if (errors?.length && details?.value?.length) {
-        setHelperText(`${errorHelperText} - ${errors[0].message}`);
-        setValidationStatus("error");
-      } else {
-        setHelperText(defaultHelperText);
-        setValidationStatus(undefined);
-      }
-      setSelectedDate(date ?? null);
-      if (date) {
-        applyButtonRef?.current?.focus();
-      }
-    },
-    [dateAdapter],
-  );
-
-  const handleOpenChange = useCallback(
-    (opening: boolean) => {
-      if (opening) {
-        savedState.current = {
-          helperText,
-          validationStatus,
-        };
-      }
-    },
-    [helperText, validationStatus],
-  );
-
-  const handleCancel = useCallback(() => {
-    setValidationStatus(savedState.current?.validationStatus);
-    setHelperText(savedState.current?.helperText);
-    setSelectedDate(previousSelectedDate.current);
-  }, []);
-
-  const handleApply = useCallback(
-    (_event: SyntheticEvent, date: SingleDateSelection | null) => {
-      console.log(
-        `Applied date: ${date ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      setSelectedDate(date);
-      setHelperText(defaultHelperText);
-      setValidationStatus(undefined);
-      previousSelectedDate.current = date;
-    },
-    [dateAdapter],
-  );
+  const [invalid, setInvalid] = useState(false);
+  const helperText = invalid
+    ? "Enter a valid date, for example 10 Jun 2024."
+    : "For example, 10 Jun 2024.";
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel>Select a date</FormLabel>
+    <FormField
+      style={{ width: "256px" }}
+      validationStatus={invalid ? "error" : undefined}
+    >
+      <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="single"
         enableApply
-        onApply={handleApply}
-        onCancel={handleCancel}
-        onSelectionChange={handleSelectionChange}
-        onOpenChange={handleOpenChange}
-        selectedDate={selectedDate}
+        onOpenChange={(open) => {
+          if (open) previousInvalid.current = invalid;
+        }}
+        onCancel={() => setInvalid(previousInvalid.current)}
+        onSelectionChange={(_event, date, details) => {
+          setInvalid(Boolean(details?.value && details.errors?.length));
+          if (date && !details?.errors?.length) {
+            applyButtonRef.current?.focus();
+          }
+        }}
       >
         <DatePickerTrigger>
           <DatePickerSingleInput />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <FlexLayout gap={0} direction="column">
-            <FlexItem>
-              <DatePickerSingleGridPanel helperText={helperText} />
-              <Divider variant="tertiary" />
-            </FlexItem>
-            <FlexItem>
-              <DatePickerActions
-                selectionVariant="single"
-                applyButtonRef={applyButtonRef}
-                ApplyButtonProps={{
-                  disabled: !!validationStatus,
-                }}
-              />
-            </FlexItem>
-          </FlexLayout>
+          <StackLayout gap={0}>
+            <DatePickerSingleGridPanel helperText={helperText} />
+            <Divider variant="tertiary" />
+            <DatePickerActions
+              selectionVariant="single"
+              applyButtonRef={applyButtonRef}
+              ApplyButtonProps={{ disabled: invalid }}
+            />
+          </StackLayout>
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>

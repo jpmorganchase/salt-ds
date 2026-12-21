@@ -10,60 +10,50 @@ data:
 
 ## Info
 
-Use info system status to communicate important platform-wide updates or new features that don't require immediate action.
-
-An info icon displays alongside a supporting message.
+Use an info status for platform-wide updates that don't require immediate action, such as a change to the sign-in process.
 
 <LivePreview componentName="system-status" exampleName="Info" />
 
 ## Error
 
-Use error system status for critical issues that affect the user's ability to access or use the platform. The messaging should explain what's affected and, where possible, what the user can do, such as try again later. When relevant, add a supporting action, such as viewing the service status. See the [interactive example](#interactive) for how to add actions.
-
-An error icon displays alongside a supporting message.
+Use an error status when a critical issue prevents users from accessing the platform or its services. Explain what's affected and how to recover. Where possible, let users [check the status of affected services](#interactive).
 
 <LivePreview componentName="system-status" exampleName="Error" />
 
 ## Warning
 
-Use warning system status to warn users about potential issues, such as scheduled outages or events that might impact the product experience. Warnings don't prevent the user from using the application or completing their current workflow.
-
-A warning icon displays alongside a supporting message.
+Use a warning status for potential disruptions that still let users continue their work. For planned maintenance, include the start and end times and time zone.
 
 <LivePreview componentName="system-status" exampleName="Warning" />
 
 ## Success
 
-Use success system status to confirm that a system-wide event has finished, such as scheduled maintenance completing or service being restored after an outage.
-
-A success icon displays alongside a supporting message.
+Use a success status to confirm that maintenance has finished or service has been restored.
 
 <LivePreview componentName="system-status" exampleName="Success" />
 
 ## With title
 
-Use a title in a system status to highlight important information, and use description text to provide supporting details.
+Summarize the issue in the title. Use the message to explain how it affects users.
 
 <LivePreview componentName="system-status" exampleName="WithTitle" />
 
 ## Interactive
 
-The interactive system status includes actions that let users respond to it.
-
-Use `SystemStatusActions` to add actions such as view status and dismiss. Use [`OnSolidButton`](/salt/components/button/examples#on-solid) for these actions.
+Use [`OnSolidButton`](../button/examples#on-solid) in `SystemStatusActions` for actions on the solid background. Select **View status** to see which service is affected. Select **Hide status** to collapse the details.
 
 <LivePreview componentName="system-status" exampleName="Interactive" />
 
 ## Announced
 
-A system status added to the page after it loads isn't announced by screen readers on its own. To announce it, add it to a live region that's on the page from first load. See the [accessibility guidance](/salt/components/system-status/accessibility) for which role to use.
+Select **Show system status** to add a warning to an existing polite live region. Dismissing the warning returns focus to the button. See [how to choose a live region role](./accessibility#best-practices).
 
 <LivePreview componentName="system-status" exampleName="Announced" />
 
 ## Placement
 
-A system status is positioned at the same level as the main content, causing any subsequent content to shift accordingly. For example, when a system status is dismissed, the content below it moves up to its original position.
+Place the system status above the main content. Dismiss the message to see the content shift up and focus move to the **Payment activity** heading.
 
-Keep the system status visible while users scroll. Place it outside the page's scrollable area, or make it sticky to the top of the viewport.
+Keep the status visible while users scroll if there's enough space. [Adapt the layout for small screens and high zoom](./accessibility#responsive-behavior) so the message leaves room for the task.
 
 <LivePreview componentName="system-status" exampleName="Placement" />

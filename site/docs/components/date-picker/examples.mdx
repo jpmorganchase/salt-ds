@@ -8,32 +8,27 @@ data:
   $ref: ./#/data
 ---
 
-<Callout title="Note">
-
-All date components require a [LocalizationProvider](/salt/components/localization-provider/examples) to be set up in your application.
-For the purpose of the examples, we use type `DateFrameworkType` so the examples can be used across all date adapters. For your own code you can replace this type with the type of your date object (e.g luxon would use `DateTime` type instead).
-
-</Callout>
+Wrap the picker in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Default
 
-An uncontrolled `DatePicker`, composed of a [DateInputSingle](../date-input) and a [Calendar](../calendar) component, allows users to select a single date when the `selectionVariant` prop is set to "single", without requiring explicit state management in the parent component, making it ideal for simple date selection tasks.
+Set `selectionVariant="single"` to let users type a date or choose one from the calendar. The picker tracks the selected date.
 
 <LivePreview componentName="date-picker" exampleName="Single" />
 
 ## Controlled
 
-A controlled `DatePicker`, composed of a [DateInputSingle](../date-input) and a [Calendar](../calendar) component, allows users to select a single date when the `selectionVariant` prop is set to "single", with the parent component explicitly managing the date state, providing greater control over the date selection process.
+Use `selectedDate` and `onSelectionChange` when another part of your application needs to read or change the selected date.
 
 <LivePreview componentName="date-picker" exampleName="SingleControlled" />
 
 ## Calendar grid view
 
-Use `DatePickerSingleGridPanel` to provide a grid of multiple calendars, enabling the user to select the date from a wider range of visible months.
+Use `DatePickerSingleGridPanel` to show multiple months. Adjust the columns, visible months and how many months the navigation buttons move at a time.
 
 <LivePreview componentName="date-picker" exampleName="SingleGridPanel" />
 
-The `columns` and `numberOfVisibleMonths` properties are responsive, allowing you to adjust the number of calendars or columns at each breakpoint for optimal display on different screen sizes.
+Adjust `columns` and `numberOfVisibleMonths` at each breakpoint to fit the available space.
 
 <LivePreview
   componentName="date-picker"
@@ -42,27 +37,25 @@ The `columns` and `numberOfVisibleMonths` properties are responsive, allowing yo
 
 ## Within form field
 
-A `DatePicker` with `selectionVariant` set to "single", inside a `FormField`, provides the field with a visible label, help text, and a status message for validation feedback.
-
-Put the field's helper text in `DatePickerHelperText`, inside `DatePicker`. It's hidden while the calendar is open, keeping its space, so pass the same text to the panel's `helperText` prop (`DatePickerSingleGridPanel`) to show it in the calendar.
+Use [`FormFieldLabel`](../form-field/examples#label) to show the expected format and `DatePickerHelperText` for instructions or validation feedback. Pass the same message to the panel’s `helperText` prop so it stays visible when the calendar opens.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithFormField" />
 
 ## Initial error
 
-When used with `FormField`, the `validationStatus` prop can be used to recreate an initial error state.
+If the initial date is invalid, set `validationStatus="error"` on [`FormField`](../form-field/usage#validation-state) and explain how to correct the date.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithInitialError" />
 
 ## Min/max date
 
-To constrain the selected date within a specific range, use the `minDate` and/or `maxDate` props. If `minDate` is not provided, it defaults to the year 1900. If `maxDate` is undefined, it defaults to the year 2100. This ensures that the selected date remains within the specified range.
+Set `minDate` and `maxDate` to limit which dates users can choose. This picker allows dates from January 15, 2030 through January 15, 2031.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithMinMaxDate" />
 
 ## Unselectable dates
 
-Unselectable dates are visually distinct from selectable dates. When a user attempts to select an unselectable date, the calendar displays a tooltip with additional information. To implement this, use the `isDayUnselectable` prop to pass a function that determines whether a day is unselectable and provides the tooltip description.
+Use `isDayUnselectable` to limit selection to weekdays. The tooltip explains why users can’t select a weekend.
 
 <LivePreview
   componentName="date-picker"
@@ -71,7 +64,7 @@ Unselectable dates are visually distinct from selectable dates. When a user atte
 
 ## Highlighted dates
 
-Highlighted dates are marked by a triangle in the top right corner, indicating an event associated with that day. When a user hovers over a highlighted date, the calendar displays a tooltip with additional information. To implement this, use the `isDayHighlighted` prop to pass a function that determines whether a day is highlighted and provides the tooltip description.
+Use `isDayHighlighted` to draw attention to dates users can still select. In this example, a triangle marks each weekend date.
 
 <LivePreview
   componentName="date-picker"
@@ -80,60 +73,54 @@ Highlighted dates are marked by a triangle in the top right corner, indicating a
 
 ## Custom content
 
-The composed nature of the `DatePicker` enables you to control the content of the overlay using the `children` prop. Use the recommended panels or compose them with your own.
+Under **Add years**, choose **5 years** to move the selected date forward five years. If the input is empty, the picker counts from today, even if today is unavailable. Options that lead to unavailable dates are disabled.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithCustomPanel" />
 
 ## With today button
 
-The `children` prop enables you to compose additional controls to your Date picker component, such as a 'Today' button.
+Choose **Select Today** to jump to the current date without navigating between months.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithTodayButton" />
 
 ## With confirmation
 
-When using a modal `DatePicker` with confirmation controls, set the `enableApply` prop to `true` to enable apply mode. This ensures that date selections are not committed until the user explicitly applies them by clicking the Apply button. This is useful when you want to validate selections or allow users to cancel their changes before confirming.
+Set `enableApply` when users need to review a date before confirming it. **Apply** confirms the date and **Cancel** restores the previous selection.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithConfirmation" />
 
 ## Custom parser
 
-A custom parser can be used to handle specific date formats or shorthand date entries.
+Enter `+7` to move forward a week or `-3` to move back three days. The picker uses the same [day offsets as the date input](../date-input/examples#custom-parsing).
 
 <LivePreview componentName="date-picker" exampleName="SingleWithCustomParser" />
 
 ## Locale
 
-When the `locale` prop is provided, the `DatePicker` component uses it to define the locale, ensuring that date formats, month names, and other locale-specific elements are displayed according to the specified locale.
+Set `locale="en-US"` on [`LocalizationProvider`](../localization-provider/usage#locale-and-time-zone) to display month and day names in US English.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithLocaleEnUS" />
 
 ## Timezone
 
-Use the `timezone` prop to display the selected date in a specific timezone. This is particularly useful for applications that need to handle date and time data across different time zones, ensuring that users can accurately select and view dates based on their local time.
-
-<Callout title="Note">
-
-If you need to work with a date string (e.g., in the `YYYY-MM-DD` format) and display it using a date picker, you don't need to configure a timezone. Simply use the [`dateAdapter.format`](/salt/components/localization-provider/usage#format) and [`dateAdapter.parse`](/salt/components/localization-provider/usage#parse) functions with the same `format` parameter. Pass the formatted date to the `selectedDate` property and retrieve the date using the `onSelectionChange` callback.
-
-</Callout>
+Choose a date adapter and time zone, then select a date. Compare the time in that zone with your local time and UTC.
 
 <LivePreview componentName="date-picker" exampleName="SingleWithTimezone" />
 
 ## Bordered
 
-A `DatePicker` component with a border provides a visually distinct area for selecting dates, enhancing the user interface by clearly delineating the component boundaries. This styling can improve usability and accessibility by making the calendar controls more noticeable and easier to interact with.
+Set `bordered` on `DatePickerSingleInput` to make the input stand out from the background. This example also gives the month and year dropdowns a border.
 
 <LivePreview componentName="date-picker" exampleName="SingleBordered" />
 
 ## Uncontrolled open
 
-By default, the overlay's open state is uncontrolled and opens only when the calendar button or down arrow is used. However, it can also be configured to open using the `openOnClick` prop.
+Use the calendar button or press <kbd>Down arrow</kbd> to open the calendar. Set `openOnClick` to let users open it by clicking the input too.
 
 <LivePreview componentName="date-picker" exampleName="UncontrolledOpen" />
 
 ## Controlled open
 
-By default, the overlay's open state is uncontrolled and opens only when the calendar button is pressed or down arrow is used. However, you can fully control the overlay's open behavior using the `open` prop. When you control the open state, you also take responsibility for handling the input's focus behavior after a selection is made.
+Use `open` and `onOpenChange` to control when the calendar opens. Return focus to the input after **Apply**, **Cancel** or <kbd>Escape</kbd>. If users move to another field, keep focus there.
 
 <LivePreview componentName="date-picker" exampleName="ControlledOpen" />

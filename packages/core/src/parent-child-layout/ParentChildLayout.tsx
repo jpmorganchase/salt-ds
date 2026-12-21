@@ -84,22 +84,27 @@ export const ParentChildLayout = forwardRef<
       style={parentChildLayoutStyles}
       {...rest}
     >
-      {isCollapsed ? (
+      {(!isCollapsed || visibleView === "parent") && (
         <div
-          key={visibleView}
-          className={clsx({
-            [withBaseName("collapsed")]: isCollapsed,
-            [withBaseName("childAnimation")]: visibleView === "child",
-            [withBaseName("parentAnimation")]: visibleView === "parent",
-          })}
+          className={
+            isCollapsed
+              ? clsx(withBaseName("collapsed"), withBaseName("parentAnimation"))
+              : withBaseName("parent")
+          }
         >
-          {isCollapsed && visibleView === "child" ? child : parent}
+          {parent}
         </div>
-      ) : (
-        <>
-          <div className={withBaseName("parent")}>{parent}</div>
-          <div className={withBaseName("child")}>{child}</div>
-        </>
+      )}
+      {(!isCollapsed || visibleView === "child") && (
+        <div
+          className={
+            isCollapsed
+              ? clsx(withBaseName("collapsed"), withBaseName("childAnimation"))
+              : withBaseName("child")
+          }
+        >
+          {child}
+        </div>
       )}
     </div>
   );

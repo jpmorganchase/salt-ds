@@ -81,22 +81,15 @@ When formatting the values, it is recommended to add the same formatting to the 
 
 ## Form field compatibility
 
-You can wrap the `RangeSlider` in a form field and display a label. For more information, refer to the [form field documentation.](/salt/components/form-field/examples)
+Wrap `RangeSlider` in [`FormField`](/salt/components/form-field/examples#label) and use `FormFieldLabel` to give both thumbs a shared name. Include the unit when it helps users interpret the values.
 
 <LivePreview componentName="range-slider" exampleName="WithFormField" />
 
-## With Input
+## With input
 
-You can display inputs with a `RangeSlider`. Inputs are used to enter a numeric value from the predefined range, enabling the thumb to jump to the specified value.
+Pair `RangeSlider` with a [`NumberInput`](../../number-input/usage#listening-to-changes) for each end of the range. Use `onChange` to keep the inputs and thumbs in sync.
 
-"Out of range" changes to the value (i.e. setting the input to a value above or below the `RangeSlider`'s `min` and `max` values) will be rounded to the nearest valid value for the `RangeSlider`. The upper and lower values cannot overlap (i.e. the lower value cannot be set to a value higher than the upper value). If the input value is set to a value that would cause an overlap, the range value will be set to the nearest valid value.
-
-### Best practices
-
-- When using inputs, ensure the `RangeSlider` is controlled (by explicitly setting the `value` prop).
-- Use the `RangeSlider`'s `onChange` callback to update the input values when the `RangeSlider` is interacted with.
-- Validate your input value changes and update the `validationStatus` prop on any inputs accordingly.
-- Only use the inline labels of the `RangeSlider` alongside an input. This ensures the size-base alignment of the overall component layout is maintained.
+Enter whole numbers from `-50` to `50`. If a value falls outside that range or the minimum exceeds the maximum, the thumbs stay at the last valid values while you correct the entry.
 
 <LivePreview componentName="range-slider" exampleName="WithInput" />
 
@@ -124,11 +117,6 @@ This approach ensures a user-friendly and accessible interface for selecting non
 
 ## With change events
 
-The `RangeSlider` component provides two key event handlers: `onChange` and `onChangeEnd`, which are essential for handling user interactions with the `RangeSlider`, whether through mouse or keyboard input.
-
-- `onChange` **Event**: This event is triggered continuously as the user drags the `RangeSlider` thumbs or adjusts them using keyboard controls. It provides real-time feedback by updating the value as the thumbs move or as keyboard inputs modify their value. This is particularly useful for scenarios where you want to display dynamic changes or provide immediate feedback to the user, such as updating a preview or displaying the current value.
-- `onChangeEnd` **Event**: This event is fired once the user releases the `RangeSlider` thumbs or adjusts them using keyboard controls, indicating the end of the interaction. It is ideal for scenarios where you want to perform actions that should only occur after the user has finished adjusting the `RangeSlider`, such as submitting a value, triggering a calculation, or updating a state that should not be changed continuously.
-
-**Note**: Both `onChange` and `onChange` events will be triggered simultaneously when the `RangeSlider` is interacted with using a keyboard.
+Drag either thumb to preview a discount range with `onChange`. Release it to apply the range with `onChangeEnd`. Each arrow key adjustment updates **Preview** and **Applied** together.
 
 <LivePreview componentName="range-slider" exampleName="WithChangeEvents" />

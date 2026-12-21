@@ -16,10 +16,10 @@ import {
   type ParentChildLayoutProps,
   RadioButton,
   RadioButtonGroup,
-  SplitLayout,
   StackLayout,
   Switch,
   Text,
+  useId,
   useResponsiveProp,
   VerticalNavigation,
   VerticalNavigationItem,
@@ -27,8 +27,14 @@ import {
   VerticalNavigationItemLabel,
   VerticalNavigationItemTrigger,
 } from "@salt-ds/core";
-import type { ReactElement, RefCallback } from "react";
-import { useCallback, useRef, useState } from "react";
+import {
+  type ReactElement,
+  type Ref,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
+import { usePreferencesLayout } from "../../parent-child-layout/PreferencesDialog";
 
 const sections = ["Account", "General", "Grid", "Export"];
 
@@ -62,17 +68,20 @@ const gridSwitches = [
   ["rowStyling", "Row styling"],
 ] as const;
 
+type PreferencesLayout = ReturnType<typeof usePreferencesLayout>;
+
 function PreferencesNavigation({
+  layout,
   location,
   onChange,
-  currentItemRef,
 }: {
+  layout: PreferencesLayout;
   location: string;
   onChange: (location: string) => void;
-  currentItemRef: RefCallback<HTMLElement>;
 }) {
   return (
     <VerticalNavigation
+      onFocus={() => layout.setView("parent")}
       aria-label="Preferences sections"
       appearance="indicator"
       style={{ minWidth: "20ch" }}
@@ -81,7 +90,7 @@ function PreferencesNavigation({
         <VerticalNavigationItem key={item} active={location === item}>
           <VerticalNavigationItemContent>
             <VerticalNavigationItemTrigger
-              ref={location === item ? currentItemRef : undefined}
+              ref={item === location ? layout.setSelectedRef : undefined}
               onClick={() => onChange(item)}
               render={<button type="button" />}
             >
@@ -95,16 +104,16 @@ function PreferencesNavigation({
 }
 
 function PreferencesContent({
+  layout,
   currentSection,
-  headingRef,
   widthRef,
   invalidWidth,
   draft,
   update,
 }: {
+  layout: PreferencesLayout;
   currentSection: string;
-  headingRef: RefCallback<HTMLHeadingElement>;
-  widthRef: RefCallback<HTMLInputElement>;
+  widthRef: Ref<HTMLInputElement>;
   invalidWidth: boolean;
   draft: Preferences;
   update: (changes: Partial<Preferences>) => void;
@@ -297,8 +306,11 @@ function PreferencesContent({
   }
 
   return (
-    <StackLayout gap="var(--salt-spacing-200)">
-      <H3 ref={headingRef} tabIndex={-1} style={{ margin: 0 }}>
+    <StackLayout
+      gap="var(--salt-spacing-200)"
+      onFocus={() => layout.setView("child")}
+    >
+      <H3 ref={layout.headingRef} tabIndex={-1} style={{ margin: 0 }}>
         {currentSection}
       </H3>
       <div key={currentSection}>{content}</div>
@@ -315,151 +327,145 @@ export const PreferencesDialog = ({
     setDraft((current) => ({ ...current, ...changes }));
   };
   const [open, setOpen] = useState(false);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const hasChanges = JSON.stringify(draft) !== JSON.stringify(saved);
+  const discardMessageId = useId();
   const [currentSection, setCurrentSection] = useState(sections[0]);
-  const [collapsed, setCollapsed] = useState(false);
-  const [view, setView] = useState<"parent" | "child">("parent");
-  const pendingFocus = useRef<"settings" | "category" | "width" | null>(null);
-  const widthInput = useRef<HTMLInputElement | null>(null);
+  const layout = usePreferencesLayout();
+  const { view, collapsed } = layout;
+  const widthRef = useRef<HTMLInputElement>(null);
   const width = Number(draft.widgetWidth);
   const invalidWidth = !Number.isSafeInteger(width) || width < 1;
   const stackActions = useResponsiveProp({ xs: true, sm: false }, false);
 
-  // Wait for the destination to mount after collapsed navigation or a
-  // failed save in another section. Ordinary renders do not request focus.
-  const focusSettings = useCallback((node: HTMLHeadingElement | null) => {
-    if (node && pendingFocus.current === "settings") {
-      node.focus();
-      pendingFocus.current = null;
-    }
-  }, []);
-  const focusCategory = useCallback((node: HTMLElement | null) => {
-    if (node && pendingFocus.current === "category") {
-      node.focus();
-      pendingFocus.current = null;
-    }
-  }, []);
-  const widthRef = useCallback((node: HTMLInputElement | null) => {
-    widthInput.current = node;
-    if (node && pendingFocus.current === "width") {
-      node.focus();
-      pendingFocus.current = null;
-    }
-  }, []);
-
   const handleSectionChange = (section: string) => {
-    pendingFocus.current = collapsed ? "settings" : null;
-    setView("child");
     setCurrentSection(section);
-  };
-
-  const handleBack = () => {
-    pendingFocus.current = "category";
-    setView("parent");
+    if (collapsed) layout.show("child");
   };
 
   const handleOpen = () => {
-    // Start each session with the last saved settings. Closing via Cancel,
-    // Escape or the scrim leaves those settings untouched.
     setDraft(saved);
-    pendingFocus.current = null;
-    setView("parent");
+    setConfirmingDiscard(false);
+    layout.setView("parent");
     setOpen(true);
+  };
+
+  const focusKeepEditing = useCallback((node: HTMLButtonElement | null) => {
+    node?.focus();
+  }, []);
+
+  const keepEditing = () => {
+    setConfirmingDiscard(false);
+    layout.show(view);
+  };
+
+  const requestClose = () => {
+    if (confirmingDiscard) {
+      keepEditing();
+    } else if (hasChanges) {
+      setConfirmingDiscard(true);
+    } else {
+      setOpen(false);
+    }
   };
 
   const handleSave = () => {
     if (invalidWidth) {
-      if (widthInput.current) {
-        widthInput.current.focus();
-      } else {
-        pendingFocus.current = "width";
-        setCurrentSection("Export");
-        setView("child");
-      }
+      setCurrentSection("Export");
+      layout.show("child", widthRef);
       return;
     }
     setSaved(draft);
     setOpen(false);
   };
 
-  const backButton = collapsed && view === "child" && (
+  const backButton = !confirmingDiscard && collapsed && view === "child" && (
     <Button
+      key="back"
+      ref={layout.backRef}
       sentiment="accented"
       appearance="transparent"
-      onClick={handleBack}
-      style={{ width: stackActions ? "100%" : undefined }}
+      onClick={() => layout.show("parent")}
+      style={{ marginInlineEnd: stackActions ? undefined : "auto" }}
     >
       Back
     </Button>
   );
-  const cancelButton = (
+  const secondaryAction = (
     <Button
+      key={confirmingDiscard ? "keep" : "cancel"}
+      ref={confirmingDiscard ? focusKeepEditing : undefined}
+      aria-describedby={confirmingDiscard ? discardMessageId : undefined}
       sentiment="accented"
       appearance="bordered"
-      onClick={() => setOpen(false)}
-      style={{ width: stackActions ? "100%" : undefined }}
+      onClick={requestClose}
     >
-      Cancel
+      {confirmingDiscard ? "Keep editing" : "Cancel"}
     </Button>
   );
-  const saveButton = (
+  const primaryAction = (
     <Button
+      key={confirmingDiscard ? "discard" : "save"}
       sentiment="accented"
       appearance="solid"
-      onClick={handleSave}
-      style={{ width: stackActions ? "100%" : undefined }}
+      onClick={confirmingDiscard ? () => setOpen(false) : handleSave}
     >
-      Save
+      {confirmingDiscard ? "Discard changes" : "Save"}
     </Button>
   );
 
   return (
     <>
       <Button onClick={handleOpen}>Open Preferences Dialog</Button>
-      <Dialog style={{ minHeight: "60%" }} open={open} onOpenChange={setOpen}>
-        <DialogHeader header="Preferences" />
+      <Dialog
+        style={{ minHeight: "60%" }}
+        open={open}
+        disableDismiss={hasChanges}
+        onOpenChange={(nextOpen) => {
+          // Let Escape finish propagating before switching the dialog content.
+          if (!nextOpen) requestAnimationFrame(requestClose);
+        }}
+      >
+        <DialogHeader
+          header={confirmingDiscard ? "Discard changes?" : "Preferences"}
+        />
         <DialogContent>
-          <ParentChildLayout
-            gap={3}
-            collapseAtBreakpoint={collapseAtBreakpoint}
-            onCollapseChange={setCollapsed}
-            visibleView={view}
-            parent={
-              <PreferencesNavigation
-                location={currentSection}
-                onChange={handleSectionChange}
-                currentItemRef={focusCategory}
-              />
-            }
-            child={
-              <PreferencesContent
-                currentSection={currentSection}
-                headingRef={focusSettings}
-                widthRef={widthRef}
-                invalidWidth={invalidWidth}
-                draft={draft}
-                update={update}
-              />
-            }
-          />
-        </DialogContent>
-        <DialogActions>
-          {stackActions ? (
-            <StackLayout gap={1} style={{ width: "100%" }}>
-              {saveButton}
-              {cancelButton}
-              {backButton}
-            </StackLayout>
+          {confirmingDiscard ? (
+            <Text id={discardMessageId}>
+              You’ll lose your unsaved changes across all preference sections.
+            </Text>
           ) : (
-            <SplitLayout
-              startItem={backButton}
-              endItem={
-                <StackLayout direction="row" gap={1}>
-                  {cancelButton}
-                  {saveButton}
-                </StackLayout>
+            <ParentChildLayout
+              collapseAtBreakpoint={collapseAtBreakpoint}
+              gap={3}
+              onCollapseChange={layout.onCollapseChange}
+              visibleView={view}
+              parent={
+                <PreferencesNavigation
+                  layout={layout}
+                  location={currentSection}
+                  onChange={handleSectionChange}
+                />
+              }
+              child={
+                <PreferencesContent
+                  layout={layout}
+                  widthRef={widthRef}
+                  currentSection={currentSection}
+                  invalidWidth={invalidWidth}
+                  draft={draft}
+                  update={update}
+                />
               }
             />
           )}
+        </DialogContent>
+        <DialogActions
+          style={{ flexDirection: stackActions ? "column" : "row" }}
+        >
+          {stackActions
+            ? [primaryAction, secondaryAction, backButton]
+            : [backButton, secondaryAction, primaryAction]}
         </DialogActions>
       </Dialog>
     </>
