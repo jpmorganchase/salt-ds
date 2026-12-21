@@ -482,6 +482,36 @@ describe("GIVEN a Progress", () => {
       }
     });
 
+    it("uses the latest label without restarting the repeat interval or timeout", async () => {
+      vi.useFakeTimers();
+      try {
+        const announcer = { announce: vi.fn() };
+        const task = (props: ProgressProps) => (
+          <AriaAnnouncerContext.Provider value={announcer}>
+            <Progress {...props} />
+          </AriaAnnouncerContext.Provider>
+        );
+        const view = await renderWithSalt(task({ label: "Uploading" }));
+        await advanceTime(4000);
+        await view.rerender(task({ label: "Uploading files" }));
+        expect(announcer.announce).toHaveBeenCalledTimes(1);
+        await advanceTime(1000);
+        expect(announcer.announce.mock.lastCall?.[0]).toBe("Uploading files");
+        await advanceTime(15000);
+        await view.rerender(task({ "aria-label": "Processing" }));
+        await advanceTime(5000);
+        expect(announcer.announce.mock.lastCall?.[0]).toBe(
+          "Processing is still in progress, but will no longer announce.",
+        );
+        await view.rerender(task({ "aria-label": "Processing files" }));
+        await advanceTime(10000);
+        expect(announcer.announce).toHaveBeenCalledTimes(6);
+        await view.unmount();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("THEN it doesn't announce completion WHEN it's removed", async () => {
       const rendered = await renderWithSalt(
         <Progress delay={0} label="Loading accounts" />,

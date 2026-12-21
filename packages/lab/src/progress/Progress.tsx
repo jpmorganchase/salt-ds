@@ -3,6 +3,7 @@ import {
   StatusIndicator,
   Text,
   useAriaAnnouncer,
+  useEventCallback,
   useId,
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
@@ -15,7 +16,6 @@ import {
   forwardRef,
   type ReactNode,
   type RefObject,
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -255,9 +255,9 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       bufferFraction < 1;
 
     // Resolve rich labels and external references after React has committed the DOM.
-    // Keep the interval stable when a parent recreates the same label element.
+    // A new label should be picked up on the next tick without restarting the timer.
     const plainLabel = typeof label === "string" ? label : undefined;
-    const getAnnouncementLabel = useCallback(() => {
+    const getAnnouncementLabel = useEventCallback(() => {
       const bar = progressbarRef.current;
       return (
         plainLabel ||
@@ -265,7 +265,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         ariaLabel ||
         "loading"
       );
-    }, [plainLabel, ariaLabel]);
+    });
     const [visible, setVisible] = useState(delay <= 0 || outcome !== undefined);
     useEffect(() => {
       if (visible) return;

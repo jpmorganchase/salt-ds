@@ -9,6 +9,11 @@ export const PageLoader = (): ReactElement => (
     style={{ minHeight: 320, justifyContent: "center" }}
   >
     <Text styleAs="h2">My application</Text>
-    <Progress shape="circular" size="large" label="Loading your accounts" />
+    <Progress
+      shape="circular"
+      size="large"
+      label="Loading your accounts"
+      disableAnnouncer
+    />
   </StackLayout>
 );
