@@ -413,3 +413,28 @@ describe("GIVEN an Overlay", () => {
     );
   });
 });
+
+it("names a scrollable region from the panel's custom title without an OverlayHeader", async () => {
+  await renderWithSalt(
+    <Overlay open>
+      <OverlayTrigger>
+        <Button>Show Overlay</Button>
+      </OverlayTrigger>
+      <OverlayPanel
+        aria-labelledby="report-title"
+        style={{ width: 300, maxHeight: 150 }}
+      >
+        <h2 id="report-title">Transactions report</h2>
+        <OverlayPanelContent>
+          <Text>{"Transaction details. ".repeat(100)}</Text>
+        </OverlayPanelContent>
+      </OverlayPanel>
+    </Overlay>,
+  );
+  await expect
+    .element(page.getByRole("dialog"))
+    .toHaveAccessibleName("Transactions report");
+  await expect
+    .element(page.getByRole("region"))
+    .toHaveAccessibleName("Transactions report");
+});

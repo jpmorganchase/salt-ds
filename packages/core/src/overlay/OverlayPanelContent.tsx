@@ -5,11 +5,12 @@ import {
   type ComponentPropsWithoutRef,
   forwardRef,
   type ReactNode,
+  useContext,
   useRef,
 } from "react";
 import { makePrefixer, useForkRef } from "../utils";
 import { useScrollState } from "../utils/useScrollState";
-import { useOverlayContext } from "./OverlayContext";
+import { OverlayPanelContentLabelContext } from "./OverlayContext";
 import overlayPanelContentCss from "./OverlayPanelContent.css";
 
 const withBaseName = makePrefixer("saltOverlayPanelContent");
@@ -36,7 +37,8 @@ export const OverlayPanelContent = forwardRef<
   const { children, className, ...rest } = props;
   const divRef = useRef<HTMLDivElement>(null);
   const containerRef = useForkRef(divRef, ref);
-  const { headerId, context } = useOverlayContext();
+  // aria-labelledby references do not chain through the panel.
+  const panelLabelledBy = useContext(OverlayPanelContentLabelContext);
   // The container only becomes a scroll container when it overflows vertically.
   const {
     scrollableY: isOverflowing,
@@ -45,7 +47,7 @@ export const OverlayPanelContent = forwardRef<
   } = useScrollState(divRef);
   const defaultLabelledBy =
     isOverflowing && rest["aria-label"] === undefined
-      ? (headerId ?? context.floatingId)
+      ? panelLabelledBy
       : undefined;
   const containerProps = {
     role: isOverflowing ? "region" : undefined,
