@@ -20,6 +20,7 @@ import {
   type UseFloatingUIProps,
   useFloatingComponent,
   useForkRef,
+  useId,
 } from "../utils";
 import { TooltipBase } from "./TooltipBase";
 import { type UseTooltipProps, useTooltip } from "./useTooltip";
@@ -99,6 +100,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       children,
       disabled: disabledProp = false,
       hideArrow = false,
+      id,
       hideIcon = false,
       open: openProp,
       content,
@@ -137,30 +139,24 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       open,
       floating,
       reference,
-      getTriggerProps: getReferenceProps,
+      getTriggerProps,
       getTooltipProps,
       getTooltipPosition,
     } = useTooltip(hookProps);
 
-    // Floating UI can retain the first ID while the tooltip stays open.
-    // The trigger must reference the ID currently rendered on the tooltip.
-    const getTriggerProps = () => {
-      const props = getReferenceProps();
-      if (rest.id) props["aria-describedby"] = rest.id;
-      return props;
-    };
+    // Floating UI can retain the first custom ID while the tooltip stays open.
+    // Generate an independent fallback so that ID can be reused elsewhere.
+    const generatedId = useId();
+    const tooltipId = id ?? generatedId;
 
     const triggerRef = useForkRef(getRefFromChildren(children), reference);
 
     const floatingRef = useForkRef<HTMLDivElement>(floating, ref);
     const hasContent = content != null && content !== "";
     const isOpen = open && !disabled && hasContent;
-    const generatedTriggerProps = getTriggerProps();
     const triggerProps = {
-      ...generatedTriggerProps,
-      "aria-describedby": isOpen
-        ? generatedTriggerProps["aria-describedby"]
-        : undefined,
+      ...getTriggerProps(),
+      "aria-describedby": isOpen ? tooltipId : undefined,
     };
 
     return (
@@ -179,6 +175,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
           )}
           open={isOpen}
           {...mergeProps({ ...getTooltipProps() }, rest)}
+          id={tooltipId}
           role="tooltip"
           ref={floatingRef}
           {...getTooltipPosition()}

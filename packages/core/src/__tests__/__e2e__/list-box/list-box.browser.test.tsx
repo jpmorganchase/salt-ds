@@ -329,43 +329,28 @@ describe("GIVEN a List box and a navigation key pressed with a modifier", () => 
 });
 
 describe("GIVEN a List box with mouse and focus handlers", () => {
-  it("calls onFocus when focused after a mouse down", async () => {
+  it("calls mouse and focus handlers without activating an option on mouse down", async () => {
     const onFocus = vi.fn();
-    await renderWithSalt(
-      <ListBox onFocus={onFocus}>
-        <Option value="Alabama" />
-        <Option value="Alaska" />
-      </ListBox>,
-    );
-    const listbox = page.getByRole("listbox");
-
-    listbox
-      .element()
-      .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    (listbox.element() as HTMLElement).focus();
-
-    await expect.element(listbox).toHaveFocus();
-    expect(onFocus).toHaveBeenCalledTimes(1);
-  });
-
-  it("calls onMouseDown and doesn't set an active option when focused after a mouse down", async () => {
     const onMouseDown = vi.fn();
     await renderWithSalt(
-      <ListBox onMouseDown={onMouseDown}>
+      <ListBox
+        onFocus={onFocus}
+        onMouseDown={onMouseDown}
+        style={{ paddingTop: 16 }}
+      >
         <Option value="Alabama" />
         <Option value="Alaska" />
       </ListBox>,
     );
     const listbox = page.getByRole("listbox");
 
-    listbox
-      .element()
-      .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    (listbox.element() as HTMLElement).focus();
+    // Click the list padding so the pointer doesn't select an option.
+    await listbox.click({ position: { x: 8, y: 8 } });
     await expect.element(listbox).toHaveFocus();
     expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    await expect.element(listbox).not.toHaveAttribute("aria-activedescendant");
 
-    // With no active option, ArrowDown moves to the first option.
     await userEvent.keyboard("{ArrowDown}");
     await expectActiveOption("Alabama");
   });

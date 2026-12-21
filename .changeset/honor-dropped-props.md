@@ -6,7 +6,7 @@
 
 Fixed props that components dropped, replaced with their own, or put on the wrong element.
 
-- `Tooltip` applies HTML attributes, such as `id`, `className`, `style`, `aria-label` and `data-*` attributes, to the tooltip. A custom `id` is also used for the trigger's `aria-describedby`.
+- `Tooltip` applies HTML attributes, such as `id`, `className`, `style`, `aria-label` and `data-*` attributes, to the tooltip. Fixed the trigger’s `aria-describedby` referencing a reused ID after removing a custom `id` from an open tooltip.
 - `NumberInput` applies `id` to its input and calls `inputProps.onKeyDown` when it's read-only.
 - `Input`, `MultilineInput` and `ComboBox` keep their own class on the input when `inputProps.className` or `textAreaProps.className` is set.
 - `ListBox` calls `onFocus`, `onMouseDown` and `onMouseOver` as well as its own handlers.

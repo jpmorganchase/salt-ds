@@ -423,7 +423,8 @@ describe("Given a Carousel with custom props", () => {
     await expect.element(slide).toHaveAttribute("id", "test-carousel-slide1");
     await expect.element(slide).toHaveAttribute("tabindex", "0");
     await expect.element(slide).toHaveAttribute("aria-hidden", "false");
-    slide.element().focus();
+    await userEvent.tab();
+    await expect.element(slide).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     await expect.element(slide).toHaveFocus();
   });

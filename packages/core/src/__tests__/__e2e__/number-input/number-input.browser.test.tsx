@@ -751,7 +751,8 @@ describe("Number Input", () => {
     await renderWithSalt(
       <NumberInput readOnly defaultValue={5} inputProps={{ onKeyDown }} />,
     );
-    page.getByRole("textbox").element().focus();
+    await userEvent.tab();
+    await expect.element(page.getByRole("textbox")).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     await expect.element(page.getByRole("textbox")).toHaveValue("5");

@@ -327,9 +327,12 @@ describe("GIVEN a Tooltip", () => {
 
 it("keeps the trigger description connected when an open tooltip changes ID", async () => {
   const example = (id?: string) => (
-    <Tooltip open id={id} content="Download the report">
-      <button type="button">Download</button>
-    </Tooltip>
+    <>
+      <Tooltip open id={id} content="Download the report">
+        <button type="button">Download</button>
+      </Tooltip>
+      {!id && <span id="first">Unrelated text</span>}
+    </>
   );
   const view = await renderWithSalt(example("first"));
   const trigger = page.getByRole("button", { name: "Download" });
