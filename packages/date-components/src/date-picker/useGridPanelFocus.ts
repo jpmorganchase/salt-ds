@@ -1,10 +1,16 @@
-import { useIsomorphicLayoutEffect } from "@salt-ds/core";
+import { useIsomorphicLayoutEffect, usePrevious } from "@salt-ds/core";
 import type { DateFrameworkType } from "@salt-ds/date-adapters";
 import { type SyntheticEvent, useCallback, useRef, useState } from "react";
 import { useLocalization } from "../localization-provider";
 import type { DatePickerPanelBaseProps } from "./DatePickerSingleGridPanel";
 
 interface GridPanelFocusOptions {
+  selectionVariant: "single" | "range";
+  dateToTrack: DateFrameworkType | null | undefined;
+  minDate: DateFrameworkType;
+  maxDate: DateFrameworkType;
+  focused: boolean;
+  getNextFocusedDate: () => DateFrameworkType | null;
   visibleMonth: DateFrameworkType;
   numberOfVisibleMonths: number;
   onVisibleMonthChange: NonNullable<
@@ -14,6 +20,12 @@ interface GridPanelFocusOptions {
 }
 
 export function useGridPanelFocus({
+  selectionVariant,
+  dateToTrack,
+  minDate,
+  maxDate,
+  focused,
+  getNextFocusedDate,
   visibleMonth,
   numberOfVisibleMonths,
   onVisibleMonthChange,
@@ -63,5 +75,56 @@ export function useGridPanelFocus({
     previousMonthCount.current = numberOfVisibleMonths;
   }, [focusedDate, numberOfVisibleMonths, showDate]);
 
-  return { focusedDate, setFocusedDate, handleFocusedDateChange };
+  const calendarGridFocused = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only run when overlay focus changes
+  useIsomorphicLayoutEffect(() => {
+    if (focused && !calendarGridFocused.current) {
+      setFocusedDate((previous) => previous ?? getNextFocusedDate());
+    }
+    calendarGridFocused.current = focused;
+  }, [focused]);
+
+  // Resizing can also recreate the selection without changing its day.
+  const previousDate = usePrevious(dateToTrack, [dateToTrack]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only move the grid when the selection changes
+  useIsomorphicLayoutEffect(() => {
+    if (
+      !dateAdapter.isValid(dateToTrack) ||
+      (dateAdapter.isValid(previousDate) &&
+        dateAdapter.isSame(previousDate, dateToTrack, "day"))
+    ) {
+      return;
+    }
+
+    let targetMonth = dateAdapter.startOf(dateToTrack, "month");
+    const minMonth = dateAdapter.startOf(minDate, "month");
+    const maxMonth = dateAdapter.startOf(maxDate, "month");
+    if (dateAdapter.compare(targetMonth, minMonth) < 0) {
+      targetMonth = minMonth;
+    } else if (dateAdapter.compare(targetMonth, maxMonth) > 0) {
+      targetMonth = maxMonth;
+    }
+
+    const lastVisibleMonth = dateAdapter.add(visibleMonth, {
+      months: numberOfVisibleMonths - 1,
+    });
+    if (dateAdapter.compare(targetMonth, visibleMonth) < 0) {
+      onVisibleMonthChange(null, targetMonth);
+    } else if (dateAdapter.compare(targetMonth, lastVisibleMonth) > 0) {
+      // Start a range at the selected month. For a single date, move only
+      // far enough to make the selected month the last one in the grid.
+      const firstMonth =
+        selectionVariant === "range"
+          ? targetMonth
+          : dateAdapter.subtract(targetMonth, {
+              months: numberOfVisibleMonths - 1,
+            });
+      onVisibleMonthChange(null, firstMonth);
+    }
+  }, [dateToTrack]);
+
+  return {
+    focusedDate: calendarGridFocused.current ? focusedDate : null,
+    handleFocusedDateChange,
+  };
 }
