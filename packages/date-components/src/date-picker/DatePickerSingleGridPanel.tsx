@@ -10,7 +10,6 @@ import {
   StackLayout,
   useBreakpoint,
   useControlled,
-  useIsomorphicLayoutEffect,
 } from "@salt-ds/core";
 import type { DateFrameworkType } from "@salt-ds/date-adapters";
 import { useComponentCssInjection } from "@salt-ds/styles";
@@ -21,7 +20,6 @@ import {
   forwardRef,
   type SyntheticEvent,
   useCallback,
-  useRef,
   useState,
 } from "react";
 import {
@@ -43,6 +41,7 @@ import {
 } from "./DatePickerContext";
 import { useDatePickerOverlay } from "./DatePickerOverlayProvider";
 import datePickerPanelCss from "./DatePickerPanel.css";
+import { useGridPanelFocus } from "./useGridPanelFocus";
 
 /**
  * Base props for the DatePickerPanel grid components.
@@ -232,11 +231,6 @@ export const DatePickerSingleGridPanel = forwardRef(
       state: "visibleMonth",
     });
 
-    const [focusedDate, setFocusedDate] = useState<DateFrameworkType | null>(
-      null,
-    );
-    const calendarGridFocused = useRef(false);
-
     const handleSelectionChange = useCallback(
       (
         event: SyntheticEvent,
@@ -263,52 +257,6 @@ export const DatePickerSingleGridPanel = forwardRef(
         onVisibleMonthChange?.(event, newVisibleMonth as DateFrameworkType);
       },
       [onVisibleMonthChange],
-    );
-
-    const handleFocusedDateChange = useCallback(
-      (
-        event: SyntheticEvent | null,
-        newFocusedDate: DateFrameworkType | null,
-      ) => {
-        setFocusedDate(newFocusedDate);
-        if (!newFocusedDate) {
-          onFocusedDateChange?.(event, newFocusedDate);
-          return;
-        }
-
-        const startOfFocusedMonth = dateAdapter.startOf(
-          newFocusedDate,
-          "month",
-        );
-        const lastVisibleMonth = dateAdapter.add(visibleMonth, {
-          months: responsiveNumberOfVisibleMonths - 1,
-        });
-
-        const isBeforeVisibleMonth =
-          dateAdapter.compare(startOfFocusedMonth, visibleMonth) < 0;
-        const isAfterLastVisibleMonth =
-          dateAdapter.compare(startOfFocusedMonth, lastVisibleMonth) > 0;
-
-        if (isBeforeVisibleMonth) {
-          handleVisibleMonthChange(event, startOfFocusedMonth);
-        } else if (isAfterLastVisibleMonth) {
-          const newLastVisibleMonth = dateAdapter.subtract(
-            startOfFocusedMonth,
-            {
-              months: responsiveNumberOfVisibleMonths - 1,
-            },
-          );
-          handleVisibleMonthChange(event, newLastVisibleMonth);
-        }
-        onFocusedDateChange?.(event, newFocusedDate as DateFrameworkType);
-      },
-      [
-        dateAdapter,
-        handleVisibleMonthChange,
-        onFocusedDateChange,
-        responsiveNumberOfVisibleMonths,
-        visibleMonth,
-      ],
     );
 
     const getNextFocusedDate = useCallback(() => {
@@ -392,62 +340,23 @@ export const DatePickerSingleGridPanel = forwardRef(
       timezone,
     ]);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: only run when overlay focus changes
-    useIsomorphicLayoutEffect(() => {
-      // Called when the overlay opens or the focus shifts between trigger and overlay
-      if (focused && !calendarGridFocused.current) {
-        setFocusedDate((prevFocusedDate: DateFrameworkType | null) => {
-          if (!prevFocusedDate) {
-            return getNextFocusedDate();
-          }
-          return prevFocusedDate;
-        });
-      }
-      calendarGridFocused.current = focused;
-    }, [focused]);
-
-    // Adjust visibleMonth when selectedDate changes (e.g. user types in the input)
-    // Clamps to min/max so the calendar always shows a valid month.
-    // Uses handleVisibleMonthChange so onVisibleMonthChange fires for userland.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: only respond to selectedDate changes
-    useIsomorphicLayoutEffect(() => {
-      if (!selectedDate || !dateAdapter.isValid(selectedDate)) {
-        return;
-      }
-      let targetMonth = dateAdapter.startOf(selectedDate, "month");
-
-      // Clamp to min/max date range
-      const startOfMinMonth = dateAdapter.startOf(minDate, "month");
-      const startOfMaxMonth = dateAdapter.startOf(maxDate, "month");
-      if (dateAdapter.compare(targetMonth, startOfMinMonth) < 0) {
-        targetMonth = startOfMinMonth;
-      } else if (dateAdapter.compare(targetMonth, startOfMaxMonth) > 0) {
-        targetMonth = startOfMaxMonth;
-      }
-
-      const lastVisibleMonth = dateAdapter.add(visibleMonth, {
-        months: responsiveNumberOfVisibleMonths - 1,
-      });
-
-      const isBeforeVisibleMonth =
-        dateAdapter.compare(targetMonth, visibleMonth) < 0;
-      const isAfterLastVisibleMonth =
-        dateAdapter.compare(targetMonth, lastVisibleMonth) > 0;
-
-      if (isBeforeVisibleMonth) {
-        handleVisibleMonthChange(null, targetMonth);
-      } else if (isAfterLastVisibleMonth) {
-        const newVisibleMonth = dateAdapter.subtract(targetMonth, {
-          months: responsiveNumberOfVisibleMonths - 1,
-        });
-        handleVisibleMonthChange(null, newVisibleMonth);
-      }
-    }, [selectedDate]);
+    const { focusedDate, handleFocusedDateChange } = useGridPanelFocus({
+      selectionVariant: "single",
+      dateToTrack: selectedDate,
+      minDate,
+      maxDate,
+      focused,
+      getNextFocusedDate,
+      visibleMonth,
+      numberOfVisibleMonths: responsiveNumberOfVisibleMonths,
+      onVisibleMonthChange: handleVisibleMonthChange,
+      onFocusedDateChange,
+    });
 
     const calendarProps = {
       visibleMonth,
       focusedDateRef: initialFocusRef,
-      focusedDate: calendarGridFocused?.current ? focusedDate : null,
+      focusedDate,
       hoveredDate,
       isDayHighlighted,
       isDayUnselectable,
