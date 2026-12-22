@@ -1,0 +1,5 @@
+[class*="ag-theme-salt"] .ag-row.important-row {
+  --ag-background-color: var(--salt-category-3-background);
+  --ag-data-background-color: var(--salt-category-3-background);
+  --ag-odd-row-background-color: var(--salt-category-3-background);
+}
