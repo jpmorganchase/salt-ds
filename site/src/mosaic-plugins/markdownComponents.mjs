@@ -10,9 +10,6 @@ const sourceRoot = new URL("../", import.meta.url);
 const repositoryExamples =
   "https://github.com/jpmorganchase/salt-ds/tree/main/site/src/examples";
 
-// Mosaic trims each converted child and joins adjacent rows without a separator.
-const keyboardRowStart = "<!-- KeyboardControl -->";
-
 function nameAttribute(attributes, name, fallback) {
   const value = attributes[name] ?? fallback;
   if (typeof value !== "string" || !/^[\w-]+$/.test(value)) {
@@ -64,6 +61,9 @@ export function createMarkdownComponents({
     propFiles.set(filename, { mtimeMs, size, data });
     return data;
   }
+
+  // Mosaic trims each converted child and joins adjacent rows without a separator.
+  const keyboardRowStart = "<!-- KeyboardControl -->";
 
   return {
     KeyboardControls({ children }) {
