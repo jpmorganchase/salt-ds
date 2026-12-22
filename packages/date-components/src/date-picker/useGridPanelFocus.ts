@@ -79,7 +79,9 @@ export function useGridPanelFocus({
   // biome-ignore lint/correctness/useExhaustiveDependencies: only run when overlay focus changes
   useIsomorphicLayoutEffect(() => {
     if (focused && !calendarGridFocused.current) {
-      setFocusedDate((previous) => previous ?? getNextFocusedDate());
+      setFocusedDate(
+        (previous: typeof focusedDate) => previous ?? getNextFocusedDate(),
+      );
     }
     calendarGridFocused.current = focused;
   }, [focused]);
