@@ -348,6 +348,96 @@ export function withClaudeImport(content) {
   return `${content.trimEnd()}${eol}${eol}${CLAUDE_IMPORT}${eol}`;
 }
 
+const CHECK_COMMAND = "salt-ds check --script-project";
+const SALT_CHECK_SCRIPT = "check:salt";
+// Match known command forms, rather than mentions inside another command.
+const RUNS_CHECK =
+  /^(?:salt-ds|node\s+(?:[^\s]+[/\\])?salt-ds\.mjs|npx\s+(?:salt-ds|@salt-ds\/cli(?:@[^\s]+)?))\s+check(?:\s|$)/;
+const LEGACY_CHECK = /^salt-ds check(?: --script-project)?$/;
+
+// npm scripts commonly chain commands with &&. Hide quoted and escaped
+// text first; an ampersand or CLI name there is not a shell command.
+function checkState(script) {
+  const unquoted = script.replace(
+    /"(?:\\.|[^"\\])*"|'[^']*'|[\\^]./g,
+    (literal) => "x".repeat(literal.length),
+  );
+  // Leave compound shell expressions alone. In particular, never replace a
+  // check-looking suffix inside a comment or a conditional branch.
+  if (/(?:^|\s)#|[\n\r"'(){}<>;|]/.test(unquoted)) return { ambiguous: true };
+  const commands = unquoted.split("&&").map((command) => command.trim());
+  if (commands.some((command) => command.includes("&")))
+    return { ambiguous: true };
+  return {
+    runsCheck: commands.some(
+      (command) =>
+        RUNS_CHECK.test(command) &&
+        !/(?:^|\s)(?:--help|-h)(?:\s|$)/.test(command),
+    ),
+    legacy:
+      LEGACY_CHECK.test(commands.at(-1)) && script.trim() !== CHECK_COMMAND,
+  };
+}
+
+function declares(manifest, name) {
+  return ["dependencies", "devDependencies", "optionalDependencies"].some(
+    (field) => manifest[field]?.[name],
+  );
+}
+
+/** The package.json whose script --script updates, read and parsed. */
+function readScriptTarget(project) {
+  const file = path.join(project, "package.json");
+  if (!existsSync(file)) {
+    throw new Error(`--script needs a package.json in ${project}`);
+  }
+  const text = readFileSync(file, "utf8");
+  try {
+    return { file, text, manifest: JSON.parse(text) };
+  } catch (error) {
+    throw new Error(`Cannot read ${file}: ${error.message}`);
+  }
+}
+
+/** Run Salt first so npm forwards trailing arguments to the original command. */
+function addCheckToScript({ target, name, check: checkOnly, log }) {
+  const { file, text, manifest } = target;
+  const current = manifest.scripts?.[name];
+  const { runsCheck, legacy } = current ? checkState(current) : {};
+  if (runsCheck && !legacy) {
+    log(`The ${name} script runs salt-ds check.`);
+    return 0;
+  }
+  if (checkOnly) {
+    log(`The ${name} script needs to run salt-ds check.`);
+    return 1;
+  }
+  const original = legacy
+    ? current
+        .trim()
+        .replace(/(?:^|\s*&&\s*)salt-ds check(?: --script-project)?\s*$/, "")
+    : current;
+  manifest.scripts = {
+    ...manifest.scripts,
+    [name]: original ? `${CHECK_COMMAND} && ${original}` : CHECK_COMMAND,
+  };
+  const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? "  ";
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  writeFileSync(
+    file,
+    `${JSON.stringify(manifest, null, indent).replace(/\n/g, eol)}${eol}`,
+  );
+  log(
+    `${current ? "Updated" : "Added"} the ${name} script to run salt-ds check.`,
+  );
+  if (!declares(manifest, "@salt-ds/cli")) {
+    log(
+      `Add @salt-ds/cli to devDependencies so the ${name} script can run salt-ds, for example with npm install --save-dev @salt-ds/cli.`,
+    );
+  }
+  return 0;
+}
+
 function parseArguments(args) {
   const options = { check: false, claude: true };
   for (let index = 0; index < args.length; index += 1) {
@@ -357,10 +447,11 @@ function parseArguments(args) {
     else if (arg === "--no-claude") options.claude = false;
     else if (arg === "--copilot") options.copilot = true;
     else if (arg === "--help" || arg === "-h") options.help = true;
-    else if (/^--(?:dir|project)(?:=|$)/.test(arg)) {
+    else if (/^--(?:dir|project|script)(?:=|$)/.test(arg)) {
       const [flag, ...inline] = arg.split("=");
       const value = inline.length > 0 ? inline.join("=") : args[++index];
       if (!value || value.startsWith("--")) {
+        if (flag === "--script") throw new Error("--script requires a value");
         throw new Error(`${flag} requires a path\n\n${USAGE}`);
       }
       options[flag.slice(2)] = value;
@@ -441,13 +532,52 @@ function coreCheck({ base, project, manifests }) {
   });
 }
 
-export function run(args, { log = console.log, cwd = process.cwd() } = {}) {
+export function run(
+  args,
+  { log = console.log, cwd = process.cwd(), suggestScript = false } = {},
+) {
   const options = parseArguments(args);
   if (options.help) {
     log(USAGE);
     return 0;
   }
   const project = path.resolve(cwd, options.project ?? options.dir ?? ".");
+  const { script: scriptName, check: checkOnly } = options;
+  // Validate the script target before writing any instruction files.
+  const target = scriptName ? readScriptTarget(project) : undefined;
+  if (target && scriptName !== SALT_CHECK_SCRIPT) {
+    const scripts = target.manifest.scripts ?? {};
+    if (
+      typeof scripts[scriptName] !== "string" ||
+      !scripts[scriptName].trim()
+    ) {
+      throw new Error(
+        `No existing ${scriptName} script in ${target.file}. Use --script ${SALT_CHECK_SCRIPT} for a dedicated Salt check.`,
+      );
+    }
+  }
+  const current = target?.manifest.scripts?.[scriptName];
+  if (typeof current === "string" && checkState(current).ambiguous) {
+    throw new Error(
+      `Cannot safely update the ${scriptName} script. Use --script ${SALT_CHECK_SCRIPT} for a dedicated Salt check.`,
+    );
+  }
+  const code = writeInstructions(options, { log, cwd, project });
+  if (target) {
+    return Math.max(
+      code,
+      addCheckToScript({ target, name: scriptName, check: checkOnly, log }),
+    );
+  }
+  if (suggestScript && !checkOnly) {
+    log(
+      "Use --script check:salt to create a dedicated check, or pass the name of an existing script to run Salt first.",
+    );
+  }
+  return code;
+}
+
+function writeInstructions(options, { log, cwd, project }) {
   const dir = path.resolve(cwd, options.dir ?? project);
   requireDirectory(project, "--project");
   requireDirectory(dir, "--dir");

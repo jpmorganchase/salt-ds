@@ -220,6 +220,26 @@ describe("salt-ds init", () => {
     });
   });
 
+  it.each([
+    { flags: ["--script="], option: "--script" },
+    { flags: ["--script"], option: "--script" },
+    { flags: ["--script", "--check"], option: "--script" },
+    { flags: ["--project", "--script", "typecheck", "."], option: "--project" },
+  ])(
+    "rejects a missing value for $option in $flags before writing files",
+    async ({ flags, option }) => {
+      const root = project();
+      const before = readManifest(root);
+      const { code, log } = await salt(root, ["init", ...flags]);
+
+      expect(code).toBe(2);
+      expect(log[0]).toContain(`${option} requires a`);
+      expect(readManifest(root)).toEqual(before);
+      expect(existsSync(path.join(root, "AGENTS.md"))).toBe(false);
+      expect(existsSync(path.join(root, "CLAUDE.md"))).toBe(false);
+    },
+  );
+
   it.each([{ flags: [] }, { flags: ["--check"] }])(
     "rejects a missing typecheck script with flags $flags without writing files",
     async ({ flags }) => {
