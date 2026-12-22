@@ -10,97 +10,78 @@ data:
 
 ## Basic
 
-`Input` is a single-line text field that accepts user input. It can be used in forms, search bars, or anywhere you need to capture user input.
+Use `Input` for a single line of text. Give it a [visible label](../form-field/examples#label) and set `defaultValue` if users have an initial value to edit.
 
 <LivePreview componentName="input" exampleName="Basic" />
 
+## Controlled
+
+Pass `value` and `onChange` to `Input` to control its value. Read the text from `event.currentTarget.value` in the change handler.
+
+<LivePreview componentName="input" exampleName="Controlled" />
+
 ## Variants
 
-The `Input` has three variants: primary, secondary and tertiary. Each variant adjusts the background color of the field, providing options to support the creation of a visual hierarchy. By selecting the appropriate variant, you can tailor the appearance of inputs to suit different contexts and design needs.
+Choose `primary`, `secondary` or `tertiary` to adjust the field’s background color. The default is `primary`.
 
 <LivePreview componentName="input" exampleName="Variants" />
 
 ## Bordered
 
-To style Input with a full border, set `bordered={true}`.
-
-We recommend this styling when the field uses the same fill color as the background (i.e., a primary fill color on a primary background).
+Set `bordered` to outline the field when its fill matches the surrounding background.
 
 <LivePreview componentName="input" exampleName="Bordered" />
 
 ## Disabled
 
-You can disable the input, resulting in no action when the user interacts with it.
+Use `disabled` when the field is unavailable. If users need to focus the field and copy its value, use a [read-only field](#read-only).
 
 <LivePreview componentName="input" exampleName="Disabled" />
 
 ## Read-only
 
-You can set `Input` to a read-only state. The user can't edit the value text in this state, but they can highlight and copy it.
-
-By default, a dash ('-') serves as the empty marker. You can customize this marker by using the `emptyReadOnlyMarker` prop if your application needs a different symbol.
-
-- Use the read-only state when the user needs the value for their flow or current task but cannot edit it, for example, because of user permissions.
+Set `readOnly` to let users review and copy a value without editing it. An empty read-only field displays an em dash (—) by default. Use `emptyReadOnlyMarker` to [customize the marker](./accessibility#empty-read-only-marker).
 
 <LivePreview componentName="input" exampleName="Readonly" />
 
 ## Placeholder
 
-You can use a placeholder to prompt user input if there's no default value.
-
-### Best practices
-
-Never use placeholder text to provide the user with contextual help since it will disappear when the user starts typing and doesn't meet minimum contrast requirements. Doing so is a WCAG failure.
-
-Instead, use helper text beneath the field to provide instructions or directions necessary to complete the field, and reserve the placeholder text to support the help message, or provide an example of the suggested content.
-
-You can find more information [in the W3C form instructions](https://www.w3.org/WAI/tutorials/forms/instructions/).
+Use a placeholder to show an example of what to enter. It disappears as users type, so keep the label visible and put essential instructions in [helper text](../form-field/examples#helper-text).
 
 <LivePreview componentName="input" exampleName="Placeholder" />
 
 ## Spellcheck
 
-Turn on automatic spellchecking using `inputProps`.
+Set `spellCheck` in `inputProps` to request spelling suggestions. Availability depends on the user's browser and settings.
 
 <LivePreview componentName="input" exampleName="Spellcheck" />
 
 ## Static adornments
 
-You can add custom adornments at the beginning or end of the Input field using the `startAdornment` and `endAdornment` props.
+Use `startAdornment` or `endAdornment` for text or icons beside the value. A fragment lets you combine an icon and a country code.
 
-Start adornments typically describe the purpose of the field (e.g., a phone number input, or a currency), while end adornments typically indicate a reveal of more information (e.g., using an arrow icon) or to trigger a new user interface (such as a date picker).
-
-You can use [text](/salt/components/text) and [icons](/salt/foundations/assets) to add Salt styled alphanumeric text or symbols as adornments. Wrap multiple start or end adornments in a parent container and pass them to the respective prop as a single fragment. Adornments can be dynamic, with their value depending on the current state.
-
-**Note:** Don't rely on static adornments for labelling, screen readers will not read them out.
+Include essential details, such as a currency or unit, in the label or helper text so screen reader users can identify them.
 
 <LivePreview componentName="input" exampleName="StaticAdornments" />
 
 ## Button adornments
 
-You can use [`Button`](/salt/components/button) at the beginning or end of the input field with the `startAdornment` and `endAdornment` props. Buttons can allow for custom interactivity within the input field itself or elsewhere in the app via the input field.
+Give each icon-only [`Button` an accessible name](../button/accessibility#accessible-name). Try clearing or restoring the report name. Both actions return focus to the input.
 
-Disable your interactive buttons or make them read-only should they match the state of the containing input field.
+When the field is read-only, disable actions that change the value. Actions such as copying it can remain available.
 
 <LivePreview componentName="input" exampleName="ButtonAdornments" />
 
 ## Validation
 
-Input can show validation states (warning, success and error) with the prop `validationStatus`.
+`Input` displays the status icon for the [validation state on `FormField`](../form-field/examples#validation). Explain the result in text so users can tell what to do.
 
-### Best practices
-
-- Use the error state to alert the user of a critical issue related to the input. This issue, which may jeopardize completion of the task, usually requires action from the user to resolve the error.
-- Display the warning state when you need to alert the user of a potential issue that won’t prevent them from continuing with a task but may cause errors if they don't address it.
+Shorten the report title to 30 characters or fewer to clear the error. A warning appears when fewer than five characters remain. Select **Show border** to compare the two styles.
 
 <LivePreview componentName="input" exampleName="Validation" />
 
 ## Text alignment
 
-Text has left alignment by default. Use the `textAlign` prop to change the alignment to “center” or “right.”
-
-Numeric values often have right alignment to make comparing them easier. However, sometimes number fields don't relate to each other or mix with text fields in a form, so left alignment may promote better visual flow. Consider your use case when deciding on input field alignment.
-
-You may choose to center-align an input field to bring emphasis to a value. However, this should be the exception, and you should use it sparingly.
+Text aligns left by default. Use `textAlign="right"` for numbers users need to compare. Reserve `textAlign="center"` for short values such as airport codes.
 
 <LivePreview componentName="input" exampleName="TextAlignment" />

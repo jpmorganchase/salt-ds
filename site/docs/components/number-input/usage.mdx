@@ -10,66 +10,48 @@ data:
 
 ## Using the component
 
-To avoid misleading users, set the width to correlate to the length of the value you’re expecting. For example, an input for a three-digit value shouldn't be wide enough to accommodate a sentence worth of characters. See forms pattern for more information on layout.
+[Size the field](/salt/patterns/forms#standard-layout) to fit the expected value. Allow room for signs, decimal places and any formatting the field applies.
 
 ### When to use
 
-- To adjust a value in small, precise increments or decrements, such as setting the quantity of items, adjusting a numerical setting, or specifying a time duration.
-- When the value has a clear minimum and maximum limit, and you want to prevent users from entering values outside this range.
-- When the input is purely numerical and does not require complex formatting.
-- If a user benefits from adjusting values without having to type them manually, especially on touch interfaces where typing can be cumbersome.
-- If there is a requirement to provide immediate visual feedback as the user adjusts the value, helping them understand the impact of their changes in real-time.
+- To enter an exact quantity or adjust it in [small steps](./examples#custom-steps) without typing.
+- When the value must fall within a range. Set `min` and `max` to flag out-of-range values, or add [`clamp`](./examples#clamp-behavior) to correct them on blur.
 
 ### When not to use
 
-- When users need the flexibility to enter any (subjective) value, including those outside a predefined range. Instead, use [Input](/salt/components/input) or [Multiline input](/salt/components/multiline-input).
-- When users need to select a single date or select a date range, between a start and end date. Instead, use [Date input](/salt/components/date-input).
-- When users need to select an item from a large list of options without scrolling. Instead, use [Combo box](/salt/components/combo-box).
-- To choose one value from a set of five to ten options that does not require filtering. Instead, use [Dropdown](/salt/components/dropdown).
+- For free text, use [`Input`](/salt/components/input/usage#when-to-use) or [`MultilineInput`](/salt/components/multiline-input/usage#when-to-use).
+- For an approximate value on a scale, such as a volume level, use [`Slider`](/salt/components/slider/usage#when-to-use).
+- For a date or date range, use a [date input](/salt/components/date-input/usage#when-to-use).
+- To find an item in a long list by typing, use [`ComboBox`](/salt/components/combo-box/usage#when-to-use).
+- To choose one value from a short list of options that doesn't need filtering, use [`Dropdown`](/salt/components/dropdown/usage#when-to-use).
 
 ### Accepted characters
 
-By default:
-
-- The `NumberInput` component accepts numeric digits 0-9, decimal point (.), plus sign (+) and minus sign (-).
-- Note it does not accept the character e, which is allowed in native HTML `type="number"` inputs to represent exponential notation. This design choice ensures that all input values remain simple numerical values without exponential formatting.
-- For consistent number input interaction in your application, use `NumberInput` rather than `Input` with `type="number"`.
+By default, `NumberInput` accepts digits, a decimal point and plus or minus signs. It doesn't accept exponential notation such as `1e3`.
 
 ### Controlled/uncontrolled
 
-Just like native input elements in React, number inputs can be controlled or uncontrolled. By default a number input is uncontrolled. Use the `defaultValue` prop to control the default value of the number input.
-
-If you want to control the value of the number input:
-
-- Use the `value` prop to provide the current value.
-- Keep the draft string in sync with `onChange`, including when `clamp` corrects it on blur.
-- Use `onNumberChange` to receive committed numbers, not to synchronize the draft. For example, if the last commit was `5` and a correction produces `5.0`, `onNumberChange` can report `5` again. If the correction produces `5`, only `onChange` reports the corrected draft.
+Use `defaultValue` for an initial value. To control the input, pass `value` and update it with [`onChange`](#listening-to-changes).
 
 ### Custom parsers
 
-The default parser, parses signed decimal numbers.
-
-A custom parser can parse an entered string value and should return back the parsed `number`, `NaN` or `null` if the string is empty.
-
-To render a custom value such as `25K` or partial value `25,` return back `NaN` and the entered value renders as-typed.
+The default parser accepts signed decimal numbers. If you supply a custom `parse` function, return a number for a complete value, `null` for empty text and `NaN` for text you can't parse.
 
 ### Custom formatters
 
-The default formatter, supports signed decimal numbers.
-
-A custom formatter can be provided through the `format` prop.
-
-Formatting does not occur, whilst the input has focus and is being edited.
+Use `format` to change how the number appears outside editing, for example to add [thousands separators](./examples#thousands-separator). Pair it with a `parse` function that understands the formatted value.
 
 ### Ignoring invalid characters
 
-The `pattern` callback lets you control which input values are accepted. Provide a function that returns `true` for valid input and `false` for invalid input. When the user types, only values that match your pattern are allowed; others are ignored.
-
-By default the accepted characters must match a signed decimal numbers, eg. +23.456
+When you supply a [custom input pattern](./examples#custom-input-pattern), return `true` to accept an edit. Allow partial values that users need while typing, such as the minus sign at the start of a negative number.
 
 ### Listening to changes
 
-`onChange` reports changes to the input string, including corrections on blur. On increment, decrement, or blur, `onNumberChange` fires if the resulting input string differs from the last committed string. It reports the committed number, or `null` when there is no valid number to commit.
+Use the second argument of `onChange(event, value)` to keep the draft text in sync with accepted edits and corrections on blur. To observe raw edits, including values that `pattern` rejects, use `inputProps.onChange`.
+
+Use `onNumberChange` for the number committed on increment, decrement or blur. It fires when the committed text changes, even if the number stays the same, such as when `5` becomes `5.0`. It reports `null` when the text is empty or can't be parsed.
+
+If users can submit with <kbd>Enter</kbd>, [validate the current text on submit](/salt/getting-started/form-integration#numberinput).
 
 ## Props
 

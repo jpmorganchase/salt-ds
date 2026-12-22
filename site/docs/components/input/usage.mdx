@@ -10,15 +10,18 @@ data:
 
 ## Using the component
 
-To avoid misleading users, set the width to correlate to the length of the answer you’re expecting. For example, an input for a three-digit value shouldn't be wide enough to accommodate a sentence worth of characters. See [forms pattern](/salt/patterns/forms) for more information on layout.
+[Size the field](/salt/patterns/forms#standard-layout) to fit the expected answer. For example, a postal code usually needs less space than a street address.
 
 ### When to use
 
 To ask a user a subjective question to which user responses will vary and the length of their answer is likely to be less than a single line.
 
+For a value in a set format, such as a phone number, card number or postal code, [format the value when the user leaves the field](/salt/patterns/formatted-input#formatting-behavior).
+
 ### When not to use
 
-When the content is likely to exceed a single line. Instead, use [`MultilineInput`](/salt/components/multiline-input). Input field width and height should always reflect the amount of content expected in the field.
+- When the answer may span several lines, use [`MultilineInput`](/salt/components/multiline-input/usage#when-to-use).
+- When users enter an exact number within a set range, such as a quantity of items, use [`NumberInput`](/salt/components/number-input/usage#when-to-use).
 
 ## Import
 

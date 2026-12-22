@@ -1,52 +1,24 @@
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
-  type DateInputSingleDetails,
   DatePicker,
   DatePickerOverlay,
   DatePickerSingleGridPanel,
   DatePickerSingleInput,
   DatePickerTrigger,
-  type SingleDateSelection,
-  useLocalization,
 } from "@salt-ds/date-components";
-import { type ReactElement, type SyntheticEvent, useCallback } from "react";
 
-export const Single = (): ReactElement => {
-  const { dateAdapter } = useLocalization();
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: SingleDateSelection | null,
-      details: DateInputSingleDetails | undefined,
-    ) => {
-      const { value, errors } = details || {};
-      console.log(
-        `Selected date: ${dateAdapter.isValid(date) ? dateAdapter.format(date, "DD MMM YYYY") : date}`,
-      );
-      if (errors?.length) {
-        console.log(
-          `Error(s): ${errors
-            .map(({ type, message }) => `type=${type} message=${message}`)
-            .join(",")}`,
-        );
-        if (value) {
-          console.log(`Original Value: ${value}`);
-        }
-      }
-    },
-    [dateAdapter],
-  );
-
+export const Single = () => {
   return (
-    <DatePicker
-      selectionVariant="single"
-      onSelectionChange={handleSelectionChange}
-    >
-      <DatePickerTrigger>
-        <DatePickerSingleInput />
-      </DatePickerTrigger>
-      <DatePickerOverlay>
-        <DatePickerSingleGridPanel />
-      </DatePickerOverlay>
-    </DatePicker>
+    <FormField style={{ width: "256px" }}>
+      <FormFieldLabel>Select a date (DD MMM YYYY)</FormFieldLabel>
+      <DatePicker selectionVariant="single">
+        <DatePickerTrigger>
+          <DatePickerSingleInput />
+        </DatePickerTrigger>
+        <DatePickerOverlay>
+          <DatePickerSingleGridPanel />
+        </DatePickerOverlay>
+      </DatePicker>
+    </FormField>
   );
 };

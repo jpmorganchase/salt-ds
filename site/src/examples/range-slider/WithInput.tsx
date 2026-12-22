@@ -1,139 +1,106 @@
 import {
-  FlexLayout,
   FormField,
+  FormFieldHelperText,
   FormFieldLabel,
+  GridLayout,
   NumberInput,
   RangeSlider,
-  useId,
 } from "@salt-ds/core";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useEffect,
-  useState,
-} from "react";
+import { useState } from "react";
 
-const accessibleTextStyles: React.CSSProperties = {
-  position: "absolute",
-  height: "1px",
-  width: "1px",
-  padding: "0",
-  margin: "-1px",
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
-  whiteSpace: "nowrap",
-  borderWidth: "0",
-};
+const min = -50;
+const max = 50;
 
-const validateSingle = (value: number, bounds: [number, number]) => {
-  if (Number.isNaN(value)) return false;
-  if (value < bounds[0] || value > bounds[1]) return false;
-  return true;
-};
+function parse(text: string) {
+  if (!text) return null;
+  const value = Number(text);
+  // Keep a nonzero fraction invalid if conversion rounds it to a whole number.
+  if (Number.isInteger(value) && /\.\d*[1-9]/.test(text)) return Number.NaN;
+  return value;
+}
 
-const validateRange = (values: [number, number], bounds: [number, number]) => {
-  if (values.length !== 2) return false;
-  const [min, max] = values;
-  const minValid = validateSingle(min, bounds);
-  const maxValid = validateSingle(max, bounds);
-  if (!minValid || !maxValid) return false;
-  if (min > max) return false;
-  return true;
-};
-
-const bounds: [number, number] = [-50, 50];
-
-const RangeWithInput = () => {
-  const [value, setValue] = useState<[number, number]>([-10, 20]);
-  const [minInputValue, setMinInputValue] = useState<string>("10");
-  const [maxInputValue, setMaxInputValue] = useState<string>("20");
-  const [validationStatus, setValidationStatus] = useState<undefined | "error">(
-    undefined,
-  );
-  const minimumInputLabel = useId();
-  const maximumInputLabel = useId();
-
-  useEffect(() => {
-    const valid = validateRange(value, bounds);
-    setValidationStatus(valid ? undefined : "error");
-    if (valid) {
-      setValue(value);
-    }
-  }, [value]);
-
-  const handleMinInputChange = (
-    _event: SyntheticEvent | null,
-    newInputValue: string,
-  ) => {
-    setMinInputValue(newInputValue);
-    const newSliderValue = [...value];
-    newSliderValue[0] = Number.parseFloat(newInputValue);
-    setValue(newSliderValue as [number, number]);
+function inputProps(text: string, error?: string) {
+  const value = parse(text);
+  return {
+    "aria-invalid": !!error,
+    "aria-valuenow":
+      value !== null && Number.isFinite(value) ? value : undefined,
   };
+}
 
-  const handleMaxInputChange = (
-    _event: SyntheticEvent | null,
-    newInputValue: string,
-  ) => {
-    setMaxInputValue(newInputValue);
-    const newSliderValue = [...value];
-    newSliderValue[1] = Number.parseFloat(newInputValue);
-    setValue(newSliderValue as [number, number]);
-  };
+function validate(first: string, last: string) {
+  const start = parse(first) ?? Number.NaN;
+  const end = parse(last) ?? Number.NaN;
+  const inRange = (value: number) =>
+    Number.isInteger(value) && value >= min && value <= max;
+  const hint = "Enter a whole number from -50 to 50.";
+  const startError = !inRange(start) ? hint : undefined;
+  const endError = !inRange(end) ? hint : undefined;
+  if (startError || endError) return { start: startError, end: endError };
+  if (start > end)
+    return { start: "Enter a minimum no higher than the maximum." };
+  return { range: [start, end] as [number, number] };
+}
 
-  const handleSliderChange = (
-    _e: SyntheticEvent<unknown> | Event,
-    value: [number, number],
-  ) => {
-    setValue(value);
-    setMinInputValue(value[0].toString());
-    setMaxInputValue(value[1].toString());
-  };
+export const WithInput = () => {
+  const [range, setRange] = useState<[number, number]>([-10, 20]);
+  const [[start, end], setInputs] = useState(range.map(String));
+  const errors = validate(start, end);
+
+  function edit(first: string, last: string) {
+    setInputs([first, last]);
+    const { range } = validate(first, last);
+    if (range) setRange(range);
+  }
 
   return (
-    <FormField style={{ width: "80%" }}>
-      <FormFieldLabel>RangeSlider with Input</FormFieldLabel>
-      <FlexLayout gap={1} align="center">
-        <span aria-hidden style={accessibleTextStyles} id={minimumInputLabel}>
-          Minimum
-        </span>
+    <GridLayout
+      gap={1}
+      columns={{ xs: 1, sm: "9em minmax(0, 1fr) 9em" }}
+      style={{ width: "100%", maxWidth: "40em" }}
+    >
+      <FormField validationStatus={errors.start ? "error" : undefined}>
+        <FormFieldLabel>Minimum (°C)</FormFieldLabel>
         <NumberInput
-          placeholder={minInputValue}
-          value={minInputValue}
-          style={{ flex: 1 }}
-          textAlign="center"
-          min={bounds[0]}
-          max={bounds[1]}
-          aria-labelledby={minimumInputLabel}
-          onChange={handleMinInputChange}
-          validationStatus={validationStatus}
+          min={min}
+          max={max}
+          value={start}
+          parse={parse}
+          format={(text) => (text.includes("e") ? start : text)}
+          onChange={(_, text) => edit(text, end)}
+          inputProps={inputProps(start, errors.start)}
         />
+        {errors.start && (
+          <FormFieldHelperText>{errors.start}</FormFieldHelperText>
+        )}
+      </FormField>
+      <FormField>
+        <FormFieldLabel>Temperature range (°C)</FormFieldLabel>
         <RangeSlider
-          style={{ flex: "100%" }}
-          min={bounds[0]}
-          max={bounds[1]}
-          minLabel="-50"
-          maxLabel="50"
-          value={value}
-          onChange={handleSliderChange}
+          min={min}
+          max={max}
+          minLabel={String(min)}
+          maxLabel={String(max)}
+          value={range}
+          onChange={(_, next) => {
+            setRange(next);
+            setInputs(next.map(String));
+          }}
         />
-        <span aria-hidden style={accessibleTextStyles} id={maximumInputLabel}>
-          Maximum
-        </span>
+      </FormField>
+      <FormField validationStatus={errors.end ? "error" : undefined}>
+        <FormFieldLabel>Maximum (°C)</FormFieldLabel>
         <NumberInput
-          placeholder={`${maxInputValue}`}
-          value={maxInputValue}
-          style={{ flex: 1 }}
-          textAlign="center"
-          min={bounds[0]}
-          max={bounds[1]}
-          aria-labelledby={maximumInputLabel}
-          onChange={handleMaxInputChange}
-          validationStatus={validationStatus}
+          min={min}
+          max={max}
+          value={end}
+          parse={parse}
+          format={(text) => (text.includes("e") ? end : text)}
+          onChange={(_, text) => edit(start, text)}
+          inputProps={inputProps(end, errors.end)}
         />
-      </FlexLayout>
-    </FormField>
+        {errors.end && <FormFieldHelperText>{errors.end}</FormFieldHelperText>}
+      </FormField>
+    </GridLayout>
   );
 };
-
-export const WithInput = (): ReactElement => <RangeWithInput />;

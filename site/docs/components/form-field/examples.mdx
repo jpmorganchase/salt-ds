@@ -8,138 +8,97 @@ data:
   $ref: ./#/data
 ---
 
-All examples demonstrate Salt form controls inside the form field, including [`Input`](../input), [`Checkbox`](../checkbox) and [`RadioButton`](../radio-button). These components are available as part of the Salt component library in addition to `FormField`.
-
 ## Default
 
-A form field is a wrapper for UI controls typically found in a form (for example, [`Input`](../input), [`Combobox`](../combo-box) or [`RadioButton`](../radio-button)). Form fields make these controls accessible by providing them with a visible label, validation control, states and descriptive text elements.
+Use `FormField` to give a control a visible label and describe what users should enter.
 
 <LivePreview componentName="form-field" exampleName="Default" />
 
 ## Disabled
 
-You can disable a form field via the prop `disabled`.
-
-- Apply the prop to the field, not the control it contains, for expected results.
-- You'd typically disable a form field if the context or required permissions prevent the user from interacting with a field.
-- Text contrast isn't WCAG AA compliant; an editable field is only in the disabled state if the field isn't relevant at the time.
+Set `disabled` on `FormField` when users can't interact with a field, for example because they lack permission. If users still need to read or copy the value, use a [read-only field](#read-only) so the text stays legible.
 
 <LivePreview componentName="form-field" exampleName="Disabled" />
 
 ## Helper text
 
-Form Field can display helper text using the `FormFieldHelperText` component:
-
-### Best practices
-
-- Use helper text to provide additional guidance to users, such as an instruction (when it’s not obvious what action the user must take) or if you need to show an example of acceptable formats to increase the likelihood of successful entry.
-- Keep your form label short by moving guidance to the helper text.
+Use `FormFieldHelperText` to show an instruction or an example of the expected format. Keep the label short.
 
 <LivePreview componentName="form-field" exampleName="HelperText" />
 
 ## Label
 
-Form fields provides a visible label which you should use to describe the form control in the field. The label is above the form control by default. Display the label via the `FormFieldLabel` component:
-
-- Users should be able to easily scan the label, which should be no more than three words long.
-- Use the label to describe the information or data the field is collecting (e.g., Name, Location, Currency).
-- Use `FormFieldHelperText` to provide additional information and context to help the user complete the field.
+Use `FormFieldLabel` to describe what users should enter, ideally in three words or fewer. Labels appear above the control by default and wrap if they need more space.
 
 <LivePreview componentName="form-field" exampleName="Label" />
 
 ## Label placement left
 
-You can position the form field label to the left of the form control via the prop `labelPlacement`:
-
-- Place your label to the left of the control if your application has limitations in vertical real estate or you have a very data-heavy, dense form that should show as many fields visible as possible without scrolling.
+To save vertical space, [place labels beside their controls](/salt/patterns/forms#left-placement). Set `labelPlacement="left"` for left-aligned text, as shown here, or `labelPlacement="right"` for right-aligned text. Both keep the label to the left of the control.
 
 <LivePreview componentName="form-field" exampleName="LabelLeft" />
 
 ## Label as question
 
-You can style form field labels with a different intent by setting the `intent` prop. Use “sentence” intent for sentences and questions. See more about [displaying labels](/salt/patterns/forms#label-vs-question).
+Set `intent="sentence"` on `FormFieldLabel` for a [full question](/salt/patterns/forms#question).
 
 <LivePreview componentName="form-field" exampleName="LabelQuestion" />
 
 ## Multiple children
 
-You can display multiple controls within a single form field. Wrap the controls in `StackLayout` for the correct styling.
+When two inputs share a field label, give each one a distinct visible name. Here, `aria-labelledby` adds “Minimum” or “Maximum” to “Order quantity” for screen reader users.
 
 <LivePreview componentName="form-field" exampleName="MultipleChildren" />
 
 ## Necessity label
 
-If a field is necessary, you can mark it with a "Required”, “Optional” or “\*” indicator using the `necessity` prop.
+Set `necessity="required"`, `necessity="asterisk"` or `necessity="optional"` to display “Required”, “\*” or “Optional” beside the label. This example compares both ways to mark required fields. Choose one convention for your form and explain an asterisk before the first field.
+
+If a required field is empty when users submit the form, [explain how to correct the error](/salt/getting-started/form-integration#validation-and-accessible-feedback).
 
 <LivePreview componentName="form-field" exampleName="NecessityLabel" />
 
 ## Read-only
 
-You can set a form field as read-only via the prop `readOnly`:
-
-- Apply the prop to the field, not the control it contains, for expected results.
-- Set the field to read-only if you’re displaying predefined, non-editable values, e.g., entry populated and fixed by template selection.
-- Test must adhere to WCAG AA text contrast for legibility; read-only field content is always relevant to the form, but users cannot change it.
+Set `readOnly` on `FormField` to show a value users can review but can't change. Make sure the text meets WCAG AA contrast requirements.
 
 <LivePreview componentName="form-field" exampleName="Readonly" />
 
 ## Validation
 
-Form fields can show validation states (warning, success, error) with the prop `validationStatus`:
+Use an error when users must correct a value to continue, a warning when they can proceed despite a potential problem, and success to confirm a valid entry. Explain the result in text so users can understand it without seeing the icon or color.
 
-- Apply the prop to the field, not the control it contains, for expected results.
-- Use the error state to alert the user of a critical issue related to the field entry. This issue, which may jeopardize completion of the task, usually requires action from the user to resolve it.
-- Display the warning state when you need to alert the user of a potential issue that won’t prevent them from continuing with the task, but may cause errors if they don't address it.
+Try correcting the email address. Editing the display name or username clears the previous feedback until the new value can be checked.
 
 <LivePreview componentName="form-field" exampleName="Validation" />
 
 ## With controls
 
-Form fields can wrap any Salt UI control typically found in a form, such as [`Input`](../input), [`Checkbox`](../checkbox) and [`ComboBox`](../combo-box) components. This example shows radio button, checkbox and switch controls used within a form field.
-
-- Form fields don't have primary and secondary variants. Any variants apply to the field controls contained within the form field, and you can display them via the component's `variant` prop if supported.
+Use a [radio button group](../radio-button/examples#form-field-compatibility) for one choice, a [checkbox group](../checkbox/examples#form-field-compatibility) for several choices or a [switch](../switch/examples#switch) for an on/off setting. Try selecting a deal owner or a fee type to clear the group's error.
 
 <LivePreview componentName="form-field" exampleName="WithControls" />
 
 ## Grouped with left aligned label placement
 
-Wrap multiple form fields in [`StackLayout`](../layouts/stack-layout) to form a group:
-
-- Use the same label placement on each field.
-- Spread grouped props on the form fields to reduce code repetition.
-- Set `role="group"` or `as="fieldset"` on the layout component for accessibility. If using a fieldset, you should override browser fieldset styling.
-
-This example shows a group with the fields `labelPlacement` props set to "left":
+Use the same label placement for related fields. Here, the labels align along the left edge so you can scan them together.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithLabelLeft" />
 
 ## Grouped with top aligned label placement
 
-Wrap multiple form fields in [`StackLayout`](../layouts/stack-layout) to form a group.
-
-- Use the same label placement on each field.
-- Spread grouped props on the Form Fields to reduce code repetition.
-- Set `role="group"` or `as="fieldset"` on the layout component for accessibility. If using a fieldset, you should override browser fieldset styling.
-
-This example shows a group with the fields `labelPlacement` props set to "top".
+Placing each label above its control leaves more space for longer labels and narrow screens.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithLabelTop" />
 
 ## Grouped with right aligned label placement
 
-Wrap multiple form fields in [`StackLayout`](../layouts/stack-layout) to form a group.
-
-- Use the same label placement on each field.
-- Spread grouped props on the form fields to reduce code repetition.
-- Set `role="group"` or `as="fieldset"` on the layout component for accessibility. If using a fieldset, you should override browser fieldset styling.
-
-This example shows a group with the fields `labelPlacement` props set to "right".
+Right-align the text to keep labels of different lengths close to their controls.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithLabelRight" />
 
 ## Grouped with multiple columns
 
-Use multiple [stack layouts](../layouts/stack-layout) inside a group to create a multiple column layout.
+The legend “Mailing address” gives the fields a shared name. The inner [`StackLayout`](../layouts/stack-layout/examples#responsive-layout) places City, State and ZIP code side by side when there's room and stacks them on narrow screens.
 
 <LivePreview
   componentName="form-field"
@@ -148,12 +107,12 @@ Use multiple [stack layouts](../layouts/stack-layout) inside a group to create a
 
 ## Grouped with empty slot
 
-Use [`GridLayout`](../layouts/grid-layout) within a group to create multiple columns where empty slots may be present.
+Use [`GridLayout`](../layouts/grid-layout/examples#columns-and-rows) to align fields across columns when a row has an empty slot.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithEmptySlot" />
 
 ## Grouped with variant
 
-Grouped form fields should all have the same variant. Set the same `variant` prop on each field. To avoid code repetition, spread the props onto the fields.
+Use the same variant for related controls. This example sets `variant="secondary"` on the inputs.
 
 <LivePreview componentName="form-field" exampleName="GroupedWithVariant" />

@@ -12,26 +12,19 @@ data:
 
 ### When to use
 
-- To enable users to upload single or multiple files from a native file browser.
-- To enable users to attach supporting files to a form.
+Use `FileDropZone` to let users [select one or more files](./examples#default), for example to attach receipts to an expense report.
 
 ### When not to use
 
-- To display upload progress, file listing and management. This is a simple component that only provides an upload zone. Instead, use [`Dialog`](../dialog) as a starting point to create a more comprehensive file interface.
+To show how much of a file has uploaded, use a [progress indicator](../progress/examples#with-progressing-value).
 
 ### Composition
 
-- When composing the file drop zone, consider using `FileDropZoneIcon` to inform users about the current status. You can show an upload icon when the user has not yet uploaded an item, or a status icon that communicates the current upload status.
-- We recommend passing a header to the component to indicate the expected action, such as "drop files here."
-- You can customize the `FileDropZoneTrigger`'s text by passing `children` into the component.
-- Communicate any requirements, such as maximum file size and type restrictions as validation text, before the user uploads their file. If the upload fails, clearly explain the reason why and how to resolve it.
+Keep the browse button available so users can select files with a keyboard. To customize its label, pass text to `FileDropZoneTrigger` as `children`.
 
 ### Validation and acceptance criteria
 
-- You can specify acceptable file types with `FileDropZoneTrigger`'s `accept` prop. The prop doesn't validate the selected files' types. Instead, it provides the acceptable types to the browser, which can guide users toward selecting the correct file types.
-- Make sure that the acceptance criteria is backed up by appropriate validation. Use `FileDropZone`'s `onDrop` prop to validate the file types.
-- Inform users when files successfully upload to reassure them that the action has completed.
-- To inform users of the criteria, you can display custom validation text on the file drop zone. When uploaded files fail to meet the validation criteria, change the `state` prop to `"error"` so the file drop zone displays the error state.
+State any file type, size or count limits before users choose files. The `accept` prop on `FileDropZoneTrigger` guides the file picker. [Check both browsed and dropped files](./examples#validation) against the same criteria and validate them again on the server.
 
 ## Import
 

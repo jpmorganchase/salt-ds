@@ -10,16 +10,11 @@ data:
 
 ## Using the component
 
-The primary purpose of the system status is to provide information and, if necessary, prompt further action.
+Use `SystemStatus` for messages that affect the whole application. [Place it above the main content](./examples#placement) across the full width of the page.
 
-Always position the system status at the very top of the screen, spanning the full width of the page, and keep it visible while users scroll. See the [placement example](/salt/components/system-status/examples#placement) for more information.
+Remove the message when the issue is resolved or the information is no longer relevant.
 
-Remove it when:
-
-- The event that triggered it is resolved, such as when service is restored after an outage.
-- The information is no longer relevant, such as when scheduled maintenance has finished.
-
-To add actions, such as dismiss, use [`OnSolidButton`](/salt/components/button/examples#on-solid) within `SystemStatusActions`. If you add other components, it's the application team's responsibility to make sure they're accessible and meet color contrast requirements.
+If users can [take action](./examples#interactive), check the controls' contrast against the status background and [manage focus after dismissal](./accessibility#focus-after-dismissal).
 
 ### When to use
 
@@ -29,20 +24,18 @@ To add actions, such as dismiss, use [`OnSolidButton`](/salt/components/button/e
 
 ### When not to use
 
-- For inline messaging, or a notification that applies to the user’s current task or workflow. Instead, use [`Banner`](/salt/components/banner).
-- For low-priority notifications, such as an event in a peripheral application or workflow. Instead, use [`Toast`](/salt/components/toast).
-- To show the status of content in a container, such as when it's loading or has failed to load. Instead, use the [content status pattern](/salt/patterns/content-status).
-- When the notification requires immediate action and relates to the user’s current task. Instead, use [`Dialog`](/salt/components/dialog) to interrupt the user's workflow.
+- For feedback that needs to stay visible within the current task, use [`Banner`](../banner/usage#when-to-use).
+- For a brief, non-blocking update, use [`Toast`](../toast/usage#when-to-use).
+- To show that content is loading or failed to load in a container, use the [content status pattern](/salt/patterns/content-status#when-to-use).
+- When users must respond before continuing their current task, use [`Dialog`](../dialog/usage#when-to-use).
 
 ### Stacking
 
-Aim to display one system status at a time. If several system statuses are about the same event, such as a partial outage affecting several services, combine them into a single message with concise links to more detail. If system statuses about different events need to appear at the same time, stack them vertically in order of severity, from top to bottom: error, then warning, then info and success. Keep the stack as short as possible, so critical issues, such as a partial outage, aren't lost among less important ones. See the [responsive behavior guidance](/salt/components/system-status/accessibility#responsive-behavior) for stacks on small screens.
+Combine updates about the same event into one message with links to details. If several events need attention at once, stack the messages vertically with errors first, followed by warnings, info and success. Keep the stack short, especially on [small screens and at high zoom](./accessibility#responsive-behavior).
 
 ## Content
 
-A system status typically has one or two lines of text. Make content short, clear, and concise, allowing users to quickly understand the situation and/or next steps.
-
-If a title is needed, set `fontWeight="bolder"` on it, as shown in the [with title example](/salt/components/system-status/examples#with-title). See the [typography foundation](/salt/foundations/typography/) for more information.
+Explain what's happening and what users can do in one or two lines. If the message needs a [title](./examples#with-title), use `fontWeight="bolder"` to distinguish it from the supporting text.
 
 ## Import
 

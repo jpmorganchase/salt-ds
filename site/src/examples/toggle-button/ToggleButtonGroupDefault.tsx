@@ -7,7 +7,7 @@ import {
 import type { ReactElement } from "react";
 
 export const ToggleButtonGroupDefault = (): ReactElement => (
-  <ToggleButtonGroup>
+  <ToggleButtonGroup aria-label="Filter by urgency">
     <ToggleButton value="high">
       <UrgencyHighIcon aria-hidden />
       High

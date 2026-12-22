@@ -1,6 +1,6 @@
 import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { runAxeScan } from "~browser-test-utils/accessibility";
 import { renderWithSalt } from "~browser-test-utils/render";
 import * as megaMenuStories from "~stories/mega-menu/mega-menu.stories";
@@ -93,6 +93,21 @@ describe("Given a controlled MegaMenu", () => {
 });
 
 describe("Given a MegaMenu with onOpenChange", () => {
+  it("requests close once per Escape when the panel stays open", async () => {
+    const onOpenChange = vi.fn();
+    await renderWithSalt(<Controlled open onOpenChange={onOpenChange} />);
+    const link = page.getByRole("link", { name: "Digital Banking" });
+    await expect.element(link).toBeVisible();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(link).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
+  });
+
   it("reports opening and closing from the trigger", async () => {
     const onOpenChange = vi.fn();
     await renderWithSalt(<Controlled onOpenChange={onOpenChange} />);

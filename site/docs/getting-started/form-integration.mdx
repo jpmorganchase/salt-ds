@@ -1,0 +1,311 @@
+---
+title: Form integration
+description: "Submit the values users choose, show validation errors and keep edits when a save fails. Try examples with React 19 Actions and React Hook Form."
+layout: DetailTechnical
+sidebar:
+  label: Form integration
+---
+
+Use a native form, React 19 Actions or a form library to submit Salt controls. Your application decides when to validate fields and [how to show feedback](/salt/patterns/forms#choosing-feedback).
+
+## Validation and accessible feedback
+
+Give each field a visible label. When a value is invalid, set `validationStatus="error"` on [`FormField`](/salt/components/form-field/examples#validation) and explain how to correct it in `FormFieldHelperText`. If the error involves several fields, associate the message with the [group](/salt/components/form-field/accessibility#grouping-fields).
+
+Check that assistive technology can identify the invalid control and read its error message. Set `aria-invalid` through `inputProps` on [`Input`](/salt/components/input/examples#validation) or [`textAreaProps` on `MultilineInput`](/salt/components/multiline-input/usage#props).
+
+For editable date inputs, `validationStatus="error"` marks the field invalid. In a range, [identify which date needs correcting](/salt/components/date-picker/range-date-picker/examples#within-form-field) so users can keep the valid date.
+
+## Bind the value that the user is choosing
+
+For native form submission, set `type="submit"` on the `Button` and give each input a `name`. `FormData` omits disabled inputs and unchecked checkboxes and radio buttons.
+
+Named read-only inputs are submitted too. An empty read-only `Input` submits its [empty marker](/salt/components/input/accessibility#empty-read-only-marker) (an em dash by default). Set `emptyReadOnlyMarker=""` to submit an empty string.
+
+- For one choice from a small set of form options, use [`RadioButtonGroup`](/salt/components/radio-button/usage#when-to-use).
+- For [`Dropdown`](/salt/components/dropdown/usage#controlleduncontrolled) and [`ListBox`](/salt/components/list-box/usage#listbox), use `onSelectionChange` to keep track of the selected options. Add their stable identifiers to `FormData` so options with the same label stay distinct.
+- For dates, check whether your service expects the [displayed text or a parsed date](/salt/components/date-input/usage#setting-the-date).
+- For [`FileDropZone`](/salt/components/file-drop-zone/examples#default), keep both dropped and browsed files until submission. Append each file to `FormData` when you submit the form.
+
+### NumberInput
+
+Pressing <kbd>Enter</kbd> can submit the form before the field loses focus. If the user changes `1` to `57`, the last number reported by `onNumberChange` may still be `1`. Validate the [current text](/salt/components/number-input/usage#listening-to-changes) on submit.
+
+Enter a whole number from 1 to 100, then choose **Save** or press <kbd>Enter</kbd>. If you display formatted values, parse them with the same rules you use for the field.
+
+<LivePreview componentName="number-input" exampleName="QuantityForm" />
+
+### ComboBox
+
+Submit the identifiers of the selected options. A named combo box submits the search text, which can differ from the selection. In a single-select combo box, clear the previous selection if the user edits its label or ask them to choose again.
+
+For a required multiselect, check that the user has selected at least one option. Native `required` checks the search text, which can be empty after a selection or contain text without a selection. Use `<form noValidate>` only if your application validates every field.
+
+In a multiselect, <kbd>Enter</kbd> selects or deselects the active option without submitting the form. With the list closed, <kbd>Enter</kbd> can submit the form.
+
+Place this field inside a form. Each selection adds a hidden input, so `formData.getAll("color")` returns the selected IDs even when the search text changes.
+
+```tsx
+import { useState } from "react";
+import { ComboBox, FormField, FormFieldLabel, Option } from "@salt-ds/core";
+
+const colors = [
+  { id: "r", label: "Red" },
+  { id: "b", label: "Blue" },
+];
+
+export function ColorField() {
+  const [selected, setSelected] = useState<typeof colors>([]);
+
+  return (
+    <FormField>
+      <FormFieldLabel>Colors</FormFieldLabel>
+      <ComboBox
+        multiselect
+        defaultValue=""
+        inputProps={{ "aria-autocomplete": "none" }}
+        valueToString={(color) => color.label}
+        selected={selected}
+        onSelectionChange={(_event, options) => setSelected(options)}
+      >
+        {colors.map((color) => (
+          <Option key={color.id} value={color} />
+        ))}
+      </ComboBox>
+      {selected.map(({ id }) => (
+        <input key={id} type="hidden" name="color" value={id} />
+      ))}
+    </FormField>
+  );
+}
+```
+
+## Submission and reset
+
+- While the request is pending, call `event.preventDefault()` in `onSubmit` to block repeat submissions and [announce progress](/salt/components/button/examples#loading) on the button.
+- Keep the user's edits if validation or saving fails. Clear field errors when the user corrects the value. Keep a [failed save message](/salt/components/banner/examples#error) visible until the user retries.
+- After a successful save or an explicit reset, clear controlled values, selections, search text and validation messages in your application or form library. `form.reset()` alone can't clear controlled values.
+
+Both examples below take a `save` function that returns a promise. Reject the promise if the save fails so the user can retry.
+
+## React 19 form Actions
+
+React 19 resets uncontrolled fields when a [form Action](https://react.dev/reference/react-dom/components/form) completes successfully, even if it returns validation errors. This example controls the name so it clears only after `save` succeeds. [`useActionState`](https://react.dev/reference/react/useActionState) supplies the result and pending state.
+
+```tsx
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  Banner,
+  BannerContent,
+  Button,
+  FormField,
+  FormFieldLabel,
+  FormFieldHelperText,
+  Input,
+  StackLayout,
+} from "@salt-ds/core";
+
+type Result = { fieldError: string; saveError: string; saved: boolean };
+const initialResult: Result = { fieldError: "", saveError: "", saved: false };
+
+export function ActionForm({
+  save,
+}: {
+  save: (name: string) => Promise<void>;
+}) {
+  const [name, setName] = useState("");
+  const [edited, setEdited] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [result, action, pending] = useActionState(
+    async (_previous: Result, data: FormData): Promise<Result> => {
+      const submittedName = String(data.get("name") ?? "").trim();
+      if (!submittedName)
+        return { ...initialResult, fieldError: "Enter a name." };
+      try {
+        await save(submittedName);
+        setName("");
+        return { ...initialResult, saved: true };
+      } catch {
+        return {
+          ...initialResult,
+          saveError: "Could not save. Your details are still here. Try again.",
+        };
+      }
+    },
+    initialResult,
+  );
+  const { fieldError, saved } = edited || pending ? initialResult : result;
+  const saveError = pending ? "" : result.saveError;
+
+  useEffect(() => {
+    if (result.fieldError) inputRef.current?.focus();
+  }, [result]);
+
+  return (
+    <form
+      action={action}
+      noValidate
+      onSubmit={(event) => {
+        if (pending) event.preventDefault();
+        else setEdited(false);
+      }}
+    >
+      <StackLayout>
+        {saveError && (
+          <Banner status="error">
+            <BannerContent role="alert">{saveError}</BannerContent>
+          </Banner>
+        )}
+        <FormField
+          necessity="required"
+          validationStatus={fieldError ? "error" : undefined}
+        >
+          <FormFieldLabel>Name</FormFieldLabel>
+          <Input
+            name="name"
+            value={name}
+            inputRef={inputRef}
+            readOnly={pending}
+            emptyReadOnlyMarker=""
+            onChange={(event) => {
+              setEdited(true);
+              setName(event.currentTarget.value);
+            }}
+            inputProps={{ "aria-invalid": fieldError ? true : undefined }}
+          />
+          {fieldError && (
+            <FormFieldHelperText>{fieldError}</FormFieldHelperText>
+          )}
+        </FormField>
+        <Button
+          type="submit"
+          loading={pending}
+          loadingAnnouncement={pending ? "Saving" : ""}
+        >
+          Save
+        </Button>
+        <div role="status">{saved ? "Saved." : ""}</div>
+      </StackLayout>
+    </form>
+  );
+}
+```
+
+## React Hook Form
+
+Use [`Controller`](https://react-hook-form.com/docs/usecontroller/controller) to connect a controlled `Input` to React Hook Form 7. Pass `inputRef={field.ref}` so the library can focus the field when validation fails. This example shows a field error for a missing name and a banner if the save fails.
+
+```tsx
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import {
+  Banner,
+  BannerContent,
+  Button,
+  FormField,
+  FormFieldLabel,
+  FormFieldHelperText,
+  Input,
+  StackLayout,
+} from "@salt-ds/core";
+
+export function LibraryForm({
+  save,
+}: {
+  save: (name: string) => Promise<void>;
+}) {
+  const [saved, setSaved] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: { name: "" },
+  });
+  const submit = handleSubmit(async ({ name }) => {
+    try {
+      await save(name.trim());
+      reset({ name: "" });
+      setSaved(true);
+    } catch {
+      setError("root.save", {
+        message: "Could not save. Your details are still here. Try again.",
+      });
+    }
+  });
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        if (isSubmitting) event.preventDefault();
+        else {
+          setSaved(false);
+          void submit(event);
+        }
+      }}
+    >
+      <StackLayout>
+        {!isSubmitting && errors.root?.save && (
+          <Banner status="error">
+            <BannerContent role="alert">
+              {errors.root.save.message}
+            </BannerContent>
+          </Banner>
+        )}
+        <Controller
+          name="name"
+          control={control}
+          rules={{
+            validate: (value) => Boolean(value.trim()) || "Enter a name.",
+          }}
+          render={({ field, fieldState }) => (
+            <FormField
+              necessity="required"
+              validationStatus={fieldState.invalid ? "error" : undefined}
+            >
+              <FormFieldLabel>Name</FormFieldLabel>
+              <Input
+                name={field.name}
+                value={field.value}
+                inputRef={field.ref}
+                readOnly={isSubmitting}
+                emptyReadOnlyMarker=""
+                onChange={(event) => {
+                  setSaved(false);
+                  field.onChange(event);
+                }}
+                inputProps={{
+                  "aria-invalid": fieldState.invalid || undefined,
+                  onBlur: field.onBlur,
+                }}
+              />
+              {fieldState.error && (
+                <FormFieldHelperText>
+                  {fieldState.error.message}
+                </FormFieldHelperText>
+              )}
+            </FormField>
+          )}
+        />
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          loadingAnnouncement={isSubmitting ? "Saving" : ""}
+        >
+          Save
+        </Button>
+        <div role="status">{saved ? "Saved." : ""}</div>
+      </StackLayout>
+    </form>
+  );
+}
+```
+
+## Other form libraries
+
+For [Formik](https://formik.org/docs/api/useField) or [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries), follow the library's guidance for controlled fields. Use the [controlled text input example](/salt/components/input/examples#controlled) for text and the [number input example](#numberinput) for numeric values.

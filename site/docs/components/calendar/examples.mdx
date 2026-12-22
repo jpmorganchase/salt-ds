@@ -8,24 +8,19 @@ data:
   $ref: ./#/data
 ---
 
-<Callout title="Note">
-
-All date components require a [LocalizationProvider](/salt/components/localization-provider/examples) to be set up in your application.
-For the purpose of the examples, we use type `DateFrameworkType` so the examples can be used across all date adapters. For your own code you can replace this type with the type of your date object (e.g luxon would use `DateTime` type instead).
-
-</Callout>
+Wrap your calendar in a [`LocalizationProvider`](../localization-provider/usage#choose-a-date-adapter) with the adapter for your date library.
 
 ## Single date selection
 
-When the `selectionVariant` prop is set to "single", the `Calendar` component allows users to select only a single date, providing a straightforward and focused date selection experience.
+Set `selectionVariant="single"` to let users choose one date. This calendar starts with today selected.
 
 <LivePreview componentName="calendar" exampleName="Single" />
 
-To enable multiple selection of single dates, set the `multiselect` prop to `true`.
+Add `multiselect` to let users choose multiple individual dates. Selecting multiple ranges is experimental. Avoid using it in production.
 
 <LivePreview componentName="calendar" exampleName="SingleMultiselect" />
 
-To de-select the previous selection, you can use `select` callback to provide control of the current selected dates.
+Use the `select` callback to customize how the selection changes. Here, selecting a date again removes it from the selection.
 
 <LivePreview
   componentName="calendar"
@@ -34,29 +29,25 @@ To de-select the previous selection, you can use `select` callback to provide co
 
 ## Date range selection
 
-When the `selectionVariant` prop is set to "range", the `Calendar` component allows users to select a date range, including both a start date and an end date, enabling a comprehensive date selection experience.
+Set `selectionVariant="range"` to let users choose a start and end date. This example starts with a week selected.
 
 <LivePreview componentName="calendar" exampleName="Range" />
 
-_Multiple selection of date ranges is still work-in-progress, refer to our [roadmap](https://github.com/jpmorganchase/salt-ds/issues/4081) for details._
-
 ## Offset selection
 
-When the `selectionVariant` prop is set to "offset", the `Calendar` component allows users to select a date range by choosing a single start date, with the end date automatically determined based on a predefined offset.
+Set `selectionVariant="offset"` when the length of the period is fixed. In this example, users choose the start date and the calendar sets the end date four days later.
 
 <LivePreview componentName="calendar" exampleName="Offset" />
 
-_Multiple selection of date ranges is still work-in-progress, refer to our [roadmap](https://github.com/jpmorganchase/salt-ds/issues/4081) for details._
-
 ## Unselectable dates
 
-Unselectable dates are visually distinct from selectable dates. When a user attempts to select an unselectable date, the calendar displays a tooltip with additional information. To implement this, use the `isDayUnselectable` prop to pass a function that determines whether a day is unselectable and provides the tooltip description.
+Use `isDayUnselectable` to explain why a date is unavailable. This calendar limits selection to weekdays and shows the reason in a tooltip on weekends.
 
 <LivePreview componentName="calendar" exampleName="UnselectableDates" />
 
 ## Highlighted dates
 
-Highlighted dates are marked by a triangle in the top right corner, indicating an event associated with that day. When a user hovers over a highlighted date, the calendar displays a tooltip with additional information. To implement this, use the `isDayHighlighted` prop to pass a function that determines whether a day is highlighted and provides the tooltip description.
+Use `isDayHighlighted` to mark dates that need attention. The triangle on the first day of each month indicates a reminder. Focus or hover over the date to read it.
 
 <LivePreview componentName="calendar" exampleName="HighlightedDates" />
 
@@ -74,36 +65,36 @@ To hide the year dropdown, use the `hideYearDropdown` prop with the `CalendarNav
 
 ## Constrained date selection
 
-To constrain the selected date within a specific range, use the `minDate` and/or `maxDate` props. If `minDate` is not provided, it defaults to the year 1900. If `maxDate` is undefined, it defaults to the year 2100. This ensures that the selected date remains within the specified range.
+Use `minDate` and `maxDate` to limit selection to the current month.
 
 <LivePreview componentName="calendar" exampleName="MinMaxDate" />
 
 ## Bordered calendar
 
-A `Calendar` component with a border provides a visually distinct area for selecting dates, enhancing the user interface by clearly delineating the calendar boundaries. This styling can improve usability and accessibility by making the calendar controls more noticeable and easier to interact with.
+Set `bordered` on the month and year dropdowns to distinguish them from the calendar background.
 
 <LivePreview componentName="calendar" exampleName="Bordered" />
 
 ## Twin calendars
 
-The Twin Calendars example demonstrates how to use the `Calendar` component with the `minDate` and `maxDate` props to create an effective date range picker. By configuring two `Calendar` components side by side, users can easily select a start date and an end date within a specified range.
+These two calendars share one selection. Choose a start date in the first calendar and an end date in the second to see the range across both months. To limit which dates users can select, see [constrained date selection](#constrained-date-selection).
 
 <LivePreview componentName="calendar" exampleName="TwinCalendars" />
 
 ## Locale
 
-When the `locale` prop is provided, the `Calendar` component uses it to define the calendar's locale, ensuring that date formats, month names, and other locale-specific elements are displayed according to the specified locale.
+Set the [locale on `LocalizationProvider`](../localization-provider/usage#locale-and-time-zone). This example uses the Spanish locale from date-fns to display the month and day names in Spanish.
 
 <LivePreview componentName="calendar" exampleName="WithLocale" />
 
 ## Timezone
 
-Use the `timezone` prop to return the selected date in a specific timezone. This is particularly useful for applications that need to handle date and time data across different time zones, ensuring that users can accurately select and view dates based on their local time.
+Choose a time zone and select a date. Compare the date in that time zone with the date in your local time zone.
 
 <LivePreview componentName="calendar" exampleName="WithTimezone" />
 
 ## With today button
 
-When the `children` prop is used, the `Calendar` component allows consumers to customize the calendar header, typically by composing it with the `CalendarNavigation` component for forward/back month controls and month/year dropdowns, but it can also be used to add additional controls such as a 'Today' button.
+The **Today** button selects the current date and announces the new selection to screen reader users.
 
 <LivePreview componentName="calendar" exampleName="TodayButton" />

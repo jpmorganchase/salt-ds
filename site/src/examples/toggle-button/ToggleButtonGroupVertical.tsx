@@ -15,7 +15,11 @@ import type { ReactElement } from "react";
 
 export const ToggleButtonGroupVertical = (): ReactElement => (
   <FlowLayout>
-    <ToggleButtonGroup defaultValue="4" orientation="vertical">
+    <ToggleButtonGroup
+      aria-label="Filter by product satisfaction"
+      defaultValue="4"
+      orientation="vertical"
+    >
       <ToggleButton value="5">
         <SemanticVerySatisfiedIcon aria-hidden />
         Very satisfied
@@ -37,7 +41,11 @@ export const ToggleButtonGroupVertical = (): ReactElement => (
         Very dissatisfied
       </ToggleButton>
     </ToggleButtonGroup>
-    <ToggleButtonGroup defaultValue="4" orientation="vertical">
+    <ToggleButtonGroup
+      aria-label="Filter by service satisfaction"
+      defaultValue="4"
+      orientation="vertical"
+    >
       <Tooltip content="Very satisfied">
         <ToggleButton aria-label="Very satisfied" value="5">
           <SemanticVerySatisfiedIcon aria-hidden />

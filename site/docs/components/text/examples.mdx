@@ -60,11 +60,11 @@ Editorial components render a `<span>`. To keep the correct HTML hierarchy, use 
 
 ## Truncation
 
-The component wraps by default, but you can use the `maxRows` prop to force truncation. Truncation will occur when `maxRows` is greater than 0. If you don't provide a value, the text content will wrap.
+Text wraps by default. Set `maxRows` to limit the number of visible lines. This example makes the text focusable and uses a [`Tooltip`](../tooltip/examples#default) to show the full value on focus or hover.
 
 ### Best practices
 
-Truncated text must comply with [WCAG SC 1.4.4](https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html). If you use truncated text, you must ensure that a screen reader can read the full value. Read the Accessibility section for further guidance.
+Make sure [users can access the full text](./accessibility#best-practices) with a keyboard or screen reader and when they [resize text](https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html).
 
 <LivePreview componentName="text" exampleName="Truncation" />
 
@@ -81,6 +81,10 @@ Set `styleAs` to `inherit` to inherit the font and color from the parent element
 ## Color
 
 Use the `color` prop to adjust the foreground color of any nested text. Use the `primary` color most of the time, the `secondary` color for supporting text or to create visual hierarchy, and `inherit` to inherit text color from the parent element.
+
+Use `info`, `error`, `warning` or `success` to emphasize a status. State the outcome in the text, such as “Payment overdue”, so users can understand it without seeing the color.
+
+The `color` prop replaces the deprecated `variant` prop. Change `variant="primary"` to `color="primary"` and `variant="secondary"` to `color="secondary"`.
 
 <LivePreview componentName="text" exampleName="Color" />
 
@@ -106,11 +110,3 @@ To change the weight of part of the text, nest `<Text as="span" styleAs="inherit
 Read our [guidance on how to use font weight](/salt/foundations/typography#font-weight).
 
 <LivePreview componentName="text" exampleName="Weight" />
-
-## Variant
-
-**Note:** This prop is deprecated. Use the `color` prop instead.
-
-Use the `variant` prop to adjust the foreground color of any nested text. Use the `primary` variant most often, and the `secondary` variant for supporting text or creating a visual hierarchy.
-
-<LivePreview componentName="text" exampleName="Variant" />

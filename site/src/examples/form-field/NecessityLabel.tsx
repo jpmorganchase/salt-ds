@@ -1,19 +1,18 @@
-import { FlowLayout, FormField, FormFieldLabel, Input } from "@salt-ds/core";
-import type { ReactElement } from "react";
+import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
 
-export const NecessityLabel = (): ReactElement => (
-  <FlowLayout style={{ width: "366px" }}>
+export const NecessityLabel = () => (
+  <StackLayout style={{ width: "100%", maxWidth: 366 }}>
     <FormField necessity="optional">
-      <FormFieldLabel>Form Field label</FormFieldLabel>
-      <Input defaultValue="Input value" />
+      <FormFieldLabel>Middle name</FormFieldLabel>
+      <Input name="middleName" />
     </FormField>
     <FormField necessity="required">
-      <FormFieldLabel>Form Field label</FormFieldLabel>
-      <Input defaultValue="Input value" />
+      <FormFieldLabel>Last name</FormFieldLabel>
+      <Input name="lastName" />
     </FormField>
     <FormField necessity="asterisk">
-      <FormFieldLabel>Form Field label</FormFieldLabel>
-      <Input defaultValue="Input value" />
+      <FormFieldLabel>Email address</FormFieldLabel>
+      <Input name="email" inputProps={{ type: "email" }} />
     </FormField>
-  </FlowLayout>
+  </StackLayout>
 );

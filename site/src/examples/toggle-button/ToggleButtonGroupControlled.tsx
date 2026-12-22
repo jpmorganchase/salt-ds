@@ -6,6 +6,7 @@ export const ToggleButtonGroupControlled = () => {
 
   return (
     <ToggleButtonGroup
+      aria-label="Filter by recommendation"
       value={selected}
       onChange={(event) => setSelected(event.currentTarget.value)}
     >

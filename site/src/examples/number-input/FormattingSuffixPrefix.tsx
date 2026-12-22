@@ -5,11 +5,16 @@ import {
   StackLayout,
 } from "@salt-ds/core";
 
+const decimal = new Intl.NumberFormat("en-US", {
+  useGrouping: false,
+  maximumSignificantDigits: 17,
+});
+
 export const FormattingSuffixPrefix = () => {
   return (
     <StackLayout style={{ width: "256px" }}>
       <FormField>
-        <FormFieldLabel>With suffix</FormFieldLabel>
+        <FormFieldLabel>Discount (percent)</FormFieldLabel>
         <NumberInput
           defaultValue={12}
           pattern={(inputValue) =>
@@ -18,7 +23,11 @@ export const FormattingSuffixPrefix = () => {
             inputValue === "+" ||
             /^[+-]?(\d+(\.\d*)?|\.\d+)%?$/.test(inputValue)
           }
-          format={(value) => `${value}%`}
+          format={(value) =>
+            Number.isFinite(Number(value))
+              ? `${decimal.format(Number(value))}%`
+              : value
+          }
           parse={(value) => {
             if (!value.length) {
               return null;
@@ -31,16 +40,20 @@ export const FormattingSuffixPrefix = () => {
         />
       </FormField>
       <FormField>
-        <FormFieldLabel>With prefix</FormFieldLabel>
+        <FormFieldLabel>Price (USD)</FormFieldLabel>
         <NumberInput
           defaultValue={12}
           pattern={(inputValue) =>
             inputValue === "" ||
             inputValue === "-" ||
             inputValue === "+" ||
-            /^\$?[+-]?(\d+(\.\d*)?|\.\d+)?%?$/.test(inputValue)
+            /^\$?[+-]?(\d+(\.\d*)?|\.\d+)?$/.test(inputValue)
           }
-          format={(value) => `$${value.replace(/\$/g, "")}`}
+          format={(value) =>
+            Number.isFinite(Number(value))
+              ? `$${decimal.format(Number(value))}`
+              : value
+          }
           parse={(value) => {
             if (!value.length) {
               return null;

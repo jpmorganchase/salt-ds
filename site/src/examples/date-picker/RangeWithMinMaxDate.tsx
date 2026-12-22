@@ -1,105 +1,56 @@
-import { FormField, FormFieldLabel as FormLabel, useId } from "@salt-ds/core";
+import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
-  type DateInputRangeDetails,
   DatePicker,
   DatePickerHelperText,
   DatePickerOverlay,
   DatePickerRangeInput,
   DatePickerRangePanel,
   DatePickerTrigger,
-  type DateRangeSelection,
   useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ReactElement,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { useState } from "react";
 
-export const RangeWithMinMaxDate = (): ReactElement => {
+export const RangeWithMinMaxDate = () => {
   const { dateAdapter } = useLocalization();
-  const defaultHelperText = "Select date between 15 Jan 2030 and 15 Jan 2031";
-  const errorHelperText = "Please enter an in-range date in DD MMM YYYY format";
-  const [helperText, setHelperText] = useState(defaultHelperText);
-  const [validationStatus, setValidationStatus] = useState<"error" | undefined>(
-    undefined,
-  );
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: DateRangeSelection | null,
-      details: DateInputRangeDetails | undefined,
-    ) => {
-      const { startDate, endDate } = date ?? {};
-      const {
-        startDate: {
-          value: startDateOriginalValue = undefined,
-          errors: startDateErrors = undefined,
-        } = {},
-        endDate: {
-          value: endDateOriginalValue = undefined,
-          errors: endDateErrors = undefined,
-        } = {},
-      } = details || {};
-      console.log(
-        `StartDate: ${dateAdapter.isValid(startDate) ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${dateAdapter.isValid(endDate) ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-      );
-      if (startDateErrors?.length) {
-        console.log(
-          `StartDate Error(s): ${startDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (startDateOriginalValue) {
-          console.log(`StartDate Original Value: ${startDateOriginalValue}`);
-        }
-      }
-      if (endDateErrors?.length) {
-        console.log(
-          `EndDate Error(s): ${endDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (endDateOriginalValue) {
-          console.log(`EndDate Original Value: ${endDateOriginalValue}`);
-        }
-      }
-      if (startDateErrors?.length && startDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - start date, ${startDateErrors[0].message}`,
-        );
-      } else if (endDateErrors?.length && endDateOriginalValue) {
-        setValidationStatus("error");
-        setHelperText(
-          `${errorHelperText} - end date, ${endDateErrors[0].message}`,
-        );
-      } else {
-        setValidationStatus(undefined);
-        setHelperText(defaultHelperText);
-      }
-    },
-    [dateAdapter],
-  );
-
-  const minDate =
-    dateAdapter.parse("15/01/2030", "DD/MM/YYYY").date ?? undefined;
-  const maxDate =
-    dateAdapter.parse("15/01/2031", "DD/MM/YYYY").date ?? undefined;
-
-  const labelId = useId();
+  const minDate = dateAdapter.date("2030-01-15");
+  const maxDate = dateAdapter.date("2031-01-15");
+  const limits = `${dateAdapter.format(minDate)} to ${dateAdapter.format(maxDate)}`;
+  const [invalid, setInvalid] = useState({ start: false, end: false });
+  const helperText = invalid.start
+    ? `Enter a start date from ${limits}, on or before the end date.`
+    : invalid.end
+      ? `Enter an end date from ${limits}.`
+      : `Choose both dates from ${limits}.`;
 
   return (
-    <FormField style={{ width: "256px" }} validationStatus={validationStatus}>
-      <FormLabel id={labelId}>Select a date range</FormLabel>
+    <FormField
+      style={{ width: 256 }}
+      validationStatus={invalid.start || invalid.end ? "error" : undefined}
+    >
+      <FormFieldLabel>Reporting period (DD MMM YYYY)</FormFieldLabel>
       <DatePicker
         selectionVariant="range"
         minDate={minDate}
         maxDate={maxDate}
-        onSelectionChange={handleSelectionChange}
+        onSelectionChange={(_event, _range, details) => {
+          const { startDate, endDate } = details ?? {};
+          setInvalid({
+            start: Boolean(startDate?.value && startDate.errors?.length),
+            end: Boolean(endDate?.value && endDate.errors?.length),
+          });
+        }}
       >
         <DatePickerTrigger>
-          <DatePickerRangeInput aria-labelledby={labelId} />
+          <DatePickerRangeInput
+            startInputProps={{ "aria-invalid": invalid.start }}
+            endInputProps={{ "aria-invalid": invalid.end }}
+          />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <DatePickerRangePanel helperText={helperText} />
+          <DatePickerRangePanel
+            helperText={helperText}
+            defaultStartVisibleMonth={minDate}
+          />
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>

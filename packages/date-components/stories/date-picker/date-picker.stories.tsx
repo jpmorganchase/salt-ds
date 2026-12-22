@@ -61,9 +61,8 @@ import {
   useRef,
   useState,
 } from "react";
-// CustomDatePickerPanel is a sample component, representing a composition you could create yourselves, not intended for importing into your own projects
-// refer to https://github.com/jpmorganchase/salt-ds/blob/main/packages/date-components/src/date-picker/useDatePicker.ts to create your own
-import { CustomDatePickerPanel } from "./CustomDatePickerPanel";
+import { CustomDatePickerRangePanel } from "../../../../site/src/examples/date-picker/RangeWithCustomPanel";
+import { CustomDatePickerSinglePanel } from "../../../../site/src/examples/date-picker/SingleWithCustomPanel";
 import "moment/dist/locale/zh-cn";
 import "moment/dist/locale/es";
 import "dayjs/locale/es";
@@ -1259,10 +1258,7 @@ export const SingleWithCustomPanel: StoryFn<DatePickerSingleProps> = ({
           <DatePickerSingleInput aria-labelledby={labelId} />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <CustomDatePickerPanel
-            selectionVariant="single"
-            helperText={helperText}
-          />
+          <CustomDatePickerSinglePanel helperText={helperText} />
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>
@@ -1351,10 +1347,7 @@ export const RangeWithCustomPanel: StoryFn<DatePickerRangeProps> = ({
           <DatePickerRangeInput aria-labelledby={labelId} />
         </DatePickerTrigger>
         <DatePickerOverlay>
-          <CustomDatePickerPanel
-            selectionVariant="range"
-            helperText={helperText}
-          />
+          <CustomDatePickerRangePanel helperText={helperText} />
         </DatePickerOverlay>
         <DatePickerHelperText>{helperText}</DatePickerHelperText>
       </DatePicker>

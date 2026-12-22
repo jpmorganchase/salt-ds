@@ -1,118 +1,64 @@
-import { FormField, FormFieldLabel, Input, StackLayout } from "@salt-ds/core";
 import {
-  type DateInputRangeDetails,
+  Dropdown,
+  FormField,
+  FormFieldLabel,
+  Option,
+  StackLayout,
+} from "@salt-ds/core";
+import {
   DatePicker,
   DatePickerOverlay,
   DatePickerRangeGridPanel,
-  type DatePickerRangeGridPanelProps,
   DatePickerRangeInput,
   DatePickerTrigger,
-  type DateRangeSelection,
-  useLocalization,
 } from "@salt-ds/date-components";
-import {
-  type ChangeEvent,
-  type SyntheticEvent,
-  useCallback,
-  useState,
-} from "react";
+import { useState } from "react";
+
+const counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+type Count = (typeof counts)[number];
 
 export const RangeGridPanel = () => {
-  const { dateAdapter } = useLocalization();
-  const [numberOfVisibleMonths, setNumberOfVisibleMonths] = useState("1");
-  const [columns, setColumns] = useState("1");
-  const [step, setStep] = useState("1");
-  const handleSelectionChange = useCallback(
-    (
-      _event: SyntheticEvent,
-      date: DateRangeSelection | null,
-      details: DateInputRangeDetails | undefined,
-    ) => {
-      const { startDate, endDate } = date ?? {};
-      const {
-        startDate: {
-          value: startDateOriginalValue = undefined,
-          errors: startDateErrors = undefined,
-        } = {},
-        endDate: {
-          value: endDateOriginalValue = undefined,
-          errors: endDateErrors = undefined,
-        } = {},
-      } = details || {};
-      console.log(
-        `StartDate: ${dateAdapter.isValid(startDate) ? dateAdapter.format(startDate, "DD MMM YYYY") : startDate}, EndDate: ${dateAdapter.isValid(endDate) ? dateAdapter.format(endDate, "DD MMM YYYY") : endDate}`,
-      );
-      if (startDateErrors?.length) {
-        console.log(
-          `StartDate Error(s): ${startDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (startDateOriginalValue) {
-          console.log(`StartDate Original Value: ${startDateOriginalValue}`);
-        }
-      }
-      if (endDateErrors?.length) {
-        console.log(
-          `EndDate Error(s): ${endDateErrors.map(({ type, message }) => `type: ${type} message: ${message}`).join(",")}`,
-        );
-        if (endDateOriginalValue) {
-          console.log(`EndDate Original Value: ${endDateOriginalValue}`);
-        }
-      }
-    },
-    [dateAdapter],
-  );
+  const [columns, setColumns] = useState<Count>(2);
+  const [months, setMonths] = useState<Count>(2);
+  const [step, setStep] = useState<Count>(1);
+  const controls = [
+    ["Columns", columns, setColumns],
+    ["Months", months, setMonths],
+    ["Months per step", step, setStep],
+  ] as const;
 
   return (
     <StackLayout>
-      <StackLayout direction={"row"}>
-        <FormField>
-          <FormFieldLabel>Number of columns</FormFieldLabel>
-          <Input
-            value={columns}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setColumns(event.target.value);
-            }}
-          />
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Number of months in grid</FormFieldLabel>
-          <Input
-            value={numberOfVisibleMonths}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setNumberOfVisibleMonths(event.target.value);
-            }}
-          />
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Step</FormFieldLabel>
-          <Input
-            value={step}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setStep(event.target.value);
-            }}
-          />
-        </FormField>
+      <StackLayout direction="row">
+        {controls.map(([label, value, setValue]) => (
+          <FormField key={label}>
+            <FormFieldLabel>{label}</FormFieldLabel>
+            <Dropdown<Count>
+              selected={[value]}
+              onSelectionChange={(_event, [count]) => setValue(count)}
+            >
+              {counts.map((count) => (
+                <Option value={count} key={count} />
+              ))}
+            </Dropdown>
+          </FormField>
+        ))}
       </StackLayout>
-      <DatePicker
-        selectionVariant="range"
-        onSelectionChange={handleSelectionChange}
-      >
-        <DatePickerTrigger>
-          <DatePickerRangeInput />
-        </DatePickerTrigger>
-        <DatePickerOverlay>
-          <DatePickerRangeGridPanel
-            columns={Number.parseInt(columns, 10)}
-            numberOfVisibleMonths={
-              Number.parseInt(
-                numberOfVisibleMonths,
-                10,
-              ) as DatePickerRangeGridPanelProps["numberOfVisibleMonths"]
-            }
-            CalendarNavigationProps={{ step: Number.parseInt(step, 10) }}
-          />
-        </DatePickerOverlay>
-      </DatePicker>
+      <FormField>
+        <FormFieldLabel>Reporting period (DD MMM YYYY)</FormFieldLabel>
+        <DatePicker selectionVariant="range">
+          <DatePickerTrigger>
+            <DatePickerRangeInput />
+          </DatePickerTrigger>
+          <DatePickerOverlay>
+            <DatePickerRangeGridPanel
+              columns={columns}
+              numberOfVisibleMonths={months}
+              CalendarNavigationProps={{ step }}
+            />
+          </DatePickerOverlay>
+        </DatePicker>
+      </FormField>
     </StackLayout>
   );
 };
