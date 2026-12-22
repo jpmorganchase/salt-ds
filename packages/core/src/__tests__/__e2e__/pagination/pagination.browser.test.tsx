@@ -139,6 +139,42 @@ describe("GIVEN an Pagination", () => {
     });
   });
 
+  it.each(["CompactInput", "GoToInput"])(
+    "handles Enter in %s without submitting the form",
+    async (control) => {
+      const onPageChange = vi.fn();
+      const onSubmit = vi.fn();
+      await renderWithSalt(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <Pagination count={10} onPageChange={onPageChange}>
+            {control === "CompactInput" ? (
+              <CompactPaginator>
+                <CompactInput />
+              </CompactPaginator>
+            ) : (
+              <GoToInput />
+            )}
+          </Pagination>
+          <button type="submit">Save</button>
+        </form>,
+      );
+
+      await textbox().fill("3");
+      await userEvent.keyboard("{Enter}");
+      expect(onPageChange).toHaveBeenCalledWith(expect.anything(), 3);
+
+      await textbox().fill("30");
+      await userEvent.keyboard("{Enter}");
+      expect(onPageChange).toHaveBeenCalledOnce();
+      expect(onSubmit).not.toHaveBeenCalled();
+    },
+  );
+
   describe("WHEN Compact variant", () => {
     it("THEN should move to the next page", async () => {
       const spy = await renderCompact();
