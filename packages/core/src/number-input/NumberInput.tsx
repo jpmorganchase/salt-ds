@@ -34,6 +34,7 @@ import {
   useForkRef,
   useId,
 } from "../utils";
+import { getNumberPrecision } from "../utils/getNumberPrecision";
 import { mergeAriaIds } from "../utils/mergeAriaIds";
 import { useLongPressPointerAction } from "./internal/useLongPressPointerAction";
 import numberInputCss from "./NumberInput.css";
@@ -210,23 +211,6 @@ export const isOutOfRange = (
     typeof value === "string" ? Number.parseFloat(value) : value;
   return Number.isNaN(floatValue) || floatValue > max || floatValue < min;
 };
-
-function getNumberPrecision(num: number | string) {
-  const numStr = String(num);
-
-  if (numStr.includes("e") || numStr.includes("E")) {
-    const [base, exponent] = numStr.split(/[eE]/);
-    const decimalPart = base.split(".")[1] || "";
-    const precision = decimalPart.length - Number.parseInt(exponent, 10);
-    return Math.max(0, precision);
-  }
-
-  if (numStr.includes(".")) {
-    return numStr.split(".")[1].length;
-  }
-
-  return 0;
-}
 
 const defaultPattern: NumberInputProps["pattern"] = (inputValue) =>
   /^[+-]?(\d+(\.\d*)?|\.\d*)?$/.test(inputValue);

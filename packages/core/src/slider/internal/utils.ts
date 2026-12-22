@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { getNumberPrecision } from "../../utils/getNumberPrecision";
 
 export const toFloat = (value: number | string) =>
   typeof value === "string" ? Number.parseFloat(value) : value;
@@ -21,22 +22,14 @@ export const calculateMarkPosition = (
 export const calculatePercentage = (value: number, max: number, min: number) =>
   ((value - min) / (max - min)) * 100;
 
-function fractionDigits(value: number) {
-  const [coefficient, exponent = "0"] = String(value).split("e");
-  return Math.max(
-    0,
-    (coefficient.split(".")[1]?.length ?? 0) - Number(exponent),
-  );
-}
-
 export function getStepSettings(
   min: number,
   stepProp: number,
   decimalPlaces: number,
 ) {
   const step = Number.isFinite(stepProp) && stepProp > 0 ? stepProp : 1;
-  const minDigits = fractionDigits(min);
-  const stepDigits = Math.max(minDigits, fractionDigits(step));
+  const minDigits = getNumberPrecision(min);
+  const stepDigits = Math.max(minDigits, getNumberPrecision(step));
   // Keep the minimum and at least one full step representable, even for
   // smaller increments than the default two decimal places.
   const places =
@@ -65,7 +58,8 @@ export function getValueAtPosition(
   offset: number,
   width: number,
 ) {
-  const scale = 10 ** Math.max(fractionDigits(min), fractionDigits(max));
+  const scale =
+    10 ** Math.max(getNumberPrecision(min), getNumberPrecision(max));
   const start = Math.round(min * scale);
   const end = Math.round(max * scale);
   if (Number.isSafeInteger(start) && Number.isSafeInteger(end)) {
@@ -79,7 +73,11 @@ function getStepIndex(value: number, min: number, step: number) {
   // range input. For example, (0.25 - 0.1) / 0.1 falls just below 1.5.
   const scale =
     10 **
-    Math.max(fractionDigits(value), fractionDigits(min), fractionDigits(step));
+    Math.max(
+      getNumberPrecision(value),
+      getNumberPrecision(min),
+      getNumberPrecision(step),
+    );
   const scaledValue = Math.round(value * scale);
   const scaledMin = Math.round(min * scale);
   const scaledStep = Math.round(step * scale);
