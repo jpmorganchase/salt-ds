@@ -1,18 +1,15 @@
 import { Button, FlowLayout, StackLayout } from "@salt-ds/core";
-import type { FilterModel } from "ag-grid-community";
+import type { GridApi } from "ag-grid-community";
 import { AgGridReact, type AgGridReactProps } from "ag-grid-react";
 import { useState } from "react";
 import customFilterExampleColumns from "../dependencies/customFilterExampleColumns";
 import dataGridExampleData from "../dependencies/dataGridExampleData";
-import { useAgGridHelpers } from "../dependencies/useAgGridHelpers";
-
-let savedFilterModel: FilterModel | null = null;
 
 const CustomFilter = (props: AgGridReactProps) => {
-  const [hasSavedState, setHasSavedState] = useState(true);
-  const { api, agGridProps, containerProps } = useAgGridHelpers();
+  const [savedFilters, setSavedFilters] = useState<string | null>(null);
+  const [api, setApi] = useState<GridApi>();
 
-  const handlePopMt100kClick = async () => {
+  const handlePopGt100kClick = async () => {
     await api?.setColumnFilterModel("population", {
       type: "greaterThan",
       filter: 100000,
@@ -20,7 +17,6 @@ const CustomFilter = (props: AgGridReactProps) => {
     });
 
     api?.onFilterChanged();
-    setHasSavedState(false);
   };
 
   const handlePopLt100kClick = async () => {
@@ -31,7 +27,6 @@ const CustomFilter = (props: AgGridReactProps) => {
     });
 
     api?.onFilterChanged();
-    setHasSavedState(false);
   };
 
   const filterNewYork = async () => {
@@ -40,44 +35,67 @@ const CustomFilter = (props: AgGridReactProps) => {
       filter: "New York",
       filterTo: null,
     });
+
     api?.onFilterChanged();
-    setHasSavedState(false);
   };
 
-  const saveState = () => {
-    savedFilterModel = api?.getFilterModel() || null;
-    setHasSavedState(false);
+  const saveFilters = () => {
+    if (api) {
+      // This example only uses built-in, JSON-serializable filter models.
+      setSavedFilters(JSON.stringify(api.getFilterModel()));
+    }
   };
 
-  const restoreState = () => {
-    api?.setFilterModel(savedFilterModel);
-    setHasSavedState(true);
+  const restoreFilters = () => {
+    if (savedFilters !== null) {
+      api?.setFilterModel(JSON.parse(savedFilters));
+    }
   };
 
-  const clearState = () => {
+  const clearFilters = () => {
     api?.setFilterModel(null);
-    setHasSavedState(true);
+  };
+
+  const discardSavedFilters = () => {
+    setSavedFilters(null);
   };
 
   return (
     <StackLayout gap={4}>
       <FlowLayout gap={2}>
-        <Button onClick={handlePopLt100kClick}>Pop &gt; 100k</Button>
-        <Button onClick={handlePopMt100kClick}>Pop &lt; 100k</Button>
-        <Button onClick={filterNewYork}>New York</Button>
-        <Button onClick={saveState}>Save State</Button>
-        <Button disabled={hasSavedState} onClick={restoreState}>
-          Restore State
+        <Button disabled={!api} onClick={handlePopGt100kClick}>
+          Pop &gt; 100k
         </Button>
-        <Button disabled={hasSavedState} onClick={clearState}>
-          Clear Stored Filter
+        <Button disabled={!api} onClick={handlePopLt100kClick}>
+          Pop &lt; 100k
+        </Button>
+        <Button disabled={!api} onClick={filterNewYork}>
+          New York
+        </Button>
+        <Button disabled={!api} onClick={saveFilters}>
+          Save Filters
+        </Button>
+        <Button
+          disabled={!api || savedFilters === null}
+          onClick={restoreFilters}
+        >
+          Restore Saved Filters
+        </Button>
+        <Button disabled={!api} onClick={clearFilters}>
+          Clear Filters
+        </Button>
+        <Button disabled={savedFilters === null} onClick={discardSavedFilters}>
+          Discard Saved Filters
         </Button>
       </FlowLayout>
 
-      <div {...containerProps}>
+      <div className="ag-theme-salt" style={{ height: 500, width: 800 }}>
         <AgGridReact
-          {...agGridProps}
           {...props}
+          onGridReady={(event) => {
+            setApi(event.api);
+            props.onGridReady?.(event);
+          }}
           defaultColDef={{ floatingFilter: true, filter: true }}
           columnDefs={customFilterExampleColumns}
           rowData={dataGridExampleData}
