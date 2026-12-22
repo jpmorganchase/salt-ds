@@ -43,22 +43,22 @@ function inlineCode(value) {
   return `${fence} ${escaped} ${fence}`;
 }
 
-/** Convert the same sources used by Salt's guide cards, examples and API tables. */
+/** Convert the same sources used by Salt's guide cards, examples, props and tokens. */
 export function createMarkdownComponents({
   examplesDir = fileURLToPath(new URL("examples/", sourceRoot)),
   propsDir = fileURLToPath(new URL("props/", sourceRoot)),
+  tokensDir = fileURLToPath(new URL("components/css-display/", sourceRoot)),
 } = {}) {
-  const propFiles = new Map();
+  const generatedFiles = new Map();
 
-  async function loadProps(packageName) {
-    const filename = path.join(propsDir, `${packageName}-props.json`);
+  async function loadJson(filename) {
     const { mtimeMs, size } = await stat(filename);
-    const previous = propFiles.get(filename);
+    const previous = generatedFiles.get(filename);
     if (previous?.mtimeMs === mtimeMs && previous.size === size) {
       return previous.data;
     }
     const data = JSON.parse(await readFile(filename, "utf8"));
-    propFiles.set(filename, { mtimeMs, size, data });
+    generatedFiles.set(filename, { mtimeMs, size, data });
     return data;
   }
 
@@ -87,10 +87,42 @@ export function createMarkdownComponents({
       ].join("\n\n");
     },
 
+    async TokenTableWithControls({ attributes }) {
+      // MDX passes the array as source text. Read only literal token names,
+      // allowing the trailing comma used in multiline tables.
+      const source = attributes.tokens?.expression?.trim();
+      const names = source && JSON.parse(source.replace(/,\s*\]$/, "]"));
+      if (
+        !Array.isArray(names) ||
+        !names.every(
+          (name) => typeof name === "string" && /^--salt-[\w-]+$/.test(name),
+        )
+      ) {
+        throw new Error("Expected a literal array of Salt token names");
+      }
+
+      const [characteristics, foundations] = await Promise.all([
+        loadJson(path.join(tokensDir, "cssCharacteristics-next.json")),
+        loadJson(path.join(tokensDir, "cssFoundations-next.json")),
+      ]);
+      const rows = names.flatMap((name) => {
+        const value = characteristics[name] ?? foundations[name];
+        return value === undefined
+          ? []
+          : [`| ${inlineCode(name)} | ${inlineCode(value)} |`];
+      });
+      if (!rows.length) return null;
+      return ["| Token | J.P. Morgan theme |", "| --- | --- |", ...rows].join(
+        "\n",
+      );
+    },
+
     async PropsTable({ attributes }) {
       const packageName = nameAttribute(attributes, "packageName", "core");
       const componentName = nameAttribute(attributes, "componentName");
-      const components = await loadProps(packageName);
+      const components = await loadJson(
+        path.join(propsDir, `${packageName}-props.json`),
+      );
       const component = components.find(
         ({ displayName }) => displayName === componentName,
       );

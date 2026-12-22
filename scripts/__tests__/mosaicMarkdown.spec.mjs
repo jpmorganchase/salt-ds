@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { toMarkdown } from "@jpmorganchase/mosaic-plugins/utils/toMarkdown";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   formatPropType,
@@ -20,6 +21,7 @@ async function fixture() {
   await mkdir(path.join(examplesDir, "button"), { recursive: true });
   await mkdir(propsDir);
   return {
+    directory,
     examplesDir,
     propsDir,
     components: createMarkdownComponents({ examplesDir, propsDir }),
@@ -181,6 +183,49 @@ export function Calendar(props: CalendarProps) { return null; }
     await expect(
       components.PropsTable({ attributes: { componentName: "Button" } }),
     ).rejects.toThrow("No generated props for core/Button");
+  });
+
+  it("exports design tokens in author order with the theme values shown on the site", async () => {
+    const { directory } = await fixture();
+    await writeFile(
+      path.join(directory, "cssCharacteristics-next.json"),
+      JSON.stringify({
+        "--salt-status-error-background": "var(--salt-palette-negative-weak)",
+      }),
+    );
+    await writeFile(
+      path.join(directory, "cssFoundations-next.json"),
+      JSON.stringify({ "--salt-spacing-100": "8px" }),
+    );
+    const markdown = await toMarkdown(
+      {
+        route: "/salt/themes/design-tokens/status-characteristic",
+        content: `## Error status
+
+<TokenTableWithControls
+  contextLabel="Error status"
+  tokens={[
+    "--salt-status-error-background",
+    "--salt-spacing-100",
+  ]}
+/>
+
+## Next section`,
+      },
+      { components: createMarkdownComponents({ tokensDir: directory }) },
+    );
+    expect(markdown).toBe(
+      [
+        "## Error status",
+        "",
+        "| Token | J.P. Morgan theme |",
+        "| --- | --- |",
+        "| ` --salt-status-error-background ` | ` var(--salt-palette-negative-weak) ` |",
+        "| ` --salt-spacing-100 ` | ` 8px ` |",
+        "",
+        "## Next section",
+      ].join("\n"),
+    );
   });
 
   it("requires literal names within the example and props directories", async () => {
