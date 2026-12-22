@@ -6,7 +6,7 @@ sidebar:
   label: Fixing accessibility
 ---
 
-Reproduce the issue using the reported browser, assistive technology and display settings. Note where the experience first differs from what they expect.
+Reproduce the issue using the reported browser, assistive technology and display settings. Note where the experience first differs from what the user expects. Record the installed Salt version and check the documented behavior for that version.
 
 ## A control is hard to identify
 
@@ -29,8 +29,26 @@ Repeat the same action twice with a screen reader. Check that users hear each ou
 - **The same message plays twice.** Check whether a focus change or another live region already announces it. Give each message one source.
 - **Each keystroke triggers an announcement.** For a filtered list, wait until the user pauses typing. The [view switching example](/salt/components/toggle-button/examples#view-switching) uses `useAriaAnnouncer` to announce the result count.
 
+## Identify who owns the repair
+
+| Evidence                                                                                                                  | Repair to investigate                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| The control is appropriate, but its name, state, feedback or event binding is missing or applied to the wrong element.    | Correct the application's content or wiring using the documented Salt API.                                                       |
+| Components work individually, but their composition creates conflicting interaction owners or loses focus during updates. | Review the composition and state transitions using [composition pitfalls](./composition-pitfalls).                               |
+| The component's semantics or interaction model do not match the user's task.                                              | Consult [Choosing the right primitive](./choosing-the-right-primitive), then change the component with evidence for that choice. |
+| A supported usage still fails in a minimal reproduction.                                                                  | Investigate a Salt defect or documentation discrepancy and record the version, reproduction and expected behavior.               |
+
+Use the current component's documented API and native semantics when they support the task. Check that any added ARIA attributes agree with the rendered behavior.
+
+For a Salt defect, provide a focused reproduction. Fix the defect in Salt or use a documented workaround in your application. Changes made directly in `node_modules` disappear on reinstall.
+
 ## Verify the fix
 
-Repeat the original task with the browsers and assistive technologies you support. For visual issues, check focus visibility, contrast and layout at the affected zoom level, theme, density and viewport width.
+Repeat the original task with the browsers and assistive technologies you support. Add a regression test for behavior you can check automatically, such as a control's accessible name or where focus lands.
 
-Add a regression test for behavior you can check automatically, such as a control's accessible name or where focus lands. Verify spoken announcements with a screen reader. See the [W3C guidance on evaluating accessibility](https://www.w3.org/WAI/test-evaluate/).
+- Check the rendered associations for names, descriptions and errors, including recovery from an error.
+- Exercise the documented keys when opening, closing, canceling or removing an item.
+- Verify spoken announcements with a screen reader.
+- Check focus visibility, contrast and layout at the affected zoom level, theme, density and viewport width.
+
+`salt-ds check` checks tokens, props and component parts. Keyboard navigation, focus and spoken feedback still need testing. See the [W3C guidance on evaluating accessibility](https://www.w3.org/WAI/test-evaluate/).
