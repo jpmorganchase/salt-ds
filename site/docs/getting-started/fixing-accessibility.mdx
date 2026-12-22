@@ -1,0 +1,36 @@
+---
+title: Fixing accessibility
+description: Trace a missed announcement, lost focus or an unlabeled control and check the fix with a keyboard and screen reader.
+layout: DetailTechnical
+sidebar:
+  label: Fixing accessibility
+---
+
+Reproduce the issue using the reported browser, assistive technology and display settings. Note where the experience first differs from what they expect.
+
+## A control is hard to identify
+
+Inspect the control in the browser's accessibility tree. Check its name, role, state and description. Then navigate to it with the keyboard and listen to what the screen reader announces.
+
+- If several buttons have the same label, include the record name in each [accessible name](/salt/components/button/accessibility#accessible-name).
+- If an error is visible but a screen reader skips it, check that the field is identified as invalid and that its error message is associated with the control. Follow [Validation and accessible feedback](./form-integration#validation-and-accessible-feedback). Correct the value and check that the error clears.
+
+## Focus moves to the wrong place
+
+Use <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> to trace the focus order. If one action takes two stops, check for [nested controls](./composition-pitfalls#give-each-action-one-control).
+
+If focus disappears after a dialog closes, check whether the control that opened it still exists. Try both canceling and confirming the action. The [deletion example](/salt/components/dialog/examples#deletion-with-focus) shows how to [return focus](/salt/components/dialog/accessibility#returning-focus-after-an-action) when a record disappears. Test deleting the last record as well.
+
+## An announcement is missing or repeated
+
+Repeat the same action twice with a screen reader. Check that users hear each outcome once and that the previous message clears when they try again.
+
+- **The first message is missing.** Some screen readers miss a polite update when the live region and its content appear together. Keep the empty region mounted before the first update. See the guidance for [dynamic banners](/salt/components/banner/accessibility#announcing-a-dynamic-banner), [routine toasts](/salt/components/toast/accessibility#announcing-a-routine-update) and [loading buttons](/salt/components/button/examples#loading).
+- **The same message plays twice.** Check whether a focus change or another live region already announces it. Give each message one source.
+- **Each keystroke triggers an announcement.** For a filtered list, wait until the user pauses typing. The [view switching example](/salt/components/toggle-button/examples#view-switching) uses `useAriaAnnouncer` to announce the result count.
+
+## Verify the fix
+
+Repeat the original task with the browsers and assistive technologies you support. For visual issues, check focus visibility, contrast and layout at the affected zoom level, theme, density and viewport width.
+
+Add a regression test for behavior you can check automatically, such as a control's accessible name or where focus lands. Verify spoken announcements with a screen reader. See the [W3C guidance on evaluating accessibility](https://www.w3.org/WAI/test-evaluate/).

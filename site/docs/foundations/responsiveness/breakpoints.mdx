@@ -1,62 +1,67 @@
 ---
 title: Breakpoints
+description: Choose grid columns for each density and adapt layouts to the viewport width.
 layout: DetailTechnical
 sidebar:
   priority: 2
 ---
 
-Responsive design utilizes breakpoints to adapt UI layouts and optimize presentation of information across different application resolutions and orientations. This approach enhances user experience by ensuring content remains readable and accessible.
+A breakpoint is the minimum width at which a layout changes. Use
+[responsive props](#responsive-props) to change the number of grid columns,
+stack items vertically on narrow screens or adjust the spacing between items.
 
 ## Breakpoint ramps
 
-Salt’s breakpoints and column counts are optimized for the layout of Salt components across all densities, ensuring responsive design for desktop as well as mobile and other smaller devices. This helps ensure your application layout is fit-for-purpose, whether for data-heavy or content-light use cases.
+Salt uses the same default breakpoints at every [density](/salt/foundations/density).
+Use these recommended column counts as a starting point for your page layout.
+Set the `columns` prop on `GridLayout` to apply your choices. If you omit it,
+the grid has 12 columns at every width.
 
-## High density
+| Breakpoint | Minimum width | High or medium density | Low density | Mobile density |
+| ---------- | ------------- | ---------------------- | ----------- | -------------- |
+| `xs`       | 0px           | 2                      | 1           | 1              |
+| `sm`       | 600px         | 4                      | 2           | 2              |
+| `md`       | 960px         | 6                      | 4           | 2              |
+| `lg`       | 1280px        | 8                      | 6           | —              |
+| `xl`       | 1920px        | 12                     | 8           | —              |
 
-| Breakpoint  | Width (px)  | Columns |
-| ----------- | ----------- | ------- |
-| Extra Small | 0 - 599     | 2       |
-| Small       | 600 - 959   | 4       |
-| Medium      | 960 - 1279  | 6       |
-| Large       | 1280 - 1919 | 8       |
-| Extra Large | >1920       | 12      |
+Touch density is deprecated. It uses the same recommended column counts as low
+density. Use mobile density for new applications on phones and tablets.
 
-## Medium density
+## Breakpoints in code
 
-| Breakpoint  | Width (px)  | Columns |
-| ----------- | ----------- | ------- |
-| Extra Small | 0 - 599     | 2       |
-| Small       | 600 - 959   | 4       |
-| Medium      | 960 - 1279  | 6       |
-| Large       | 1280 - 1919 | 8       |
-| Extra Large | >1920       | 12      |
+To customize the minimum widths, set the
+[`breakpoints` prop](/salt/components/salt-provider/examples#breakpoints) on
+`SaltProvider` or `SaltProviderNext`.
 
-## Low density
+### Responsive props
 
-| Breakpoint  | Width (px)  | Columns |
-| ----------- | ----------- | ------- |
-| Extra Small | 0 - 599     | 1       |
-| Small       | 600 - 959   | 2       |
-| Medium      | 960 - 1279  | 4       |
-| Large       | 1280 - 1919 | 6       |
-| Extra Large | >1920       | 8       |
+Pass a single value for all widths or an object with a value for each breakpoint
+where the layout changes. Include `xs` to set the layout for the narrowest
+screens. Each value applies until the next breakpoint you specify.
 
-## Mobile density
+The [`GridLayout` example](/salt/components/layouts/grid-layout/examples#responsive-layout)
+uses `columns={{ xs: 1, sm: 2, md: 3 }}` to add columns as the viewport widens.
+The [`StackLayout` example](/salt/components/layouts/stack-layout/examples#responsive-layout)
+changes direction at `md`.
 
-| Breakpoint  | Width (px) | Columns |
-| ----------- | ---------- | ------- |
-| Extra Small | 0 - 599    | 1       |
-| Small       | 600 - 959  | 2       |
-| Medium      | 960 - 1279 | 2       |
+These layouts respond to the viewport width, even inside a narrow panel.
+[`ParentChildLayout`](/salt/components/layouts/parent-child-layout/examples#collapsed)
+uses the width of the document body to decide when to collapse. If the body
+has a maximum width, the layout can stay collapsed even in a wide viewport.
 
-## Touch density
+### Match a breakpoint in React
 
-| Breakpoint  | Width (px)  | Columns |
-| ----------- | ----------- | ------- |
-| Extra Small | 0 - 599     | 1       |
-| Small       | 600 - 959   | 2       |
-| Medium      | 960 - 1279  | 4       |
-| Large       | 1280 - 1919 | 6       |
-| Extra Large | >1920       | 8       |
+Use `useBreakpoint` when you need to change which content appears at a
+viewport breakpoint. In this example, `useShowSidebar()` returns `true` from `md` up.
+
+```tsx
+import { useBreakpoint } from "@salt-ds/core";
+
+export function useShowSidebar() {
+  const { matchedBreakpoints } = useBreakpoint();
+  return matchedBreakpoints.includes("md");
+}
+```
 
 :fragment{src="../fragments/feedback.mdx"}

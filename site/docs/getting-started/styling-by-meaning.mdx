@@ -1,0 +1,45 @@
+---
+title: Styling by meaning
+description: Choose Salt component props and design tokens for color, emphasis and spacing across themes, modes and densities.
+layout: DetailTechnical
+sidebar:
+  label: Styling by meaning
+---
+
+Start with what you want to communicate. Use a component prop when it expresses that intent so the appearance adapts to the theme and mode.
+
+## Color and emphasis
+
+A **Delete** button can have different levels of emphasis in the same workflow. Use [`sentiment="negative"`](/salt/components/button/examples#other-sentiments) in both places to signal the risk.
+
+- In an editor, use `appearance="transparent"` when saving is the main action.
+- In the confirmation dialog, use `appearance="solid"` when deleting is the main action in the [button bar](/salt/patterns/button-bar).
+
+For supporting text, use [`Text`](/salt/components/text/examples#color) with `color="secondary"`. For stronger visual emphasis, use `fontWeight="bolder"`. When the words carry particular importance, use a semantic element such as `<strong>` so assistive technologies can identify them.
+
+## Custom colors
+
+If a component prop doesn't cover your design, choose a [design token](/salt/themes/design-tokens/index#how-tokens-are-structured) for the element's role. For example, use a [status token](/salt/themes/design-tokens/status-characteristic) for an error and a [category token](/salt/themes/design-tokens/category-characteristic#categories-and-data-visualization) such as `--salt-category-1-dataviz` for a chart series. Give each series a label so readers can identify it without relying on color.
+
+Use your application's theme for brand colors. Overriding a token to match a fixed color can reduce contrast in another mode. See [Extended styling](/salt/themes/extended-styling).
+
+## Size and spacing
+
+Choose [padding by container size](/salt/foundations/spacing#container-padding). A numeric layout prop and a spacing token that look the same at one density can differ at another.
+
+For example, `padding={2}` uses twice `--salt-spacing-100`. At medium density, both `padding={2}` and `--salt-spacing-200` give 16px of padding. At mobile density, they give 32px and 20px respectively.
+
+This summary uses the recommended padding for a medium container and the [layout gap](/salt/foundations/responsiveness#layout-tokens) between items.
+
+```tsx
+import { StackLayout, Text } from "@salt-ds/core";
+
+export function AccountSummary() {
+  return (
+    <StackLayout padding="var(--salt-spacing-200)" gap="var(--salt-layout-gap)">
+      <Text>Current account</Text>
+      <Text color="secondary">Updated today</Text>
+    </StackLayout>
+  );
+}
+```

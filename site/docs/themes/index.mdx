@@ -53,28 +53,9 @@ The JPMorganChase theme enables teams to build and deliver products aligned to t
 
 ## How to use themes in code
 
-You can set themes in code using a provider and CSS imports. For a step-by-step walkthrough that covers installing the packages, adding web fonts and wrapping your application, see [Developing with Salt](../getting-started/developing).
-
 ### Setting up the J.P. Morgan theme
 
-Import the base theme CSS plus the J.P. Morgan layer, then wrap your app in `<SaltProviderNext>`:
-
-```tsx
-import { SaltProviderNext } from "@salt-ds/core";
-import "@salt-ds/theme/index.css";
-import "@salt-ds/theme/css/theme-next.css";
-
-<SaltProviderNext
-  accent="teal"
-  corner="rounded"
-  headingFont="Amplitude"
-  actionFont="Amplitude"
->
-  {/* ... */}
-</SaltProviderNext>;
-```
-
-The J.P. Morgan theme requires the **Amplitude** web font. JPMC employees can download the font files from [Salt internal resources](https://go/saltds/marketplace/index), then add the following `@font-face` declarations to your application CSS:
+The J.P. Morgan theme uses **Amplitude** for headings and actions. JPMorganChase employees can download the font files from [Salt internal resources](https://go/saltds/marketplace/index). Add the `@font-face` declarations to your CSS and update the paths to match the location of your font files.
 
 <Disclosure
   id="amplitude-font-face"
@@ -121,9 +102,11 @@ The J.P. Morgan theme requires the **Amplitude** web font. JPMC employees can do
 
 </Disclosure>
 
+Follow the [J.P. Morgan theme setup](../getting-started/developing#using-the-jp-morgan-theme-recommended) to import the theme CSS and configure `SaltProviderNext`.
+
 ### Setting up the Legacy (UITK) theme
 
-The Legacy theme uses `<SaltProvider>` with the base theme CSS—no additional fonts or props are required. See [Using the Legacy theme](../getting-started/developing#using-the-legacy-uitk-theme) in Developing with Salt for the full setup.
+Follow the [Legacy theme setup](../getting-started/developing#using-the-legacy-uitk-theme) to import the base theme CSS and configure `SaltProvider`.
 
 ## How to use themes in Figma
 

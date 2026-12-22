@@ -1,0 +1,32 @@
+---
+title: Layering
+description: "Use background contrast and elevation to keep content and data in focus."
+layout: DetailTechnical
+sidebar:
+  priority: 3
+---
+
+Use background contrast and shadows to draw attention to the content users need for their task.
+
+## Backgrounds
+
+Choose a [container background](/salt/themes/design-tokens/container-characteristic#backgrounds) independently of elevation. For example, you can place flat or raised cards on a [secondary page background](/salt/getting-started/developing#set-the-page-background). When a region blends into its surroundings, use a border or a shadow to mark its boundary.
+
+## Flat containers
+
+Flat containers suit data-dense interfaces, where users scan and compare
+information with minimal visual noise. In this example, primary cards stand
+apart from the secondary background without a shadow.
+
+`Panel` is flat by default. Set `elevation="flat"` on `Card` to remove its
+shadow.
+
+<LivePreview componentName="layering" exampleName="Layering" />
+
+## Raised containers
+
+Raised containers use a shadow to make content more prominent. [`Card` is raised by default](/salt/components/card/examples#elevation). To raise a panel, set `elevation="raised"` on `Panel`.
+
+For a custom container, use the [region shadow](/salt/foundations/elevation/index#region) token, `--salt-overlayable-shadow-region`.
+
+<LivePreview componentName="layering" exampleName="Elevation" />

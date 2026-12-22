@@ -8,6 +8,29 @@ data:
   $ref: ./#/data
 ---
 
+## Using the component
+
+Use `SemanticIconProvider` to change the icons Salt components use for a particular role, such as showing or hiding options. For a single decorative icon, [render the icon directly](../icon/usage#import).
+
+Wrap the components that share an [icon map](./examples#icon-map). Set the `iconMap` prop only for the roles you want to change. Other roles keep their Salt defaults.
+
+### Read the active map
+
+Use `useIcon()` when your own component needs the same icon as a Salt component. Here, the text describes the outcome, so you can hide the icon from screen readers.
+
+```tsx
+import { Text, useIcon } from "@salt-ds/core";
+
+export function PaymentConfirmation() {
+  const { SuccessIcon } = useIcon();
+  return (
+    <Text>
+      <SuccessIcon aria-hidden /> Payment sent
+    </Text>
+  );
+}
+```
+
 ## Import
 
 To import `SemanticIconProvider` from the core Salt package, use:

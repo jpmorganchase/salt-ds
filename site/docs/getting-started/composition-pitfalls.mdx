@@ -1,0 +1,64 @@
+---
+title: Composition pitfalls
+description: Give each action one control, keep keyboard behavior predictable and decide when a wrapper adds value.
+layout: DetailTechnical
+sidebar:
+  label: Composition pitfalls
+---
+
+Start with [what the user needs to do](./choosing-the-right-primitive). A single control should handle each action so keyboard and screen reader users can tell what will happen when they activate it.
+
+## Give each action one control
+
+Nesting a link inside a button can give users two stops in the tab order for one destination. Avoid this combination.
+
+```tsx
+<Button>
+  <Link href="/help">Open help</Link>
+</Button>
+```
+
+If **Open help** goes to another page, use a link on its own. Users can follow it with <kbd>Enter</kbd> or open it in a new tab.
+
+```tsx
+<Link href="/help">Open help</Link>
+```
+
+If **Open help** opens a dialog on the current page, use a button. It supports <kbd>Enter</kbd> / <kbd>Space</kbd> without custom keyboard handlers.
+
+```tsx
+import { Button } from "@salt-ds/core";
+
+export function HelpAction({ openHelp }: { openHelp: () => void }) {
+  return <Button onClick={openHelp}>Open help</Button>;
+}
+```
+
+## Wrap components for shared behavior
+
+Use a Salt component directly when a wrapper would only rename it or pass its props through. For example, use `<Button type="submit">Save</Button>` inside a [form](./form-integration#submission-and-reset) with a submit handler.
+
+A wrapper can help when several screens share a rule. In this example, users can save a draft from a toolbar only after they make a change. Keep **Save draft** in the [tab order](/salt/components/button/accessibility#focusable-disabled-button) because users can enable it by editing the draft.
+
+```tsx
+import { Button } from "@salt-ds/core";
+
+type SaveDraftButtonProps = {
+  hasChanges: boolean;
+  onSave: () => void;
+};
+
+export function SaveDraftButton({ hasChanges, onSave }: SaveDraftButtonProps) {
+  return (
+    <Button disabled={!hasChanges} focusableWhenDisabled onClick={onSave}>
+      Save draft
+    </Button>
+  );
+}
+```
+
+## Keep layout and styling simple
+
+Use one [layout](/salt/components/layouts/index) when it can handle both spacing and alignment. Add a second layout when the content needs a different arrangement, such as a row of actions below a stack of fields.
+
+Check the component's props before adding custom CSS. For example, `<Text color="error">Overdue</Text>` conveys the status in words and uses the theme's error color. See [Styling by meaning](./styling-by-meaning).

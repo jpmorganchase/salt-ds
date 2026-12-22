@@ -58,13 +58,27 @@ Salt offers three background colors for dark mode:
 
 ## Mixing modes
 
-Mode is intended to be used one at a time. However, mixing modes is adopted in certain use cases and combines light and dark mode regions dependent on need. The impact of implementing mixed modes is significant, so it's important to carefully consider the design's intent, audience, and purpose.
-
-Mixing modes is recommended to be done at a region level rather than at a component level. Please keep in mind that a light mode region in dark mode will be visually striking and may not achieve the look and feel you intend.
+Use one mode throughout your application when possible. If you need to mix modes, apply the second mode to a whole region. A light region in a dark interface draws attention, so check that it highlights the content users need most.
 
 <Image
   src="/img/foundations/mode-mixed.png"
   alt="Example of mixing modes in the same UI"
 />
+
+### Set a region's background
+
+Nest the same provider your application uses and set the mode for the region. In this example, `Panel` gives the content a primary background in dark mode.
+
+```tsx
+import { Panel, SaltProviderNext, Text } from "@salt-ds/core";
+
+<SaltProviderNext mode="dark">
+  <Panel>
+    <Text>Market summary</Text>
+  </Panel>
+</SaltProviderNext>;
+```
+
+For the Legacy theme, see the [nested `SaltProvider` example](/salt/components/salt-provider/examples#nested-providers). For page and embedded application backgrounds, see [Set the page background](/salt/getting-started/developing#set-the-page-background).
 
 :fragment{src="./fragments/feedback.mdx"}

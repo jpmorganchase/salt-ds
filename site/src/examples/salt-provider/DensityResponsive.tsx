@@ -12,6 +12,8 @@ function DensityCard() {
   );
 }
 
+const getServerSnapshot = () => false;
+
 const getSnapshot = () => {
   return window.matchMedia("(pointer: coarse)").matches;
 };
@@ -24,10 +26,14 @@ const subscribe = (callback: () => void) => {
 };
 
 export const DensityResponsive = (): ReactElement => {
-  const isTouchscreen = useSyncExternalStore(subscribe, getSnapshot);
+  const hasCoarsePointer = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
   return (
-    <SaltProvider density={isTouchscreen ? "touch" : "low"}>
+    <SaltProvider density={hasCoarsePointer ? "mobile" : "low"}>
       <FlexLayout justify="center" align="center">
         <DensityCard />
       </FlexLayout>

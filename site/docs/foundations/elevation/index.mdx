@@ -6,69 +6,56 @@ sidebar:
   groupPriority: 6
 ---
 
-Shadow creates the perception of depth and distance between layers, establishing a visual hierarchy that enhances comprehension and adds realism to distinguish between different content layers.
+Shadows show which surfaces sit above others. Salt components apply the appropriate shadow for you. For a custom surface, choose a shadow token based on its purpose.
 
 ## Shadow ramps
 
-Salt provides a ramp consisting of five levels of shadow, ranging from shadow-100 to shadow-500. Each level has specific horizontal and vertical offsets that change as the shadows grow, providing a graduated effect between soft and strong shadows.
+Salt has five shadow levels, from `lowest` for a scrollable area to `medium` for a modal. As the level increases, the shadow extends farther below the surface and its edges become softer. Switch between light and dark modes to compare the shadows.
 
-<Image
-  src="/img/foundations/shadow-ramps.png"
-  alt="Diagram to show all five shadow levels."
-/>
+<LivePreview componentName="layering" exampleName="ShadowRamp" />
 
-There are six shadow levels to choose from.
+### Scrollable area
 
-| Token               | X-Axis (px) | Y-Axis (px) | Blur (px) |
-| ------------------- | ----------- | ----------- | --------- |
-| `--salt-shadow-100` | 0           | 1           | 3         |
-| `--salt-shadow-200` | 0           | 2           | 4         |
-| `--salt-shadow-300` | 0           | 4           | 8         |
-| `--salt-shadow-400` | 0           | 6           | 10        |
-| `--salt-shadow-500` | 0           | 12          | 40        |
+Use `--salt-overlayable-shadow-scroll` at the edge of a scrollable area to show that more content lies beyond it.
 
-### shadow-100: Scrollable area
+### Region
 
-Shadow-100 is the closest to the surface and is used exclusively for scrollable areas where the content exceeds the visible screen space, allowing users to scroll up or down. This is typically positioned at the top of an overflowing area, providing a subtle hint of depth without casting a noticeable shadow.
-
-### shadow-200: Region
-
-Shadow-200 introduces a slight elevation, offering a soft shadow that begins to separate elements from the background. This level is suitable for components that require a gentle lift, such as cards or small panels.
+Use `--salt-overlayable-shadow-region` to separate a [raised card or panel](./layering#raised-containers) from its background.
 
 <Image
   src="/img/foundations/shadow-container.png"
-  alt="Diagram showing a region shadow on a container."
+  alt="A raised container casts a small shadow on the page."
 />
 
-### shadow-300: Hover
+### Hover
 
-Shadow-300 provides a moderate level of separation with a more pronounced shadow. It is ideal for elements that need to stand out more distinctly, such as dropdown menus or tooltips.
+Use `--salt-overlayable-shadow-hover` to show that an item is interactive when the pointer moves over it. Try hovering over a [`LinkCard`](/salt/components/card/examples#link-card).
 
-### shadow-400: Pop-out
+### Pop-out
 
-Shadow-400 offers a strong contrast with well-defined edges, making it perfect for components that require significant emphasis such as a popout. A popout is a window above the interface with a shadow that temporarily overlays elements, e.g. Toast, Tooltip, Overlay.
+Use `--salt-overlayable-shadow-popout` for content that opens above the page, such as a menu, a dropdown list or a tooltip. For an item the user is dragging, use `--salt-overlayable-shadow-drag`. Both tokens use the same shadow level.
 
 <Image
   src="/img/foundations/shadow-popout.png"
-  alt="Diagram showing a pop-out shadow."
+  alt="A pop-out casts a shadow over the content beneath it."
 />
 
-### shadow-500: Modal
+### Modal
 
-Shadow-500 is the furthest away from the surface and is reserved for modal dialogs only. It creates a dramatic effect with a strong shadow, ensuring that modal dialogs are clearly distinguished from the rest of the content. For a modal, the user must interact with the overlay window, which typically has a scrim behind it, before interacting with the page content.
+Use `--salt-overlayable-shadow-modal` for a surface that requires users to interact with it before they can return to the page, such as a modal dialog.
 
 <Image
   src="/img/foundations/shadow-modal.png"
-  alt="Diagram showing a modal shadow."
+  alt="A modal dialog casts a shadow over the page."
 />
 
 ## Scrim
 
-A scrim is a complimentary darkened or lightened surface that obscures the background by making the underlying content appear subdued. Scrims can be full screen or only occupy a region, allowing for a greater modal elevation.
+A [scrim](/salt/themes/design-tokens/overlayable-characteristic#scrims) is a translucent layer that dims the content behind a modal. It can cover the entire page or just the affected region.
 
 <Image
   src="/img/foundations/shadow-scrim.png"
-  alt="Diagram showing a scrim on an interface."
+  alt="A scrim dims the page behind a dialog."
 />
 
 :fragment{src="../fragments/feedback.mdx"}

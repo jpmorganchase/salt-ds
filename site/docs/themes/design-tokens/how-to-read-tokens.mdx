@@ -5,16 +5,9 @@ sidebar:
   priority: 19
 ---
 
-Salt organizes semantic tokens within the characteristic layer, allowing components and patterns to reference them directly. Understanding semantic characteristics involves learning how to interpret token names, making it easier to find and apply the right token in both design and code.
+A semantic token's name tells you where to use it. For example, `--salt-status-error-background` sets the background for an error message. The color can change with the theme or mode.
 
-<Callout status="error" title="Don't">
-  Don’t choose a token just because its color looks right—this can cause issues
-  in other themes or modes. Instead, design semantically. Rather than coloring
-  something red, identify it as being in an ‘error’ state, needing ‘attention’,
-  or a ‘negative’ change or message.
-</Callout>
-
-All semantic tokens in the Salt Design System follow the same format (terms marked with an '\*' are mandatory):
+The diagram shows the parts of a Salt token name. An asterisk marks a required part.
 
 <Image
   src="/img/theming/token-naming-structure-light.png"
@@ -34,22 +27,22 @@ Salt never uses the term 'default' in our tokens. It is an ambiguous term which 
 
 ## Characteristic
 
-Characteristics are groups of tokens that share the same purpose or intent. In Salt, every characteristic token includes its semantic group directly after the design system prefix, e.g., --salt-content-primary-foreground. Below are the semantic characteristics used in Salt:
+The characteristic describes the token's purpose. It follows the `--salt-` prefix. For example, `content` is the characteristic in `--salt-content-primary-foreground`.
 
 - [Actionable](/salt/themes/design-tokens/actionable-characteristic)
 - [Category](/salt/themes/design-tokens/category-characteristic)
 - [Container](/salt/themes/design-tokens/container-characteristic)
 - [Content](/salt/themes/design-tokens/content-characteristic)
 - [Editable](/salt/themes/design-tokens/editable-characteristic)
-- Focused
+- Focused, for visible focus indicators such as `--salt-focused-outline`
 - [Navigable](/salt/themes/design-tokens/navigable-characteristic)
 - [Overlayable](/salt/themes/design-tokens/overlayable-characteristic)
 - [Selectable](/salt/themes/design-tokens/selectable-characteristic)
 - [Sentiment](/salt/themes/design-tokens/sentiment-characteristic)
 - [Separable](/salt/themes/design-tokens/separable-characteristic)
 - [Status](/salt/themes/design-tokens/status-characteristic)
-- Target
-- Text
+- [Target](/salt/themes/design-tokens/container-characteristic#styling-a-container-as-a-drop-target)
+- [Text](/salt/foundations/typography), for typographic roles such as headings and labels
 
 ## Specifier
 
