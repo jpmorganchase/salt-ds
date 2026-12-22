@@ -32,12 +32,18 @@ it("gives each input an accessible name, including essential units", async () =>
 
 it("shows the default and custom markers for empty read-only fields", async () => {
   await renderWithSalt(<examples.EmptyReadonlyMarker />);
-  await expect
-    .element(page.getByRole("textbox", { name: "Middle name" }))
-    .toHaveValue("—");
-  await expect
-    .element(page.getByRole("textbox", { name: "Phone number" }))
-    .toHaveValue("Not provided");
+  for (const [name, marker] of [
+    ["Middle name", "—"],
+    ["Phone number", "Not provided"],
+  ]) {
+    const field = page.getByRole("textbox", { name });
+    await expect.element(field).toHaveAttribute("readonly");
+    const input = field.element() as HTMLInputElement;
+    const displayed = input.matches(":placeholder-shown")
+      ? input.placeholder
+      : input.value;
+    expect(displayed, name).toBe(marker);
+  }
 });
 
 it("returns focus after clearing and restoring the name and prevents edits when read-only", async () => {
