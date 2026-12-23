@@ -27,10 +27,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@babel/code-frame@npm:^8.1.5":
+  version: 8.1.8
+  resolution: "@babel/code-frame@npm:8.1.8"
+  dependencies:
+    "@babel/helper-validator-identifier": "npm:^8.1.8"
+    js-tokens: "npm:^10.0.0"
+  checksum: 10/04b9910f4517fecb8d701575e415e9f444a53f284e905a86c2ee7c6a6764bdcb02fdee8d622daf14dc314fd2d0e0cae580d55ce51a8b64540e71364200b9c6df
+  languageName: node
+  linkType: hard
+
 "@babel/helper-validator-identifier@npm:^7.29.7":
   version: 7.29.7
   resolution: "@babel/helper-validator-identifier@npm:7.29.7"
   checksum: 10/2efa42701eb05babf26dff3332109c9e5e1a3400a71fb9e68ee27af28235036a2a72c2494c04bdab3f909075f42a58b2e8271074372bc7f8e79ec02bd364d7a7
+  languageName: node
+  linkType: hard
+
+"@babel/helper-validator-identifier@npm:^8.1.8":
+  version: 8.1.8
+  resolution: "@babel/helper-validator-identifier@npm:8.1.8"
+  checksum: 10/215ade0421d6264f655ebcd60d0c3e0c64af0464f694602d3d4326f7308e2411cf94b4630410ffd66834c068d9fabc91d460254a98ad25eb442f1fac3acb55cf
   languageName: node
   linkType: hard
 
@@ -3452,7 +3469,7 @@ __metadata:
     moment: "npm:^2.30.1"
     moment-timezone: "npm:^0.6.1"
     next: "npm:^16.4.2"
-    next-mdx-remote-client: "npm:^2.1.12"
+    next-mdx-remote-client: "npm:^3.0.0"
     react: "npm:^19.1.0"
     react-dom: "npm:^19.1.0"
     react-markdown: "npm:^10.0.0"
@@ -6901,6 +6918,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"js-tokens@npm:^10.0.0":
+  version: 10.0.3
+  resolution: "js-tokens@npm:10.0.3"
+  checksum: 10/46efb71dc0021856e9391b2dc387e1611aadad60ab905274b9f8c714ca00378ae4badfc9ad57ffb785ab067c39ae3a4d5b88e089296f4af7495393c216fd4cac
+  languageName: node
+  linkType: hard
+
 "js-tokens@npm:^3.0.0 || ^4.0.0, js-tokens@npm:^4.0.0":
   version: 4.0.0
   resolution: "js-tokens@npm:4.0.0"
@@ -8278,6 +8302,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"next-mdx-remote-client@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "next-mdx-remote-client@npm:3.0.0"
+  dependencies:
+    "@babel/code-frame": "npm:^8.1.5"
+    "@mdx-js/mdx": "npm:^3.1.1"
+    "@mdx-js/react": "npm:^3.1.1"
+    "@types/mdx": "npm:^2.0.14"
+    remark-mdx-remove-esm: "npm:^1.3.4"
+    serialize-error: "npm:^13.1.0"
+    vfile: "npm:^6.0.3"
+    vfile-matter: "npm:^5.0.1"
+  peerDependencies:
+    react: ^18.3.0 || ^19.0.0
+    react-dom: ^18.3.0 || ^19.0.0
+  checksum: 10/e322f514163f09800751a4ac76edba7113dfc74dfbbfeabf2399298ae05d0eabc85e6b75201a1863da2ef6b36e3f25e162b3581a036c6c3867522f3beadbc06d
+  languageName: node
+  linkType: hard
+
 "next-tick@npm:^1.1.0":
   version: 1.1.0
   resolution: "next-tick@npm:1.1.0"
@@ -9368,15 +9411,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"remark-mdx-remove-esm@npm:^1.3.2":
-  version: 1.3.3
-  resolution: "remark-mdx-remove-esm@npm:1.3.3"
+"remark-mdx-remove-esm@npm:^1.3.2, remark-mdx-remove-esm@npm:^1.3.4":
+  version: 1.3.4
+  resolution: "remark-mdx-remove-esm@npm:1.3.4"
   dependencies:
     "@types/mdast": "npm:^4.0.4"
     unist-util-remove: "npm:^4.0.0"
   peerDependencies:
     unified: ^11
-  checksum: 10/face34093653a2dd84b3673226c9a6aaa55427b39791bc64542cb37db42194192fc78926381f3acfefff5ed0826fc1e042117f697f81083934a6ff91f87e3a00
+  checksum: 10/ad66361acf20132c2034ef73d8f7b883392db1e21c47f1e05d38b14fa5008e003670b626bda9645371313040656af307a9b0f26e53e94d61e5b3b4b8bce18739
   languageName: node
   linkType: hard
 
@@ -9692,7 +9735,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"serialize-error@npm:^13.0.1":
+"serialize-error@npm:^13.0.1, serialize-error@npm:^13.1.0":
   version: 13.1.0
   resolution: "serialize-error@npm:13.1.0"
   dependencies:

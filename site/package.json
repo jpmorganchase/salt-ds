@@ -43,7 +43,7 @@
     "moment": "^2.30.1",
     "moment-timezone": "^0.6.1",
     "next": "^16.4.2",
-    "next-mdx-remote-client": "^2.1.12",
+    "next-mdx-remote-client": "^3.0.0",
     "shiki": "^4.0.0",
     "swr": "^2.5.1"
   },
