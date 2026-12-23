@@ -20,6 +20,7 @@ import {
   useControlled,
   useFloatingUI,
 } from "../utils";
+import { useOutsidePressGuard } from "../utils/useFloatingUI/useOutsidePressGuard";
 import { useAriaAnnounce } from "./useAriaAnnounce";
 
 export interface UseTooltipProps
@@ -89,10 +90,10 @@ export function useTooltip(props?: UseTooltipProps): UseTooltipReturn {
     name: "Tooltip",
     state: "open",
   });
-  const handleOpenChange = (open: boolean) => {
+  const handleOpenChange = useOutsidePressGuard((open) => {
     setOpen(open);
     onOpenChange?.(open);
-  };
+  });
 
   const { floating, reference, x, y, strategy, placement, context, elements } =
     useFloatingUI({

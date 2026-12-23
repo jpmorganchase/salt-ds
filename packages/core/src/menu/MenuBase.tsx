@@ -30,6 +30,7 @@ import {
   useFloatingUI,
   useIsomorphicLayoutEffect,
 } from "../utils";
+import { useOutsidePressGuard } from "../utils/useFloatingUI/useOutsidePressGuard";
 import { MenuContext } from "./MenuContext";
 import {
   defaultMenuGroupContextValue,
@@ -100,10 +101,10 @@ export function MenuBase(props: MenuBaseProps) {
 
   const isNested = parentId != null;
 
-  const handleOpenChange = (newOpen: boolean) => {
+  const handleOpenChange = useOutsidePressGuard((newOpen) => {
     if (newOpen && triggerDisabled) return;
     setOpen(newOpen);
-  };
+  });
 
   const { x, y, strategy, elements, refs, context } = useFloatingUI({
     nodeId,

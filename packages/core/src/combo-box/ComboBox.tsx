@@ -49,6 +49,7 @@ import {
   useId,
   useIsomorphicLayoutEffect,
 } from "../utils";
+import { useOutsidePressGuard } from "../utils/useFloatingUI/useOutsidePressGuard";
 import { type UseComboBoxProps, useComboBox } from "./useComboBox";
 
 export interface ComboBoxProps<Item = string>
@@ -173,9 +174,10 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     subscribeToOptionChanges,
   } = listControl;
 
+  const setOpenFromFloating = useOutsidePressGuard(setOpen);
   const handleOpenChange: UseFloatingUIProps["onOpenChange"] = (
     newOpen,
-    _event,
+    event,
     reason,
   ) => {
     const focusNotBlur = reason === "focus" && newOpen;
@@ -188,7 +190,7 @@ export const ComboBox = forwardRef(function ComboBox<Item>(
     }
 
     if (readOnly || focusNotBlur) return;
-    setOpen(newOpen);
+    setOpenFromFloating(newOpen, event, reason);
 
     if (newOpen) {
       inputRef.current?.focus();
