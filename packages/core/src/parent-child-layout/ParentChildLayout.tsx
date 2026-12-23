@@ -97,8 +97,12 @@ export const ParentChildLayout = forwardRef<
         </div>
       ) : (
         <>
-          <div className={withBaseName("parent")}>{parent}</div>
-          <div className={withBaseName("child")}>{child}</div>
+          <div key="parent" className={withBaseName("parent")}>
+            {parent}
+          </div>
+          <div key="child" className={withBaseName("child")}>
+            {child}
+          </div>
         </>
       )}
     </div>
