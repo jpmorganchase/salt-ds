@@ -9,6 +9,7 @@ import {
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { build } from "esbuild";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildPackage } from "../buildPackage.mjs";
 
@@ -41,6 +42,41 @@ describe("package builds", () => {
   afterEach(async () => {
     await rm(cwd, { recursive: true, force: true });
   });
+
+  it.each([
+    { env: "development", displayName: "Button" },
+    { env: "production", displayName: undefined },
+  ])(
+    "adds a DevTools label only in development (minified $env bundle)",
+    async ({ env, displayName }) => {
+      const require = createRequire(import.meta.url);
+      await write("src/react.d.ts", 'declare module "react";');
+      await write(
+        "src/index.ts",
+        `import { forwardRef } from "react";
+export const Button = forwardRef(function Button() { return null; });`,
+      );
+      await buildPackage({ cwd });
+
+      for (const directory of ["dist-es", "dist-cjs"]) {
+        const outfile = path.join(cwd, `${directory}.cjs`);
+        await build({
+          entryPoints: [path.join(cwd, directory, "index.js")],
+          alias: { react: require.resolve("react") },
+          bundle: true,
+          platform: "node",
+          minify: true,
+          define: { "process.env.NODE_ENV": JSON.stringify(env) },
+          outfile,
+        });
+        const { Button } = require(outfile);
+        expect(Button.render.displayName).toBe(displayName);
+        // Lab ToolbarField inspects the wrapper's displayName.
+        expect(Button.displayName).toBeUndefined();
+      }
+    },
+    30_000,
+  );
 
   it("preserves CSS, module paths, external imports and consumer environment checks", async () => {
     const css =

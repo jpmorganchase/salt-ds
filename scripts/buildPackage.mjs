@@ -4,6 +4,7 @@ import browserslistToEsbuild from "browserslist-to-esbuild";
 import glob from "fast-glob";
 import { getTsconfig } from "get-tsconfig";
 import { build } from "tsdown";
+import { componentDisplayNames } from "./componentDisplayNames.mjs";
 import { makeTypings } from "./makeTypings.mjs";
 import { markClientModules } from "./markClientModules.mjs";
 import { preserveDynamicEntryNamespaces } from "./preserveDynamicEntryNamespaces.mjs";
@@ -70,7 +71,11 @@ function createBuildOptions(
     hash: false,
     cjsDefault: preserveModules,
     treeshake: { propertyReadSideEffects: false },
-    plugins: [markClientModules({ cwd }), preserveDynamicEntryNamespaces()],
+    plugins: [
+      componentDisplayNames(),
+      markClientModules({ cwd }),
+      preserveDynamicEntryNamespaces(),
+    ],
     deps: {
       alwaysBundle: [/^@oxc-project\/runtime(?:\/|$)/],
       neverBundle: isExternal,
