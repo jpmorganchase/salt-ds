@@ -23,6 +23,7 @@ import {
 } from "react";
 import { SaltProvider, SaltProviderNext, useTheme } from "../../salt-provider";
 import { usePreventScroll } from "../usePreventScroll";
+import { useFloatingOpenChange } from "./useFloatingOpenChange";
 
 export interface FloatingComponentProps
   extends ComponentPropsWithoutRef<"div"> {
@@ -278,14 +279,10 @@ export function useFloatingUI(props: UseFloatingUIProps): UseFloatingUIReturn {
     ...other
   } = props;
 
-  const handleOpenChange: UseFloatingUIProps["onOpenChange"] = (
-    open,
-    boolean,
-    reason,
-  ) => {
+  const handleOpenChange = useFloatingOpenChange((open, event, reason) => {
     update();
-    onOpenChange?.(open, boolean, reason);
-  };
+    onOpenChange?.(open, event, reason);
+  });
 
   const {
     platform: contextPlatform,
