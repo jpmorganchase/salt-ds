@@ -1,5 +1,127 @@
 # @salt-ds/core
 
+## 1.78.0
+
+### Minor Changes
+
+- 83ff188: Deprecated `AriaAnnounce` and `AriaAnnounceProps` in favor of `useAriaAnnouncer`. The hook lets applications announce when an action completes, including repeated actions with the same message, without tying announcements to mounting the wrapper or changing its props.
+
+  The component and its props type remain exported, and runtime behavior is unchanged.
+
+  For action results, call `announce` after the action succeeds:
+
+  ```diff
+  -import { AriaAnnounce, Button } from "@salt-ds/core";
+  -import { useState } from "react";
+  +import { Button, useAriaAnnouncer } from "@salt-ds/core";
+
+   function SaveButton() {
+  -  const [announcement, setAnnouncement] = useState("");
+  +  const { announce } = useAriaAnnouncer();
+
+     async function handleSave() {
+       await saveDraft();
+  -    setAnnouncement("Draft saved");
+  +    announce("Draft saved");
+     }
+
+  -  return (
+  -    <>
+  -      <Button onClick={handleSave}>Save draft</Button>
+  -      <AriaAnnounce announcement={announcement} />
+  -    </>
+  -  );
+  +  return <Button onClick={handleSave}>Save draft</Button>;
+   }
+  ```
+
+  Pass the existing `ariaLive`, `duration`, and `target` options as the second argument to `announce`. To replace the legacy `delay` prop, schedule the call with a timer and cancel that timer if the message changes or the component unmounts. `duration` controls how long the announced message stays in the live region; it does not delay the announcement.
+
+  For announcements driven by external state, use the hook in an effect and explicitly decide whether to announce the initial state and repeated outcomes. Keep persistent status information visible on the page as well.
+
+- d1dcfbc: Added `returnFocus` to `Dialog`. By default, closing the dialog restores focus to the previously focused element. Pass `false` to disable automatic focus restoration when your application manages focus.
+
+  If the original trigger is removed, pass a ref to a focusable element that stays mounted. For example, after deleting the last record, return focus to the Add record button.
+
+  ```tsx
+  const addRecordRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <>
+      <Button ref={addRecordRef} onClick={addRecord}>
+        Add record
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen} returnFocus={addRecordRef}>
+        {/* ... */}
+      </Dialog>
+    </>
+  );
+  ```
+
+- 27433a7: Added the `"use client"` directive to modules that use React, so Salt components can be imported directly from React Server Components, such as pages in the Next.js App Router. Server-safe utilities in unmarked modules, such as `makePrefixer`, `getCurrentBreakpoint` and `resolveResponsiveValue`, can still be called on the server. Utilities that access browser APIs still require a browser environment. Utilities and constants defined alongside components or hooks, such as `DEFAULT_ICON_SIZE`, can only be used in Client Components.
+
+  You can replace imports from a wrapper that only re-exports Salt components with direct imports from the Salt package. Keep a Client Component when it supplies handlers, hooks or a date adapter. See the [React Server Components guide](https://www.saltdesignsystem.com/salt/getting-started/server-components) for examples.
+
+### Patch Changes
+
+- 4ab4cb3: Clarified how to replace the deprecated `AriaAnnounce` delay prop and the numeric delay argument to `announce`. To preserve that timing, schedule `announce(message)` with `setTimeout` and cancel the timer when the message changes or the component unmounts. The `duration` option controls how long an announced message stays in the live region.
+- ff4da1a: Fixed some event handlers passed to `ComboBox`, `Dropdown` and `Option` replacing their built-in behaviour instead of running alongside it:
+
+  - `ComboBox`'s `inputProps.onKeyDown` no longer stops keyboard navigation and selection.
+  - Handlers in `ComboBox`'s and `Dropdown`'s `OverlayProps` no longer stop focus returning to the field after a click in the list, or the highlight responding to the mouse.
+  - `Option`'s `onMouseOver` no longer stops the hover highlight.
+
+- ff4da1a: - Fixed `ComboBox` end adornments being misaligned when the "Show options" button isn't shown, such as when there are no options or it's read-only.
+  - Fixed a bordered `ComboBox` with a `validationStatus` being 2px taller than one without.
+- 9c73d47: Fixed the `ComboBox` "Show options" button being named only by the `FormField` label. It's now named "Show options" followed by the label, for example "Show options State".
+- 398b1b0: `ComboBox` now shows `emptyReadOnlyMarker` when it's read-only with nothing selected. Before, it ignored the value and always showed the default `"—"`.
+- 0364cdd: Fixed an issue where pressing Enter to select or deselect an option in a multiselect `ComboBox` also submitted the surrounding form.
+- fdede25: Fixed `aria-label`, `aria-labelledby` and `aria-describedby` on `Input`, `MultilineInput`, `NumberInput`, `ComboBox`, `Checkbox`, `RadioButton` and `Switch`. These props now reach the native input or textarea. Update selectors that expected them on the wrapper and check the control's accessible name and description.
+
+  For example, `<Input inputProps={{ "aria-label": "Search" }} />` can now be written as `<Input aria-label="Search" />`. Existing nested values remain supported.
+
+  - A nested `aria-label` takes precedence over a top-level value. A resolving `aria-labelledby` takes precedence over either.
+  - Label and description IDs are combined in order from `FormField`, then `inputProps` or `textAreaProps`, then the top-level prop. Repeated IDs appear once. For grouped checkboxes and radio buttons, the field IDs apply to the group.
+  - For a `Tooltip` trigger, keep additional description IDs in `inputProps` or `textAreaProps` to retain the tooltip description. A top-level `aria-describedby` replaces it.
+
+- a6f8adb: Fixed the top-level `onChange` handler on `Input`, `ComboBox` and `MultilineInput`. It now receives the change event on the native input or textarea, so you can read `event.currentTarget.value` directly. Changes inside adornments no longer trigger the field's handler.
+
+  If you explicitly typed a handler for the wrapper, use `ChangeEvent<HTMLInputElement>` for `Input` and `ComboBox`, or `ChangeEvent<HTMLTextAreaElement>` for `MultilineInput`.
+
+  Fixed `NumberInput` ignoring edits when `inputProps.onChange` was supplied. That handler receives every edit. The component still checks `pattern` and calls the top-level `onChange` for accepted changes.
+
+- 234cfe9: Disabled `MultilineInput` now uses the correct background for its `variant`. Before, it read an undefined variable and showed a transparent background.
+- 234cfe9: `NumberInput` now keeps its background while pressed, including when `readOnly`. Before, it read an undefined variable and showed a transparent background.
+- 4091186: Fixed a crash when pasting a value with more than 100 decimal places into a controlled `NumberInput`. Small numbers now remain editable when the default input pattern is used and the formatter returns the number unchanged.
+
+  `NumberInput` now exposes the number being typed before rounding it on blur. Out-of-range entries are marked invalid and announced through `aria-valuetext` while `aria-valuenow` stays within the specified bounds. Empty and incomplete entries no longer report zero or `NaN`.
+
+- c6bb58c: Fixed `CompactInput` and `GoToInput` submitting the surrounding form when users pressed Enter to navigate to a page.
+- ed8a548: Fixed layout responsive props when no breakpoint in a responsive value matches, such as `{ md: "row" }` on a small screen.
+
+  - `StackLayout`'s `direction` falls back to `"column"`, instead of `FlexLayout`'s `"row"`.
+  - `gap` on `FlexLayout`, `StackLayout` and `GridLayout` falls back to its default of 3, instead of no gap.
+  - `GridLayout` still leaves responsive `columns` and `rows` unset below the smallest supplied breakpoint.
+  - With the default breakpoints, `xs` matches from the first render, so a server render can use `xs` values.
+
+  Breakpoint consumers no longer re-render solely because the provider re-renders with the same matches. If custom thresholds change, matching breakpoints are returned in order of the current thresholds.
+
+- cb7ff84: Keep Tooltip descriptions on their own triggers within a FormField. A Tooltip
+  no longer shares the FormFieldHelperText ID or supplies its text as the
+  description of a neighboring control.
+
+  Custom triggers that only read FormField context must now also forward the
+  Tooltip-provided props (including `aria-describedby`) and ref to the trigger
+  element. Use FormFieldHelperText for instructions that should always describe
+  the field.
+
+- fdede25: Fixed `Slider` and `RangeSlider` applying `aria-describedby` to the root element instead of their thumbs, and not describing their thumbs with `FormFieldHelperText`.
+- fbe5374: Fixed `StatusAdornment` shrinking when a flex layout is too narrow for its content. It now keeps its full size.
+- Updated dependencies [27433a7]
+  - @salt-ds/icons@1.21.0
+  - @salt-ds/styles@0.4.4
+  - @salt-ds/window@0.1.4
+
 ## 1.77.0
 
 ### Minor Changes
