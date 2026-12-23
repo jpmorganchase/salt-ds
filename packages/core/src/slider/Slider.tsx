@@ -27,12 +27,14 @@ export interface SliderProps
    */
   accessibleMinText?: string;
   /**
-   * If `true`, the labels of the first and last marks are kept within the
-   * boundary of the slider.
+   * If `true`, align the labels of marks at the minimum and maximum values to the
+   * ends of the track, so they are confined within the boundary of the slider.
+   * Set to `false` to center them on their marks.
+   * @default true
    */
   constrainLabelPosition?: boolean;
   /**
-   * The number of allowed decimal places.
+   * The number of decimal places values are rounded to.
    * @default 2
    */
   decimalPlaces?: number;
@@ -47,13 +49,15 @@ export interface SliderProps
    */
   disabled?: boolean;
   /**
-   * The function that formats the value shown in the tooltip and set as
-   * `aria-valuetext`. It also formats the minimum and maximum values that
-   * screen readers announce.
+   * A callback to format the value displayed in the tooltip and announced by
+   * screen readers through `aria-valuetext`. It's also applied to the minimum
+   * and maximum values announced by screen readers, unless `accessibleMinText`
+   * or `accessibleMaxText` are set. It isn't applied to `minLabel`, `maxLabel`
+   * or `marks`.
    */
   format?: (value: number) => string | number;
   /**
-   * The marks shown under the track.
+   * Marks that are displayed under the track, each with a `value` and a `label`.
    */
   marks?: {
     /**
@@ -145,6 +149,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     "aria-valuetext": ariaValueText,
     accessibleMaxText,
     accessibleMinText,
+    constrainLabelPosition = true,
     decimalPlaces = 2,
     disabled: disabledProp = false,
     format,
@@ -231,6 +236,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
 
   return (
     <SliderTrack
+      constrainLabelPosition={constrainLabelPosition}
       disabled={disabled}
       format={format}
       handlePointerDown={handlePointerDownOnTrack}
@@ -268,7 +274,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
         max={max}
         maxLabel={maxLabel}
         name={name}
-        offsetPercentage={`${progressPercentage}%`}
+        offsetPercentage={progressPercentage}
         restrictToMarks={restrictToMarks}
         sliderValue={value}
         showTooltip={showTooltip}

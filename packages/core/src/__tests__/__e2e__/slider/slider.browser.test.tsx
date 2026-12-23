@@ -98,6 +98,60 @@ describe("Given a Slider", () => {
     expect(onChangeEnd.mock.lastCall?.[1]).toBe(7);
   });
 
+  it.each([
+    ["mouse", 0],
+    ["mouse", 100],
+    ["touch", 0],
+    ["touch", 100],
+  ] as const)(
+    "keeps endpoint %s/%i unchanged when dragging vertically",
+    async (pointerType, value) => {
+      const onChange = vi.fn();
+      const onChangeEnd = vi.fn();
+      await renderWithSalt(
+        <Default
+          min={0}
+          max={100}
+          defaultValue={value}
+          style={{ width: 100 }}
+          onChange={onChange}
+          onChangeEnd={onChangeEnd}
+        />,
+      );
+      const target = thumb();
+      const rect = target.element().getBoundingClientRect();
+      const clientX = rect.left + rect.width / 2;
+      const clientY = rect.top + rect.height / 2;
+
+      await dispatchPointer(
+        target.element(),
+        "pointerdown",
+        pointerType,
+        clientX,
+        clientY,
+      );
+      await nextFrame();
+      await dispatchPointer(
+        window,
+        "pointermove",
+        pointerType,
+        clientX,
+        clientY + 2,
+      );
+      await dispatchPointer(
+        window,
+        "pointerup",
+        pointerType,
+        clientX,
+        clientY + 2,
+      );
+
+      await expect.element(slider()).toHaveValue(String(value));
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onChangeEnd.mock.lastCall?.[1]).toBe(value);
+    },
+  );
+
   it.each(["mouse", "touch"] as const)(
     "drags with a %s pointer, stops on release, and restores keyboard focus styling",
     async (pointerType) => {
@@ -161,6 +215,50 @@ describe("Given a Slider", () => {
         .toHaveValue(String(Number(valueAfterRelease) + 1));
     },
   );
+
+  it("keeps pointer input working on a rail narrower than the thumb", async () => {
+    await renderWithSalt(<Default style={{ width: 1 }} defaultValue={0} />);
+
+    const track = rail();
+    const rect = track.getBoundingClientRect();
+    expect(rect.width).toBeLessThanOrEqual(
+      thumb().element().getBoundingClientRect().width,
+    );
+    const clientX = rect.right;
+    const clientY = rect.top + rect.height / 2;
+    await dispatchPointer(track, "pointerdown", "mouse", clientX, clientY);
+    await nextFrame();
+    await dispatchPointer(window, "pointerup", "mouse", clientX, clientY);
+
+    await expect.element(slider()).toHaveValue("100");
+  });
+
+  it("maps a rendered tick position to its fractional step value", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <Default
+        min={-10}
+        max={10}
+        step={0.1}
+        defaultValue={0}
+        marks={[{ value: 5, label: "Five" }]}
+        showTicks
+        style={{ width: 100 }}
+        onChange={onChange}
+      />,
+    );
+    const tick = document.querySelector(".saltSliderTrack-tick");
+    if (!tick) throw new Error("Slider tick missing");
+    const rect = tick.getBoundingClientRect();
+    const clientX = rect.left + rect.width / 2;
+    const clientY = rect.top + rect.height / 2;
+    await dispatchPointer(rail(), "pointerdown", "mouse", clientX, clientY);
+    await nextFrame();
+    await dispatchPointer(window, "pointerup", "mouse", clientX, clientY);
+
+    await expect.element(slider()).toHaveValue("5");
+    expect(onChange.mock.lastCall?.[1]).toBe(5);
+  });
 
   it("updates through all supported keyboard controls", async () => {
     const onChange = vi.fn();
@@ -253,6 +351,34 @@ describe("Given a Slider", () => {
     );
     for (const text of ["Very low", "Very high", "Two", "Three"])
       await expect.element(page.getByText(text)).toBeInTheDocument();
+  });
+
+  it("only constrains endpoint labels when nearby marks round to the same position", async () => {
+    await renderWithSalt(
+      <Default
+        min={0}
+        max={100000}
+        marks={[
+          { value: 0, label: "Minimum" },
+          { value: 1, label: "First" },
+          { value: 99999, label: "Last" },
+          { value: 100000, label: "Maximum" },
+        ]}
+      />,
+    );
+
+    await expect
+      .element(page.getByText("Minimum"))
+      .toHaveClass("saltSliderTrack-markLabelMin");
+    await expect
+      .element(page.getByText("First"))
+      .not.toHaveClass("saltSliderTrack-markLabelMin");
+    await expect
+      .element(page.getByText("Last"))
+      .not.toHaveClass("saltSliderTrack-markLabelMax");
+    await expect
+      .element(page.getByText("Maximum"))
+      .toHaveClass("saltSliderTrack-markLabelMax");
   });
 
   it("does not move or fire callbacks beyond its bounds", async () => {
