@@ -1,34 +1,25 @@
 import { Button, useIsomorphicLayoutEffect } from "@salt-ds/core";
 import { CopyIcon } from "@salt-ds/icons";
 import { clsx } from "clsx";
-import {
-  type ComponentPropsWithoutRef,
-  forwardRef,
-  isValidElement,
-  type ReactNode,
-  useRef,
-  useState,
-} from "react";
+import { isValidElement, type ReactNode, useRef, useState } from "react";
 import styles from "./Pre.module.css";
 
-interface PreProps extends ComponentPropsWithoutRef<"div"> {
+interface PreProps {
   children?: ReactNode;
+  className?: string;
   code?: string;
   /** Already highlighted HTML, which skips highlighting in the browser. */
   html?: string;
   language?: string;
 }
 
-export const Pre = forwardRef<HTMLDivElement, PreProps>(function Pre(
-  {
-    language: languageProp,
-    code: codeProp = "",
-    html: htmlProp,
-    children,
-    className,
-  },
-  ref,
-) {
+export function Pre({
+  language: languageProp,
+  code: codeProp = "",
+  html: htmlProp,
+  children,
+  className,
+}: PreProps) {
   let code: string | undefined = codeProp.replace(/<br>/g, "\n");
   let language: string | undefined = languageProp;
   let serverHtml: string | undefined = htmlProp;
@@ -84,7 +75,7 @@ export const Pre = forwardRef<HTMLDivElement, PreProps>(function Pre(
   }, [trimmedCode, language, serverHtml]);
 
   return (
-    <div className={clsx(styles.pre, className)} ref={ref}>
+    <div className={clsx(styles.pre, className)}>
       <Button
         aria-label="Copy code"
         sentiment="neutral"
@@ -110,4 +101,4 @@ export const Pre = forwardRef<HTMLDivElement, PreProps>(function Pre(
       )}
     </div>
   );
-});
+}

@@ -10,7 +10,7 @@ import { Code as code } from "./code";
 import { Heading2 } from "./h2";
 import { Heading3 } from "./h3";
 import { Heading4 } from "./h4";
-import { Image } from "./image";
+import { Image, MarkdownImage as img } from "./image";
 import { Link as a } from "./link";
 import { Paragraph as p } from "./p";
 import { Pre as pre } from "./pre";
@@ -26,8 +26,8 @@ export {
   h2,
   h3,
   h4,
-  Image as img,
   Image,
+  img,
   p,
   pre,
   table,
