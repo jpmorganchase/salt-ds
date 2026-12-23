@@ -1,9 +1,32 @@
 import { useColorMode } from "@jpmorganchase/mosaic-store";
 import { clsx } from "clsx";
 import NextImage, { type ImageProps as NextImageProps } from "next/image";
-import { forwardRef } from "react";
+import { type ComponentProps, forwardRef } from "react";
 import { useResolveRelativeUrl } from "../../../utils/useResolveRelativeUrl";
 import styles from "./Image.module.css";
+
+function isImageDimension(
+  value: string | number | undefined,
+): value is NextImageProps["width"] {
+  return typeof value !== "string" || /^\d+$/.test(value);
+}
+
+export function MarkdownImage(props: ComponentProps<"img">) {
+  const { src, alt = "", width, height, ref, ...rest } = props;
+  // Native images support sources, dimensions and refs that the wrapper doesn't.
+  if (
+    typeof src !== "string" ||
+    !src ||
+    ref ||
+    rest.srcSet ||
+    !isImageDimension(width) ||
+    !isImageDimension(height)
+  ) {
+    return <img {...props} alt={alt} />;
+  }
+
+  return <Image {...rest} src={src} alt={alt} width={width} height={height} />;
+}
 
 export interface ImageProps extends Omit<NextImageProps, "src"> {
   /**
