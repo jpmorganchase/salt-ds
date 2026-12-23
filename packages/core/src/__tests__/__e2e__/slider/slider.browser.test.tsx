@@ -191,6 +191,82 @@ describe("Given a Slider", () => {
     expect(onChangeEnd.mock.lastCall?.[1]).toBe(125);
   });
 
+  it("steps from min and submits the value reported to assistive technology", async () => {
+    const onChange = vi.fn();
+    const onChangeEnd = vi.fn();
+    await renderWithSalt(
+      <form>
+        <Default
+          name="quantity"
+          min={1}
+          max={11}
+          step={2}
+          defaultValue={3}
+          onChange={onChange}
+          onChangeEnd={onChangeEnd}
+        />
+      </form>,
+    );
+    const input = slider().element() as HTMLInputElement;
+    expect(input.valueAsNumber).toBe(3);
+    await userEvent.tab();
+    await expect.element(slider()).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(input.getAttribute("aria-valuenow")).toBe("5");
+    expect(new FormData(input.form ?? undefined).get("quantity")).toBe("5");
+    expect(onChange.mock.lastCall?.[1]).toBe(5);
+    expect(onChangeEnd.mock.lastCall?.[1]).toBe(5);
+  });
+
+  it("rounds a computed decimal midpoint up by default", async () => {
+    await renderWithSalt(<Default min={0.3} max={0.6} step={0.3} />);
+    await expect.element(slider()).toHaveValue("0.6");
+  });
+
+  it("rounds a center click up without rounding an explicit value below the midpoint", async () => {
+    const onChange = vi.fn();
+    await renderWithSalt(
+      <Default
+        min={0.3}
+        max={0.6}
+        step={0.3}
+        defaultValue={0.44999999999999996}
+        style={{ width: 100 }}
+        onChange={onChange}
+      />,
+    );
+    await expect.element(slider()).toHaveValue("0.3");
+    await page.getByTestId("sliderTrack").click();
+    await expect.element(slider()).toHaveValue("0.6");
+    expect(onChange.mock.lastCall?.[1]).toBe(0.6);
+  });
+
+  it.each([
+    [0.2499, "0.2"],
+    [0.25, "0.3"],
+    [0.2501, "0.3"],
+  ] as const)(
+    "snaps %s to the nearest decimal step, rounding ties up",
+    async (value, expected) => {
+      await renderWithSalt(
+        <form>
+          <Default
+            name="quantity"
+            min={0.1}
+            max={0.4}
+            step={0.1}
+            defaultValue={value}
+          />
+        </form>,
+      );
+      const input = slider().element() as HTMLInputElement;
+      expect(input.getAttribute("aria-valuenow")).toBe(expected);
+      expect(new FormData(input.form ?? undefined).get("quantity")).toBe(
+        expected,
+      );
+    },
+  );
+
   it("ignores non-interactive keys", async () => {
     const onChange = vi.fn();
     const onChangeEnd = vi.fn();
@@ -217,6 +293,7 @@ describe("Given a Slider", () => {
         min={0}
         max={10}
         restrictToMarks
+        step={3}
         marks={[
           { value: 2, label: "2" },
           { value: 5, label: "5" },
@@ -329,9 +406,34 @@ describe("Given a Slider", () => {
     );
     for (const value of ["0.38", "0.75", "1.13"]) {
       await press("{ArrowRight}");
-      await expect.element(slider()).toHaveAttribute("value", value);
+      await expect.element(slider()).toHaveValue(value);
+      await expect.element(slider()).toHaveAttribute("aria-valuenow", value);
     }
   });
+
+  it.each([undefined, -1, 101])(
+    "keeps small steps usable with decimalPlaces %s",
+    async (decimalPlaces) => {
+      const onChange = vi.fn();
+      await renderWithSalt(
+        <Default
+          min={0}
+          max={0.05}
+          step={0.001}
+          defaultValue={0}
+          decimalPlaces={decimalPlaces}
+          onChange={onChange}
+        />,
+      );
+      await userEvent.tab();
+      await expect.element(slider()).toHaveFocus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect((slider().element() as HTMLInputElement).valueAsNumber).toBe(
+        0.001,
+      );
+      expect(onChange.mock.lastCall?.[1]).toBe(0.001);
+    },
+  );
 
   it("supports uncontrolled updates", async () => {
     const onChange = vi.fn();
@@ -362,8 +464,15 @@ describe("Given a Slider", () => {
   });
 
   it("keeps step-aligned values when the range is uneven", async () => {
+    const onChange = vi.fn();
     await renderWithSalt(
-      <Default min={0} max={1} step={0.3} defaultValue={0} />,
+      <Default
+        min={0}
+        max={1}
+        step={0.3}
+        defaultValue={0}
+        onChange={onChange}
+      />,
     );
     for (const [key, value] of [
       ["{ArrowRight}", "0.3"],
@@ -376,6 +485,7 @@ describe("Given a Slider", () => {
     ] as const) {
       await press(key);
       await expect.element(slider()).toHaveValue(value);
+      expect(onChange.mock.lastCall?.[1]).toBe(Number(value));
     }
   });
 

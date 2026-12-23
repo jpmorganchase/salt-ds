@@ -73,6 +73,50 @@ describe("Given a Range Slider", () => {
     await expectValues("0", "50");
   });
 
+  it("aligns pointer and keyboard changes with the submitted range when min is offset", async () => {
+    const onChange = vi.fn();
+    const onChangeEnd = vi.fn();
+    await renderWithSalt(
+      <form>
+        <Default
+          min={1}
+          max={11}
+          step={2}
+          startName="start"
+          endName="end"
+          defaultValue={[3, 7]}
+          onChange={onChange}
+          onChangeEnd={onChangeEnd}
+        />
+      </form>,
+    );
+    await clickTrackAt(0.44);
+    await expect.element(sliders().nth(0)).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(sliders().nth(1)).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    const start = sliders().nth(0).element() as HTMLInputElement;
+    const end = sliders().nth(1).element();
+    expect(start.getAttribute("aria-valuenow")).toBe("5");
+    expect(end.getAttribute("aria-valuenow")).toBe("9");
+    const data = new FormData(start.form ?? undefined);
+    expect([data.get("start"), data.get("end")]).toEqual(["5", "9"]);
+    expect(onChange.mock.lastCall?.[1]).toEqual([5, 9]);
+    expect(onChangeEnd.mock.lastCall?.[1]).toEqual([5, 9]);
+  });
+
+  it("rounds the upper thumb's computed decimal midpoint up by default", async () => {
+    await renderWithSalt(<Default min={0.3} max={0.6} step={0.3} />);
+    await expectValues("0.3", "0.6");
+  });
+
+  it("rounds both decimal midpoint ties toward the larger step", async () => {
+    await renderWithSalt(
+      <Default min={0.1} max={0.6} step={0.1} defaultValue={[0.25, 0.45]} />,
+    );
+    await expectValues("0.3", "0.5");
+  });
+
   it("moves the start thumb when the track is clicked nearer to it", async () => {
     const onChange = vi.fn();
     await renderWithSalt(
@@ -434,7 +478,10 @@ describe("Given a Range Slider", () => {
     );
     for (const value of ["0.38", "0.75", "1.13"]) {
       await press(0, "{ArrowRight}");
-      await expect.element(sliders().nth(0)).toHaveAttribute("value", value);
+      await expect.element(sliders().nth(0)).toHaveValue(value);
+      await expect
+        .element(sliders().nth(0))
+        .toHaveAttribute("aria-valuenow", value);
     }
   });
 

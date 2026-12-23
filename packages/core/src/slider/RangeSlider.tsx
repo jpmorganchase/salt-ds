@@ -10,7 +10,14 @@ import { mergeAriaIds } from "../utils/mergeAriaIds";
 import { SliderThumb } from "./internal/SliderThumb";
 import { SliderTrack } from "./internal/SliderTrack";
 import { useRangeSliderThumb } from "./internal/useRangeSliderThumb";
-import { calculatePercentage, clampRange, toFloat } from "./internal/utils";
+import {
+  calculatePercentage,
+  clamp,
+  clampRange,
+  getStepSettings,
+  getValueAtPosition,
+  toFloat,
+} from "./internal/utils";
 
 export interface RangeSliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
@@ -38,7 +45,8 @@ export interface RangeSliderProps
   decimalPlaces?: number;
   /**
    * The initial start and end values. Use when the component is uncontrolled.
-   * @default [min, min + (max - min) / 2]
+   * The start defaults to `min`. The end defaults to the midpoint between
+   * `min` and `max`.
    */
   defaultValue?: [number, number];
   /**
@@ -164,21 +172,25 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       onChangeEnd,
       restrictToMarks = false,
       showTooltip = true,
-      step = 1,
+      step: stepProp = 1,
       stepMultiplier = 2,
       value: valueProp,
-      defaultValue = [min, min + (max - min) / 2],
+      defaultValue = [min, getValueAtPosition(min, max, 1, 2)],
       ...rest
     },
     ref,
   ) {
+    const { step, precision, inputStep } = getStepSettings(
+      min,
+      stepProp,
+      decimalPlaces,
+    );
     const [valueState, setValue] = useControlled({
       controlled: valueProp,
       default: defaultValue,
       name: "RangeSlider",
       state: "value",
     });
-    const lastValueRef = useRef<[number, number]>(valueState);
 
     const {
       a11yProps: {
@@ -198,7 +210,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       max,
       min,
       step,
-      decimalPlaces,
+      precision,
       marks,
       restrictToMarks,
     );
@@ -209,18 +221,22 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       event: ChangeEvent<HTMLInputElement>,
       thumbIndex: number,
     ) => {
-      const parsedValue = toFloat(event.target.value);
+      const parsedValue = clamp(
+        toFloat(event.target.value),
+        max,
+        min,
+        step,
+        precision,
+        marks,
+        restrictToMarks,
+      );
       const values = preventThumbOverlap(parsedValue, value, thumbIndex);
-      const haveValuesChanged =
-        values[0] !== lastValueRef.current[0] ||
-        values[1] !== lastValueRef.current[1];
-      if (haveValuesChanged) {
-        const values = preventThumbOverlap(parsedValue, value, thumbIndex);
-        setValue(values as [number, number]);
-        onChange?.(event.nativeEvent, values as [number, number]);
-        onChangeEnd?.(event.nativeEvent, values as [number, number]);
-        lastValueRef.current = values;
+      if (values[thumbIndex] !== value[thumbIndex]) {
+        setValue(values);
+        onChange?.(event.nativeEvent, values);
+        onChangeEnd?.(event.nativeEvent, values);
       }
+      return values;
     };
 
     const {
@@ -235,7 +251,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       thumbIndexState,
       preventThumbOverlap,
     } = useRangeSliderThumb({
-      decimalPlaces,
+      decimalPlaces: precision,
       handleInputChange,
       inputRefs,
       marks,
@@ -267,7 +283,8 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       minLabel: minLabel,
       restrictToMarks: restrictToMarks,
       showTooltip: showTooltip,
-      step: step,
+      inputStep,
+      step,
       stepMultiplier: stepMultiplier,
       sliderValue: value,
     };

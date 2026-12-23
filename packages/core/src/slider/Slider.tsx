@@ -10,7 +10,13 @@ import { mergeAriaIds } from "../utils/mergeAriaIds";
 import { SliderThumb } from "./internal/SliderThumb";
 import { SliderTrack } from "./internal/SliderTrack";
 import { useSliderThumb } from "./internal/useSliderThumb";
-import { calculatePercentage, clamp, toFloat } from "./internal/utils";
+import {
+  calculatePercentage,
+  clamp,
+  getStepSettings,
+  getValueAtPosition,
+  toFloat,
+} from "./internal/utils";
 
 export interface SliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
@@ -38,7 +44,7 @@ export interface SliderProps
   decimalPlaces?: number;
   /**
    * The initial value. Use when the component is uncontrolled.
-   * @default min + (max - min) / 2
+   * Defaults to the midpoint between `min` and `max`.
    */
   defaultValue?: number;
   /**
@@ -158,14 +164,19 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     onChangeEnd,
     restrictToMarks = false,
     showTooltip = true,
-    step = 1,
+    step: stepProp = 1,
     stepMultiplier = 2,
     value: valueProp,
-    defaultValue = min + (max - min) / 2,
+    defaultValue = getValueAtPosition(min, max, 1, 2),
     ...rest
   },
   ref,
 ) {
+  const { step, precision, inputStep } = getStepSettings(
+    min,
+    stepProp,
+    decimalPlaces,
+  );
   const [valueState, setValue] = useControlled({
     controlled: valueProp,
     default: defaultValue,
@@ -187,21 +198,28 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     max,
     min,
     step,
-    decimalPlaces,
+    precision,
     marks,
     restrictToMarks,
   );
   const progressPercentage = calculatePercentage(toFloat(value), max, min);
-  const lastValueRef = useRef<number>(value);
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const parsedValue = toFloat(event.target.value);
-    if (parsedValue !== lastValueRef.current) {
+    const parsedValue = clamp(
+      toFloat(event.target.value),
+      max,
+      min,
+      step,
+      precision,
+      marks,
+      restrictToMarks,
+    );
+    if (parsedValue !== value) {
       setValue(parsedValue);
       onChange?.(event.nativeEvent, parsedValue);
       onChangeEnd?.(event.nativeEvent, parsedValue);
-      lastValueRef.current = parsedValue;
     }
+    return parsedValue;
   };
 
   const {
@@ -214,7 +232,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     isFocusVisible,
     sliderRef,
   } = useSliderThumb({
-    decimalPlaces,
+    decimalPlaces: precision,
     handleInputChange,
     inputRef,
     marks,
@@ -272,6 +290,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
         restrictToMarks={restrictToMarks}
         sliderValue={value}
         showTooltip={showTooltip}
+        inputStep={inputStep}
         step={step}
         stepMultiplier={stepMultiplier}
         trackDragging={isDragging}

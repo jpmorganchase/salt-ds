@@ -14,7 +14,7 @@ import { getClickedPosition, getKeyboardValue } from "./utils";
 
 type UseSliderThumbProps = Pick<SliderProps, "min" | "max" | "step"> & {
   decimalPlaces: number;
-  handleInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  handleInputChange: (event: ChangeEvent<HTMLInputElement>) => number;
   inputRef: RefObject<HTMLInputElement | null>;
   marks?: { label: string; value: number }[];
   onChange?: (event: Event, value: number) => void;
@@ -161,12 +161,9 @@ export const useSliderThumb = ({
         restrictToMarks,
         marks,
       );
-      if (newValue === undefined || lastValueRef.current === newValue) {
-        return;
-      }
+      if (newValue === value) return;
       setIsFocusVisible(true);
-      lastValueRef.current = newValue;
-      handleInputChange({
+      lastValueRef.current = handleInputChange({
         target: { value: newValue.toString() },
       } as ChangeEvent<HTMLInputElement>);
     },

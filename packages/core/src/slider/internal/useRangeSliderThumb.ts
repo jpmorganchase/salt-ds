@@ -17,7 +17,7 @@ type UseRangeSliderThumbProps = Pick<SliderProps, "min" | "max" | "step"> & {
   handleInputChange: (
     event: ChangeEvent<HTMLInputElement>,
     thumbIndex: number,
-  ) => void;
+  ) => [number, number];
   inputRefs: RefObject<HTMLInputElement | null>[];
   marks?: { label: string; value: number }[];
   onChange?: (event: Event, value: [number, number]) => void;
@@ -243,15 +243,9 @@ export const useRangeSliderThumb = ({
         restrictToMarks,
         marks,
       );
-      if (
-        newValue === undefined ||
-        newValue === lastValueRef.current[thumbIndex]
-      ) {
-        return;
-      }
+      if (newValue === value[thumbIndex]) return;
       setIsFocusVisible(true);
-      lastValueRef.current[thumbIndex] = newValue;
-      handleInputChange(
+      lastValueRef.current = handleInputChange(
         {
           target: { value: newValue.toString() },
         } as ChangeEvent<HTMLInputElement>,
