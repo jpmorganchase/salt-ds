@@ -111,7 +111,7 @@ file trace includes it.
   types for the site, including imported Salt sources. The repository's library
   checks continue to use their own React type versions.
 
-After generating the component and CSS data (`gen:snapshot` and `gen:css`), run
+After generating the component and CSS data with `gen:snapshot`, run
 the site's type check with `yarn workspace @salt-ds/site typecheck`.
 
 ## Search
@@ -139,10 +139,11 @@ cache behavior.
 
 `src/mosaic-plugins/markdownComponents.mjs` includes the actual TSX source for
 each `LivePreview` and the generated component props for each `PropsTable`.
-Examples link to their source folder for supporting styles and modules. Run
-`gen:props` before generating the content; `gen:snapshot` already does this.
-The Markdown describes the examples rather than running them, and custom
-visual components without a converter retain only their text children.
+Examples link to their source folder for supporting styles and modules.
+`TokenTableWithControls` exports token names and the CSS values from the
+default J.P. Morgan theme. Use a literal array of double-quoted token names.
+`gen:snapshot` runs both `gen:props` and `gen:css` before generating Markdown.
+Custom visual components without a converter retain only their text children.
 
 The handler reads Mosaic's generated files from the current snapshot or the
 local content server. No separate copies of Markdown files are kept in
