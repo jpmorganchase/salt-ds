@@ -130,6 +130,27 @@ describe("GIVEN an Input", () => {
       await runAxeScan(container);
     });
 
+    it("shows the read-only marker only while the empty field is locked", async () => {
+      const field = (readOnly: boolean) => (
+        <form aria-label="Details">
+          <Input
+            readOnly={readOnly}
+            emptyReadOnlyMarker="None"
+            inputProps={{ name: "reference", placeholder: "Enter a reference" }}
+          />
+        </form>
+      );
+      const { rerender } = await renderWithSalt(field(true));
+      const form = page.getByRole("form").element() as HTMLFormElement;
+      await expect.element(textbox()).toHaveAttribute("placeholder", "None");
+      expect(new FormData(form).getAll("reference")).toEqual([""]);
+      await rerender(field(false));
+      await expect.element(textbox()).toHaveValue("");
+      await expect
+        .element(textbox())
+        .toHaveAttribute("placeholder", "Enter a reference");
+    });
+
     for (const [name, props, value] of [
       ["default", { readOnly: true }, "—"],
       ["empty default value", { defaultValue: "", readOnly: true }, "—"],
@@ -138,7 +159,8 @@ describe("GIVEN an Input", () => {
     ] as const) {
       it(`THEN should show the ${name}`, async () => {
         await renderWithSalt(<Input {...props} />);
-        await expect.element(textbox()).toHaveValue(value);
+        await expect.element(textbox()).toHaveAttribute("placeholder", value);
+        await expect.element(textbox()).toHaveValue("");
       });
     }
   });

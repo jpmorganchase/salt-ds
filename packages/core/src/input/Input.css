@@ -251,6 +251,12 @@
   font-weight: var(--salt-text-fontWeight-lighter);
 }
 
+.saltInput-input[readonly]::placeholder {
+  color: inherit;
+  font-weight: inherit;
+  opacity: 1;
+}
+
 /* Style applied to selected input if `disabled={true}` */
 .saltInput-disabled .saltInput-input::selection {
   background: none;
