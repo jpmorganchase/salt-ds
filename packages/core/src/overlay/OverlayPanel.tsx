@@ -48,6 +48,7 @@ export const OverlayPanel = forwardRef<HTMLDivElement, OverlayPanelProps>(
       floating,
       arrowProps,
       hideArrow,
+      returnFocus,
       headerId,
       descriptionId,
     } = useOverlayContext();
@@ -71,7 +72,8 @@ export const OverlayPanel = forwardRef<HTMLDivElement, OverlayPanelProps>(
         left={left}
         position={position}
         focusManagerProps={{
-          context: context,
+          context,
+          returnFocus,
           outsideElementsInert: true,
         }}
         aria-label={ariaLabel}
