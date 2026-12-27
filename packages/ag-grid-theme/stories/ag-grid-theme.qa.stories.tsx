@@ -25,6 +25,7 @@ import {
   VariantZebra,
   WrappedHeader,
 } from "../src/examples";
+import { ZebraSurfaces } from "./ZebraSurfaces";
 
 import "ag-grid-community/styles/ag-grid.css";
 import "@salt-ds/ag-grid-theme/salt-ag-theme.css";
@@ -655,6 +656,8 @@ ZebraVariantRowSelection.play = async ({ canvasElement }) => {
     await expect(row).toHaveClass("ag-row-selected");
   }
 };
+
+export const ZebraVariantSurfaces = () => <ZebraSurfaces />;
 
 // Explicit header variants must take precedence over combined body variants.
 export const HeaderVariants: StoryObj<typeof AgGridReact> = {

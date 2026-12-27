@@ -547,6 +547,8 @@
 .ag-theme-salt-compact-light .ag-floating-filter-input input[class^="ag-"][type="date"],
 .ag-theme-salt-compact-dark .ag-floating-filter-input input[class^="ag-"][type="date"] {
   border: none;
+  /* The filter box behind the input provides the background, so the input matches the header */
+  background: transparent;
 }
 
 .ag-theme-salt-light .ag-header-cell:not(.ag-column-resizing) + .ag-header-cell.ag-column-menu-visible:not(.ag-column-hover):not(.ag-header-cell-moving):hover,

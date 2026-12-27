@@ -10,25 +10,47 @@ div[class*="ag-theme-salt"].ag-theme-salt-variant-tertiary {
   --ag-background-color: var(--salt-container-tertiary-background);
 }
 
-div[class*="ag-theme-salt"].ag-theme-salt-variant-zebra {
-  --ag-background-color: var(--salt-container-secondary-background);
-  --ag-odd-row-background-color: var(--salt-container-primary-background);
-  --ag-header-background-color: var(--salt-container-primary-background);
-  --ag-secondary-border-color: var(--salt-separable-tertiary-borderColor);
+/*
+  Zebra striping matches Salt's Table: the grid keeps its variant background, and the first row and every other row
+  after it use the alternate background. AG Grid only has a variable for odd rows, so even rows are colored here rather
+  than by changing --ag-background-color, which also paints the grid frame, pagination panel, side bar, inputs and the
+  space below the last row.
+
+  Choose a stripe on each grid's own wrapper. AG Grid copies theme classes from every ancestor
+  onto .ag-styled-root, including the zebra class of a parent grid around a plain detail grid.
+*/
+div[class*="ag-theme-salt"]:not(.ag-styled-root) {
+  --zebraRow-background: initial;
 }
 
-div[class*="ag-theme-salt"].ag-theme-salt-variant-secondary.ag-theme-salt-variant-zebra {
-  --ag-background-color: var(--salt-container-primary-background);
-  --ag-odd-row-background-color: var(--salt-container-secondary-background);
-  --ag-header-background-color: var(--salt-container-secondary-background);
-  --ag-secondary-border-color: var(--salt-separable-tertiary-borderColor);
+div[class*="ag-theme-salt"]:not(.ag-styled-root).ag-theme-salt-variant-zebra {
+  --zebraRow-background: var(--salt-container-secondary-background);
 }
 
-div[class*="ag-theme-salt"].ag-theme-salt-variant-tertiary.ag-theme-salt-variant-zebra {
-  --ag-background-color: var(--salt-container-primary-background);
-  --ag-odd-row-background-color: var(--salt-container-tertiary-background);
-  --ag-header-background-color: var(--salt-container-tertiary-background);
-  --ag-secondary-border-color: var(--salt-separable-tertiary-borderColor);
+div[class*="ag-theme-salt"]:not(.ag-styled-root).ag-theme-salt-variant-secondary.ag-theme-salt-variant-zebra,
+div[class*="ag-theme-salt"]:not(.ag-styled-root).ag-theme-salt-variant-tertiary.ag-theme-salt-variant-zebra {
+  --zebraRow-background: var(--salt-container-primary-background);
+}
+
+/*
+  :where() keeps this below validation rows and custom row classes. Without a stripe,
+  inherit both AG Grid properties from the nearest grid.
+
+  [VERSION DIVERGENCE]: AG Grid v32-v33 paint rows with --ag-background-color, and v34+ with
+  --ag-data-background-color resolved on the theme wrapper, so both are re-declared per row.
+*/
+:where(.ag-theme-salt-variant-zebra .ag-row-even) {
+  --ag-background-color: var(--zebraRow-background, inherit);
+  --ag-data-background-color: var(--zebraRow-background, inherit);
+}
+
+/* Chrome and Edge before 88 ignore :where(). Keep validation rules later.
+   Custom highlights can use [class*="ag-theme-salt"] .ag-row.important-row. */
+@supports not selector(:where(*)) {
+  .ag-theme-salt-variant-zebra .ag-row-even {
+    --ag-background-color: var(--zebraRow-background, inherit);
+    --ag-data-background-color: var(--zebraRow-background, inherit);
+  }
 }
 
 /*
