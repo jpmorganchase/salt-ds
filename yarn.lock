@@ -3375,7 +3375,7 @@ __metadata:
     axe-core: "npm:^4.14.0"
     browserslist: "npm:^4.29.6"
     browserslist-to-esbuild: "npm:^2.1.1"
-    chromatic: "npm:^18.0.0"
+    chromatic: "npm:^19.0.0"
     ci-info: "npm:^4.0.0"
     clsx: "npm:^2.0.0"
     deepmerge: "npm:^4.2.2"
@@ -4950,15 +4950,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chromatic@npm:^18.0.0":
-  version: 18.0.1
-  resolution: "chromatic@npm:18.0.1"
+"chromatic@npm:^19.0.0":
+  version: 19.0.3
+  resolution: "chromatic@npm:19.0.3"
   dependencies:
     semver: "npm:^7.3.5"
   peerDependencies:
     "@chromatic-com/cypress": ^0.*.* || ^1.0.0
     "@chromatic-com/playwright": ^0.*.* || ^1.0.0
     "@chromatic-com/vitest": ^0.*.* || ^1.0.0
+  dependenciesMeta:
+    "@sentry/cli":
+      built: true
+    esbuild:
+      built: true
   peerDependenciesMeta:
     "@chromatic-com/cypress":
       optional: true
@@ -4970,7 +4975,7 @@ __metadata:
     chroma: dist/bin.cjs
     chromatic: dist/bin.cjs
     chromatic-cli: dist/bin.cjs
-  checksum: 10/9002459279f13c431a0fa0b12dd2a02e799730ebcd9fcf263189482e0265bad1bb5142f12ac83d9b8996c000158a2e25b473912fbc32c11bf0042c91fe16efb3
+  checksum: 10/9e159cb05f1e541bd083c5441d6e7a3e36402416890860f810b5c41b8202f188e3f499dc628832342174e5a8bdac9bceb40799eab068d86b9efb93bda334e7cd
   languageName: node
   linkType: hard
 
